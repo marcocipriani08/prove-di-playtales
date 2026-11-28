@@ -10,6 +10,10 @@
 <title>Run to You</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Run to You">
 <meta property="og:description" content="Un piccolo gioco fatto per te.">
@@ -1081,7 +1085,7 @@ button:focus-visible { outline: 2px solid var(--lemon); outline-offset: 2px; }
 <script>
 /* ordine: elisa-unit */
 window.ORDINE = {"codice":"elisa-unit","occasione":"christmas","regalo":{"per":"a","da":"b"},"protagonisti":{"a":{"nome":"Elisa","soprannome":"Ely","personaggio":{"v":2,"skin":"#F6C9A2","eyes":"#24124A","eyeShape":"dots","mouth":"tongue","brows":"none","blush":"off","freckles":"off","hairStyle":"long","hairColor":"#5A3520","facialHair":"none","body":"soft","height":"normal","top":"stripes","outfit":"#9B6BFF","legs":"pants","pants":"#343A52","shoes":"#3A2A2A","accessories":{"head":"none","face":"glasses","ears":"none","neck":"none"},"glassesColor":"#2A1A2E"}},"b":{"nome":"Daniele","soprannome":"Dani","personaggio":{"v":2,"skin":"#F6C9A2","eyes":"#24124A","eyeShape":"dots","mouth":"smile","brows":"none","blush":"off","freckles":"off","hairStyle":"quiff","hairColor":"#2B1A12","facialHair":"none","body":"athletic","height":"normal","top":"plain","outfit":"#1F5C3A","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","accessories":{"head":"none","face":"none","ears":"none","neck":"none"},"glassesColor":"#2A1A2E"}}},"tappe":[{"ambiente":"colosseo","luogo":{"titolo":"Colosseo","sottotitolo":"La prima uscita","frase":"Duemila anni di storia lì davanti, e noi a guardare da un'altra parte.","disegno":"t_colosseo"},"ricordi":[{"titolo":"Il maritozzo","frase":"Panna ovunque: sul maritozzo, sul naso, sul primo appuntamento.","disegno":"maritozzo"},{"titolo":"Il parcheggio","frase":"Quaranta minuti a chiedere a ogni passante: «Scusi, sta uscendo?»","disegno":"parcheggio"}],"costume":"colosseo","punti":[{"disegno":"colosseo","at":0.1},{"disegno":"maritozzi","at":0.22},{"disegno":"metro","at":0.32},{"disegno":"parcheggio","at":0.44},{"disegno":"centurione","at":0.58}]},{"ambiente":"fori","viaggio":"train","luogo":{"titolo":"Fori Romani","sottotitolo":"L'ultima uscita","frase":"Colonne, templi e una giornata da conservare meglio dei reperti.","disegno":"t_fori"},"ricordi":[{"titolo":"Il guardiano","frase":"Un fischio a chiunque si avvicinasse ai reperti. Noi, per sicurezza, a due metri.","disegno":"guardiano"},{"titolo":"La fila","frase":"In fila sotto il sole dell'impero: Roma non si è fatta in un giorno, l'ingresso quasi.","disegno":"fila"}],"costume":"fori","punti":[{"disegno":"vittoriano","at":0.08},{"disegno":"saturno","at":0.2},{"disegno":"fila","at":0.32},{"disegno":"castori","at":0.44},{"disegno":"guardiano","at":0.54},{"disegno":"gatto","at":0.62},{"disegno":"foro","at":0.68}]},{"ambiente":"pista","viaggio":"train","luogo":{"titolo":"Pista di pattinaggio","sottotitolo":"La prossima avventura","frase":"Luci, ghiaccio e qualcuno che si tiene forte al bordo.","disegno":"t_pattinaggio"},"ricordi":[{"titolo":"Pattini bianchi","frase":"I pattini di Ely contro quelli a noleggio: non c'è partita.","disegno":"pattini"},{"titolo":"Il capitombolo","frase":"Previsione per la pista: Dani cade. Probabilità: altissima.","disegno":"capitombolo"}],"costume":"pista","punti":[{"disegno":"cupolasanpietro","at":0.08},{"disegno":"alberonatale","at":0.2},{"disegno":"pista","at":0.34},{"disegno":"noleggio","at":0.48},{"disegno":"cioccolata","at":0.6}]},{"ambiente":"mostra","viaggio":"train","luogo":{"titolo":"La mostra","sottotitolo":"Arte a colori","frase":"Una mostra di colori e linee che ballano: ci è piaciuta da tornarci.","disegno":"t_mostra"},"ricordi":[{"titolo":"Il video","frase":"Il video sulla vita dell'artista: visto il finale. Cioè, i titoli di coda.","disegno":"video"},{"titolo":"La cena","frase":"Dopo tanta arte, la cena: a tavola si commenta, si ride e si ordina ancora.","disegno":"cena"}],"costume":"mostra","punti":[{"disegno":"museo","at":0.1},{"disegno":"manifesti","at":0.22},{"disegno":"schermo","at":0.34},{"disegno":"tram","at":0.46},{"disegno":"trattoria","at":0.6}]}],"cibo":{"singolare":"M&M's blu","plurale":"M&M's blu","articolo":"gli","disegno":"mmblu"},"antagonista":{"nome":"La Svuotarmadi","presentazione":"Il tuo armadio è anche il suo","ingresso":"Bel maglione. Da domani è mio.","sconfitta":"Va bene… te lo ridò… appena l'ho lavato.","aspetto":"svuotarmadi","proiettile":"gruccia"},"scagnozzi":{"nome":"gli Svuotacassetti","singolare":"Svuotacassetti","divisa":"#9B6BFF","cappello":"skihat","cappelloColore":"#FF3D7F","grida":["Prestito a tempo indeterminato!","Taglia giusta? Me lo prendo!","Te lo ridò domani. Forse!"],"consegne":["Ecco le pratiche. Le ho portate nella tua borsa: tanto ormai è mia.","Altri documenti da firmare. La penna usala pure, la giacca invece me la tengo.","Il rapporto del mese. L'ho scritto col tuo maglione addosso: porta fortuna."]},"lettera":{"testo":"Per tutti i ricordi che abbiamo raccolto insieme e per i prossimi che faremo.","firma":"Dani"}};
-window.VERSIONE = "473ab81";
+window.VERSIONE = "478fa2a";
 window.SALVATAGGIO = "rty_elisa-unit_";
 window.MODALITA = "consegna";
 </script>
@@ -4976,13 +4980,27 @@ const VG = (() => {
     check();
     return { get blocked() { return !ov.hidden; } };
   }
-  function tryFullscreenLandscape() {
-    if (!TOUCH) return;
+  // Fullscreen in the browser (Android Chrome; not iPhone, which has no fullscreen for pages): the request only works
+  // inside a tap, so a stage that starts after a wait asks for it and the next tap (in the gesture's own handler, before
+  // anything else) makes it; the landscape lock only once fullscreen has worked. Nothing when the game is the installed
+  // app (the manifest is already fullscreen and landscape). Once the player leaves fullscreen, it is asked again only
+  // at the start of the next stage.
+  let fsWanted = false, fsPending = false;
+  const installed = () => { try { return !!navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches; } catch (e) { return false; } };
+  function fsNow() {
     const d = document.documentElement;
+    if (!TOUCH || fsPending || document.fullscreenElement || !d.requestFullscreen || installed()) return;
     try {
-      if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }); }).catch(() => { });
-    } catch (e) { }
+      fsPending = true;
+      const p = d.requestFullscreen({ navigationUI: 'hide' });
+      Promise.resolve(p).then(() => {
+        fsPending = false; fsWanted = false;
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { });
+      }, () => { fsPending = false; });
+    } catch (e) { fsPending = false; }
   }
+  function tryFullscreenLandscape() { fsWanted = true; fsNow(); }
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (fsWanted) fsNow(); }, true));
 
   unlockOnce();
   const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(() => { }) : Promise.resolve();
