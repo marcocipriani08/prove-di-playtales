@@ -9,7 +9,6 @@
     "fullscreen",
     "standalone"
   ],
-  "orientation": "landscape",
   "background_color": "#120e24",
   "theme_color": "#120e24",
   "icons": [
