@@ -372,7 +372,7 @@ button.tk.got:active { transform: translateY(1px); }
 .cd-go { align-self: stretch; margin-left: 6px; border-radius: 10px; border: 3px solid #1a1024; background: var(--leaf); color: #2a1a2e; font-weight: 700; font-size: 16px; padding: 0 14px; }
 @media (prefers-reduced-motion: reduce) { .cd-lock.bad, .cd-lock.win, .lo-grid.win { animation: none; } }
 
-/* La Gazzetta del Weekend */
+/* La Gazzetta dei Ricordi (punto 6b: quattro colonne, due per riga anche a 375 px; le parole lunghe vanno a capo) */
 #gazzetta { z-index: 13; background: rgba(10,7,22,.8); overflow-y: auto; align-items: center; }
 .gz-paper { width: min(100%, 430px); margin: auto; background: #f4efe2; color: #1a1420; padding: 14px 16px 16px; box-shadow: 0 0 0 3px #2a1a2e, 8px 8px 0 var(--lemon); display: flex; flex-direction: column; gap: 8px; }
 #gazzetta.in .gz-paper { animation: gzin .9s cubic-bezier(.2,1.1,.4,1) both; }
@@ -383,8 +383,8 @@ button.tk.got:active { transform: translateY(1px); }
 .gz-sub { margin: 0; font-family: var(--f-body); font-size: 21px; line-height: 1.05; color: #4a3a4a; }
 #gz-photo { width: 100%; aspect-ratio: 120 / 64; image-rendering: pixelated; border: 2px solid #1a1420; }
 .gz-cap { margin: -4px 0 0; font-family: var(--f-body); font-size: 16px; color: #5a4a5a; }
-.gz-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid #1a1420; padding-top: 6px; }
-.gz-cols p { margin: 0; font-family: var(--f-body); font-size: 16px; line-height: 1; }
+.gz-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; border-top: 1px solid #1a1420; padding-top: 6px; }
+.gz-cols p { margin: 0; font-family: var(--f-body); font-size: 16px; line-height: 1; overflow-wrap: anywhere; hyphens: auto; }
 .gz-cols b { display: block; font-family: var(--f-display); font-size: 13px; margin-bottom: 2px; }
 #gz-close { align-self: flex-end; background: var(--lemon); color: #2a1a2e; border: 3px solid #2a1a2e; border-radius: 10px; padding: 9px 16px; font-size: 15px; font-weight: 700; box-shadow: 0 3px 0 #2a1a2e; }
 .al-sheet.al-appear { animation: alappear 1.4s ease-out both; }
@@ -604,7 +604,7 @@ body.in-pano #controls { opacity: .4; }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione f8ddd0c</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 7a54ae5</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -613,7 +613,7 @@ body.in-pano #controls { opacity: .4; }
     <div class="sd-top"><div><h2 id="sd-title"></h2><div id="sd-level"></div></div><div class="sd-meta"><div id="sd-count"></div><div id="sd-salrow"></div></div></div>
     <div id="sd-grid"></div>
     <div id="sd-pad"></div>
-    <div class="sd-tools"><button id="sd-notes" type="button">Note: no</button><button id="sd-erase" type="button">Cancella</button><button id="sd-hint" type="button">Aiuto · −1 Salamino</button><button id="sd-exit" type="button">Esci (si salva)</button></div>
+    <div class="sd-tools"><button id="sd-notes" type="button">Note: no</button><button id="sd-erase" type="button">Cancella</button><button id="sd-hint" type="button">Aiuto</button><button id="sd-exit" type="button">Esci (si salva)</button></div>
     <p class="sd-msg" id="sd-msg"></p>
   </div>
 
@@ -656,18 +656,14 @@ body.in-pano #controls { opacity: .4; }
   </div>
 
   <div id="gazzetta" class="overlay" hidden>
-    <div class="gz-paper" role="dialog" aria-label="La Gazzetta del Weekend">
-      <div class="gz-mast">La Gazzetta del Weekend</div>
-      <div class="gz-date"><span>Edizione straordinaria</span><span>Prezzo: uno spritz</span></div>
-      <h2 class="gz-head">REVOCATO IL DECRETO SUPREMO: TORNANO I WEEKEND</h2>
-      <p class="gz-sub">Il Dott. Valore Aggiunto lascia la Torre. Uffici chiusi, aperitivi pieni.</p>
-      <canvas id="gz-photo" width="120" height="64" aria-label="Viale Ippocrate in festa"></canvas>
-      <p class="gz-cap">Viale Ippocrate stasera: il Fallo Carico pieno e il Tabellone di nuovo acceso.</p>
-      <div class="gz-cols">
-        <p><b>Procida</b>Lo squalo con la cravatta non si vede più. La spiaggia è di nuovo dei bambini.</p>
-        <p><b>Malta</b>Riapre la spa. Vietato l'ingresso in accappatoio aziendale.</p>
-        <p><b>Sporadi</b>Stretto di Alonissos libero. Pirati ringrazia con un abbaio.</p>
-      </div>
+    <div class="gz-paper" role="dialog" aria-label="La Gazzetta dei Ricordi">
+      <div class="gz-mast"></div>
+      <div class="gz-date"></div>
+      <h2 class="gz-head"></h2>
+      <p class="gz-sub"></p>
+      <canvas id="gz-photo" width="120" height="64" aria-label="La foto in prima pagina"></canvas>
+      <p class="gz-cap"></p>
+      <div class="gz-cols"></div>
       <button id="gz-close" type="button">Continua</button>
     </div>
   </div>
@@ -679,20 +675,20 @@ body.in-pano #controls { opacity: .4; }
     <div id="end-env" hidden>
       <div class="env" aria-hidden="true">
         <div class="env-back"></div>
-        <div class="env-letter"><i></i><i></i><i></i><b>Il Crocco</b></div>
+        <div class="env-letter"><i></i><i></i><i></i><b></b></div>
         <svg class="env-front" viewBox="0 0 120 80" preserveAspectRatio="none"><polygon points="2,2 60,46 118,2 118,78 2,78" /></svg>
         <div class="env-flap"><svg viewBox="0 0 120 50" preserveAspectRatio="none"><polygon points="2,2 118,2 60,48" /></svg><span class="env-seal"></span></div>
       </div>
-      <p class="env-hint">Per El Falcon · tocca per aprire</p>
+      <p class="env-hint"></p>
     </div>
     <canvas id="end-cake" width="260" height="140"></canvas>
     <div class="end-card">
-      <h2>Buon compleanno!</h2>
-      <p>Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!</p>
-      <div class="sign">Il Crocco</div>
+      <h2></h2>
+      <p></p>
+      <div class="sign"></div>
     </div>
     <p id="end-stats"></p>
-    <button id="end-continue" type="button">Continua a esplorare Tenerife</button>
+    <button id="end-continue" type="button">Continua a esplorare</button>
   </div>
 
   <div id="title">
@@ -710,7 +706,7 @@ body.in-pano #controls { opacity: .4; }
 <script>
 window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Barba bianca e una barca.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del molo.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Il gyros","frase":"Il pranzo perfetto.","disegno":"gyros"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Tutti fermi a guardare.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"L'arancina","frase":"Croccante fuori, filante dentro. Una non basta mai.","disegno":"arancina"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "f8ddd0c";
+window.VERSIONE = "7a54ae5";
 </script>
 <script>
 'use strict';
@@ -2716,12 +2712,13 @@ const conDi = n => { const m = /^(il|lo|la|i|gli|le) (.*)$/i.exec(n); if (m) ret
 // le ultime parole intere che ci stanno, senza una preposizione davanti («ISOLA DI PROCIDA» → «PROCIDA», «SAN GIMIGNANO»
 // → «GIMIGNANO»); come ultima cosa il taglio. Il build stampa il risultato quando cambia il nome.
 function corto(titolo, n = 12) {
-  const up = String(titolo).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  const up = String(titolo).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").toUpperCase().replace(/\s+/g, ' ').trim();
   if (up.length <= n) return up;
-  const senza = up.replace(/^(IL|LO|LA|I|GLI|LE) |^L'/, ''); if (senza.length <= n) return senza;
+  // senza l'articolo in testa e senza «e dintorni» in coda (punto 6b: «L'Aquila & dintorni» → AQUILA, non DINTORNI)
+  const senza = up.replace(/^(IL|LO|LA|I|GLI|LE) |^L'/, '').replace(/ (E|ED|&|\+) DINTORNI$/, ''); if (senza.length <= n) return senza;
   // tra i pezzi di parole intere che ci stanno (mai con una preposizione o una «e» ai bordi) il più lungo; a pari
   // lunghezza il più a destra, dove di solito sta il nome proprio («ISOLA DI PROCIDA» → «PROCIDA»)
-  const w = senza.split(' '), PREP = /^(DI|DA|DEL|DELLA|DELLO|DEI|DEGLI|DELLE|DE|DU|DES|DEL|SUL|SULLA|IN|A|AL|ALLA|E|ED|Y|ET|AND|D'.*)$/;
+  const w = senza.split(' '), PREP = /^(DI|DA|DEL|DELLA|DELLO|DEI|DEGLI|DELLE|DE|DU|DES|DEL|SUL|SULLA|IN|A|AL|ALLA|E|ED|Y|ET|AND|&|\+|D'.*|DELL'.*|NELL'.*|ALL'.*|SULL'.*|DALL'.*)$/;
   let best = '';
   for (let i = 0; i < w.length; i++) for (let j = i; j < w.length; j++) {
     if (PREP.test(w[i]) || PREP.test(w[j])) continue; const t = w.slice(i, j + 1).join(' ');
@@ -2799,7 +2796,7 @@ const TESTI = {
       dopo1: 'Prima pagina: «{luogo}, ritrovati tre bigliettini. Avvistati {sG} e {sC}».',
       dopo2: 'Oggi in prima: «Il ladro di ricordi scappa di nuovo. Avvistato verso {luogo}».',
       rapito: 'Edizione speciale: «Rapimento in stazione! Ultimo avvistamento: {luogo4}».',
-      fine: 'È uscita la Gazzetta dei Ricordi. Siete in prima pagina!' }
+      fine: 'È uscita la Gazzetta dei Ricordi. Siete in prima pagina! Ecco, ve ne tengo una copia.' }
   },
   // Il Caffè: il punto di salvataggio, uguale in tutte le mappe
   caffe: { stazione: 'Caffè della stazione', capitolo: 'Caffè', riga: 'Un caffè, due chiacchiere e la partita salvata.' },
@@ -2897,22 +2894,36 @@ const TESTI = {
   panoramica: 'Lassù, in cima.',
   abitanteSoli: 'Poco fa è passato qualcuno di corsa, con un fagotto che protestava. Andavano verso l\'alto.',
   sconfitta: [['ANT', 'Va bene, va bene! Mi arrendo. I ricordi sono vostri.'], ['narr', 'Di {ant} resta solo una nuvoletta grigia, che il vento si porta via.'], ['C', 'È finita?'], ['G', 'È finita. E i bigliettini sono tutti nostri.']],
+  // la Gazzetta del finale (punto 6b): le colonne le sceglie finale() in motore/storia.js secondo l'ordine
   gazzetta: {
-    testata: 'La Gazzetta dei Ricordi', data: ['Edizione straordinaria', 'Prezzo: un sorriso'],
-    titolo: 'RICORDI SALVI!', sotto: '{G} e {C} ritrovano i dodici bigliettini tra {luoghi}.',
-    foto: 'La stazione stasera: il Tabellone di nuovo acceso.',
-    colonne: [['Dichiarazioni', '{ANT} non rilascia dichiarazioni.'], ['Partenze', 'Le partenze di oggi: tutte in orario.'], ['Meteo', 'Sereno, con possibilità di festa.']]
+    testata: 'La Gazzetta dei Ricordi', data: ['Edizione straordinaria', 'Prezzo: un abbraccio'],
+    titolo: 'RICORDI SALVI!', sotto: '{G} e {C} riportano a casa l\'Album: dodici bigliettini su dodici.',
+    foto: '{sG} e {sC} in stazione, sotto le cartoline del viaggio.',
+    chiudi: 'Si torna in stazione',
+    // il testimone: la prima persona dei ricordi (non un protagonista); se non c'è, il primo animale
+    testimone: ['Il testimone', '{nome} ha visto tutto: «Non hanno mollato un attimo.»'],
+    testimoneAnimale: ['Il testimone', 'Presente anche {nome}: nessuna dichiarazione, ma un\'aria molto soddisfatta.'],
+    dichiarazioni: ['Dichiarazioni', 'Ultime notizie {diAnt}: una nuvoletta grigia, portata via dal vento.'],
+    corrispondenze: 'Corrispondenze',
+    ringraziamenti: ['Ringraziamenti', 'Un grazie speciale {aRegalante}.'],
+    appuntamenti: ['Appuntamenti', 'Stasera, Stazione centrale. Ingresso libero.'],
+    // il meteo prepara la festa senza svelarla
+    meteo: { birthday: 'Previste candeline in serata.', christmas: 'Neve leggera, luci accese, possibili regali.', graduation: 'Pioggia di coriandoli sulla stazione.',
+      anniversary: 'Clima mite, cuori in aumento.', love: 'Clima mite, cuori in aumento.', other: 'Sereno, con possibilità di festa.' }
   },
   festa: {
     chi: [['C', 'Guarda chi c\'è.']],
-    ospite: 'Non me lo sarei perso per niente al mondo.',
+    // gli ospiti alla festa: una frase diversa a testa (punto 6b: prima tutti la stessa); oltre il quarto non parlano
+    ospiti: ['Non me lo sarei perso per niente al mondo.', 'Ho preso il primo treno.', 'Il bigliettino l\'ho tenuto al sicuro. Il resto l\'avete fatto voi.', 'Lo sapevo che ce l\'avreste fatta.'],
     occasione: {
       birthday: 'Buon compleanno, {sG}!', anniversary: 'Buon anniversario!', love: 'Buon San Valentino!',
       christmas: 'Buon Natale!', graduation: 'Congratulazioni, {sG}!', other: 'Questa festa è per {te}.'
     },
     daParte: [['narr', 'Da parte di {regalante}.']],
     album: [['C', 'Album completo! Dodici ricordi, tutti al loro posto.']],
-    busta: 'Per {sG} · tocca per aprire'
+    busta: 'Per {sG} · tocca per aprire',
+    // sotto la lettera
+    conto: '{n} ricordi su {tot} · {tempo} di viaggio insieme', minuto: 'un minuto', minuti: '{m} minuti'
   },
   // titolo della lettera, dall'occasione (come Memory Lane)
   lettera: { birthday: 'Buon compleanno!', anniversary: 'Buon anniversario!', love: 'Buon San Valentino!', christmas: 'Buon Natale!', graduation: 'Congratulazioni!', other: 'Un pensiero per {te}' },
@@ -3513,7 +3524,7 @@ MAPS.stazione = {
     '%..............%',
     '%..............%',
     '%..............%',
-    '%..S........E..%',
+    '%..S......Y.E..%',
     '%..............%',
     '%..............%',
     '%.............6%',
@@ -3535,6 +3546,8 @@ MAPS.stazione = {
     'Q': { type: 'board', id: 'tabellone', sx: 8, floor: '%', bw: 66, bh: 5, boy: -2, ir: 40, promptY: 106 },
     'C': { type: 'npc', id: 'capo', look: 'capostazione', name: 'Capostazione', talk: 'capo', sx: 4 },
     'S': { type: 'save', id: 'save_stazione' },
+    // la locandina dell'edicola su un cavalletto (punto 6b): la notizia del giorno in due righe a pixel
+    'Y': { type: 'arte', kind: 'locandina', solido: true, bw: 6, bh: 3 },
     'E': { type: 'arte', kind: 'edicola', solido: true, bw: 21, bh: 7, boy: -3, voce: 'edicola', verb: 'Edicola', ir: 30 },
     'b': { type: 'arte', kind: 'panchina', sx: 8, solido: true, bw: 15, bh: 4, seduto: 'lina', voce: 'lettrice', verb: 'Parla', ir: 24 },
     'B': { type: 'arte', kind: 'panchina', sx: 8, solido: true, bw: 15, bh: 4 },
@@ -3766,6 +3779,20 @@ const ARTE = {
     const fl = Math.round(Math.sin(t * 2.4) * 1);
     R(ctx, x + 21, b - 30 + fl, 6, 9, '#f4f4f4'); R(ctx, x + 22, b - 28 + fl, 4, 1, '#d64545'); R(ctx, x + 22, b - 26 + fl, 4, 1, '#8f96a3'); R(ctx, x + 22, b - 24 + fl, 3, 1, '#8f96a3');
   },
+  // la locandina: due righe di al massimo 9 lettere, che cambiano con la partita (gialla durante il rapimento)
+  locandina(e) {
+    const f = G.flags, x = Math.round(e.x) - 9, b = Math.round(e.y) + 6, y = b - 27, w = 31, h = 21;
+    const tik = TICKETS.filter(t => f[t.id]).length;
+    // il nome corto del luogo; se per starci taglia una parola, al suo posto «N SU 12 / RITROVATI»
+    const luogo = n => { const tt = CAPITOLI[n].luogo.titolo, ct = corto(tt, 9), up = corto(tt, 99).split(' ');
+      return ct.split(' ').every(w => up.includes(w)) ? [ct, tik + ' SU 12'] : [tik + ' SU 12', 'RITROVATI']; };
+    const rapito = f.crocco_captured && !f.crocco_freed;
+    const righe = f.finale ? ['RICORDI', 'SALVI!'] : rapito ? ['RAPITO', corto(VAR.sC, 9)] : f.c2_fatto ? luogo(1) : f.c1_fatto ? luogo(0) : ['ALBUM', 'RUBATO!'];
+    R(ctx, x + 3, y + h, 1, b - y - h, '#1a2a22'); R(ctx, x + w - 4, y + h, 1, b - y - h, '#1a2a22'); R(ctx, x + 2, b - 1, 3, 1, '#1a2a22'); R(ctx, x + w - 5, b - 1, 3, 1, '#1a2a22');
+    R(ctx, x - 1, y - 1, w + 2, h + 2, '#1a2a22'); R(ctx, x, y, w, h, rapito ? '#ffe08a' : '#fff6e0');
+    R(ctx, x, y, w, 4, '#d64545'); for (let i = 0; i < 6; i++) R(ctx, x + 3 + i * 4 + (i > 2 ? 2 : 0), y + 1, 2, 1, '#fff6e0'); R(ctx, x + 3, y + 2, 25, 1, '#e8705e');
+    righe.forEach((r, j) => drawPix(ctx, r, x + Math.round((w - pixWidth(r)) / 2), y + 6 + j * 7, j ? '#d64545' : '#1a1024'));
+  },
   carrello(e) {
     const x = Math.round(e.x), b = Math.round(e.y) + 6;
     shadow(x, b, 10);
@@ -3976,6 +4003,10 @@ function drawBigliettoTreno(e, pronto) {
 // ---------- sopra a tutto: le arcate della galleria, le insegne dei binari, le lampade, la festa ----------
 function topStazione(c, x0, y0, x1, y1) {
   const T = 16, t = G.t;
+  // la stazione si prepara alla festa (punto 6b), senza dire per chi: dopo il capitolo 1 le bandierine tra il Caffè e
+  // l'edicola, dopo il 2 anche sotto il Tabellone e da muro a muro sopra la rosa dei venti
+  if (G.flags.c1_fatto) bandierine(c, 74, 333, 182, 333, 12, 8);
+  if (G.flags.c2_fatto) { bandierine(c, 12, 388, 244, 388, 18, 9); bandierine(c, 70, 296, 186, 296, 6, 8); }
   // le arcate di ferro che attraversano la galleria, sopra le colonne
   for (const ty of [6, 10]) {
     const y = ty * T + 8 + 6 - 56;
@@ -4061,6 +4092,19 @@ async function partenzaTreno() {
   Audio.sfx('horn'); G.trenoParte = G.t + 0.5;
   G.camFocus = { x: STZ.BIN[0], y: STZ.FINE * 16 - 40, solo: true };
   await wait(2100);
+}
+
+// un filo di bandierine che pende (pixel per pixel): triangoli 5×4 a colori alterni, la punta che a turno scatta di 1 px
+function bandierine(c, ax, ay, bx, by, sag, passo) {
+  const t = G.t, cols = ['#d64545', '#ffd84a', '#3d7bd9', '#7fd18a', '#f2a3b0', '#ff8a3d'];
+  const Y = x => Math.round(ay + (by - ay) * (x - ax) / (bx - ax) + Math.sin((x - ax) / (bx - ax) * Math.PI) * sag);
+  c.fillStyle = '#2a1a2e'; for (let x = ax; x <= bx; x++) c.fillRect(x, Y(x), 1, 1);
+  let i = 0;
+  for (let x = ax + passo; x <= bx - 4; x += passo, i++) {
+    const y = Y(x + 2) + 1, col = cols[i % cols.length], sc = Math.sin(t * 2.2 + i * 1.9) > 0.8 ? 1 : 0;
+    c.fillStyle = col; c.fillRect(x, y, 5, 2); c.fillRect(x + 1, y + 2, 3, 1); c.fillRect(x + 2 + sc, y + 3, 1, 1);
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x, y, 5, 1);
+  }
 }
 
 /* catalogo/punti.js */
@@ -6649,7 +6693,7 @@ function drawIosDecor(e) {
 // Vienna, New Year's Eve: the stage under the Duomo, with a band, lights and a big screen
 function pixBig(txt, x, y, col, sc) {
   const t = pixNorm(txt); ctx.fillStyle = col;
-  for (let i = 0; i < t.length; i++) { const gl = PIXFONT[t[i]] || PIXFONT['?']; for (let k = 0; k < 15; k++) if (gl[k] === '#') ctx.fillRect(Math.round(x) + (i * 4 + (k % 3)) * sc, Math.round(y) + Math.floor(k / 3) * sc, sc, sc); }
+  for (let i = 0; i < t.length; i++) { const gl = glifo(t[i]); for (let k = 0; k < 15; k++) if (gl[k] === '#') ctx.fillRect(Math.round(x) + (i * 4 + (k % 3)) * sc, Math.round(y) + Math.floor(k / 3) * sc, sc, sc); }
 }
 // Christmas tree in the middle of the ice rink
 // Little lights along the fence of the ice rink
@@ -6967,16 +7011,21 @@ const PIXFONT = (() => {
     Z: '### ..# .#. #.. ###', '0': '### #.# #.# #.# ###', '1': '.#. ##. .#. .#. ###', '2': '##. ..# .#. #.. ###', '3': '##. ..# .#. ..# ##.',
     '4': '#.# #.# ### ..# ..#', '5': '### #.. ##. ..# ##.', '6': '.## #.. ### #.# ###', '7': '### ..# .#. .#. .#.', '8': '### #.# ### #.# ###',
     '9': '### #.# ### ..# ##.', ':': '... .#. ... .#. ...', '.': '... ... ... ... .#.', '-': '... ... ### ... ...', '!': '.#. .#. .#. ... .#.',
-    '?': '##. ..# .#. ... .#.', "'": '.#. .#. ... ... ...', '/': '..# ..# .#. #.. #..', ',': '... ... ... .#. #..', ' ': '... ... ... ... ...'
+    '?': '##. ..# .#. ... .#.', "'": '.#. .#. ... ... ...', '/': '..# ..# .#. #.. #..', ',': '... ... ... .#. #..', ' ': '... ... ... ... ...',
+    // punto 6b: «&» e «+» (Marco & Giulia, Gin+Tonic), le virgolette e le parentesi
+    '&': '.#. #.. .#. #.# .##', '+': '... .#. ### .#. ...', '"': '#.# #.# ... ... ...', '(': '.#. #.. #.. #.. .#.', ')': '.#. ..# ..# ..# .#.'
   };
   const g = {}; for (const k in G5) g[k] = G5[k].replace(/ /g, ''); return g;
 })();
-function pixNorm(txt) { return String(txt).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); }
+// gli apostrofi e le virgolette tipografiche diventano quelle dritte (L’Aquila, «Ciao»)
+function pixNorm(txt) { return String(txt).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘`´]/g, "'").replace(/[“”«»]/g, '"').toUpperCase(); }
+// il disegno di una lettera: un carattere che il carattere a pixel non ha diventa uno spazio (punto 6b: prima un «?»)
+function glifo(ch) { return PIXFONT[ch] || PIXFONT[' ']; }
 function pixWidth(txt) { return Math.max(0, pixNorm(txt).length * 4 - 1); }
 function drawPix(c, txt, x, y, col) {
   c.fillStyle = col; const t = pixNorm(txt);
   for (let i = 0; i < t.length; i++) {
-    const gl = PIXFONT[t[i]] || PIXFONT['?'];
+    const gl = glifo(t[i]);
     for (let k = 0; k < 15; k++) if (gl[k] === '#') c.fillRect(Math.round(x) + i * 4 + (k % 3), Math.round(y) + Math.floor(k / 3), 1, 1);
   }
 }
@@ -7252,9 +7301,90 @@ function drawFestaProp(e) {
   if (e.kind === 'torta') { ctx.fillStyle = '#8a5a3a'; ctx.fillRect(e.x - 12, e.y - 2, 24, 3); ctx.fillRect(e.x - 10, e.y + 1, 2, 6); ctx.fillRect(e.x + 8, e.y + 1, 2, 6); drawCake(e.x, e.y - 2, true, 1); }
   else if (e.kind === 'albero') drawXmasTree(e);
   else if (e.kind === 'tocco') { const y = e.y - 10 - Math.abs(Math.sin(t * 2)) * 14; ctx.fillStyle = '#1a1024'; ctx.fillRect(e.x - 6, y, 12, 3); ctx.fillRect(e.x - 3, y + 3, 6, 3); ctx.fillStyle = '#ffd84a'; ctx.fillRect(e.x + 5, y + 2, 1, 5); }
-  else if (e.kind === 'cuore') { const k = 1 + Math.sin(t * 4) * 0.08; ctx.save(); ctx.translate(e.x, e.y - 10); ctx.scale(k, k); ctx.fillStyle = '#ff6b8a'; ctx.beginPath(); ctx.arc(-3, -2, 4, 0, 7); ctx.arc(3, -2, 4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-7, -1); ctx.lineTo(0, 7); ctx.lineTo(7, -1); ctx.fill(); ctx.restore(); }
+  else if (e.kind === 'cuore') {
+    // un cuore a pixel 9×8 (punto 6b: prima scalato, con i bordi sfumati) che batte a scatti di 1 px
+    const su = Math.sin(t * 4) > 0.5 ? 1 : 0, x0 = Math.round(e.x) - 4, y0 = Math.round(e.y) - 18 - su;
+    CUORE_PIX.forEach((r, j) => { for (let i = 0; i < 9; i++) if (r[i] === '#') { ctx.fillStyle = i === 1 && j === 1 ? '#ffd1dc' : '#ff6b8a'; ctx.fillRect(x0 + i, y0 + j, 1, 1); } });
+  }
   else { ctx.fillStyle = '#8a5a3a'; ctx.fillRect(e.x - 10, e.y - 2, 20, 3); for (let i = 0; i < 3; i++) { const x = e.x - 6 + i * 6; ctx.fillStyle = 'rgba(255,246,224,.8)'; ctx.fillRect(x - 1, e.y - 9, 3, 7); ctx.fillStyle = '#ffd84a'; ctx.fillRect(x - 1, e.y - 7, 3, 4); } }
 }
+const CUORE_PIX = ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'];
+
+// ===== La scena della festa (punto 6b): la foto della Gazzetta e la scena sotto la lettera =====
+// Un solo disegno: un muro, il filo con le 4 cartoline del viaggio (quelle dell'ordine, in piccolo), il pavimento a scacchi
+// e i due protagonisti. Sotto la lettera cambia con l'occasione (colori del muro, cosa cade, l'oggetto della festa al
+// centro). Zero disegni per ordine: cartoline e personaggi sono già nell'ordine.
+const Scena = (() => {
+  const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+  const mini = {};
+  // la cartolina 96×64 ridotta a 24×16 (come nella rivelazione del bigliettino), una volta sola per luogo
+  function cartolinaMini(id) {
+    if (mini[id]) return mini[id];
+    const m = document.createElement('canvas'); m.width = 24; m.height = 16; const sc = CARTOLINE.SCENES[id];
+    if (sc) { const big = document.createElement('canvas'); big.width = 96; big.height = 64; sc(big.getContext('2d'));
+      const k = m.getContext('2d'); k.imageSmoothingEnabled = true; k.imageSmoothingQuality = 'high'; k.drawImage(big, 0, 0, 24, 16); }
+    return (mini[id] = m);
+  }
+  const VIVI = ['#ffd84a', '#ff6b57', '#7cc6e8', '#f2a3b0', '#7fd18a'];
+  const PAL = {
+    gazzetta: { muro: '#cbb490', fuga: '#b39a72', cor: VIVI },
+    birthday: { muro: '#f3c98b', fuga: '#e2b06e', cor: VIVI },
+    christmas: { muro: '#2f3f66', fuga: '#26345a', pa: '#d8d0c0', pb: '#c8bfae', cor: ['#ffffff', '#ffffff', '#dfe8ff'], neve: true },
+    graduation: { muro: '#e9d6a0', fuga: '#d6bf82', cor: ['#d64545', '#d64545', '#ffd84a', '#ffffff'] },
+    anniversary: { muro: '#f2c4c8', fuga: '#e2a9b0', cor: ['#ff6b8a', '#f2a3b0', '#ffffff'], cuori: true },
+    love: { muro: '#f2c4c8', fuga: '#e2a9b0', cor: ['#ff6b8a', '#f2a3b0', '#ffffff'], cuori: true },
+    other: { muro: '#cbb490', fuga: '#b39a72', cor: VIVI }
+  };
+  const PROP = { birthday: 'torta', christmas: 'albero', graduation: 'tocco', anniversary: 'cuore', love: 'cuore' };
+  function fondo(c, W, H, occ, t) {
+    const p = PAL[occ || 'gazzetta'] || PAL.other, pav = H - 12, pa = p.pa || '#efe6d4', pb = p.pb || '#e3d5bb';
+    R(c, 0, 0, W, pav, p.muro);
+    for (let y = 0; y < pav; y += 8) { R(c, 0, y, W, 1, p.fuga); for (let x = (y / 8) % 2 * 8; x < W; x += 16) R(c, x, y, 1, 8, p.fuga); }
+    if (p.neve) R(c, 0, pav - 2, W, 2, '#fff6e0');
+    for (let y = pav; y < H; y += 4) for (let x = 0; x < W; x += 6) R(c, x, y, 6, 4, ((x / 6 + y / 4) % 2) ? pa : pb);
+    R(c, 0, pav, W, 1, '#8a7250');
+    // il filo (pixel per pixel, niente linee sfumate) e le cartoline con le mollette
+    const n = CAPITOLI.length, cw = 26, gap = Math.min(6, Math.floor((W - 6 - n * cw) / Math.max(1, n - 1))), x0 = Math.round((W - (n * cw + (n - 1) * gap)) / 2);
+    const fy = x => 4 + Math.round(Math.sin(x / W * Math.PI) * 4);
+    for (let x = 0; x < W; x++) R(c, x, fy(x), 1, 1, '#2a1a2e');
+    CAPITOLI.forEach((cap, i) => {
+      const x = x0 + i * (cw + gap), y = fy(x + 13) + 2, sw = occ && Math.sin(t * 1.6 + i * 1.7) > 0.85 ? 1 : 0;
+      R(c, x + 1, y + 1, cw, 18, 'rgba(26,16,36,.28)');
+      R(c, x + sw, y, cw, 18, '#fff6e0'); c.drawImage(cartolinaMini(cap.luogo.disegno), x + 1 + sw, y + 1);
+      R(c, x + 12 + sw, y - 2, 2, 4, '#1a1024'); R(c, x + 12 + sw, y - 2, 1, 3, '#c8843a');
+    });
+    return p;
+  }
+  const sprite = (kind, view) => { const f = charFrames(kind); return f[view] || f.down_stand; };
+  // la foto della Gazzetta (120×64): i due con le braccia alzate sotto le cartoline, coriandoli fermi
+  function foto(c) {
+    const W = c.canvas.width, H = c.canvas.height; c.imageSmoothingEnabled = false; fondo(c, W, H, null, 0);
+    for (let i = 0; i < 26; i++) R(c, Math.floor(hash(i, 8) * W), 26 + Math.floor(hash(8, i) * 30), 1, 1, VIVI[i % 5]);
+    const a = sprite('falcon', 'evviva'), b = sprite('crocco', 'evviva'), fb = H - 3;
+    R(c, W / 2 - 18, fb - 1, 34, 2, 'rgba(26,16,36,.25)');
+    c.drawImage(a, W / 2 - 17, fb - a.height); c.drawImage(b, W / 2 + 1, fb - b.height);
+    R(c, 0, 0, W, 1, 'rgba(255,255,255,.35)');
+  }
+  // la scena sotto la lettera: disegnata a 130×70 e raddoppiata (mai sotto ×2 sullo schermo)
+  let off = null;
+  function fine(c, occ, t) {
+    const W = 130, H = 70; if (!off) { off = document.createElement('canvas'); off.width = W; off.height = H; }
+    const k = off.getContext('2d'); k.imageSmoothingEnabled = false; const p = fondo(k, W, H, occ, t), yb = H - 6, prop = PROP[occ] || 'brindisi';
+    if (prop === 'cuore' || prop === 'tocco') { R(k, W / 2 - 10, yb - 8, 20, 2, '#8a5a3a'); R(k, W / 2 - 8, yb - 6, 2, 6, '#6b4a2e'); R(k, W / 2 + 6, yb - 6, 2, 6, '#6b4a2e'); }
+    // l'oggetto della festa con le funzioni della stazione: ctx e G.t presi in prestito (in «ending» G.t è fermo)
+    const kc = ctx, kt = G.t; ctx = k; G.t = t;
+    try { drawFestaProp({ kind: prop, x: W / 2, y: prop === 'torta' || prop === 'brindisi' ? yb - 7 : yb - 8 }); } finally { ctx = kc; G.t = kt; }
+    const hop = Math.sin(t * 4) > 0.6, A = sprite('falcon', hop ? 'evviva' : 'right_stand'), B = sprite('crocco', hop ? 'evviva' : 'left_stand');
+    k.drawImage(A, W / 2 - 40, yb - A.height - (hop ? 1 : 0)); k.drawImage(B, W / 2 + 24, yb - B.height - (hop ? 1 : 0));
+    for (let i = 0; i < 22; i++) {
+      const x = Math.floor(hash(i, 3) * W), y = Math.floor((hash(3, i) * H + t * (8 + hash(i, i) * 10)) % H);
+      if (p.cuori && i % 4 === 0) { k.fillStyle = p.cor[0]; k.fillRect(x, y, 1, 1); k.fillRect(x + 2, y, 1, 1); k.fillRect(x, y + 1, 3, 1); k.fillRect(x + 1, y + 2, 1, 1); }
+      else R(k, x, y, 1, 1, p.cor[i % p.cor.length]);
+    }
+    c.imageSmoothingEnabled = false; c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.drawImage(off, 0, 0, c.canvas.width, c.canvas.height);
+  }
+  return { foto, fine, cartolinaMini, PROP };
+})();
 
 /* motore/ui.js */
 // ===== UI: input, dialogue, menus, overlays =====
@@ -7796,23 +7926,13 @@ const Album = (() => {
 })();
 
 /* motore/gazzetta.js */
-// ===== La Gazzetta del Weekend: the front page that tells the whole world the threat is over =====
+// ===== La Gazzetta dei Ricordi: la prima pagina del finale (testi in T.gazzetta, riempita da finale() in motore/storia.js) =====
 const Gazzetta = (() => {
   let res = null, opened = 0, wired = false;
-  function photo() {
-    const cv = $('gz-photo'), c = cv.getContext('2d'), W = 120, H = 64; c.imageSmoothingEnabled = false;
-    const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-    R(0, 0, W, H, '#1b1540'); for (let i = 0; i < 18; i++) R(hash(i, 2) * W, hash(3, i) * 20, 1, 1, '#fff6e0');
-    [[0, 14, 30, '#6e4a5e'], [30, 10, 34, '#5a4a6e'], [64, 16, 26, '#7a5a4a'], [90, 12, 30, '#4e5a6e']].forEach(([x, y, w, col]) => { R(x, y, w, 30, col); for (let k = x + 3; k < x + w - 2; k += 6) for (let j = y + 4; j < 38; j += 8) R(k, j, 3, 4, hash(k, j) > 0.4 ? '#ffd86b' : '#2a2340'); });
-    R(36, 22, 22, 5, '#ffd84a'); c.fillStyle = '#2a1a2e'; for (let k = 0; k < 9; k++) R(38 + k * 2, 24, 1, 1, '#2a1a2e');
-    R(0, 40, W, 24, '#3a3550'); R(0, 40, W, 2, '#5d5873');
-    for (let k = 0; k < 24; k++) { const x = k * 5 + 2, y = 6 + Math.round(Math.sin(k / 3) * 2); R(x, y, 1, 2, ['#ffd84a', '#ff6b57', '#7cc6e8', '#7fd18a'][k % 4]); }
-    R(92, 30, 20, 12, '#14101e'); R(93, 31, 18, 2, '#ffd84a'); for (let j = 0; j < 3; j++) R(94, 35 + j * 2, 16, 1, '#f4e9c8');
-    for (let i = 0; i < 16; i++) { const x = 6 + i * 6.8, y = 44 + (i % 3) * 5; R(x, y - 6, 4, 4, ['#f1c7a1', '#d9a07c', '#c48b5e'][i % 3]); R(x - 1, y - 2, 6, 7, ['#d64545', '#3d7bd9', '#7fd18a', '#ff8a3d', '#b79cf0'][i % 5]); if (i % 4 === 0) R(x + 1, y - 9, 2, 2, '#ffd84a'); }
-    for (let i = 0; i < 30; i++) R(hash(i, 8) * W, 8 + hash(8, i) * 50, 1, 1, ['#ffd84a', '#ff6b57', '#7cc6e8', '#f2a3b0'][i % 4]);
-  }
+  // la foto: i due protagonisti in stazione sotto le 4 cartoline del viaggio (Scena.foto, motore/festa.js)
+  function photo() { const cv = $('gz-photo'); Scena.foto(cv.getContext('2d')); }
   function close() {
-    if (!res || performance.now() - opened < 600) return;
+    if (!res || performance.now() - opened < 1200) return;
     $('gazzetta').hidden = true; G.ui = Math.max(0, G.ui - 1); const f = res; res = null; f();
   }
   return {
@@ -8202,7 +8322,7 @@ Object.assign(MAPS.prologo.legend.X, { msg: fill(T.obiettivo.prologo), iris: [[n
 // ordine: nome e cartolina sono già nell'ordine. Un'immagine (dataURL) nell'html del cerchio, ingrandita ×2 dal CSS.
 function salutiDa(c) {
   const sc = CARTOLINE.SCENES[c.luogo.disegno]; if (!sc) return null;
-  const W = 176, nome = pixNorm(c.luogo.titolo).replace(/[^A-Z0-9 .,'!?:\-\/]/g, ' ').replace(/\s+/g, ' ').trim();
+  const W = 176, nome = [...pixNorm(c.luogo.titolo)].map(ch => PIXFONT[ch] ? ch : ' ').join('').replace(/\s+/g, ' ').trim();
   const pw = t => Math.max(0, t.length * 4 - 1), max = W - 8;
   // una riga se ci sta almeno a ×3, se no due righe divise allo spazio più vicino al centro, se no il nome corto
   let righe = null, s = 0;
@@ -8217,7 +8337,7 @@ function salutiDa(c) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;
   const tela = () => { const t = document.createElement('canvas'); t.width = W; t.height = H; const k = t.getContext('2d'); k.imageSmoothingEnabled = false; return [t, k]; };
   const scrivi = (k, col) => { k.fillStyle = col; righe.forEach((r, j) => { const x0 = Math.round((W - pw(r) * s) / 2), y0 = top + j * 6 * s;
-    for (let i = 0; i < r.length; i++) { const gl = PIXFONT[r[i]] || PIXFONT[' ']; for (let q = 0; q < 15; q++) if (gl[q] === '#') k.fillRect(x0 + (i * 4 + q % 3) * s, y0 + Math.floor(q / 3) * s, s, s); } }); };
+    for (let i = 0; i < r.length; i++) { const gl = glifo(r[i]); for (let q = 0; q < 15; q++) if (gl[q] === '#') k.fillRect(x0 + (i * 4 + q % 3) * s, y0 + Math.floor(q / 3) * s, s, s); } }); };
   // le lettere riempite dalla cartolina (×2, centrata sulle lettere)
   const [let_, lk] = tela(); scrivi(lk, '#fff');
   lk.globalCompositeOperation = 'source-in';
@@ -8234,7 +8354,7 @@ function salutiDa(c) {
   cx.fillStyle = '#1a1024'; cx.fillRect(rx - 1, 1, rw + 2, 16); cx.fillRect(rx - 6, 4, 6, 12); cx.fillRect(rx + rw, 4, 6, 12);
   cx.fillStyle = '#a8322a'; cx.fillRect(rx - 5, 5, 5, 10); cx.fillRect(rx + rw, 5, 5, 10);
   cx.fillStyle = '#d64545'; cx.fillRect(rx, 2, rw, 14); cx.fillStyle = '#e8705e'; cx.fillRect(rx, 2, rw, 1);
-  cx.fillStyle = '#fff6e0'; for (let i = 0; i < sd.length; i++) { const gl = PIXFONT[sd[i]]; for (let q = 0; q < 15; q++) if (gl[q] === '#') cx.fillRect(rx + 7 + (i * 4 + q % 3) * 2, 4 + Math.floor(q / 3) * 2, 2, 2); }
+  cx.fillStyle = '#fff6e0'; for (let i = 0; i < sd.length; i++) { const gl = glifo(sd[i]); for (let q = 0; q < 15; q++) if (gl[q] === '#') cx.fillRect(rx + 7 + (i * 4 + q % 3) * 2, 4 + Math.floor(q / 3) * 2, 2, 2); }
   const alt = 'Saluti da ' + c.luogo.titolo.replace(/[<>&"]/g, '');
   return '<div class="iris-saluti"><small>' + fill(T.cerchio.capitolo, { n: c.n }) + '</small><img alt="' + alt + '" src="' + cv.toDataURL() + '" width="' + W * 2 + '" height="' + H * 2 + '"></div>';
 }
@@ -8374,12 +8494,12 @@ const S = {
   // ---- Personaggi ----
   async talk(e) {
     if (e.talk === 'capo' || e.talk === 'barista') {
-      if (G.flags.festa) { await say([[e.talk, T.festa.ospite]]); return; }
+      if (G.flags.festa) { await say([[e.talk, T.festa.ospiti[e.talk === 'capo' ? 3 : 0]]]); return; }
       const rt = e.talk === 'capo' && ritorno();
       await say(G.flags.crocco_captured && !G.flags.crocco_freed ? T.stazione.capoSoli : rt ? [['capo', T.stazione.capoTorna[rt.k]]] : T.stazione.capoDopo, rt ? V(rt.c) : undefined); return;
     }
     if (e.talk === 'guida') { await say(G.flags.c1_fatto ? T.guida.fine : T.guida.dopo); return; }
-    if (e.talk === 'ospite') { await say([[e.voce, T.festa.ospite]]); return; }
+    if (e.talk === 'ospite') { await say([[e.voce, T.festa.ospiti[(e.k || 0) % T.festa.ospiti.length]]]); return; }
     if (e.talk === 'legato') { await libera(e); return; }
     await say([['narr', '…']]);
   },
@@ -8440,7 +8560,9 @@ const S = {
     if (e.voce === 'edicola') {
       const f = G.flags, E = T.stazione.edicola;
       const riga = f.finale ? E.fine : f.crocco_captured && !f.crocco_freed ? E.rapito : f.c2_fatto ? fill(E.dopo2, V(CAPITOLI[2])) : f.c1_fatto ? fill(E.dopo1, V(CAPITOLI[0])) : E.inizio;
-      await say([['edicola', riga]]); return;
+      await say([['edicola', riga]]);
+      if (f.finale) { riempiGazzetta(); await Gazzetta.show(); }   // punto 6b: dopo il finale la Gazzetta si rilegge all'edicola
+      return;
     }
     if (e.voce === 'abitante') {   // un abitante di una mappa: nome e battuta dalla mappa
       const id = 'ab_' + e.tx + '_' + e.ty, c = capDi(G.area); SPEAKERS[id] = { name: e.nome, look: e.look, col: '#c9bfe0' };
@@ -8742,21 +8864,48 @@ async function libera(e) {
 }
 // ---------- Finale: la Gazzetta, la festa in stazione, l'Album completo, la lettera ----------
 const OCCASIONE = ORDINE.occasione || 'other';
+// la musica del finale per occasione (punto 6b): alla festa e sotto la lettera aperta. «Tanti auguri» solo alla festa del
+// compleanno (in loop sotto la lettera stancava); il valzer per anniversario e San Valentino; la neve a Natale.
+const MUSICA_FINALE = { festa: { birthday: 'auguri', christmas: 'snow', anniversary: 'valzer', love: 'valzer' }, lettera: { christmas: 'snow', anniversary: 'valzer', love: 'valzer' } };
+const musicaFinale = dove => MUSICA_FINALE[dove][OCCASIONE] || (dove === 'festa' ? 'festa' : 'ending');
 // lo striscione della festa in stazione
 function festaScritta() { return fill(T.festa.occasione[OCCASIONE] || T.festa.occasione.other).toUpperCase(); }
+// le colonne della Gazzetta (punto 6b): il testimone (la prima persona dei ricordi che non è un protagonista, se no il primo
+// animale), i luoghi del viaggio, il meteo dell'occasione, i ringraziamenti a chi regala (se è un'altra persona); quando
+// mancano, la nuvoletta di {ant} e gli appuntamenti. Sempre quattro (due per riga anche a 375 px).
+function colonneGazzetta() {
+  const gz = T.gazzetta, ric = CAPITOLI.flatMap(c => c.ricordi);
+  const per = ric.find(r => r.tipo === 'persona' && !/^@/.test(r.disegno)), ani = !per && ric.find(r => r.tipo === 'animale');
+  const cols = [];
+  if (per) cols.push([gz.testimone[0], fill(gz.testimone[1], { nome: per.titolo })]);
+  else if (ani) cols.push([gz.testimoneAnimale[0], fill(gz.testimoneAnimale[1], { nome: dentro(ani.titolo) })]);
+  cols.push([gz.corrispondenze, CAPITOLI.map(c => c.luogo.titolo)]);
+  cols.push(['Meteo', gz.meteo[OCCASIONE] || gz.meteo.other]);
+  const rg = ORDINE.regalo || {};
+  if (rg.da === 'altro' && VAR.regalante) cols.push([gz.ringraziamenti[0], fill(gz.ringraziamenti[1], { aRegalante: conA(VAR.regalante) })]);
+  if (cols.length < 4) cols.push([gz.dichiarazioni[0], fill(gz.dichiarazioni[1], { diAnt: conDi(VAR.ANT) })]);
+  if (cols.length < 4) cols.push([gz.appuntamenti[0], gz.appuntamenti[1]]);
+  return cols.slice(0, 4);
+}
 async function finale() {
   G.flags.finale = true; saveGame();
-  const gz = T.gazzetta, luoghi = CAPITOLI.map(c => c.luogo.titolo), elenco = luoghi.slice(0, -1).join(', ') + ' e ' + luoghi[luoghi.length - 1];
-  $('gazzetta').querySelector('.gz-mast').textContent = gz.testata;
-  $('gazzetta').querySelector('.gz-date').innerHTML = gz.data.map(x => '<span></span>').join('');
-  [...$('gazzetta').querySelectorAll('.gz-date span')].forEach((s, i) => { s.textContent = gz.data[i]; });
-  $('gazzetta').querySelector('.gz-head').textContent = fill(gz.titolo);
-  $('gazzetta').querySelector('.gz-sub').textContent = fill(gz.sotto, { luoghi: elenco });
-  $('gazzetta').querySelector('.gz-cap').textContent = fill(gz.foto);
-  const cols = $('gazzetta').querySelector('.gz-cols'); cols.innerHTML = '';
-  gz.colonne.forEach(([h, t]) => { const p = document.createElement('p'), b = document.createElement('b'); b.textContent = h; p.append(b, fill(t)); cols.appendChild(p); });
+  riempiGazzetta();
   await Gazzetta.show();
   await travel('stazione', 'ritorno');
+}
+function riempiGazzetta() {
+  const gz = T.gazzetta, box = $('gazzetta'), q = s => box.querySelector(s);
+  q('.gz-mast').textContent = gz.testata;
+  q('.gz-date').replaceChildren(...gz.data.map(x => { const s = document.createElement('span'); s.textContent = x; return s; }));
+  q('.gz-head').textContent = fill(gz.titolo);
+  q('.gz-sub').textContent = fill(gz.sotto);
+  q('.gz-cap').textContent = fill(gz.foto);
+  $('gz-close').textContent = gz.chiudi;
+  q('.gz-cols').replaceChildren(...colonneGazzetta().map(([h, t]) => {
+    const p = document.createElement('p'), b = document.createElement('b'); b.textContent = h; p.append(b);
+    if (Array.isArray(t)) t.forEach((x, i) => { if (i) p.append(document.createElement('br')); p.append(x); }); else p.append(t);
+    return p;
+  }));
 }
 async function festa() {
   G.flags.festa = true;
@@ -8766,18 +8915,18 @@ async function festa() {
     CAPITOLI.forEach(c => c.ricordi.forEach(r => {
       if (r.tipo !== 'persona' || /^@/.test(r.disegno)) return;   // i protagonisti alla festa ci sono già
       const cat = RICORDI[r.disegno] || {}, look = cat.personaggio ? 'ric_' + r.disegno : cat.look; if (!look) return;
-      const voce = 'ospite' + (k++); SPEAKERS[voce] = { name: r.titolo, look, col: '#7cc6e8' };
-      const [tx, ty] = STZ_FESTA[(k - 1) % STZ_FESTA.length], x = T16(tx), y = T16(ty);
-      ospiti.push(voce); G.ents.push(newEnt({ type: 'npc', id: voce, look, name: r.titolo, talk: 'ospite', voce, x, y, verb: 'Parla' }));
+      const voce = 'ospite' + k; SPEAKERS[voce] = { name: r.titolo, look, col: '#7cc6e8' };
+      const [tx, ty] = STZ_FESTA[k % STZ_FESTA.length], x = T16(tx), y = T16(ty);
+      ospiti.push(voce); G.ents.push(newEnt({ type: 'npc', id: voce, look, name: r.titolo, talk: 'ospite', voce, k, x, y, verb: 'Parla' })); k++;
     }));
-    const prop = { birthday: 'torta', christmas: 'albero', graduation: 'tocco', anniversary: 'cuore', love: 'cuore' }[OCCASIONE] || 'brindisi';
+    const prop = Scena.PROP[OCCASIONE] || 'brindisi';
     G.ents.push(newEnt({ type: 'festa', kind: prop, x: T16(7) + 8, y: T16(23) }));
     // anche la barista esce dal Caffè per la festa; il capostazione è già lì
     G.ents.push(newEnt({ type: 'npc', id: 'barista_festa', look: 'barista', name: 'Barista', talk: 'barista', x: T16(4), y: T16(25), verb: 'Parla' }));
     G.camFocus = { x: T16(7) + 8, y: T16(22), solo: true };
-    Audio.play(OCCASIONE === 'birthday' ? 'auguri' : 'festa'); firework(); firework();
+    Audio.play(musicaFinale('festa')); firework(); firework();
     await say(T.festa.chi);
-    for (const v of ospiti) await say([[v, T.festa.ospite]]);
+    for (const [i, v] of ospiti.slice(0, T.festa.ospiti.length).entries()) await say([[v, T.festa.ospiti[i]]]);
     await say([['crocco', T.festa.occasione[OCCASIONE] || T.festa.occasione.other]]);
     if ((ORDINE.regalo || {}).da === 'altro' && VAR.regalante) await say(T.festa.daParte);
     await say(T.festa.album);
@@ -8980,7 +9129,7 @@ function startTitleArt() {
 function showEnding(opts) {
   opts = opts || {};
   G.mode = 'ending'; $('ending').hidden = false; $('ending').scrollTop = 0;
-  Audio.play((window.ORDINE.occasione || 'other') === 'birthday' ? 'auguri' : 'festa');   // punto 6: prima sempre «Tanti auguri», anche a Natale
+  Audio.play(musicaFinale('lettera'));   // punto 6b: la musica dell'occasione (MUSICA_FINALE in motore/storia.js)
   $('end-continue').textContent = opts.reread ? 'Torna al gioco' : 'Continua a esplorare';
   // First the envelope: the flap opens, the letter slides out, then the card
   const env = $('end-env'), box = $('ending'); let opened = false, timers = [];
@@ -8994,40 +9143,15 @@ function showEnding(opts) {
   };
   if (opts.reread) reveal();
   else showEnding.nudge = setInterval(() => { if (opened || env.classList.contains('open')) { clearInterval(showEnding.nudge); return; } env.classList.remove('nudge'); void env.offsetWidth; env.classList.add('nudge'); }, 10000);
-  const mins = Math.round((Date.now() - (G.stats.start || Date.now())) / 60000);
-  const tk = TICKETS.filter(t => G.flags[t.id]).length + (G.flags.t_tenerife ? 1 : 0);
-  $('end-stats').textContent = `Bigliettini: ${tk} su ${TICKETS.length} · Sconfitte: ${Deaths.count}`;
+  // il conto del viaggio (punto 6b: niente più «Sconfitte», non è il tono di un regalo)
+  const mins = Math.max(1, Math.round((Date.now() - (G.stats.start || Date.now())) / 60000));
+  const tk = TICKETS.filter(t => G.flags[t.id]).length;
+  $('end-stats').textContent = fill(T.festa.conto, { n: tk, tot: TICKETS.length, tempo: mins === 1 ? T.festa.minuto : fill(T.festa.minuti, { m: mins }) });
+  // la scena sotto la lettera: le cartoline del viaggio, i due e l'occasione (Scena.fine in motore/festa.js)
   const cv2 = $('end-cake'), c = cv2.getContext('2d'); c.imageSmoothingEnabled = false;
-  const confetti = Array.from({ length: 60 }, () => ({ x: Math.random() * cv2.width, y: Math.random() * cv2.height, v: 10 + Math.random() * 25, c: ['#ffd84a', '#ff6b57', '#7cc6e8', '#f2a3b0', '#7fd18a'][Math.floor(Math.random() * 5)] }));
-  let last = performance.now();
   const draw = (now) => {
     if ($('ending').hidden) return;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
-    const W = cv2.width, H = cv2.height;
-    const grd = c.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#ff9a6b'); grd.addColorStop(0.55, '#f2a3b0'); grd.addColorStop(0.56, '#3a2a5a'); grd.addColorStop(1, '#2a1f45');
-    c.fillStyle = grd; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#ffd84a'; c.beginPath(); c.arc(W / 2, H * 0.55, 22, Math.PI, 0); c.fill();
-    c.fillStyle = 'rgba(255,216,74,.5)'; for (let i = 0; i < 5; i++) c.fillRect(W / 2 - 30 + i * 3, H * 0.58 + i * 4, 60 - i * 6, 1);
-    // table
-    c.fillStyle = '#e9c46a'; c.fillRect(W / 2 - 70, H - 34, 140, 8); c.fillStyle = '#6b4a2e'; c.fillRect(W / 2 - 4, H - 26, 8, 26);
-    // la torta solo per il compleanno; per le altre occasioni un vassoio di dolcetti (le scene per occasione: fase 4–5)
-    const cx = W / 2 - 26, cy = H - 60;
-    if ((window.ORDINE.occasione || 'other') === 'birthday') {
-      c.fillStyle = '#fff6e0'; c.fillRect(cx, cy + 10, 52, 16); c.fillStyle = '#f2a3b0'; c.fillRect(cx, cy + 10, 52, 4);
-      for (let i = 0; i < 6; i++) c.fillRect(cx + 2 + i * 9, cy + 14, 4, 3);
-      c.fillStyle = '#e9e2cf'; c.fillRect(cx - 4, cy + 26, 60, 2);
-      for (let i = 0; i < 13; i++) { const x = cx + 2 + i * 4; c.fillStyle = ['#7cc6e8', '#ffd84a', '#ff6b57', '#7fd18a'][i % 4]; c.fillRect(x, cy + 4, 1, 6); c.fillStyle = Math.sin(t * 12 + i) > 0 ? '#ffd84a' : '#ffb36b'; c.fillRect(x, cy + 2, 1, 2); }
-    } else {
-      c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(W / 2, H - 36, 24, 5, 0, 0, 7); c.fill();
-      for (let i = 0; i < 5; i++) { c.fillStyle = ['#f2a3b0', '#ffd84a', '#7cc6e8', '#ff8a3d', '#7fd18a'][i]; c.fillRect(W / 2 - 18 + i * 8, H - 42 - (i % 2) * 2, 6, 5); }
-    }
-    // glasses
-    c.fillStyle = '#ffd84a'; c.fillRect(W / 2 - 58, H - 46, 5, 10); c.fillStyle = '#ff8a3d'; c.fillRect(W / 2 - 48, H - 46, 5, 10);
-    // characters
-    const f = charFrames('falcon').right_stand, k = charFrames('crocco').left_stand;
-    c.drawImage(f, W / 2 - 100, H - 34 - f.height); c.drawImage(k, W / 2 + 76, H - 34 - k.height);
-    // confetti
-    confetti.forEach(p => { p.y += p.v * dt; p.x += Math.sin(t * 2 + p.v) * 0.3; if (p.y > H) { p.y = -4; p.x = Math.random() * W; } c.fillStyle = p.c; c.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); });
+    Scena.fine(c, OCCASIONE, REDUCED_MOTION ? 0 : now / 1000);
     requestAnimationFrame(draw);
   };
   requestAnimationFrame(draw);
