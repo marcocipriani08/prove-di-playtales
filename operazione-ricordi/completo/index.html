@@ -441,6 +441,9 @@ button.tk.got:active { transform: translateY(1px); }
 #iris.shut .iris-t { opacity: 1; animation: irisT .45s cubic-bezier(.2,1.5,.4,1) both; }
 @keyframes irisT { from { transform: translateY(10px) scale(.94); } }
 #iris .iris-logo { display: flex; flex-direction: column; align-items: center; gap: 10px; font-family: var(--f-display); }
+#iris .iris-saluti { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#iris .iris-saluti small { margin: 0; }
+#iris .iris-saluti img { display: block; width: 352px; max-width: 92vw; height: auto; image-rendering: pixelated; }
 #iris .iris-logo small { margin: 0; font-size: 14px; letter-spacing: .18em; }
 #iris .iris-logo b { font-size: clamp(38px, 11vw, 60px); line-height: .95; font-weight: 700; color: var(--lemon); text-shadow: 3px 3px 0 #a8322a, 6px 6px 0 rgba(0,0,0,.35); }
 @media (prefers-reduced-motion: reduce) { #iris .iris-hole, #iris.shut .iris-t { animation: none; } }
@@ -601,7 +604,7 @@ body.in-pano #controls { opacity: .4; }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione b47bbe9</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione f8ddd0c</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -707,7 +710,7 @@ body.in-pano #controls { opacity: .4; }
 <script>
 window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Barba bianca e una barca.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del molo.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Il gyros","frase":"Il pranzo perfetto.","disegno":"gyros"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Tutti fermi a guardare.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"L'arancina","frase":"Croccante fuori, filante dentro. Una non basta mai.","disegno":"arancina"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "b47bbe9";
+window.VERSIONE = "f8ddd0c";
 </script>
 <script>
 'use strict';
@@ -2705,6 +2708,27 @@ const dentro = n => n.replace(/^(Il|Lo|La|I|Gli|Le|Un|Uno|Una) /, m => m.toLower
 // «a» + articolo: «occhio ai Consulenti Grigi», «allo Scagnozzo», «a Bruno»
 const conA = n => { const m = /^(il|lo|la|i|gli|le) (.*)$/i.exec(n); if (m) return { il: 'al', lo: 'allo', la: 'alla', i: 'ai', gli: 'agli', le: 'alle' }[m[1].toLowerCase()] + ' ' + m[2];
   return /^l'/i.test(n) ? 'all\'' + n.slice(2) : 'a ' + n; };
+// «di» + il nome di un luogo con l'articolo: «delle Sporadi», «della Maddalena», «dell'Aquila», «di Santorini» (punto 6:
+// mai «di Le Sporadi»; le frasi non mettono mai «a» davanti a un luogo: «a Grecia» non si aggiusta)
+const conDi = n => { const m = /^(il|lo|la|i|gli|le) (.*)$/i.exec(n); if (m) return { il: 'del', lo: 'dello', la: 'della', i: 'dei', gli: 'degli', le: 'delle' }[m[1].toLowerCase()] + ' ' + m[2];
+  return /^l'/i.test(n) ? 'dell\'' + n.slice(2) : 'di ' + n; };
+// Il nome corto di un luogo per le 12 palette del Tabellone (punto 6): intero se ci sta; senza l'articolo in testa; se no
+// le ultime parole intere che ci stanno, senza una preposizione davanti («ISOLA DI PROCIDA» → «PROCIDA», «SAN GIMIGNANO»
+// → «GIMIGNANO»); come ultima cosa il taglio. Il build stampa il risultato quando cambia il nome.
+function corto(titolo, n = 12) {
+  const up = String(titolo).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  if (up.length <= n) return up;
+  const senza = up.replace(/^(IL|LO|LA|I|GLI|LE) |^L'/, ''); if (senza.length <= n) return senza;
+  // tra i pezzi di parole intere che ci stanno (mai con una preposizione o una «e» ai bordi) il più lungo; a pari
+  // lunghezza il più a destra, dove di solito sta il nome proprio («ISOLA DI PROCIDA» → «PROCIDA»)
+  const w = senza.split(' '), PREP = /^(DI|DA|DEL|DELLA|DELLO|DEI|DEGLI|DELLE|DE|DU|DES|DEL|SUL|SULLA|IN|A|AL|ALLA|E|ED|Y|ET|AND|D'.*)$/;
+  let best = '';
+  for (let i = 0; i < w.length; i++) for (let j = i; j < w.length; j++) {
+    if (PREP.test(w[i]) || PREP.test(w[j])) continue; const t = w.slice(i, j + 1).join(' ');
+    if (t.length <= n && t.length >= best.length) best = t;
+  }
+  return best || senza.slice(0, n).trim();
+}
 const VAR = (() => {
   const O = window.ORDINE, A = O.antagonista || {}, caps = O.capitoli || [];
   return {
@@ -2712,7 +2736,7 @@ const VAR = (() => {
     ANT: A.nome || '', ant: dentro(A.nome || ''), luogo4: caps[3] && caps[3].luogo ? caps[3].luogo.titolo : '',
     regalante: (O.regalo || {}).da === 'altro' ? (O.regalo.nome || '') : (O.protagonisti[(O.regalo || {}).da] || {}).nome || '',
     te: RUOLI.entrambi ? 'voi' : 'te', ingresso: A.ingresso || '', aScagnozzi: conA((O.scagnozzi || {}).nome || 'gli scagnozzi'),
-    luogo1: caps[0] && caps[0].luogo ? caps[0].luogo.titolo : ''
+    luogo1: caps[0] && caps[0].luogo ? caps[0].luogo.titolo : '', diLuogo4: caps[3] && caps[3].luogo ? conDi(caps[3].luogo.titolo) : ''
   };
 })();
 // fill('Eccoci, {luogo}!', { luogo: 'Sporadi' })
@@ -2750,6 +2774,14 @@ const TESTI = {
       ['capo', 'Buon viaggio. E occhio {aScagnozzi}.']],
     capoDopo: [['capo', 'Il Tabellone è lì. Buon viaggio!']],
     capoSoli: [['capo', 'Partenza per {luogo4}. Coraggio.']],
+    // punto 6: chi sta in stazione si accorge del viaggio; {luogo} è l'ultimo capitolo finito (mai un luogo non ancora noto)
+    capoTorna: ['{luogo}, eh? Bentornati. Il Tabellone ha già una riga nuova.', 'Com\'era {luogo}? Da come camminate, direi bene.'],
+    caffeTorna: 'Il solito, {sG}? Un caffè, due chiacchiere e la partita salvata.',
+    vociTorna: {
+      giornale: ['Qui c\'è scritto: «{luogo}, ritrovati dei ricordi». Ai miei tempi si perdevano gli ombrelli.', 'Ancora {luogo} in prima pagina. Qualcuno lì ha avuto una giornata piena.'],
+      turista: ['{luogo}? Ci vado la settimana prossima. Dicono che ci sia stato un gran trambusto.', 'Tutti parlano di {luogo}. Io ho appena capito dov\'è il binario 2.'],
+      valigia: ['Al ritorno da {luogo} la gente ha sempre la sabbia nelle scarpe. Anche voi.', '{sG} e {sC}, giusto? Il capostazione non parla d\'altro.']
+    },
     // la gente della stazione con cui si può parlare: una frase a testa (nome, frase)
     voci: {
       turista: ['Turista', 'Ho guardato il Tabellone tre volte. Il mio treno è ancora «in arrivo».'],
@@ -2764,7 +2796,7 @@ const TESTI = {
     },
     // l'edicola: l'edicolante legge la prima pagina del giorno, che cambia con il viaggio
     edicola: { nome: 'Edicolante', inizio: 'Notizie fresche: «Sparito un Album di ricordi. Chi trova un bigliettino, lo restituisca».',
-      dopo1: 'Prima pagina: «{luogo}, ritrovati tre bigliettini. Chi sarà stato?».',
+      dopo1: 'Prima pagina: «{luogo}, ritrovati tre bigliettini. Avvistati {sG} e {sC}».',
       dopo2: 'Oggi in prima: «Il ladro di ricordi scappa di nuovo. Avvistato verso {luogo}».',
       rapito: 'Edizione speciale: «Rapimento in stazione! Ultimo avvistamento: {luogo4}».',
       fine: 'È uscita la Gazzetta dei Ricordi. Siete in prima pagina!' }
@@ -2825,7 +2857,7 @@ const TESTI = {
     chiuso: [['G', 'Il cancello è chiuso, e sopra c\'è un enigma.'], ['C', 'Prima cerchiamo il primo ricordo: dev\'essere qui vicino.']],
     chiusoSoli: [['G', 'Il cancello è chiuso, e sopra c\'è un enigma. Prima cerco il primo ricordo.']],
     intro: {
-      cartolina: [['C', 'Guarda: la cartolina di {luogo}, tutta a pezzi. Rimettiamo dritte le tessere.']],
+      cartolina: [['C', 'Guarda: la cartolina {diLuogo}, tutta a pezzi. Rimettiamo dritte le tessere.']],
       melodia: [['C', 'Un carillon. Se ripetiamo la sua melodia, il cancello si apre.']],
       memory: [['C', 'Un memory, con i disegni dei bigliettini che abbiamo già ritrovato.'], ['G', 'Troviamo le coppie e il cancello si apre.']],
       spie: [['G', 'Un quadro di spie tutte accese. Spegniamole.']]
@@ -2843,16 +2875,16 @@ const TESTI = {
   incursioneFineSoli: [['G', 'Sparito! Ma ha lasciato qui i suoi scagnozzi.']],
   cancelloAperto: [['narr', 'Il cancello più avanti si è aperto.']],
   arena: {
-    intro: [['ANT', 'Siete arrivati fin qui? Il bigliettino di {luogo} resta a me.'], ['G', 'Questo lo vediamo.']],
+    intro: [['ANT', 'Siete arrivati fin qui? Il bigliettino {diLuogo} resta a me.'], ['G', 'Questo lo vediamo.']],
     introInDue: [['ANT', 'Di nuovo in due? Non è giusto.'], ['G', 'Prova a fermarci.']],
     grido: 'Non finisce qui!', fase2: 'Adesso basta!', fase3: 'Non è ancora finita!',
     // il boss del luogo (capitoli 1–3): la sua battuta su misura, poi le righe standard
-    introLuogo: [['BOSS', '{battuta}'], ['BOSS', '{ANT} mi ha affidato il bigliettino di {luogo}. Da qui non si passa.'], ['G', 'Questo lo vediamo.']],
+    introLuogo: [['BOSS', '{battuta}'], ['BOSS', '{ANT} mi ha affidato il bigliettino {diLuogo}. Da qui non si passa.'], ['G', 'Questo lo vediamo.']],
     gridoLuogo: 'Ahi! Va bene, va bene…', vintoLuogo: [['BOSS', 'Prendetelo pure, il vostro bigliettino. Io non ho visto niente.']],
     rapimentoArrivo: [['ANT', 'Bravi, bravi. Ma l\'ultima parola è la mia.']],
     fuga: [['C', 'Se l\'è data a gambe! Ma il bigliettino è rimasto lì.']],
     rapimento: [['narr', '{ANT} afferra {C} e sparisce in una nuvola grigia.'], ['C', '{sG}! Il bigliettino è lì per terra, prendilo!']],
-    biglietto: 'Un biglietto da visita, per terra: «Se rivuoi {C}, vieni a {luogo4}.»',
+    biglietto: 'Un biglietto da visita, per terra: «Se rivuoi {C}, ti aspetto qui: {luogo4}.»',
     rapitoFatto: [['G', '{sC}… Arrivo.']]
   },
   liberazione: [['C', 'Ce ne hai messo di tempo!'], ['G', 'C\'era traffico.'], ['C', 'Andiamo a chiudere questa storia. Insieme.']],
@@ -7474,7 +7506,7 @@ const UI = (() => {
       const opts = [{ label: 'Riposa e salva', sub: 'Cuori pieni e partita salvata', value: 'save', primary: true }, { label: 'Compra qualcosa', sub: 'Hai ' + G.money + ' €', value: 'shop' }];
       if (G.area !== 'stazione') opts.push({ label: 'Torna in stazione', sub: 'Il Tabellone e il Caffè della stazione', value: 'home' });
       opts.push({ label: 'Lascia stare', value: null });
-      const v = await choose(nome, opts, C.riga);
+      const v = await choose(nome, opts, (typeof rigaCaffe === 'function' && rigaCaffe()) || C.riga);
       if (v === 'save') { G.hp = G.maxHp; saveGame(); Audio.sfx('save'); burst(e.x, e.y - 8, '#ffd84a', 14); toast('Partita salvata, cuori al massimo.'); return; }
       if (v === 'home') { G.hp = G.maxHp; await tornaInStazione(); saveGame(); return; }
       if (v !== 'shop') return;
@@ -7600,7 +7632,7 @@ const Board = (() => {
       const via = b.querySelector('.bd-via'); via.textContent = ign ? '' : r.via; if (r.state === 'soon') b.classList.add('bd-next');
       if (r.state === 'go' || r.state === 'ok') via.appendChild(document.createTextNode(' · Bigliettini ' + r.got + '/3'));
       const sb = b.querySelector('.bd-st'); sb.textContent = st; sb.className = 'bd-st ' + cls;
-      b.setAttribute('aria-label', ign ? 'Meta ancora sconosciuta' : r.time + ' ' + r.short + ', ' + st.toLowerCase());
+      b.setAttribute('aria-label', ign ? 'Meta ancora sconosciuta' : r.time + ' ' + r.d.luogo.titolo + ', ' + st.toLowerCase());
       b.addEventListener('click', () => {
         if (busy) return;
         if (ign) { Audio.sfx('error'); msg('Questa meta non la conoscete ancora.'); return; }
@@ -8162,6 +8194,51 @@ CAPITOLI.forEach(c => { if (c.area) MAPS[c.area] = costruisciCapitolo(c); });
 // la porta della cameretta: chiusa finché non si raccoglie il biglietto; uscendo, il cerchio con il titolo
 Object.assign(MAPS.prologo.legend.X, { msg: fill(T.obiettivo.prologo), iris: [[null, null, 2600, irisLogo(NOMI.a, NOMI.b, T.cerchio.titolo)], [T.cerchio.stazione, '', 1300]] });
 
+// ---------- «Saluti da» (punto 6) ----------
+// Nel cerchio della prima partenza per un capitolo, al posto del solo nome: la scritta delle cartoline d'epoca. In alto
+// «SALUTI DA» su un nastro rosso, sotto il nome del luogo in lettere a pixel grandi (il carattere dei cartelli, ×6 fino a
+// ×3, su due righe se serve) riempite con la cartolina del luogo ingrandita ×2, con il contorno scuro e l'ombra rossa. Si
+// vedono solo pezzi della cartolina dentro le lettere: la cartolina intera resta il premio del capitolo. Zero disegni per
+// ordine: nome e cartolina sono già nell'ordine. Un'immagine (dataURL) nell'html del cerchio, ingrandita ×2 dal CSS.
+function salutiDa(c) {
+  const sc = CARTOLINE.SCENES[c.luogo.disegno]; if (!sc) return null;
+  const W = 176, nome = pixNorm(c.luogo.titolo).replace(/[^A-Z0-9 .,'!?:\-\/]/g, ' ').replace(/\s+/g, ' ').trim();
+  const pw = t => Math.max(0, t.length * 4 - 1), max = W - 8;
+  // una riga se ci sta almeno a ×3, se no due righe divise allo spazio più vicino al centro, se no il nome corto
+  let righe = null, s = 0;
+  for (let k = 6; k >= 3 && !righe; k--) if (pw(nome) * k <= max) { righe = [nome]; s = k; }
+  if (!righe && nome.includes(' ')) {
+    const sp = [...nome].map((ch, i) => ch === ' ' ? i : -1).filter(i => i > 0).sort((a, b) => Math.abs(a - nome.length / 2) - Math.abs(b - nome.length / 2))[0];
+    const r2 = [nome.slice(0, sp), nome.slice(sp + 1)];
+    for (let k = 5; k >= 2 && !righe; k--) if (Math.max(...r2.map(pw)) * k <= max) { righe = r2; s = k; }
+  }
+  if (!righe) { const ct = corto(c.luogo.titolo, 21); righe = [ct]; s = Math.max(2, Math.min(6, Math.floor(max / pw(ct)))); }
+  const top = 22, H = top + righe.length * (5 * s + s) + 6;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;
+  const tela = () => { const t = document.createElement('canvas'); t.width = W; t.height = H; const k = t.getContext('2d'); k.imageSmoothingEnabled = false; return [t, k]; };
+  const scrivi = (k, col) => { k.fillStyle = col; righe.forEach((r, j) => { const x0 = Math.round((W - pw(r) * s) / 2), y0 = top + j * 6 * s;
+    for (let i = 0; i < r.length; i++) { const gl = PIXFONT[r[i]] || PIXFONT[' ']; for (let q = 0; q < 15; q++) if (gl[q] === '#') k.fillRect(x0 + (i * 4 + q % 3) * s, y0 + Math.floor(q / 3) * s, s, s); } }); };
+  // le lettere riempite dalla cartolina (×2, centrata sulle lettere)
+  const [let_, lk] = tela(); scrivi(lk, '#fff');
+  lk.globalCompositeOperation = 'source-in';
+  const pc = document.createElement('canvas'); pc.width = 96; pc.height = 64; sc(pc.getContext('2d'));
+  const ah = righe.length * 6 * s; lk.drawImage(pc, Math.round((W - 192) / 2), Math.round(top + ah / 2 - 64), 192, 128);
+  lk.globalCompositeOperation = 'source-atop'; lk.fillStyle = 'rgba(255,246,224,.24)'; lk.fillRect(0, 0, W, H);   // le parti scure della cartolina non si perdono nel contorno
+  // ombra rossa, contorno scuro, lettere
+  const [sh, shk] = tela(); scrivi(shk, '#d64545'); cx.drawImage(sh, 2, 2); cx.drawImage(sh, 3, 3);
+  const [ol, olk] = tela(); scrivi(olk, '#1a1024');
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) cx.drawImage(ol, dx, dy);
+  cx.drawImage(let_, 0, 0);
+  // il nastro con «SALUTI DA»
+  const sd = 'SALUTI DA', rw = pw(sd) * 2 + 14, rx = Math.round((W - rw) / 2);
+  cx.fillStyle = '#1a1024'; cx.fillRect(rx - 1, 1, rw + 2, 16); cx.fillRect(rx - 6, 4, 6, 12); cx.fillRect(rx + rw, 4, 6, 12);
+  cx.fillStyle = '#a8322a'; cx.fillRect(rx - 5, 5, 5, 10); cx.fillRect(rx + rw, 5, 5, 10);
+  cx.fillStyle = '#d64545'; cx.fillRect(rx, 2, rw, 14); cx.fillStyle = '#e8705e'; cx.fillRect(rx, 2, rw, 1);
+  cx.fillStyle = '#fff6e0'; for (let i = 0; i < sd.length; i++) { const gl = PIXFONT[sd[i]]; for (let q = 0; q < 15; q++) if (gl[q] === '#') cx.fillRect(rx + 7 + (i * 4 + q % 3) * 2, 4 + Math.floor(q / 3) * 2, 2, 2); }
+  const alt = 'Saluti da ' + c.luogo.titolo.replace(/[<>&"]/g, '');
+  return '<div class="iris-saluti"><small>' + fill(T.cerchio.capitolo, { n: c.n }) + '</small><img alt="' + alt + '" src="' + cv.toDataURL() + '" width="' + W * 2 + '" height="' + H * 2 + '"></div>';
+}
+
 // ---------- Il Tabellone ----------
 const ORARI = ['09:15', '11:40', '15:05', '18:30'];
 // Un luogo alla volta: si conosce una meta solo con il suo biglietto del treno (il 1 dalla cameretta, il 2 e il 3 persi
@@ -8173,13 +8250,21 @@ function boardRows() {
   return CAPITOLI.map(c => {
     const prec = c.n === 1 || G.flags['c' + (c.n - 1) + '_fatto'];
     const state = !scoperto(c.n) ? 'ignoto' : !c.area ? 'soon' : G.flags['c' + c.n + '_fatto'] ? 'ok' : prec ? 'go' : 'no';
-    return { id: c.area, d: c, time: ORARI[c.n - 1], short: c.luogo.titolo.toUpperCase().slice(0, 12), via: 'Capitolo ' + c.n, state,
+    return { id: c.area, d: c, time: ORARI[c.n - 1], short: corto(c.luogo.titolo), via: 'Capitolo ' + c.n + (G.flags['c' + c.n + '_fatto'] ? ' · ' + c.ricordi.map(r => r.titolo).join(', ') : ''), state,
       got: ['r1', 'r2', 'luogo'].filter(k => G.flags['c' + c.n + '_' + k]).length };
   });
 }
 
 // ---------- Storia ----------
-const V = c => ({ luogo: c ? c.luogo.titolo : '' });
+const V = c => ({ luogo: c ? c.luogo.titolo : '', diLuogo: c ? conDi(c.luogo.titolo) : '' });
+// Punto 6: l'ultimo capitolo finito, per le battute di chi sta in stazione (null prima del capitolo 1, durante il
+// capitolo 4 da soli e dopo il finale: lì valgono le battute di sempre). k = 0 dopo il capitolo 1, 1 dopo il 2.
+function ritorno() {
+  const f = G.flags; if (f.finale || (f.crocco_captured && !f.crocco_freed)) return null;
+  const k = f.c2_fatto ? 1 : f.c1_fatto ? 0 : -1; return k < 0 ? null : { k, c: CAPITOLI[k] };
+}
+// la riga del Caffè della stazione: dopo un capitolo la barista sa già cosa prendete
+function rigaCaffe() { const r = G.area === 'stazione' && ritorno(); return r ? fill(T.stazione.caffeTorna) : null; }
 const S = {
   lines: {},
   objective() {
@@ -8290,7 +8375,8 @@ const S = {
   async talk(e) {
     if (e.talk === 'capo' || e.talk === 'barista') {
       if (G.flags.festa) { await say([[e.talk, T.festa.ospite]]); return; }
-      await say(G.flags.crocco_captured && !G.flags.crocco_freed ? T.stazione.capoSoli : T.stazione.capoDopo); return;
+      const rt = e.talk === 'capo' && ritorno();
+      await say(G.flags.crocco_captured && !G.flags.crocco_freed ? T.stazione.capoSoli : rt ? [['capo', T.stazione.capoTorna[rt.k]]] : T.stazione.capoDopo, rt ? V(rt.c) : undefined); return;
     }
     if (e.talk === 'guida') { await say(G.flags.c1_fatto ? T.guida.fine : T.guida.dopo); return; }
     if (e.talk === 'ospite') { await say([[e.voce, T.festa.ospite]]); return; }
@@ -8364,7 +8450,9 @@ const S = {
     }
     const [nome, frase] = T.stazione.voci[e.voce] || []; if (!frase) return;
     SPEAKERS['voce_' + e.voce] = { name: nome, look: e.seduto || e.look, col: '#c9bfe0' };
-    await say([['voce_' + e.voce, frase]]);
+    // punto 6: dopo i capitoli 1 e 2 alcuni viaggiatori parlano dell'ultimo luogo (una riga diversa per ritorno)
+    const rt = ritorno(), tv = rt && (T.stazione.vociTorna[e.voce] || [])[rt.k];
+    await say([['voce_' + e.voce, tv || frase]], rt ? V(rt.c) : undefined);
   },
   // Un biglietto del treno raccolto: quello della cameretta (treno1) o quelli persi alla fine dei capitoli 1 e 2
   async biglietto(e) {
@@ -8379,7 +8467,9 @@ const S = {
   async partenza(area) {
     const c = capDi(area); if (!c) return;
     await cut(() => partenzaTreno());
-    await travel(area, 'start', [[c.luogo.titolo, fill(T.cerchio.capitolo, { n: c.n })]]);
+    // la prima volta nel capitolo: «Saluti da» con il nome del luogo riempito dalla sua cartolina (punto 6)
+    const prima = !G.flags['arr_' + area], sal = prima && salutiDa(c);
+    await travel(area, 'start', [sal ? [null, null, 2100, sal] : [c.luogo.titolo, fill(T.cerchio.capitolo, { n: c.n })]]);
   },
   // ---- Enigmi ----
   puzzleIntro(e) { const c = capDi(G.area); return T.enigma.intro[e.puzzle].map(([v, t]) => [v === 'C' && soli() ? 'falcon' : { G: 'falcon', C: 'crocco' }[v] || v, fill(t, V(c))]); },
@@ -8890,7 +8980,7 @@ function startTitleArt() {
 function showEnding(opts) {
   opts = opts || {};
   G.mode = 'ending'; $('ending').hidden = false; $('ending').scrollTop = 0;
-  Audio.play('auguri');
+  Audio.play((window.ORDINE.occasione || 'other') === 'birthday' ? 'auguri' : 'festa');   // punto 6: prima sempre «Tanti auguri», anche a Natale
   $('end-continue').textContent = opts.reread ? 'Torna al gioco' : 'Continua a esplorare';
   // First the envelope: the flap opens, the letter slides out, then the card
   const env = $('end-env'), box = $('ending'); let opened = false, timers = [];
