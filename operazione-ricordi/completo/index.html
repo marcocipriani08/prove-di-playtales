@@ -604,7 +604,7 @@ body.in-pano #controls { opacity: .4; }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione dce8913</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 9cba883</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -706,7 +706,7 @@ body.in-pano #controls { opacity: .4; }
 <script>
 window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Barba bianca e una barca.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del molo.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Il gyros","frase":"Il pranzo perfetto.","disegno":"gyros"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Tutti fermi a guardare.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"L'arancina","frase":"Croccante fuori, filante dentro. Una non basta mai.","disegno":"arancina"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "dce8913";
+window.VERSIONE = "9cba883";
 </script>
 <script>
 'use strict';
@@ -2920,7 +2920,7 @@ const TESTI = {
       christmas: 'Buon Natale!', graduation: 'Congratulazioni, {sG}!', other: 'Questa festa è per {te}.'
     },
     daParte: [['narr', 'Da parte di {regalante}.']],
-    album: [['C', 'Album completo! Dodici ricordi, tutti al loro posto.']],
+    album: [['C', 'Un\'ultima occhiata all\'Album, prima della sorpresa.']],
     busta: 'Per {sG} · tocca per aprire',
     // sotto la lettera
     conto: '{n} ricordi su {tot} · {tempo} di viaggio insieme', minuto: 'un minuto', minuti: '{m} minuti'
@@ -3064,7 +3064,11 @@ const CARTOLINE = (() => {
       palm(c, 84, 56, 20); palm(c, 74, 56, 15);
     }
   };
-  return { SCENES, W, H, R, sky, sea, hill, sun, cyp, pine, palm, house, dome };
+  // punto 6c: il fuoco della versione piccola (24×16, sul filo della Gazzetta e sotto la lettera): [x, y, w] dentro la
+  // 96×64, w 48, 72 o 96 (riduzione esatta), altezza w·2/3. Facoltativo: senza, la cartolina intera. Si mette solo se in
+  // piccolo il luogo non si riconosce (cinque minuti per cartolina; si guarda con tools/cassetta.js).
+  const FUOCO = { sporadi: [12, 14, 72], santorini: [24, 8, 72], palermo: [12, 4, 72], tenerife: [20, 2, 72] };
+  return { SCENES, FUOCO, W, H, R, sky, sea, hill, sun, cyp, pine, palm, house, dome };
 })();
 
 /* catalogo/mappe/palermo.js */
@@ -4582,7 +4586,12 @@ const Audio = (() => {
     auguri: { bpm: 220, legato: true, lead: T('r . . . . . . . G4 . . G4  A4 . . . G4 . . . C5 . . .  B4 . . . . . . . G4 . . G4  A4 . . . G4 . . . D5 . . .  C5 . . . . . . . G4 . . G4  G5 . . . E5 . . . C5 . . .  B4 . . . A4 . . . F5 . . F5  E5 . . . C5 . . . D5 . . .  C5 . . . . . . . . . . r'),
       bass: T('. . . . . . . . . . . .  C3 . . . G3 . . . E3 . . .  G2 . . . F3 . . . B2 . . .  G2 . . . F3 . . . B2 . . .  C3 . . . G3 . . . E3 . . .  C3 . . . G3 . . . E3 . . .  F2 . . . C3 . . . A2 . . .  C3 . . . G3 . . . G2 . . .  C3 . . . G3 . . . E3 . . .'),
       drum: T('k . . . h . . . h . . .'), lv: 0.06 },
-    // Party music for the festa on Viale Ippocrate (original, written for the game)
+    // "Jingle Bells" (James Lord Pierpont, 1857, public domain): only the chorus, G major, 4/4, one step = an eighth.
+    // Our own arrangement (punto 6c): alla festa di Natale; sotto la lettera resta la neve.
+    jingle: { bpm: 132, legato: true, lead: T('B4 . B4 . B4 . . .  B4 . B4 . B4 . . .  B4 . D5 . G4 . . A4  B4 . . . . . . r  C5 . C5 . C5 . . C5  C5 . B4 . B4 . B4 B4  B4 . A4 . A4 . B4 .  A4 . . . D5 . . r  B4 . B4 . B4 . . .  B4 . B4 . B4 . . .  B4 . D5 . G4 . . A4  B4 . . . . . . r  C5 . C5 . C5 . . C5  C5 . B4 . B4 . B4 B4  D5 . D5 . C5 . A4 .  G4 . . . . . . r'),
+      bass: T('G2 . D3 . G2 . D3 .  G2 . D3 . G2 . D3 .  G2 . D3 . G2 . D3 .  G2 . D3 . G2 . D3 .  C3 . G2 . C3 . G2 .  G2 . D3 . G2 . D3 .  A2 . E3 . A2 . C#3 .  D3 . A2 . D3 . F#3 .  G2 . D3 . G2 . D3 .  G2 . D3 . G2 . D3 .  G2 . D3 . G2 . D3 .  G2 . D3 . G2 . D3 .  C3 . G2 . C3 . G2 .  G2 . D3 . G2 . D3 .  D3 . A2 . D3 . C3 .  G2 . D3 . G2 . . .'),
+      drum: T('k h h h s h h h'), lv: 0.05 },
+    // party music for the festa in stazione (original, written for the game)
     festa: { bpm: 118, lead: T('C5 . E5 . G5 . E5 .  F5 . A5 . G5 . . .  E5 . G5 . C6 . G5 .  A5 . G5 . E5 . . .  D5 . F5 . A5 . F5 .  G5 . F5 . D5 . . .  E5 . D5 . C5 . E5 .  D5 . . . . . . .  C5 . E5 . G5 . E5 .  F5 . A5 . C6 . A5 .  G5 . E5 . C5 . E5 .  F5 . E5 . D5 . . .  B4 . D5 . G5 . F5 .  E5 . D5 . C5 . A4 .  G4 . B4 . D5 . B4 .  C5 . . . . . . .'),
       bass: T('C3 . G3 . E3 . G3 .  F2 . C3 . A2 . C3 .  C3 . G3 . E3 . G3 .  A2 . E3 . C3 . E3 .  D3 . A3 . F3 . A3 .  G2 . D3 . B2 . D3 .  C3 . G3 . E3 . G3 .  G2 . D3 . B2 . D3 .  C3 . G3 . E3 . G3 .  F2 . C3 . A2 . C3 .  C3 . G3 . E3 . G3 .  D3 . A3 . F3 . A3 .  G2 . D3 . B2 . D3 .  A2 . E3 . C3 . E3 .  G2 . D3 . B2 . D3 .  C3 . G3 . C3 . . .'),
       drum: T('k . h . s . h .'), lv: 0.042 }
@@ -7317,12 +7326,26 @@ const CUORE_PIX = ['.##...##.', '####.####', '#########', '#########', '.#######
 const Scena = (() => {
   const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
   const mini = {};
-  // la cartolina 96×64 ridotta a 24×16 (come nella rivelazione del bigliettino), una volta sola per luogo
+  // la cartolina 96×64 ridotta a 24×16, una volta sola per luogo (punto 6c). Il riquadro è il fuoco della cartolina
+  // (CARTOLINE.FUOCO, se c'è) o la cartolina intera; ogni blocco diventa un solo colore della cartolina, quello che
+  // pesa di più rispetto a quanto è comune in tutta la cartolina («moda pesata»): niente sfumature, e restano i
+  // dettagli rari (la vela, le cupole, il fumo del vulcano). Il trasparente conta come la carta.
   function cartolinaMini(id) {
     if (mini[id]) return mini[id];
     const m = document.createElement('canvas'); m.width = 24; m.height = 16; const sc = CARTOLINE.SCENES[id];
-    if (sc) { const big = document.createElement('canvas'); big.width = 96; big.height = 64; sc(big.getContext('2d'));
-      const k = m.getContext('2d'); k.imageSmoothingEnabled = true; k.imageSmoothingQuality = 'high'; k.drawImage(big, 0, 0, 24, 16); }
+    if (sc) {
+      const big = document.createElement('canvas'); big.width = 96; big.height = 64; sc(big.getContext('2d'));
+      const d = big.getContext('2d').getImageData(0, 0, 96, 64).data, tot = new Map(), key = o => d[o + 3] < 128 ? 0xfff6e0 : d[o] << 16 | d[o + 1] << 8 | d[o + 2];
+      for (let o = 0; o < d.length; o += 4) { const k = key(o); tot.set(k, (tot.get(k) || 0) + 1); }
+      const [fx, fy, fw] = (CARTOLINE.FUOCO || {})[id] || [0, 0, 96], n = fw / 24, k2 = m.getContext('2d'), out = k2.createImageData(24, 16);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 24; x++) {
+        const cnt = new Map(); let best = -1, bk = 0;
+        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = key(((fy + y * n + j) * 96 + fx + x * n + i) * 4); cnt.set(k, (cnt.get(k) || 0) + 1); }
+        cnt.forEach((v, k) => { const w = v / Math.sqrt(tot.get(k)); if (w > best) { best = w; bk = k; } });
+        const o = (y * 24 + x) * 4; out.data[o] = bk >> 16 & 255; out.data[o + 1] = bk >> 8 & 255; out.data[o + 2] = bk & 255; out.data[o + 3] = 255;
+      }
+      k2.putImageData(out, 0, 0);
+    }
     return (mini[id] = m);
   }
   const VIVI = ['#ffd84a', '#ff6b57', '#7cc6e8', '#f2a3b0', '#7fd18a'];
@@ -7828,7 +7851,7 @@ const Postcard = (() => {
       if (isNew) timers.push(setTimeout(() => { st.classList.add('on'); Audio.sfx('ticket'); }, 120 + steps.length * 150 + 150));
       const shown = new Promise(r => { resolveFn = r; });
       // A new ticket goes straight into the Album: its page fills in right after the postcard
-      return isNew && G.flags.album ? shown.then(() => last ? Album.flipAll() : Album.open(id, true)) : shown;
+      return isNew && G.flags.album ? shown.then(() => Album.open(id, true)) : shown;
     }
   };
 })();
@@ -7886,17 +7909,29 @@ const Album = (() => {
     });
     if (fresh && list[idx] === fresh) setTimeout(() => Audio.sfx('pick'), 500);
   }
+  // punto 6c: alla festa, prima della busta, l'Album si sfoglia tutto una volta sola (al 12° bigliettino si apre solo la
+  // sua pagina). Pagine veloci (300 ms) con le note che salgono, poi la copertina d'oro con la musichetta, e si passa da
+  // solo alla busta (1,8 s dopo). Un tocco salta alla copertina; con REDUCED_MOTION solo la copertina per 1,5 s.
+  let skip = null, sfogliato = 0;
   function flipAll() {
+    sfogliato++;
     if (!wired) wire();
     const list = pages(); idx = 0; fresh = null; gold = false; flipping = true;
     $('album').hidden = false; G.ui++; Input.clear(); render(0);
-    const NOTES = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6', 'D6', 'E6', 'F6', 'G6', 'A6'];
+    const NOTES = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6', 'D6', 'E6', 'F6', 'G6', 'A6'], PASSO = 300;
     flipTimers.forEach(clearTimeout); flipTimers = [];
-    for (let k = 1; k < list.length; k++) flipTimers.push(setTimeout(() => { idx = k; fresh = list[k]; render(1); Audio.note(NOTES[Math.min(k - 1, NOTES.length - 1)], 0.35); }, 500 + (k - 1) * 650));
-    flipTimers.push(setTimeout(() => {
-      idx = 0; fresh = null; gold = true; flipping = false; render(-1);
+    const copertina = () => {
+      flipTimers.forEach(clearTimeout); flipTimers = []; skip = null;
+      idx = 0; fresh = null; gold = true; render(-1);
       Audio.tune([['G5', 0, 0.75], ['G5', 0.75, 0.25], ['A5', 1], ['G5', 2], ['C6', 3], ['B5', 4, 2.5]], 0.32);
-    }, 500 + (list.length - 1) * 650 + 700));
+      flipTimers.push(setTimeout(() => { flipping = false; close(); }, REDUCED_MOTION ? 1500 : 2600));
+    };
+    if (REDUCED_MOTION) copertina();
+    else {
+      for (let k = 1; k < list.length; k++) flipTimers.push(setTimeout(() => { idx = k; fresh = null; render(1); Audio.note(NOTES[Math.min(k - 1, NOTES.length - 1)], 0.3); }, 400 + (k - 1) * PASSO));
+      flipTimers.push(setTimeout(copertina, 400 + (list.length - 1) * PASSO + 350));
+      skip = () => { if (!gold) copertina(); };
+    }
     return new Promise(r => { res = r; });
   }
   function go(d) { if (!d || flipping) return; const n = clamp(idx + d, 0, pages().length - 1); if (n === idx) return; idx = n; fresh = null; Audio.sfx('tap'); render(d); }
@@ -7906,6 +7941,7 @@ const Album = (() => {
     $('al-prev').addEventListener('click', () => go(-1)); $('al-next').addEventListener('click', () => go(1));
     $('al-close').addEventListener('click', () => { Audio.sfx('tap'); close(); });
     const pg = $('al-page');
+    $('album').addEventListener('pointerdown', () => { if (flipping && skip) skip(); });
     pg.addEventListener('pointerdown', e => { sx = [e.clientX, e.clientY]; });
     pg.addEventListener('pointerup', e => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1); });
     pg.addEventListener('pointercancel', () => { sx = null; });
@@ -7916,6 +7952,7 @@ const Album = (() => {
   }
   return {
     flipAll,
+    get flipping() { return flipping; }, get sfogliato() { return sfogliato; },
     open(id, isNew) {
       if (!wired) wire(); gold = false;
       const list = pages(); idx = id ? Math.max(0, list.indexOf(id)) : 0; fresh = isNew ? id : null;
@@ -8865,8 +8902,9 @@ async function libera(e) {
 // ---------- Finale: la Gazzetta, la festa in stazione, l'Album completo, la lettera ----------
 const OCCASIONE = ORDINE.occasione || 'other';
 // la musica del finale per occasione (punto 6b): alla festa e sotto la lettera aperta. «Tanti auguri» solo alla festa del
-// compleanno (in loop sotto la lettera stancava); il valzer per anniversario e San Valentino; la neve a Natale.
-const MUSICA_FINALE = { festa: { birthday: 'auguri', christmas: 'snow', anniversary: 'valzer', love: 'valzer' }, lettera: { christmas: 'snow', anniversary: 'valzer', love: 'valzer' } };
+// compleanno (in loop sotto la lettera stancava); il valzer per anniversario e San Valentino; a Natale Jingle Bells alla
+// festa e la neve sotto la lettera (punto 6c, stessa regola). La laurea: la festa (Gaudeamus da trascrivere da una partitura).
+const MUSICA_FINALE = { festa: { birthday: 'auguri', christmas: 'jingle', anniversary: 'valzer', love: 'valzer' }, lettera: { christmas: 'snow', anniversary: 'valzer', love: 'valzer' } };
 const musicaFinale = dove => MUSICA_FINALE[dove][OCCASIONE] || (dove === 'festa' ? 'festa' : 'ending');
 // lo striscione della festa in stazione
 function festaScritta() { return fill(T.festa.occasione[OCCASIONE] || T.festa.occasione.other).toUpperCase(); }
@@ -8933,6 +8971,8 @@ async function festa() {
     G.camFocus = null;
   });
   saveGame();
+  // punto 6c: l'Album sfogliato tutto una volta, la festa si zittisce e salgono le note; poi da solo la busta
+  Audio.stop(); await Album.flipAll();
   showEnding();
 }
 // La lettera: titolo dall'occasione, testo e firma dall'ordine
