@@ -592,7 +592,7 @@ button.tk.got:active { transform: translateY(1px); }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione b95d6d4</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 46341a9</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -698,7 +698,7 @@ button.tk.got:active { transform: translateY(1px); }
 <script>
 window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Barba bianca e una barca.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del molo.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Il gyros","frase":"Il pranzo perfetto.","disegno":"gyros"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Tutti fermi a guardare.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"L'arancina","frase":"Croccante fuori, filante dentro. Una non basta mai.","disegno":"arancina"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "b95d6d4";
+window.VERSIONE = "46341a9";
 </script>
 <script>
 'use strict';
@@ -2848,6 +2848,11 @@ const TESTI = {
   },
   liberazione: [['C', 'Ce ne hai messo di tempo!'], ['G', 'C\'era traffico.'], ['C', 'Andiamo a chiudere questa storia. Insieme.']],
   legato: 'Libera',
+  // il capitolo 4 da soli (punto 5b): le tracce di C oltre i cancelli (le dice G), C che si fa sentire da lontano, la riga
+  // del primo abitante con cui si parla
+  tracce: ['{sC} ha perso una scarpa. Sono sulla strada giusta.', 'L\'altra scarpa. Adesso {sC} gira in calzini.', 'Anche un calzino. {sC} dev\'essere qui vicino.'],
+  mugugno: 'Mmmf!',
+  abitanteSoli: 'Poco fa è passato qualcuno di corsa, con un fagotto che protestava. Andavano verso l\'alto.',
   sconfitta: [['ANT', 'Va bene, va bene! Mi arrendo. I ricordi sono vostri.'], ['narr', 'Di {ant} resta solo una nuvoletta grigia, che il vento si porta via.'], ['C', 'È finita?'], ['G', 'È finita. E i bigliettini sono tutti nostri.']],
   gazzetta: {
     testata: 'La Gazzetta dei Ricordi', data: ['Edizione straordinaria', 'Prezzo: un sorriso'],
@@ -4502,7 +4507,7 @@ const Audio = (() => {
     while (nextT < ac.currentTime + 0.12) {
       const i = step;
       const n = tr.lead.length, l = tr.lead[i % n];
-      if (l && l !== '.' && l !== 'r') {
+      if (l && l !== '.' && l !== 'r' && !(api.soloRitmo && cur !== 'boss')) {   // soloRitmo: senza melodia (capitolo 4, da soli)
         let len = 1.6;
         if (tr.legato) { let k = 1; while (k < 12 && tr.lead[(i + k) % n] === '.') k++; len = Math.max(1.6, k * 0.92); }
         tone(freq(l), nextT, stepDur * len, 'square', tr.lv * 0.55, musicGain);
@@ -4515,7 +4520,8 @@ const Audio = (() => {
       nextT += stepDur; step++;
     }
   }
-  return {
+  const api = {
+    soloRitmo: false,
     get on() { return on; },
     unlock() { if (ensure() && ac.state === 'suspended') ac.resume(); },
     play(name) {
@@ -4568,6 +4574,7 @@ const Audio = (() => {
       }
     }
   };
+  return api;
 })();
 
 /* motore/enigmi.js */
@@ -4783,6 +4790,55 @@ const Puzzles = (() => {
   const risolvi = () => { if (window.MODALITA !== 'consegna' && !el('puzzle').hidden) close(true); };
   return { mosaic, cartolina, melodia: melody, codice, memory, spie, risolvi };
 })();
+
+/* motore/regia.js */
+/* La regia ricavata dai ruoli della traccia (punto 5b dell'automazione, 6 dicembre 2026). Funzioni pure, senza DOM:
+   le usa il motore (motore/storia.js, con le regole di passaggio del gioco) e le usa tools/traccia.js (con le sue,
+   lette da motore/mondo.js), così il gioco e il controllo senza browser mettono le cose negli stessi posti.
+   Nessun dato per mappa né per ordine: tutto viene dalle posizioni dei pezzi della traccia.
+   - Regia.distanze(libero, da, W, H): i passi da una casella a tutte le altre (Map «x,y» → passi).
+   - Regia.cammino(libero, da, a, W, H): il cammino più breve da «da» fino ad «a» (o a una casella accanto).
+   - Regia.tracce(libero, pos, W, H): le tre tracce di C nel capitolo 4, una oltre ogni cancello. */
+const Regia = (() => {
+  const VICINI = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  function distanze(libero, da, W, H) {
+    const d = new Map([[da[0] + ',' + da[1], 0]]), q = [da];
+    while (q.length) {
+      const [x, y] = q.shift(), k = d.get(x + ',' + y);
+      for (const [dx, dy] of VICINI) { const nx = x + dx, ny = y + dy, n = nx + ',' + ny; if (nx < 0 || ny < 0 || nx >= W || ny >= H || d.has(n) || !libero(nx, ny)) continue; d.set(n, k + 1); q.push([nx, ny]); }
+    }
+    return d;
+  }
+  function cammino(libero, da, a, W, H) {
+    const prev = new Map([[da[0] + ',' + da[1], null]]), q = [da], arrivo = new Set([[0, 0], ...VICINI].map(([x, y]) => (a[0] + x) + ',' + (a[1] + y)));
+    while (q.length) {
+      const c = q.shift(), k = c[0] + ',' + c[1];
+      if (arrivo.has(k)) { const out = []; for (let p = c; p; p = prev.get(p[0] + ',' + p[1])) out.unshift(p); return out; }
+      for (const [dx, dy] of VICINI) { const nx = c[0] + dx, ny = c[1] + dy, n = nx + ',' + ny; if (nx < 0 || ny < 0 || nx >= W || ny >= H || prev.has(n) || !libero(nx, ny)) continue; prev.set(n, c); q.push([nx, ny]); }
+    }
+    return null;
+  }
+  // Le tracce di C: la k-esima sta sul cammino dal cancello k verso il pezzo dopo (incursione, ricordo 2, il Caffè dove
+  // C è legato), a 3 passi dal cancello (se non va: 4, 2, 5, 6). Mai nell'arena del boss, mai a meno di 2 caselle da un
+  // pezzo (il tasto «Parla» si confonderebbe) né a meno di 4 dal punto dell'incursione (la si raccoglie prima che
+  // l'antagonista piombi), mai due nello stesso posto. pos: { ruolo: [x, y] }, più arene: [[x0, y0, x1, y1]] (quelle da evitare)
+  // e vicini: altre caselle da evitare (gli abitanti). libero(x, y) deve considerare aperti tutti i cancelli.
+  const META = [['cancello1', 'incursione'], ['cancello2', 'ricordo2'], ['cancello3', 'salvataggio']];
+  function tracce(libero, pos, W, H) {
+    const out = [], arene = pos.arene || [], pezzi = Object.entries(pos).filter(([k, v]) => Array.isArray(v) && typeof v[0] === 'number').map(([, v]) => v).concat(pos.vicini || []);
+    const ok = ([x, y]) => !arene.some(a => x >= a[0] - 1 && x <= a[2] + 1 && y >= a[1] - 1 && y <= a[3] + 1)
+      && !pezzi.some(p => Math.abs(p[0] - x) + Math.abs(p[1] - y) < 2) && !(pos.incursione && Math.abs(pos.incursione[0] - x) + Math.abs(pos.incursione[1] - y) < 4) && !out.some(t => t && Math.abs(t[0] - x) + Math.abs(t[1] - y) < 3);
+    for (const [da, a] of META) {
+      if (!pos[da] || !pos[a]) { out.push(null); continue; }
+      const c = cammino(libero, pos[da], pos[a], W, H); let t = null;
+      if (c) for (const i of [3, 4, 2, 5, 6]) if (c[i] && i < c.length - 1 && ok(c[i])) { t = c[i]; break; }
+      out.push(t);
+    }
+    return out;
+  }
+  return { distanze, cammino, tracce };
+})();
+if (typeof module !== 'undefined') module.exports = Regia;
 
 /* motore/mondo.js */
 // ===== Engine: world, tiles, entities, physics, combat, bosses =====
@@ -5126,7 +5182,7 @@ function loadArea(id, spawnName) {
   G.tiles = M.rows.map(r => r.padEnd(W, '#').split(''));
   G.ents = []; G.enemies = []; G.projs = []; G.drops = []; G.parts = []; G.floats = []; G.papers = []; G.boss = null;
   G.spawns = {}; G.spaSpawned = false; G.ballaroSpawned = false; G.cantiSeq = []; G.tivRefill = undefined; G.cantiBig = undefined; G.tour = null;
-  G.delivery = null; G.summit = undefined; G.spot = null; G.trapShut = false; G.consiglioOpen = false; G.autoWalk = null; G.waltz = null; P.hop = CR.hop = 0; G.tbl = null; G.dawn = undefined; G.sunset = false; G.atmo = null; G.fireworks = 0; G.fwSlow = false; G.hideParty = false; G.camFocus = null; G.guarda = null;
+  G.delivery = null; G.summit = undefined; G.spot = null; G.trapShut = false; G.consiglioOpen = false; G.autoWalk = null; G.waltz = null; P.hop = CR.hop = 0; G.tbl = null; G.dawn = undefined; G.sunset = false; G.atmo = null; G.oro = 0; G.fireworks = 0; G.fwSlow = false; G.hideParty = false; G.camFocus = null; G.guarda = null;
   P.veh = null; P.face = 1; G.boatEnt = null; G.trenoParte = undefined; G.boardFlip = null;
   for (let ty = 0; ty < G.H; ty++) for (let tx = 0; tx < W; tx++) {
     const ch = G.tiles[ty][tx]; const def = M.legend[ch];
@@ -5713,7 +5769,6 @@ function updateScenery(dt) {
   for (const e of G.ents) if (e.type === 'pattinatore') { e.ang += dt * 0.55; const nx = e.cx + Math.cos(e.ang) * e.rx, ny = e.cy + Math.sin(e.ang) * e.ry; e.face = nx < e.x ? -1 : 1; e.x = nx; e.y = ny; }
   if (G.fireworks > 0) { G.fireworks -= dt; G.fwT = (G.fwT || 0) - dt; if (G.fwT <= 0) { G.fwT = G.fwSlow ? rnd(0.7, 1.6) : rnd(0.12, 0.35); firework(); } }
   if (G.strobe > 0) G.strobe -= dt;
-  if (G.area === 'ippocrate' && G.flags.festa && G.festaMusicT !== undefined && G.t > G.festaMusicT && Audio.track === 'auguri' && G.mode === 'play') Audio.play('festa');
 }
 function updateWorld(dt) {
   G.t += dt; updateScenery(dt);
@@ -5726,8 +5781,6 @@ function updateWorld(dt) {
       if (!(e.charm > 0) && Math.abs(e.x - P.x) < 10 && Math.abs((e.y - 4) - (P.y - 4)) < 11) hurtPlayer(e.dmg, e.x, e.y);
     }
     G.enemies = G.enemies.filter(e => !e.dead);
-    if (G.area === 'malta' && G.spaSpawned && !Story.spaOpen() && !G.enemies.some(e => e.kind === 'grigioSpa')) { G.spaSpawned = false; Story.spaFreed(); }
-    if (G.area === 'palermo' && G.ballaroSpawned && !G.flags.piece_ballaro && !G.enemies.some(e => e.kind === 'grigioBallaro')) { G.ballaroSpawned = false; Story.ballaroCleared(); }
     for (const e of G.ents) if (e.shouts && !e.hidden) { e.shoutT = (e.shoutT === undefined ? rnd(1, 4) : e.shoutT) - dt; if (e.shoutT <= 0) { e.shoutT = rnd(4, 7); if (Math.hypot(e.x - P.x, e.y - P.y) < 150) G.floats.push({ x: e.x, y: e.y - 26, txt: e.shouts[Math.floor(Math.random() * e.shouts.length)], col: '#fff6e0', life: 2.2, big: true }); } }
     bossUpdate(dt);
     if (G.enemies.length && !G.boss && CLEARED_BY[G.area] && areaCleared(G.area)) { G.enemies.forEach(e => { burst(e.x, e.y - 6, '#8a8f9c', 8); burst(e.x, e.y - 6, '#fff6e0', 4); }); G.enemies = []; G.projs = []; }
@@ -5773,6 +5826,7 @@ function updateWorld(dt) {
   G.floats = G.floats.filter(f => f.life > 0);
   G.shake = Math.max(0, G.shake - dt);
   updatePapers(dt);
+  Story.regia(dt);   // luce e musica (punto 5b): anche durante le scene
   if (!G.cut && !G.ui) { touchEntities(); Story.tick(dt); }
 }
 function touchEntities() {
@@ -5942,6 +5996,7 @@ function drawEntity(e) {
     case 'viaggiatore': drawViaggiatore(e); break;
     case 'piccione': drawPiccione(e); break;
     case 'biglietto': if (!G.flags[e.id]) drawBigliettoTreno(e, !e.req || !!G.flags[e.req]); break;
+    case 'traccia': drawTraccia(e); break;
     case 'save': {
       if (!e.club) { drawCaffe(e); break; }
       if (e.club) {
@@ -6845,9 +6900,8 @@ function render() {
   const x0 = -ox - 16, y0 = -oy - 16, x1 = -ox + VW + 16, y1 = -oy + VH + 16;
   for (const [atx, aty, ch] of G.anim) { const px = atx * TILE, py = aty * TILE; if (px < x0 || px > x1 || py < y0 || py > y1) continue; if (ch === '~') drawWater(ctx, px, py, atx, aty, G.t); else if (ch === ':') drawShallow(ctx, px, py, atx, aty, G.t); else drawFountain(ctx, px, py, atx, aty, G.t); }
   // ground-level entities first
-  const flat = ['chan', 'exit', 'gate'];
+  const flat = ['chan', 'exit', 'gate', 'traccia'];
   for (const e of G.ents) if (flat.includes(e.type) && !e.hidden) drawEntity(e);
-  if (G.area === 'strasburgo' && G.trapShut) { ctx.fillStyle = '#1a1024'; ctx.fillRect(34 * TILE - 1, 7 * TILE, 34, 14); ctx.fillStyle = '#5d6270'; ctx.fillRect(34 * TILE, 7 * TILE + 1, 32, 12); ctx.fillStyle = '#8a8f9c'; for (let i = 0; i < 4; i++) ctx.fillRect(34 * TILE, 7 * TILE + 2 + i * 3, 32, 1); }
   // y-sorted drawables
   const list = [];
   for (const e of G.ents) if (!flat.includes(e.type) && !e.hidden && e.type !== 'spawn' && e.type !== 'trigger') list.push([e.type === 'fallticket' ? e.y + 40 : e.y + (e.zy || 0), () => drawEntity(e)]);
@@ -6861,6 +6915,9 @@ function render() {
     if (d.t > 11 && Math.floor(G.t * 10) % 2) return;
   }]);
   list.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
+  // la luce calda (punto 5b, Story.regia): l'ora d'oro nell'arena, la salita del capitolo 4, il finale. Sotto i colpi e le
+  // particelle, così restano puliti; più calda in alto, al massimo .14
+  if (G.oro > 0.004) { const gr = ctx.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, 'rgba(255,176,96,' + Math.min(0.14, G.oro * 1.25).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,128,72,' + (G.oro * 0.45).toFixed(3) + ')'); ctx.fillStyle = gr; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
   for (const p of G.projs) drawProj(p);
   drawGabbiani();
   if (G.M.top) G.M.top(ctx, x0, y0, x1, y1);   // quello che sta sopra a tutto (la galleria, l'orologio, la festa)
@@ -6903,7 +6960,6 @@ function render() {
     else if (a === 'pioggia') { ctx.fillStyle = 'rgba(60,70,90,' + (0.3 * k).toFixed(3) + ')'; ctx.fillRect(x0, y0, W, H); ctx.fillStyle = 'rgba(210,225,240,' + (0.6 * k).toFixed(2) + ')'; for (let i = 0; i < 70; i++) ctx.fillRect(Math.round(x0 + hash(i, 1) * W), Math.round(y0 + ((hash(i, 2) * H + (G.t - G.atmo.t) * 160) % H)), 1, 5); }
     else { ctx.fillStyle = 'rgba(255,120,70,' + (0.2 * k).toFixed(3) + ')'; ctx.fillRect(x0, y0, W, H); ctx.fillStyle = 'rgba(80,30,90,' + (0.12 * k).toFixed(3) + ')'; ctx.fillRect(x0, y0, W, H); }
   }
-  if (G.area === 'tenerife' && (G.sunset || G.flags.finale)) { ctx.fillStyle = 'rgba(255,120,70,.16)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.fillStyle = 'rgba(80,30,90,.10)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
   if (G.dawn !== undefined && G.t - G.dawn < 7) { const k = 1 - (G.t - G.dawn) / 7; ctx.fillStyle = 'rgba(255,150,70,' + (0.42 * k).toFixed(3) + ')'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
   if (G.strobe > 0) { const ph = Math.floor(G.t * 2) % 3; ctx.fillStyle = ['rgba(183,120,255,', 'rgba(80,255,190,', 'rgba(255,80,140,'][ph] + (REDUCED_MOTION ? '.07)' : '.16)'); ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
   // floats
@@ -6960,10 +7016,6 @@ function drawHUD() {
   if (G.buffs.granita > 0) buffIcon('granita', G.buffs.granita / 20, '#ffe14d');
   if (G.buffs.barra > 0) buffIcon('barraquito', G.buffs.barra / 20, '#c8843a');
 
-  if (G.area === 'tenerife' && !G.flags.finale && !G.cut) {
-    const n = Story.candles();
-    hudText('Candeline ' + n + '/26', VW / 2, top + 58, 17, n >= 26 ? '#7fd18a' : '#ffd84a', 'center');
-  }
   // boss bar
   const b = G.boss;
   if (b && b.active && !b.dead) {
@@ -8011,6 +8063,7 @@ const S = {
       }
       if (e.ricordo && G.flags['c' + c.n + '_r' + e.k] && (e.type === 'chest' || e.type === 'high')) G.flags['got_' + e.id] = true;
     });
+    regiaCapitolo(c);
     // il biglietto del treno perso dall'antagonista, se non è ancora stato raccolto
     const boss = G.ents.find(e => e.type === 'boss' && e.id === 'boss' + c.n);
     if (c.n < 3 && boss && G.flags['boss' + c.n + '_dead'] && !G.flags['treno' + (c.n + 1)]) G.ents.push(trenoPerso(c, boss.x, boss.y));
@@ -8152,8 +8205,10 @@ const S = {
       await say([['edicola', riga]]); return;
     }
     if (e.voce === 'abitante') {   // un abitante di una mappa: nome e battuta dalla mappa
-      const id = 'ab_' + e.tx + '_' + e.ty; SPEAKERS[id] = { name: e.nome, look: e.look, col: '#c9bfe0' };
-      await say([[id, e.frase]]); return;
+      const id = 'ab_' + e.tx + '_' + e.ty, c = capDi(G.area); SPEAKERS[id] = { name: e.nome, look: e.look, col: '#c9bfe0' };
+      // nel capitolo 4, da soli: il primo abitante con cui si parla ha visto passare C (una volta sola)
+      const visto = c && c.n === 4 && soli() && !G.flags.c4_ab_visto; if (visto) G.flags.c4_ab_visto = true;
+      await say([[id, e.frase]].concat(visto ? [[id, T.abitanteSoli]] : [])); return;
     }
     const [nome, frase] = T.stazione.voci[e.voce] || []; if (!frase) return;
     SPEAKERS['voce_' + e.voce] = { name: nome, look: e.seduto || e.look, col: '#c9bfe0' };
@@ -8243,10 +8298,27 @@ const S = {
     if (c.n === 4) { await cut(() => say(T.sconfitta)); lascia(); return; }
     lascia(); await cut(() => say((BOSSES[b.id] || {}).luogo ? bossDi(c, T.arena.vintoLuogo) : T.arena.fuga, vBoss(c)));
   },
+  // Ogni fotogramma, anche durante le scene: la luce calda e la musica (punto 5b)
+  regia(dt) {
+    const c = capDi(G.area), f = G.flags;
+    // nel capitolo 4, finché C è legato, la musica della mappa senza melodia (solo basso e batteria): torna alla liberazione
+    Audio.soloRitmo = !!(c && c.n === 4 && !f.crocco_freed && f.crocco_captured);
+    let oro = 0;
+    if (c && G.regia && !G.theme.night && !G.atmo) {
+      const R = G.regia, tx = Math.floor(P.x / TILE), ty = Math.floor(P.y / TILE), a = R.arena;
+      // l'ora d'oro: entrando nell'arena del boss (con un margine di 2 caselle), più forte quando il boss è battuto
+      if (a && tx >= a[0] - 2 && tx <= a[2] + 2 && ty >= a[1] - 2 && ty <= a[3] + 2) oro = f['boss' + c.n + '_dead'] ? 0.1 : 0.07;
+      // nel capitolo 4 la luce cresce salendo verso l'arena: dal cancello 2 (zero) all'arena (.09), a passi
+      if (c.n === 4 && R.dist && R.d2) { const d = R.dist.get(tx + ',' + ty); if (d !== undefined) oro = Math.max(oro, 0.09 * clamp(1 - d / R.d2, 0, 1)); }
+      if (c.n === 4 && f.finale) oro = 0.12;
+    }
+    G.oro = (G.oro || 0) + (oro - (G.oro || 0)) * Math.min(1, dt * 1.4);
+  },
   // Ogni fotogramma
   tick(dt) {
     const f = G.flags;
     const b = G.boss, c = capDi(G.area); if (!c) return;
+    if (c.n === 4) tracceTick();
     // il colpo si impara con il primo scagnozzo del capitolo 1
     if (c.n === 1 && !f.hint_colpo && G.enemies.some(e => !e.dead && Math.hypot(e.x - P.x, e.y - P.y) < 70)) { f.hint_colpo = true; toast(T.suggerimento.colpo); }
     if (b && b.id === 'inc' + c.n && b.active && !b.dead) { G.incT = (G.incT || 0) + dt; if (G.incT > 30) bossDeath(); }
@@ -8255,6 +8327,53 @@ const S = {
 };
 const Story = new Proxy(S, { get(t, k) { return k in t ? t[k] : () => undefined; } });
 
+// ---------- La regia dai ruoli (punto 5b): le tracce di C nel capitolo 4, i passi verso l'arena ----------
+// Tutto si ricava dai pezzi della mappa con motore/regia.js (le stesse funzioni di tools/traccia.js): niente per mappa.
+function regiaCapitolo(c) {
+  const ent = id => G.ents.find(e => e.id === id), at = e => e && [Math.floor(e.x / TILE), Math.floor(e.y / TILE)];
+  const boss = G.ents.find(e => e.type === 'boss' && e.id === 'boss' + c.n);
+  G.regia = { arena: boss && boss.arena };
+  if (c.n !== 4) return;
+  // i passi con tutti i cancelli aperti (li si nasconde un attimo): così valgono prima e dopo gli enigmi
+  const gates = G.ents.filter(e => e.type === 'gate' && !e.hidden); gates.forEach(e => { e.hidden = true; });
+  const libero = (x, y) => !boxBlocked(x * TILE + 3, y * TILE + 4, x * TILE + 13, y * TILE + 12);
+  const pos = { arrivo: G.spawns.start, ricordo1: at(ent('c4_ricordo1')), cancello1: at(ent('c4_cancello1')), incursione: at(ent('c4_inc')), cancello2: at(ent('c4_cancello2')),
+    ricordo2: at(ent('c4_ricordo2')), cancello3: at(ent('c4_cancello3')), salvataggio: at(ent('c4_legato')), boss: at(boss), arene: boss && boss.arena ? [boss.arena] : [],
+    vicini: G.ents.filter(e => e.voce === 'abitante').map(at).concat([1, 2, 3].map(k => G.spawns['nasc' + k]).filter(Boolean)) };
+  const tr = Regia.tracce(libero, pos, G.W, G.H);
+  if (pos.boss) { G.regia.dist = Regia.distanze(libero, pos.boss, G.W, G.H); G.regia.d2 = pos.cancello2 && G.regia.dist.get(pos.cancello2.join(',')); }
+  gates.forEach(e => { e.hidden = false; });
+  if (G.flags.crocco_freed) return;
+  tr.forEach((t, i) => { if (t && !G.flags['c4_traccia' + (i + 1)]) G.ents.push(newEnt({ type: 'traccia', id: 'c4_traccia' + (i + 1), k: i + 1, tx: t[0], ty: t[1], x: t[0] * TILE + 8, y: t[1] * TILE + 8 })); });
+}
+// si raccolgono passandoci sopra; C, da lontano, si fa sentire
+function tracceTick() {
+  const f = G.flags; if (f.crocco_freed) return;
+  for (const e of G.ents) {
+    if (e.type !== 'traccia' || e.hidden || Math.hypot(e.x - P.x, e.y - P.y) > 14) continue;
+    f[e.id] = true; e.hidden = true; Audio.sfx('pick'); burst(e.x, e.y - 4, '#fff6e0', 8);
+    cut(() => say([['G', T.tracce[e.k - 1]]])); return;
+  }
+  const lg = G.ents.find(e => e.id === 'c4_legato');
+  if (lg && !lg.hidden && Math.hypot(lg.x - P.x, lg.y - P.y) < 8 * TILE && G.t - (G.mugugno || -9) > 3.2) { G.mugugno = G.t; G.floats.push({ x: lg.x, y: lg.y - 24, txt: T.mugugno, col: '#fff6e0', life: 1.2, big: true }); }
+}
+// due scarpe e un calzino di C, nel colore dei suoi vestiti (12×7 e 8×8 pixel, con il contorno); un pixel brilla ogni tanto
+const TRACCE_RIGHE = [
+  ['.uUU........', '.uUUw.......', '.uUUUw......', '.uUUUUwUU...', '.uUUUUUUUUU.', '.WWWWWWWWWWW', '..ggggggggg.'],
+  null,
+  ['.wwww...', '.UUUU...', '.WWWW...', '.UUUU...', '.UUUU...', '.UUUUU..', '..UUUUU.', '...uuu..']
+];
+function drawTraccia(e) {
+  const k = 'traccia' + e.k;
+  if (!SPRITE_CACHE[k]) {
+    const per = RUOLI.C.personaggio || {}, U = per.outfit || '#4D7CFE', scuro = '#' + [1, 3, 5].map(i => Math.round(parseInt(U.slice(i, i + 2), 16) * 0.7).toString(16).padStart(2, '0')).join('');
+    const map = { U, u: scuro, w: '#ffffff', W: '#f4f4f4', g: '#b8b0c8' };
+    SPRITE_CACHE[k] = e.k === 2 ? flipCanvas(outlineCanvas(rowsToCanvas(TRACCE_RIGHE[0], map, 1))) : outlineCanvas(rowsToCanvas(TRACCE_RIGHE[e.k === 3 ? 2 : 0], map, 1));
+  }
+  const img = SPRITE_CACHE[k];
+  ctx.drawImage(img, Math.round(e.x - img.width / 2), Math.round(e.y - img.height / 2 + 2));
+  if (Math.floor(G.t / 1.5) % 2 === 0 && (G.t % 1.5) < 0.2) { ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(e.x - img.width / 2) + 3, Math.round(e.y - img.height / 2 + 2) + 2, 1, 1); }
+}
 function verso(e) { if (e.dog) Audio.sfx('bark'); G.floats.push({ x: e.x, y: e.y - 18, txt: e.dog ? 'Bau!' : '!', col: '#ffd84a', life: 1.2, big: true }); }
 // L'animale scappa al nascondiglio dopo (3 volte), poi si ferma e lascia il bigliettino
 function animaleScappa(e) {
