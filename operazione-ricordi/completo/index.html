@@ -369,6 +369,8 @@ button.tk.got:active { transform: translateY(1px); }
 .cd-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .cd-col button { width: 48px; height: 40px; border-radius: 8px; border: 2px solid #1a1024; background: var(--lemon); color: #2a1a2e; font-size: 16px; font-weight: 700; padding: 0; }
 .cd-dig { width: 48px; height: 56px; display: grid; place-items: center; background: #14101e; color: #7fd18a; border-radius: 6px; font-family: var(--f-num); font-weight: 700; font-size: 34px; font-variant-numeric: tabular-nums; }
+.cd-dig.fissa { color: #ffd84a; box-shadow: inset 0 0 0 2px #ffd84a; }
+.cd-col.fissa button { opacity: .3; pointer-events: none; }
 .cd-go { align-self: stretch; margin-left: 6px; border-radius: 10px; border: 3px solid #1a1024; background: var(--leaf); color: #2a1a2e; font-weight: 700; font-size: 16px; padding: 0 14px; }
 @media (prefers-reduced-motion: reduce) { .cd-lock.bad, .cd-lock.win, .lo-grid.win { animation: none; } }
 
@@ -604,7 +606,7 @@ body.in-pano #controls { opacity: .4; }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione c17969e</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 1906cdc</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -706,7 +708,7 @@ body.in-pano #controls { opacity: .4; }
 <script>
 window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Barba bianca e una barca.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del molo.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Il gyros","frase":"Il pranzo perfetto.","disegno":"gyros"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Tutti fermi a guardare.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"L'arancina","frase":"Croccante fuori, filante dentro. Una non basta mai.","disegno":"arancina"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "c17969e";
+window.VERSIONE = "1906cdc";
 </script>
 <script>
 'use strict';
@@ -2689,6 +2691,60 @@ const TICKETS = [];
 const E_SCAGNOZZO = { type: 'enemy', kind: 'grigio' };
 const E_TIRATORE = { type: 'enemy', kind: 'scontrinista' };
 
+/* motore/difficolta.js */
+/* Durata e difficoltà (punto 7a dell'automazione, 6 dicembre 2026): i numeri in un posto solo, uguali per tutti gli
+   ordini (zero lavoro per ordine). Funzioni pure, senza DOM: le usa il motore (motore/storia.js, mondo.js, enigmi.js,
+   avvio.js) e le usano tools/build.js e tools/check.js, così il gioco e i controlli contano allo stesso modo.
+   - Difficolta.CUORI: i cuori del giocatore (5, deciso il 26 novembre).
+   - Difficolta.CAPITOLI[n-1]: per capitolo l'incursione (colpi, secondi), l'arena (colpi, fasi, accelerazione delle fasi
+     dopo la prima), gli scagnozzi lasciati dall'incursione, il lucchetto (cifre, indizi; null = nessun lucchetto).
+   - Difficolta.ENIGMI: l'enigma del cancello 1 di ogni capitolo.
+   - Difficolta.CADUTE: cosa lascia un nemico battuto (probabilità).
+   - Difficolta.AIUTO_LUCCHETTO: dopo quanti tentativi sbagliati il lucchetto fissa una cifra giusta.
+   - Difficolta.ordina(ricordi): l'ordine dei due ricordi di un capitolo (chi pesa di più va al ricordo 2: l'animale,
+     che ha i nascondigli nella zona C; poi la persona con il lucchetto), senza toccare l'ordine del cliente.
+   - Difficolta.lucchetto(n, k, ricordo): il lucchetto di quel ricordo, o null.
+   - Difficolta.enigmi(n, ricordi): gli enigmi del capitolo, in ordine di gioco (per il build e per la durata). */
+const Difficolta = (() => {
+  const CUORI = 5;
+  // la forza del boss sale piano (prima: incursione 14/16/18/20 colpi per 30 s, arena 36/44/52/64, fasi ×1,15–1,3);
+  // il lucchetto sta solo al ricordo 2 dei capitoli 1–3 (nel 4 il peso è il salvataggio di C e lo scontro finale)
+  const CAPITOLI = [
+    { inc: { hp: 12, secondi: 25 }, arena: { hp: 32, mul: 1.1, fasi: [['aimed3', 'spread5', 'summon_grigio', 'ring10', 'aimed3'], ['charge', 'spread7', 'teleport', 'ring12', 'summon_grigio']] }, lasciati: 2, lucchetto: { cifre: 3, indizi: 7 } },
+    { inc: { hp: 14, secondi: 25 }, arena: { hp: 40, mul: 1.15, fasi: [['aimed3', 'spread7', 'summon_grigio', 'ring12', 'charge'], ['teleport', 'spread7', 'ring12', 'charge', 'summon_grigio']] }, lasciati: 3, lucchetto: { cifre: 3, indizi: 7 } },
+    { inc: { hp: 16, secondi: 25 }, arena: { hp: 46, mul: 1.2, fasi: [['spread7', 'charge', 'summon_grigio', 'ring12', 'aimed3'], ['teleport', 'ring12', 'spread7', 'charge', 'summon_grigio']] }, lasciati: 3, lucchetto: { cifre: 3, indizi: 6 } },
+    { inc: { hp: 18, secondi: 25 }, arena: { hp: 56, mul: 1.25, fasi: [['spread7', 'charge', 'ring12', 'summon_grigio', 'aimed3'], ['teleport', 'ring12', 'spread7', 'charge', 'summon_grigio'], ['teleport', 'ring12', 'charge', 'summon_grigio', 'spread7']] }, lasciati: 3, lucchetto: null }
+  ];
+  const INCURSIONE = ['aimed3', 'spread5', 'aimed3', 'charge'];
+  const ENIGMI = ['cartolina', 'melodia', 'memory', 'spie'];
+  // un nemico battuto: moneta 55%, cuore 20% (35% se l'ha evocato il boss: nell'arena servono); a ogni cambio di fase
+  // il boss lascia sempre un cuore
+  const CADUTE = { moneta: 0.55, cuore: 0.20, cuoreEvocati: 0.35, cuoreFase: true };
+  const AIUTO_LUCCHETTO = [2, 4];
+  const ritratto = r => !!(r && (r.ritratto || /^@/.test(r.disegno || '')));
+  const peso = r => !r ? 0 : r.tipo === 'animale' ? 2 : r.tipo === 'persona' && !ritratto(r) ? 1 : 0;
+  // a parità di peso resta l'ordine del cliente; il secondo pesa di più o uguale
+  function ordina(ricordi) {
+    const rr = (ricordi || []).slice();
+    const scambiati = rr.length === 2 && peso(rr[0]) > peso(rr[1]);
+    return { ricordi: scambiati ? [rr[1], rr[0]] : rr, scambiati };
+  }
+  function lucchetto(n, k, r) {
+    const C = CAPITOLI[n - 1];
+    return C && C.lucchetto && k === 2 && r && r.tipo === 'persona' && !ritratto(r) ? C.lucchetto : null;
+  }
+  function enigmi(n, ricordi) {
+    const rr = ordina(ricordi).ricordi, out = [];
+    if (rr[0] && rr[0].tipo === 'animale') out.push('animale');
+    out.push(ENIGMI[n - 1]);
+    if (rr[1] && rr[1].tipo === 'animale') out.push('animale');
+    if (lucchetto(n, 2, rr[1])) out.push('lucchetto');
+    return out;
+  }
+  return { CUORI, CAPITOLI, INCURSIONE, ENIGMI, CADUTE, AIUTO_LUCCHETTO, ordina, lucchetto, enigmi, peso };
+})();
+if (typeof module !== 'undefined') module.exports = Difficolta;
+
 /* motore/testi.js */
 // ===== Testi standard (fase 2, approvati da Marco il 25 novembre 2026) =====
 // Neutri: niente maschile/femminile. G = chi gioca (chi riceve il regalo; se è per tutti e due, A), C = chi lo
@@ -2831,6 +2887,8 @@ const TESTI = {
       dopo: [['ricordo', 'Passate quando volete: il prossimo ritratto è gratis.']]
     },
     personaRiprova: [['ricordo', 'Nessuna fretta: il lucchetto non scappa.']],
+    // punto 7a: la persona del ricordo 1 (e quella del capitolo 4) non ha lucchetto: il bigliettino lo tiene da parte
+    personaLibera: [['ricordo', 'Ehi, {voi}! Qualcuno è passato di qui di corsa e ha perso un bigliettino.'], ['ricordo', 'L\'ho tenuto da parte: mi sa proprio che è {vostro}.']],
     personaAperto: [['ricordo', 'Proprio quella! C\'è scritto sopra il {vostro} nome. {Tenetelo} stretto.']],
     lucchetto: { titolo: 'Il lucchetto', sotto: '{cifre} cifre. Gli indizi sono qui sotto, sul taccuino.' },
     personaDopo: [['ricordo', 'Buon viaggio. E occhio a chi l\'ha perso.']],
@@ -2868,6 +2926,9 @@ const TESTI = {
     [['ANT', 'Basta. Questa volta vi fermo di persona.'], ['C', 'Lo diceva anche l\'altra volta.']],
     [['ANT', 'Senza il tuo compagno di squadra non vai lontano.'], ['G', 'Vedremo.']]
   ],
+  // punto 7a: alla partenza, a chi non ha la fetta di torta (ti rialza quando finisci i cuori)
+  tortaViaggio: [['barista', 'Aspettate! Una fetta di torta per il viaggio.'], ['barista', 'Se finite i cuori, vi rimette in piedi da sola.']],
+  tortaViaggioSoli: [['barista', 'Aspetta! Una fetta di torta per il viaggio.'], ['barista', 'Se finisci i cuori, ti rimette in piedi da sola.']],
   incursioneFine: [['C', 'Sparito! Ma ha lasciato qui i suoi scagnozzi.']],
   incursioneFineSoli: [['G', 'Sparito! Ma ha lasciato qui i suoi scagnozzi.']],
   cancelloAperto: [['narr', 'Il cancello più avanti si è aperto.']],
@@ -4816,7 +4877,8 @@ const Puzzles = (() => {
   }
   // Il lucchetto (come la porta dell'Attico nella Torre del Valore): una combinazione e degli indizi. Le persone dei
   // ricordi tengono il bigliettino chiuso con un lucchetto; la combinazione cambia ogni volta e cresce con il capitolo
-  // (o.cifre: 3, nel capitolo 4: 4; o.indizi: quanti indizi al massimo, più indizi = più facile).
+  // (o.cifre e o.indizi da motore/difficolta.js: più indizi = più facile; o.aiuto: dopo quanti tentativi sbagliati una
+  // cifra giusta si fissa da sola, punto 7a).
   const frase = (a, b) => {
     const num = ['Nessuna', 'Una', 'Due', 'Tre', 'Quattro'];
     if (!a && !b) return 'Nessuna cifra giusta.';
@@ -4847,13 +4909,13 @@ const Puzzles = (() => {
     const notes = document.createElement('div'); notes.className = 'cd-notes' + (L.indizi.length % 2 ? ' odd' : '');
     L.indizi.forEach(([g, t], i) => { const nn = document.createElement('div'); nn.className = 'cd-note'; nn.style.setProperty('--r', ((i % 2 ? 1 : -1) * (1 + i % 3)) + 'deg'); nn.innerHTML = '<b></b><span></span>'; nn.querySelector('b').textContent = g.split('').join(' '); nn.querySelector('span').textContent = t; notes.appendChild(nn); });
     const lock = document.createElement('div'); lock.className = 'cd-lock';
-    const dig = Array(n).fill(0), shows = []; let done = false;
+    const dig = Array(n).fill(0), shows = [], fisse = new Set(); let done = false, errori = 0;
     for (let k = 0; k < n; k++) {
       const col = document.createElement('div'); col.className = 'cd-col';
       const up = document.createElement('button'); up.type = 'button'; up.textContent = '▲'; up.setAttribute('aria-label', 'Cifra ' + (k + 1) + ' su');
       const show = document.createElement('div'); show.className = 'cd-dig'; show.textContent = '0';
       const dn = document.createElement('button'); dn.type = 'button'; dn.textContent = '▼'; dn.setAttribute('aria-label', 'Cifra ' + (k + 1) + ' giù');
-      const set = d => { if (done) return; dig[k] = (dig[k] + d + 10) % 10; show.textContent = dig[k]; Audio.sfx('tap'); lock.classList.remove('bad'); };
+      const set = d => { if (done || fisse.has(k)) return; dig[k] = (dig[k] + d + 10) % 10; show.textContent = dig[k]; Audio.sfx('tap'); lock.classList.remove('bad'); };
       up.addEventListener('click', () => set(1)); dn.addEventListener('click', () => set(-1));
       col.append(up, show, dn); lock.appendChild(col); shows.push(show);
     }
@@ -4861,7 +4923,15 @@ const Puzzles = (() => {
     const tryIt = () => {
       if (done) return;
       if (dig.join('') === CODE) { done = true; lock.classList.add('win'); Audio.sfx('solve'); msg('Clic! Il lucchetto si apre.', true); setTimeout(() => close(true), 1500); }
-      else { Audio.sfx('error'); lock.classList.remove('bad'); void lock.offsetWidth; lock.classList.add('bad'); msg('Niente da fare. Rileggi gli indizi.'); }
+      else {
+        Audio.sfx('error'); lock.classList.remove('bad'); void lock.offsetWidth; lock.classList.add('bad'); errori++;
+        // l'aiuto: dopo 2 tentativi sbagliati (poi 4) una cifra giusta si accende e resta ferma
+        const libere = [...Array(n).keys()].filter(k => !fisse.has(k));
+        if ((o.aiuto || []).includes(errori) && libere.length > 1) {
+          const k = libere[Math.floor(Math.random() * libere.length)]; fisse.add(k); dig[k] = +CODE[k]; shows[k].textContent = CODE[k]; shows[k].classList.add('fissa'); shows[k].parentNode.classList.add('fissa');
+          msg('Un aiutino: la ' + ['prima', 'seconda', 'terza', 'quarta'][k] + ' cifra è ' + CODE[k] + '. Resta ferma.', true);
+        } else msg('Niente da fare. Rileggi gli indizi.');
+      }
     };
     go.addEventListener('click', tryIt); lock.appendChild(go);
     el('pz-area').append(notes, lock);
@@ -5531,10 +5601,11 @@ function hurtEnemy(e, dmg, fromX, fromY, kb = 140) {
 }
 function killEnemy(e) {
   e.dead = true; burst(e.x, e.y - 6, '#f2c94c', 10); burst(e.x, e.y - 6, '#8a8f9c', 6);
-  const r = Math.random();
-  if (r < 0.55) G.drops.push({ x: e.x, y: e.y, kind: 'coin', v: 1 + Math.floor(Math.random() * 3), t: 0 });
-  else if (r < 0.68) G.drops.push({ x: e.x, y: e.y, kind: 'heart', v: 2, t: 0 });
-  else if (r < 0.78 && G.flags.recipe) G.drops.push({ x: e.x, y: e.y, kind: 'limone', v: 1, t: 0 });
+  // punto 7a (motore/difficolta.js, CADUTE): cuore più spesso, ancora di più dagli scagnozzi evocati dal boss
+  const r = Math.random(), K = Difficolta.CADUTE, pc = e.evocato ? K.cuoreEvocati : K.cuore;
+  if (r < K.moneta) G.drops.push({ x: e.x, y: e.y, kind: 'coin', v: 1 + Math.floor(Math.random() * 3), t: 0 });
+  else if (r < K.moneta + pc) G.drops.push({ x: e.x, y: e.y, kind: 'heart', v: 2, t: 0 });
+  else if (r < K.moneta + pc + 0.1 && G.flags.recipe) G.drops.push({ x: e.x, y: e.y, kind: 'limone', v: 1, t: 0 });
 }
 
 // ---------------- Projectiles & particles ----------------
@@ -5621,6 +5692,8 @@ function playerDash() {
 function hurtPlayer(dmg, fromX, fromY) {
   if (P.inv > 0 || G.buffs.lim > 0 || G.cut || G.mode !== 'play' || Trucchi.immortale) return;
   G.hp -= dmg; P.inv = 1.0; P.flash = 1.0; G.shake = 0.25;
+  // punto 7a: l'incursione è un picco breve, non fa perdere (i cuori non scendono sotto mezzo)
+  if (G.boss && /^inc/.test(G.boss.id) && G.boss.active && !G.boss.dead && G.hp < 1) G.hp = 1;
   if (G.delivery) { G.delivery.left = Math.max(1, G.delivery.left - 4); G.floats.push({ x: P.x, y: P.y - 36, txt: '-4 s', col: '#ff8a3d', life: 1.2, big: true }); toast('Un Consulente Grigio ha addentato il gyros! -4 secondi.'); }
   const a = Math.atan2(P.y - fromY, P.x - fromX); P.kx = Math.cos(a) * 170; P.ky = Math.sin(a) * 170;
   Audio.sfx('hurt'); burst(P.x, P.y - 8, '#d64545', 8);
@@ -5721,7 +5794,7 @@ function updateCrocco(dt) {
 }
 
 // ---------------- Bosses ----------------
-// I boss del gioco: l'incursione e l'arena di ogni capitolo, con la forza del capitolo (motore/storia.js, FORZA).
+// I boss del gioco: l'incursione e l'arena di ogni capitolo, con la forza del capitolo (motore/difficolta.js).
 // Schemi di attacco disponibili (startBossAttack): aimed3, spread5/7/9, ring8/10/12/16, spiral, spiral2, charge, teleport,
 // dive, anchor, summon_<nemico>. I 7 boss dell'originale sono in catalogo/originale/boss.js.
 const BOSSES = {};
@@ -5746,6 +5819,8 @@ function hurtBoss(dmg) {
   if (next && ratio <= next.at) {
     b.phase++; b.pi = 0; b.st = 'move'; b.stT = 1.2; b.inv = 1.2; G.shake = 0.4; Audio.sfx('boss');
     floatText(b.x, b.y - 44, 'FASE ' + (b.phase + 1), '#ff6b57');
+    // punto 7a: a ogni cambio di fase un cuore a terra, tra il boss e chi gioca
+    if (Difficolta.CADUTE.cuoreFase) { const a = Math.atan2(P.y - b.y, P.x - b.x); G.drops.push({ x: b.x + Math.cos(a) * 30, y: b.y + Math.sin(a) * 30, kind: 'heart', v: 2, t: 0 }); }
     if (next.line) bossShout(next.line);
   }
   if (b.hp <= 0) bossDeath();
@@ -5840,7 +5915,7 @@ function startBossAttack(b, atk, mul) {
   const s = atk.match(/^summon_(\w+)$/); if (s) {
     const alive = G.enemies.filter(e => !e.dead).length;
     const n = Math.min(b.phase > 0 ? 3 : 2, 6 - alive);
-    for (let i = 0; i < n; i++) { const a = rnd(0, 7); let x = b.x + Math.cos(a) * 26, y = b.y + Math.sin(a) * 20; if (boxBlocked(x - 5, y - 4, x + 5, y + 4, true)) { x = b.x; y = b.y + 10; } spawnEnemy(s[1], x, y); burst(x, y, '#b9b1a0', 8); }
+    for (let i = 0; i < n; i++) { const a = rnd(0, 7); let x = b.x + Math.cos(a) * 26, y = b.y + Math.sin(a) * 20; if (boxBlocked(x - 5, y - 4, x + 5, y + 4, true)) { x = b.x; y = b.y + 10; } spawnEnemy(s[1], x, y, { evocato: true }); burst(x, y, '#b9b1a0', 8); }
     b.st = 'wait'; b.stT = 0.6; return;
   }
   b.st = 'wait'; b.stT = 0.5;
@@ -8174,7 +8249,8 @@ const BOSS_LUOGO = {
 const ORDINE = window.ORDINE;
 const NOMI = { a: ORDINE.protagonisti.a.nome, b: ORDINE.protagonisti.b.nome };
 const ANT = ORDINE.antagonista;
-const CAPITOLI = ORDINE.capitoli.map((c, i) => Object.assign({}, c, { n: i + 1, area: c.mappa && MAPPE[c.mappa] ? 'cap' + (i + 1) : null }));
+// i due ricordi nell'ordine di gioco (punto 7a, Difficolta.ordina): l'animale e la persona con il lucchetto al ricordo 2
+const CAPITOLI = ORDINE.capitoli.map((c, i) => Object.assign({}, c, { ricordi: Difficolta.ordina(c.ricordi).ricordi, n: i + 1, area: c.mappa && MAPPE[c.mappa] ? 'cap' + (i + 1) : null }));
 const capDi = area => CAPITOLI.find(c => c.area === area) || null;
 const soli = () => !croccoActive();   // capitolo 4 prima della liberazione
 const T = TESTI;
@@ -8199,18 +8275,13 @@ SPEAKERS.edicola = { name: T.stazione.edicola.nome, look: 'custode', col: '#7fd1
 SPEAKERS.scagnozzo = { name: (ORDINE.scagnozzi || {}).singolare || 'Scagnozzo', look: 'grigio', col: '#a8acb8' };
 
 // ---------- Il boss: sempre più forte da un capitolo all'altro ----------
-// Incursione: pochi colpi, 1–2 schemi, se ne va dopo 30 secondi comunque. Arena: lo scontro vero.
-const FORZA = [
-  { inc: 14, hp: 36, fasi: [['aimed3', 'spread5', 'summon_grigio', 'ring10', 'aimed3'], ['charge', 'spread7', 'teleport', 'ring12', 'summon_grigio']], mul: 1.15 },
-  { inc: 16, hp: 44, fasi: [['aimed3', 'spread7', 'summon_grigio', 'ring12', 'charge'], ['teleport', 'spread7', 'ring12', 'charge', 'summon_grigio']], mul: 1.2 },
-  { inc: 18, hp: 52, fasi: [['spread7', 'charge', 'summon_grigio', 'ring12', 'aimed3'], ['teleport', 'ring12', 'spread7', 'charge', 'summon_grigio']], mul: 1.25 },
-  { inc: 20, hp: 64, fasi: [['spread7', 'charge', 'ring12', 'summon_grigio', 'aimed3'], ['teleport', 'ring12', 'spread7', 'charge', 'summon_grigio'], ['teleport', 'ring12', 'charge', 'spread7', 'ring12']], mul: 1.3 }
-];
+// Incursione: pochi colpi, 1–2 schemi, se ne va dopo 25 secondi comunque. Arena: lo scontro vero. I numeri stanno in
+// motore/difficolta.js (punto 7a), uguali per tutti gli ordini.
 CAPITOLI.forEach(c => {
-  const F = FORZA[c.n - 1];
+  const F = Difficolta.CAPITOLI[c.n - 1];
   // come se ne vanno (punto 5c, Regia.FINI): l'antagonista salta via; nel capitolo 4, battuto per sempre, si dissolve
-  BOSSES['inc' + c.n] = { name: ANT.nome, hp: F.inc, look: 'antagonista', speed: 30, fine: 'fuga', phases: [{ at: 1, pattern: ['aimed3', 'spread5', 'aimed3', 'charge'] }] };
-  BOSSES['boss' + c.n] = { name: ANT.nome, hp: F.hp, look: 'antagonista', speed: 30, fine: c.n === 4 ? 'dissolve' : 'fuga', phases: F.fasi.map((p, k) => ({ at: 1 - k / F.fasi.length, pattern: p, mul: k ? F.mul : 1, line: k === 1 ? T.arena.fase2 : k === 2 ? T.arena.fase3 : undefined })) };
+  BOSSES['inc' + c.n] = { name: ANT.nome, hp: F.inc.hp, look: 'antagonista', speed: 30, fine: 'fuga', phases: [{ at: 1, pattern: Difficolta.INCURSIONE }] };
+  BOSSES['boss' + c.n] = { name: ANT.nome, hp: F.arena.hp, look: 'antagonista', speed: 30, fine: c.n === 4 ? 'dissolve' : 'fuga', phases: F.arena.fasi.map((p, k, fasi) => ({ at: 1 - k / fasi.length, pattern: p, mul: k ? F.arena.mul : 1, line: k === 1 ? T.arena.fase2 : k === 2 ? T.arena.fase3 : undefined })) };
   // nei capitoli 1–3 l'arena la difende il boss del luogo (catalogo/boss.js), con il suo nome, il cartello e le sue battute
   const BL = c.n < 4 && c.boss && BOSS_LUOGO[c.boss.disegno];
   if (BL) {
@@ -8225,7 +8296,7 @@ const bossDi = (c, righe) => righe.map(([w, t]) => [w === 'BOSS' ? 'boss' + c.n 
 const vBoss = c => Object.assign({}, V(c), { battuta: (c.boss || {}).battuta || '' });
 // L'enigma del cancello di ogni capitolo (fisso, sempre più difficile)
 // gli enigmi dei cancelli (il lucchetto, che era il 3, lo fanno ora le persone dei ricordi; deciso il 26 novembre)
-const ENIGMI = ['cartolina', 'melodia', 'memory', 'spie'];
+const ENIGMI = Difficolta.ENIGMI;
 
 // La pagina dell'Album del ritratto di un protagonista (ricordo persona «@a» / «@b»): la cartolina del luogo, un po'
 // sbiadita, e davanti il quadro sul cavalletto con il protagonista dal disegnatore. Nessun disegno nuovo per l'ordine.
@@ -8558,10 +8629,13 @@ const S = {
       await sayR(T.ricordo.ritratto.fine, w); await S.ticket(id); return;
     }
     if (e.tipo === 'persona') {
-      // il bigliettino è chiuso con un lucchetto: prima la combinazione (più difficile a ogni capitolo)
       if (f[id]) { await sayR(T.ricordo.personaDopo); return; }
+      // il lucchetto solo al ricordo 2 dei capitoli 1–3 (punto 7a, Difficolta.lucchetto): mai tre enigmi di fila, mai un
+      // lucchetto subito prima del cancello; le altre persone danno il bigliettino e basta
+      const L = Difficolta.lucchetto(c.n, e.k, e);
+      if (!L) { await sayR(T.ricordo.personaLibera, pers); await S.ticket(id); return; }
       await sayR(f['luc_' + id] ? T.ricordo.personaDiNuovo : T.ricordo.persona, pers); f['luc_' + id] = true;
-      const ok = await Puzzles.codice({ cifre: c.n === 4 ? 4 : 3, indizi: [7, 6, 5, 7][c.n - 1], titolo: fill(T.ricordo.lucchetto.titolo, v), sotto: fill(T.ricordo.lucchetto.sotto, Object.assign({}, v, { cifre: c.n === 4 ? 'Quattro' : 'Tre' })) });
+      const ok = await Puzzles.codice({ cifre: L.cifre, indizi: L.indizi, aiuto: Difficolta.AIUTO_LUCCHETTO, titolo: fill(T.ricordo.lucchetto.titolo, v), sotto: fill(T.ricordo.lucchetto.sotto, Object.assign({}, v, { cifre: ['', '', 'Due', 'Tre', 'Quattro'][L.cifre] })) });
       if (!ok) { await sayR(T.ricordo.personaRiprova, pers); return; }
       await sayR(T.ricordo.personaAperto, pers); await S.ticket(id); return;
     }
@@ -8625,6 +8699,9 @@ const S = {
   // La partenza dal Tabellone: il treno parte, il cerchio si chiude sul capitolo
   async partenza(area) {
     const c = capDi(area); if (!c) return;
+    // punto 7a: chi parte senza la fetta di torta ne riceve una dalla barista (ti rialza quando finisci i cuori: la
+    // sconfitta resta leggera anche per chi non gioca mai)
+    if (!G.inv.salamini) { G.inv.salamini = 1; await cut(() => say(soli() ? T.tortaViaggioSoli : T.tortaViaggio)); }
     await cut(() => partenzaTreno());
     // la prima volta nel capitolo: «Saluti da» con il nome del luogo riempito dalla sua cartolina (punto 6)
     const prima = !G.flags['arr_' + area], sal = prima && salutiDa(c);
@@ -8676,7 +8753,7 @@ const S = {
     if (b.id === 'inc' + c.n) {
       await cut(async () => {
         await bossFine(b);
-        for (const [dx, dy] of [[-40, 10], [40, 10], [0, 40]]) spawnEnemy('grigio', b.x + dx, b.y + dy);
+        for (const [dx, dy] of [[-40, 10], [40, 10], [0, 40]].slice(0, Difficolta.CAPITOLI[c.n - 1].lasciati)) spawnEnemy('grigio', b.x + dx, b.y + dy);
         G.flags['c' + c.n + '_inc_ok'] = true; saveGame();
         await say((soli() ? T.incursioneFineSoli : T.incursioneFine).concat(T.cancelloAperto));
       });
@@ -8738,7 +8815,7 @@ const S = {
     if (c.n === 4) tracceTick();
     // il colpo si impara con il primo scagnozzo del capitolo 1
     if (c.n === 1 && !f.hint_colpo && G.enemies.some(e => !e.dead && Math.hypot(e.x - P.x, e.y - P.y) < 70)) { f.hint_colpo = true; toast(T.suggerimento.colpo); }
-    if (b && b.id === 'inc' + c.n && b.active && !b.dead) { G.incT = (G.incT || 0) + dt; if (G.incT > 30) bossDeath(); }
+    if (b && b.id === 'inc' + c.n && b.active && !b.dead) { G.incT = (G.incT || 0) + dt; if (G.incT > Difficolta.CAPITOLI[c.n - 1].inc.secondi) bossDeath(); }
     for (const e of G.ents) if (e.ricordo && e.tipo === 'animale' && !f['c' + c.n + '_r' + e.k] && (f['c' + c.n + '_ani' + e.k] || 0) < 3 && !e._walk && Math.hypot(e.x - P.x, e.y - P.y) < 34) animaleScappa(e);
   }
 };
@@ -9067,7 +9144,7 @@ function snapshot() {
 }
 function saveGame() { const s = snapshot(); s.hp = s.maxHp; lsSet(SAVE_KEY, s); }
 // i cuori del giocatore (deciso il 26 novembre: 5, prima erano 3)
-const CUORI = 5;
+const CUORI = Difficolta.CUORI;
 const INV0 = () => ({ panizzo: 0, arrosticini: 0, salamini: 0 });   // un cibo per effetto: cura, forza, ti rialza
 function applyState(s) {
   G.flags = s.flags || {}; G.inv = Object.assign(INV0(), s.inv);
