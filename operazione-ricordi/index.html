@@ -592,7 +592,7 @@ button.tk.got:active { transform: translateY(1px); }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 66d7db9</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 6fab61c</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -698,7 +698,7 @@ button.tk.got:active { transform: translateY(1px); }
 <script>
 window.ORDINE = {"codice":"viaggettino","occasione":"birthday","regalo":{"per":"a","da":"b"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"luogo":{"titolo":"Sporadi","frase":"Gyros a pranzo e a cena, tuffi con Pirati e il SUP fino ad Alonissos. Chi ha mangiato più gyros? Pirati. Quasi.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Skopelos: barba bianca, una barca e un cane che si chiama Pirati.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del Capitano. Giudica tutti dal fondo del molo e mangia più gyros di voi. Quasi.","disegno":"pirati"}],"mappa":"sporadi","boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"luogo":{"titolo":"Santorini","frase":"Cupole blu, tramonti sulla caldera e un vento che ha spettinato anche le cupole.","disegno":"santorini"},"ricordi":[{"tipo":"persona","titolo":"El Falcon","frase":"Ricci biondi, giacca rossa e un Album pieno di biglietti dei viaggi sognati.","disegno":"@a"},{"tipo":"persona","titolo":"Il Crocco","frase":"Libero tutti i weekend. Compagno di viaggio a tempo pieno, ladro di penne a fenicottero.","disegno":"@b"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."},"mappa":"santorini"},{"luogo":{"titolo":"Palermo","frase":"Il mercato, il caos, il cibo. Si entra per un'arancina e si esce con tre.","disegno":"palermo"},"ricordi":[{"tipo":"persona","titolo":"Nonna Lina","frase":"«Falconciuffolo, sei pelle e ossa! Hai mangiato?» E al Crocco, di nascosto, un'altra arancina.","disegno":"nonna-lina"},{"tipo":"persona","titolo":"Salim","frase":"«Per voi, prezzi da amici.» E il tavolino giallo qui fuori resta sempre vostro.","disegno":"salim"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."},"mappa":"palermo"},{"luogo":{"titolo":"Tenerife","frase":"Las Galletas, il Teide e la sabbia nera. Il prossimo viaggettino è già cominciato.","disegno":"tenerife"},"ricordi":[{"tipo":"momento o atmosfera","titolo":"Salisburgo","frase":"Neve, montagne e un bus preso per un pelo, dopo il “penultimo” giro di pista.","disegno":"salisburgo"},{"tipo":"persona","titolo":"Mozart, il fantasma","frase":"Parrucca incipriata, inchino perfetto e un concerto per chiunque si fermi ad ascoltare.","disegno":"mozart"}],"mappa":"tenerife"}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "66d7db9";
+window.VERSIONE = "6fab61c";
 </script>
 <script>
 'use strict';
@@ -3017,7 +3017,7 @@ const CARTOLINE = (() => {
    nascondigli) · Piazza Verdi con il Caffè (salvataggio) · il Teatro Massimo con la scalinata e la cupola (arena).
    Punti riconoscibili (catalogo/punti.js): teatroMassimo, sanCataldo. */
 MAPPE.palermo = {
-  name: 'Palermo', music: 'island', floor: '.', inferFloor: true,
+  name: 'Palermo', cartolina: 'palermo', music: 'island', floor: '.', inferFloor: true,
   // case di tufo e d'ocra con i tetti di coppi, persiane verdi, gerani sui balconi, tendoni rossi e gialli, palme
   tema: { base: 'stone', house: ['#e8c48a', '#d9a868', '#efd3a0', '#d49a62', '#e3b77a'], roof: '#b5523e', inferUnder: true, shutters: '#3f7a4a', doorC: '#6b3a24', geraniums: true, awning: ['#d64545', '#ffd84a'], palme: true },
   rows: [
@@ -3062,12 +3062,12 @@ MAPPE.palermo = {
     '#hhhhhhhhhhhhhhh2hhhhhh#',
     '#hhhhhhhhhhhhhh,,hhhhhh#',
     '#hh%%%h.....,,,...hhhhh#',
-    '#h..C.f.....,,.....f.hh#',
+    '#h..C.f....I,,.....f.hh#',
     '#h.......P,,,,P.....E.h#',
     '#h.......,FFFF,.......h#',
     '#h.......,FFFF,.......h#',
     '#h.......P,,,,P.......h#',
-    '#h.f........I......T..h#',
+    '#h.f...............T..h#',
     '#hhhhhhhhP,,,Phhhhhhhhh#',
     '#.e,,,,,,,,,,,,,,,,,q.e#',
     '#hhhhhhhhP,,,Phhhhhhhhh#',
@@ -3095,7 +3095,7 @@ MAPPE.palermo = {
     'V': { type: 'veliero', floor: '~' },
     '1': { ruolo: 'cancello1', floor: ',' },                     // Porta Felice, tra i due pilastri
     'q': { type: 'sign', text: 'QUATTRO CANTI. Quattro angoli, quattro statue, quattro stagioni. E un solo modo per andare avanti: dritto.', floor: ',' },
-    'I': { ruolo: 'incursione', arena: [2, 41, 21, 46], floor: '.' },
+    'I': { ruolo: 'incursione', arena: [5, 41, 18, 46], floor: '.' },
     '2': { ruolo: 'cancello2', floor: ',' },
     'D': { ruolo: 'ricordo2', floor: '.' },                       // il tavolino in fondo al vicolo del mercato
     '7': { ruolo: 'nascondiglio1', floor: '.' }, '8': { ruolo: 'nascondiglio2', floor: '.' }, '9': { ruolo: 'nascondiglio3', floor: '.' },
@@ -3104,7 +3104,7 @@ MAPPE.palermo = {
     'S': { ruolo: 'salvataggio', floor: '.' },
     'C': { type: 'arte', kind: 'sanCataldo', solido: true, bw: 24, bh: 6, boy: -2, text: 'San Cataldo: un cubo di pietra con tre cupolette rosse. Sembra un dolce appena sfornato.', floor: '.' },
     'Q': { type: 'arte', kind: 'teatroMassimo', solido: true, bw: 40, bh: 8, boy: -2, text: 'Il Teatro Massimo. Stasera, in cartellone: l\'Opera dei Pupi.', floor: '.' },
-    'Z': { ruolo: 'boss', arena: [3, 6, 20, 11], floor: '.' },
+    'Z': { ruolo: 'boss', arena: [4, 6, 17, 11], floor: '.' },
     'e': { ruolo: 'scagnozzo' }, 'E': { ruolo: 'tiratore' }
   }
 };
@@ -3117,7 +3117,7 @@ MAPPE.palermo = {
    Caffè (salvataggio) · Oia: la terrazza del tramonto con la chiesa dalla cupola blu e il mulino (arena).
    Punti riconoscibili (catalogo/punti.js): cupolaBlu, mulino. */
 MAPPE.santorini = {
-  name: 'Santorini', music: 'island', floor: '.', inferFloor: true,
+  name: 'Santorini', cartolina: 'santorini', music: 'island', floor: '.', inferFloor: true,
   // le Cicladi: pietra bianca, case bianche con cupole e porte blu, bouganville, la roccia scura della caldera
   tema: { base: 'cyclades', shutters: '#2f6fc0', doorC: '#2f6fc0', bougain: true, palms: true, whiteFence: true, path: 'cobble', strati: true },
   rows: [
@@ -3161,8 +3161,8 @@ MAPPE.santorini = {
     '#~~~~Rh..f...,,,,,,.fh~#',
     '#~~~~Rh......,FF,....h~#',
     '#~~~~Rhhh....,FF,..hhh~#',
-    '#~~~~Rh.J....,,,,.....~#',
-    '#~~~~Rh......I........~#',
+    '#~~~~Rh.J..I.,,,,.....~#',
+    '#~~~~Rh...............~#',
     '#~~~~Rhhh..........hhh~#',
     '#~~~~Rh..f...,,,..f..h~#',
     '#~~~~Rhh......,,.....h~#',
@@ -3203,7 +3203,7 @@ MAPPE.santorini = {
     'S': { ruolo: 'salvataggio', floor: '.' },
     'Q': { type: 'arte', kind: 'cupolaBlu', solido: true, bw: 30, bh: 8, boy: -2, text: 'La chiesa dalla cupola blu. Da qui si vede tutta la caldera.', floor: '.' },
     'M': { type: 'arte', kind: 'mulino', solido: true, bw: 12, bh: 6, boy: -2, text: 'Un mulino a vento. Le pale girano anche quando il vento non c\'è.', floor: '.' },
-    'Z': { ruolo: 'boss', arena: [5, 4, 21, 9], floor: '.' },
+    'Z': { ruolo: 'boss', arena: [6, 4, 19, 9], floor: '.' },
     'e': { ruolo: 'scagnozzo' }, 'E': { ruolo: 'tiratore' }
   }
 };
@@ -3217,7 +3217,7 @@ MAPPE.santorini = {
    Dal basso in alto: porto · il ricordo 1 sul molo · scalinata col cancello dell'enigma · piazza del paese
    (incursione) · pineta (ricordo 2) · spiaggia col Caffè (salvataggio) · passerella · scoglio con la chiesetta (arena). */
 MAPPE.sporadi = {
-  name: 'Sporadi', theme: 'sporadi', music: 'island', floor: '.', inferFloor: true,
+  name: 'Sporadi', cartolina: 'sporadi', tema: { base: 'sporadi' }, music: 'island', floor: '.', inferFloor: true,
   rows: [
     '########################',
     '#~~~~~~~~~~~~~~~~~~~~~~#',
@@ -3259,10 +3259,10 @@ MAPPE.sporadi = {
     '#hhhhhh....,,....hhhhhh#',
     '#hhhhhh.f..,,..f.hhhhhh#',
     '#......,,,,,,,,,,......#',
-    '#.hhh..,........,..hhh.#',
+    '#.hhh..,....I...,..hhh.#',
     '#.hhh..,...FF...,..hhh.#',
     '#.hhhJ.,...FF...,..hhh.#',
-    '#......,....I...,......#',
+    '#......,........,......#',
     '#.hhh..,........,..hhh.#',
     '#.hhh..,,,,,,,,,,..hhh.#',
     '#.hhh......,,......hhh.#',
@@ -3317,7 +3317,7 @@ MAPPE.sporadi = {
    Punti riconoscibili (catalogo/punti.js): teide, faroRasca. La sabbia nera solo sulla riva e nella caletta: mai dove
    si combatte (scagnozzi e colpi si leggerebbero male). */
 MAPPE.tenerife = {
-  name: 'Tenerife', music: 'island', floor: '.', inferFloor: true,
+  name: 'Tenerife', cartolina: 'tenerife', music: 'island', floor: '.', inferFloor: true,
   // case basse bianche e colorate con i tetti piatti, persiane e porte blu, palme, cardoni sulla lava
   tema: { base: 'tenerife', floor: 'cobble', house: ['#fbfbf8', '#fbfbf8', '#f7d36b', '#9fd4e6', '#f2b5d4', '#ffcf99'], shutters: '#2f6fc0', doorC: '#2f6fc0', cardoni: true, inferUnder: true },
   rows: [
@@ -3395,7 +3395,7 @@ MAPPE.tenerife = {
     'C': { type: 'decor', kind: 'chiringuito', solidD: true, bw: 9, floor: ',', text: 'Il chiringuito del lungomare. Profumo di pesce alla griglia e di papas arrugadas.' },
     'b': { type: 'decor', kind: 'barchetta', floor: '~' },
     '1': { ruolo: 'cancello1', floor: ',' },                     // il passaggio tra le case, in fondo al lungomare
-    'I': { ruolo: 'incursione', arena: [2, 37, 21, 43], floor: '.' },
+    'I': { ruolo: 'incursione', arena: [5, 37, 18, 43], floor: '.' },
     'Y': { type: 'decor', kind: 'drago', solidD: true, bw: 12, bh: 6, floor: '.', text: 'Il drago millenario: un albero che sembra un ombrello rovesciato. Ne ha viste di tutti i colori.' },
     '2': { ruolo: 'cancello2', floor: ',' },
     '7': { ruolo: 'nascondiglio1', floor: 'j' }, '8': { ruolo: 'nascondiglio2', floor: 'j' }, '9': { ruolo: 'nascondiglio3', floor: 'j' },
@@ -3406,7 +3406,7 @@ MAPPE.tenerife = {
     'O': { type: 'decor', kind: 'roque', solidD: true, floor: 'j', text: 'Il Roque Cinchado: una roccia più larga in cima che alla base. Sono millenni che sembra sul punto di cadere.' },
     'V': { type: 'decor', kind: 'fumarola', solidD: true, floor: 'j', text: 'Una fumarola: il Teide respira ancora. Profuma di zolfo e di uovo sodo.' },
     'Q': { type: 'arte', kind: 'teide', floor: '%' },
-    'Z': { ruolo: 'boss', arena: [3, 5, 20, 11], floor: 'u' },
+    'Z': { ruolo: 'boss', arena: [4, 5, 17, 11], floor: 'u' },
     'e': { ruolo: 'scagnozzo' }, 'E': { ruolo: 'tiratore' }
   }
 };
@@ -5393,7 +5393,7 @@ function playerSpeed() {
   let s = 74;
   const ch = tileAt(Math.floor(P.x / TILE), Math.floor(P.y / TILE));
   if (P.veh === 'barca') s = 128; else if (P.veh === 'sup') s = 92; else if (P.veh === 'nuoto') s = 54;
-  else if (P.mounted) s = 150; else if (ch === 'u') s *= 0.5;
+  else if (P.mounted) s = 150; else if (ch === 'u' && !G.boss) s *= 0.5;   // la pomice rallenta, ma non mentre si combatte (punto 4)
   if (G.buffs.lim > 0) s *= 1.35;
   if (G.buffs.granita > 0) s *= 1.25;
   if (G.buffs.barra > 0) s *= 1.3;
@@ -7629,11 +7629,12 @@ const RICORDI = (() => {
    - una persona: personaggio (le scelte di avatar.js) e veste (un costume di avatar.js), oppure
    - una cosa o un animale disegnato a mano: rows + map (una lettera per colore, il contorno lo aggiunge il gioco), di
      fronte, al massimo 24×18; nel gioco si vede grande il doppio.
+   Ognuno dichiara i suoi `luoghi` (le mappe del catalogo dove sta bene): il build avvisa se un ordine lo mette altrove.
    Nome, sottotitolo e battuta stanno nell'ordine (capitoli[i].boss). I disegni restano qui e si riusano quando un altro
    cliente ha lo stesso luogo. */
 const BOSS_LUOGO = {
   // Sporadi (luoghi: sporadi): un granchio gigante, rosso, con le chele alzate e gli occhi sulle antenne
-  granchio: { rows: [
+  granchio: { luoghi: ['sporadi'], rows: [
     '..rr.rr..........rr.rr..',
     '.rRR.RRr........rRR.RRr.',
     '.rRL.LRr........rRL.LRr.',
@@ -7651,7 +7652,7 @@ const BOSS_LUOGO = {
     '.r...r..r......r..r...r.'
   ], map: { R: '#d6452f', r: '#9c2a1e', L: '#f07a52', W: '#ffffff', e: '#1a1024', m: '#1a1024', Y: '#f2c48a' } },
   // Santorini (luoghi: santorini): un'anfora antica (gli scavi di Akrotiri), di terracotta con la fascia a meandro, gli occhi arrabbiati
-  anfora: { rows: [
+  anfora: { luoghi: ['santorini'], rows: [
     '.........oOOOOOo........',
     '.........kkkkkkk........',
     '..........OLOOO.........',
@@ -7673,7 +7674,7 @@ const BOSS_LUOGO = {
   ], map: { O: '#c8693a', o: '#9a4a26', L: '#e08a55', k: '#1a1024', Y: '#f2c48a', e: '#ffffff' } },
   // Palermo (luoghi: palermo): un pupo siciliano, paladino dell'Opera dei Pupi: il ferro che lo regge, l'elmo col pennacchio,
   // i baffoni, la corazza lucida con la croce d'oro, lo scudo e la spada alzata
-  pupo: { rows: [
+  pupo: { luoghi: ['palermo'], rows: [
     '............g.RRr...W...',
     '..........sSgSRRr...WS..',
     '.........sSWWSSRr...WS..',
