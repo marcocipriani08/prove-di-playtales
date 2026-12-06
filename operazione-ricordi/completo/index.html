@@ -517,6 +517,14 @@ button.tk.got:active { transform: translateY(1px); }
 @keyframes bcstamp { from { opacity: 0; transform: rotate(-12deg) scale(2.4); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
 @keyframes bcout { to { transform: translateY(-120px) scale(.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .boss-card, .bc-tag, .bc-stamp, .boss-card.out .bc-tag { animation: none; } .boss-card.out { opacity: 0; } }
+
+
+/* la panoramica all'arrivo (punto 5c): copre tutto per prendere il tocco che la salta; la scritta è la voce di chi racconta */
+#pano { position: fixed; inset: 0; z-index: 50; pointer-events: auto; display: flex; justify-content: center; align-items: flex-start; }
+#pano-txt { margin: calc(100px + var(--sat)) 0 0; padding-bottom: 8px; font: 700 clamp(30px, 9vw, 40px) var(--f-hand); color: var(--ink); text-align: center; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; text-shadow: 2px 0 #1a1024, -2px 0 #1a1024, 0 2px #1a1024, 0 -2px #1a1024, 3px 3px 0 rgba(0,0,0,.35); background: linear-gradient(var(--lemon), var(--lemon)) no-repeat 50% 100% / 48px 3px; }
+#pano.su #pano-txt { opacity: 1; transform: none; }
+body.in-pano #controls { opacity: .4; }
+@media (prefers-reduced-motion: reduce) { #pano-txt { transition: none; transform: none; } }
 </style>
 </head>
 <body>
@@ -535,6 +543,7 @@ button.tk.got:active { transform: translateY(1px); }
     <button class="pad-btn" id="btn-a" type="button" aria-label="Azione"><span>Colpo</span></button>
   </div>
   <div id="banner"></div>
+  <div id="pano" hidden><p id="pano-txt"></p></div>
   <div id="toast"></div>
   <div id="iris" hidden><div class="iris-hole"></div><p class="iris-t"></p></div>
   <div id="copertina" class="overlay" hidden>
@@ -592,7 +601,7 @@ button.tk.got:active { transform: translateY(1px); }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 46341a9</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione b47bbe9</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -698,7 +707,7 @@ button.tk.got:active { transform: translateY(1px); }
 <script>
 window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Barba bianca e una barca.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del molo.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Il gyros","frase":"Il pranzo perfetto.","disegno":"gyros"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Tutti fermi a guardare.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"L'arancina","frase":"Croccante fuori, filante dentro. Una non basta mai.","disegno":"arancina"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "46341a9";
+window.VERSIONE = "b47bbe9";
 </script>
 <script>
 'use strict';
@@ -2852,6 +2861,8 @@ const TESTI = {
   // del primo abitante con cui si parla
   tracce: ['{sC} ha perso una scarpa. Sono sulla strada giusta.', 'L\'altra scarpa. Adesso {sC} gira in calzini.', 'Anche un calzino. {sC} dev\'essere qui vicino.'],
   mugugno: 'Mmmf!',
+  // la panoramica all'arrivo (punto 5c): una scritta sopra la scena quando la camera arriva all'arena, non un dialogo
+  panoramica: 'Lassù, in cima.',
   abitanteSoli: 'Poco fa è passato qualcuno di corsa, con un fagotto che protestava. Andavano verso l\'alto.',
   sconfitta: [['ANT', 'Va bene, va bene! Mi arrendo. I ricordi sono vostri.'], ['narr', 'Di {ant} resta solo una nuvoletta grigia, che il vento si porta via.'], ['C', 'È finita?'], ['G', 'È finita. E i bigliettini sono tutti nostri.']],
   gazzetta: {
@@ -4120,9 +4131,11 @@ Object.assign(ARTE, {
     // la nuvola, lenta, dietro il vulcano
     const nx = x0 - 60 + ((t * 5) % (x1 - x0 + 120)); R(ctx, Math.round(nx), y0 + 14, 46, 3, 'rgba(255,255,255,.75)'); R(ctx, Math.round(nx) + 8, y0 + 11, 26, 3, 'rgba(255,255,255,.75)');
     const px = Math.round((x0 + x1) / 2) + 32, py = y0 + 1, vx = x0 + 96;
+    // la furia del boss (punto 5c, G.furia: l'ultima fase dello scontro del capitolo 4): la cima trema a scatti, mai di continuo
+    const fu = G.furia || 0, sc = fu > 0.5 && !REDUCED_MOTION && t % 2.2 < 0.6 ? (Math.floor(t * 16) % 2 ? 1 : -1) : 0;
     const alto = x => Math.min(py + Math.abs(x - px) * 0.32, y0 + 30 + ((x - vx) / 34) ** 2 * 6 + (Math.abs(x - vx) < 4 ? 3 : 0));
     for (let x = x0; x < x1; x++) {
-      const y = Math.round(alto(x));
+      const y = Math.round(alto(x - sc));
       if (y >= y1) continue;
       R(ctx, x, y, 1, y1 - y, x > px ? '#5e4a44' : '#6e5a52');
       R(ctx, x, y, 1, 1, '#3a2a2a');
@@ -4134,8 +4147,26 @@ Object.assign(ARTE, {
       R(ctx, x, y1 - 7, 1, 7, x % 5 ? '#c9a46a' : '#b8935c');
     }
     R(ctx, x0, y1 - 8, x1 - x0, 1, '#8a6450');
-    // un filo di fumo dalla cima
-    for (let i = 0; i < 4; i++) { const ph = (t * 0.3 + i / 4) % 1; ctx.fillStyle = 'rgba(240,240,245,' + (0.5 * (1 - ph)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(px + 2 + ph * 14 + Math.sin(t + i) * 2, py - 1 - ph * 10, 1.5 + ph * 3, 0, 7); ctx.fill(); }
+    // con la furia la bocca si accende
+    if (fu > 0.3) { R(ctx, px - 3 + sc, py + 1, 7, 1, t % 0.2 < 0.1 ? '#ff6b3a' : '#d6452f'); R(ctx, px + sc, py + 1, 1, 1, '#ffd84a'); }
+    ctx.restore();
+    // il fumo e i lapilli possono uscire dalla cornice in alto (sulla cima sarebbero tagliati)
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, y1); ctx.clip();
+    // un filo di fumo dalla cima; con la furia più fitto, più scuro e più veloce
+    const nf = 4 + Math.round(3 * fu), grigio = [240 - 148 * fu, 240 - 156 * fu, 245 - 153 * fu].map(Math.round).join(',');
+    for (let i = 0; i < nf; i++) { const ph = (t * (0.3 + 0.15 * fu) + i / nf) % 1; ctx.fillStyle = 'rgba(' + grigio + ',' + ((0.5 + 0.2 * fu) * (1 - ph)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(px + 2 + ph * 14 + Math.sin(t + i) * 2, py - 1 - ph * (10 + 6 * fu), 1.5 + ph * (3 + 2 * fu), 0, 7); ctx.fill(); }
+    // i lapilli: a ogni scatto (ogni 2,2 s) ne partono otto dalla bocca, salgono, ricadono sul cono e rotolano giù per i
+    // fianchi ancora accesi (la cima sta sotto la barra in alto: sui fianchi si vedono); niente stato, solo il tempo
+    if (fu > 0.3 && !REDUCED_MOTION) {
+      const cyc = Math.floor(t / 2.2);
+      for (const cc of [cyc - 1, cyc]) for (let i = 0; i < 8; i++) {
+        const a = t - (cc * 2.2 + i * 0.18); if (a < 0 || a > 2.2) continue;
+        const h1 = (Math.sin(cc * 12.9898 + i * 78.233) * 43758.5453) % 1, h2 = (Math.sin(cc * 39.346 + i * 11.135) * 24634.6345) % 1;
+        const lx = px + 1 + (h1 < 0 ? -1 : 1) * (25 + 30 * Math.abs(h2)) * a, ly = py - 1 - (30 + 25 * Math.abs(h1)) * a + 45 * a * a, suolo = alto(lx) - 1;
+        const giu = a > 0.3 && ly >= suolo;
+        R(ctx, Math.round(lx), Math.round(giu ? suolo : ly), i % 3 ? 1 : 2, 1, giu ? (a > 1.8 ? '#7a2a1a' : Math.floor(t * 8 + i) % 2 ? '#ff6b3a' : '#d6452f') : a < 0.4 ? '#ffd84a' : '#ff8a3d');
+      }
+    }
     ctx.restore();
   },
   // Tenerife · il faro di Rasca: torre bianca a fasce rosse, la ringhiera, la lanterna gialla che pulsa e un fascio di
@@ -4557,6 +4588,7 @@ const Audio = (() => {
         case 'block': tone(1200, t, 0.05, 'triangle', 0.05, sfxGain, 600); break;
         case 'valve': tone(150, t, 0.3, 'square', 0.04, sfxGain, 300); noise(t + 0.1, 0.4, 0.04, sfxGain, 900); break;
         case 'wind': noise(t, 0.9, 0.05, sfxGain, 500); break;
+        case 'brontolio': tone(55, t, 1.3, 'sawtooth', 0.05, sfxGain, 35); noise(t, 1.1, 0.06, sfxGain, 140); break;
         case 'engine': tone(80, t, 0.4, 'sawtooth', 0.05, sfxGain, 140); break;
         case 'save': [392, 523, 659].forEach((f, i) => tone(f, t + i * 0.1, 0.3, 'triangle', 0.07, sfxGain)); break;
         case 'tap': tone(700, t, 0.03, 'square', 0.025, sfxGain); break;
@@ -4798,7 +4830,8 @@ const Puzzles = (() => {
    Nessun dato per mappa né per ordine: tutto viene dalle posizioni dei pezzi della traccia.
    - Regia.distanze(libero, da, W, H): i passi da una casella a tutte le altre (Map «x,y» → passi).
    - Regia.cammino(libero, da, a, W, H): il cammino più breve da «da» fino ad «a» (o a una casella accanto).
-   - Regia.tracce(libero, pos, W, H): le tre tracce di C nel capitolo 4, una oltre ogni cancello. */
+   - Regia.tracce(libero, pos, W, H): le tre tracce di C nel capitolo 4, una oltre ogni cancello.
+   - Regia.FINI: come se ne va un boss sconfitto (campo `fine` di catalogo/boss.js) e quanto dura. */
 const Regia = (() => {
   const VICINI = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   function distanze(libero, da, W, H) {
@@ -4836,7 +4869,10 @@ const Regia = (() => {
     }
     return out;
   }
-  return { distanze, cammino, tracce };
+  // Come se ne va un boss sconfitto (punto 5c): i valori possibili del campo `fine` (catalogo/boss.js) e la loro durata
+  // in secondi. dissolve (di default), cocci e fili (solo i boss disegnati a righe), fuga (il salto dell'antagonista).
+  const FINI = { dissolve: 1.1, cocci: 1.3, fili: 1.2, fuga: 0.9 };
+  return { distanze, cammino, tracce, FINI };
 })();
 if (typeof module !== 'undefined') module.exports = Regia;
 
@@ -5182,7 +5218,7 @@ function loadArea(id, spawnName) {
   G.tiles = M.rows.map(r => r.padEnd(W, '#').split(''));
   G.ents = []; G.enemies = []; G.projs = []; G.drops = []; G.parts = []; G.floats = []; G.papers = []; G.boss = null;
   G.spawns = {}; G.spaSpawned = false; G.ballaroSpawned = false; G.cantiSeq = []; G.tivRefill = undefined; G.cantiBig = undefined; G.tour = null;
-  G.delivery = null; G.summit = undefined; G.spot = null; G.trapShut = false; G.consiglioOpen = false; G.autoWalk = null; G.waltz = null; P.hop = CR.hop = 0; G.tbl = null; G.dawn = undefined; G.sunset = false; G.atmo = null; G.oro = 0; G.fireworks = 0; G.fwSlow = false; G.hideParty = false; G.camFocus = null; G.guarda = null;
+  G.delivery = null; G.summit = undefined; G.spot = null; G.trapShut = false; G.consiglioOpen = false; G.autoWalk = null; G.waltz = null; P.hop = CR.hop = 0; G.tbl = null; G.dawn = undefined; G.sunset = false; G.atmo = null; G.oro = 0; G.furia = 0; G.camPan = null; G.fireworks = 0; G.fwSlow = false; G.hideParty = false; G.camFocus = null; G.guarda = null;
   P.veh = null; P.face = 1; G.boatEnt = null; G.trenoParte = undefined; G.boardFlip = null;
   for (let ty = 0; ty < G.H; ty++) for (let tx = 0; tx < W; tx++) {
     const ch = G.tiles[ty][tx]; const def = M.legend[ch];
@@ -5630,13 +5666,23 @@ function hurtBoss(dmg) {
   if (b.hp <= 0) bossDeath();
 }
 function bossShout(txt) { G.floats.push({ x: G.boss.x, y: G.boss.y - 52, txt, col: '#ffffff', life: 2.6, big: true }); }
-// Il boss se ne va: un grido, una nuvola, e la storia decide cosa succede (bigliettino, scagnozzi…)
+// Il boss battuto: un grido, poi resta in scena stordito mentre la storia fa parlare chi deve (bigliettino, scagnozzi…);
+// se ne va a modo suo con bossFine (punto 5c: il campo `fine`, Regia.FINI), chiamata dalla storia al momento giusto.
 function bossDeath() {
   const b = G.boss; if (!b || b.dead) return;
-  b.dead = true; b.active = false; G.projs = [];
+  b.dead = true; b.active = false; b.deadT = G.t; b.vis = true; b.alpha = 1; b.st = 'stordito'; G.projs = [];
   Audio.sfx('boss'); G.shake = 0.4; const grido = Story.grido(b); if (grido) bossShout(grido);
   G.flags[b.id + '_dead'] = true;
-  setTimeout(() => { burst(b.x, b.y - 16, '#8a8f9c', 20); Audio.sfx('explode'); G.boss = null; Audio.play(G.M.music); Story.bossGone(b); }, 1300);
+  setTimeout(() => { Audio.play(G.M.music); Promise.resolve(Story.bossGone(b)).finally(() => { if (G.boss === b && !b.fineT) bossFine(b); }); }, 1000);
+}
+async function bossFine(b) {
+  if (G.boss !== b || b.fineT) return;
+  const tipo = b.D.fine in Regia.FINI ? b.D.fine : 'dissolve';
+  b.fineT = G.t; b.fineTipo = b.D.righe || !/fili|cocci/.test(tipo) ? tipo : 'dissolve';
+  if (b.fineTipo === 'dissolve') { Audio.sfx('wind'); G.shake = 0.15; }
+  await wait(Regia.FINI[b.fineTipo] * 1000);
+  if (b.fineTipo === 'dissolve') burst(b.x, b.y - 16, '#8a8f9c', 8);
+  if (G.boss === b) G.boss = null;
 }
 function bossUpdate(dt) {
   const b = G.boss; if (!b) return;
@@ -6295,7 +6341,8 @@ function drawEntity(e) {
   }
 }
 function drawBoss() {
-  const b = G.boss; if (!b || b.dead) return;
+  const b = G.boss; if (!b) return;
+  if (b.dead) { drawBossBattuto(b); return; }
   if (!b.vis) {
     if (b.st === 'diveunder' || b.st === 'divewarn') {
       ctx.fillStyle = 'rgba(30,60,90,.45)'; ctx.beginPath(); ctx.ellipse(b.x, b.y, 12, 5, 0, 0, 7); ctx.fill();
@@ -6314,6 +6361,103 @@ function drawBoss() {
   if (b.id === 'lobbista' && b.alpha > 0.5) { const sx = P.x < b.x ? -1 : 1, bx = Math.round(b.x + ox - sx * 13) - 5, by = Math.round(b.y - 16); ctx.fillStyle = '#1a1024'; ctx.fillRect(bx - 1, by - 1, 12, 10); ctx.fillStyle = '#8a4b2a'; ctx.fillRect(bx, by, 10, 8); ctx.fillStyle = '#ffd84a'; ctx.fillRect(bx + 4, by + 3, 2, 2); ctx.fillStyle = '#5a3a24'; ctx.fillRect(bx + 3, by - 2, 4, 2); }
   if (b.st === 'recover') { for (let i = 0; i < 3; i++) { const a = G.t * 6 + i * 2.1; ctx.fillStyle = '#ffd84a'; ctx.fillRect(Math.round(b.x + Math.cos(a) * 9) - 1, Math.round(b.y - 40 + Math.sin(a) * 3) - 1, 3, 3); } }
   if (tele) { ctx.strokeStyle = 'rgba(214,69,69,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(b.x, b.y - 8); ctx.lineTo(b.x + Math.cos(b.ca) * 90, b.y - 8 + Math.sin(b.ca) * 90); ctx.stroke(); }
+}
+// ---- Il boss battuto (punto 5c): stordito mentre parla, poi se ne va a modo suo (Regia.FINI) ----
+function bossImg(b) { const D = b.D; return D.sprite ? customSprite(D.sprite, 2) : humanoidSprite('boss_' + b.id, LOOKS[D.look], 2)[P.x < b.x ? 'left' : 'right']; }
+// i pezzi delle righe (con il loro contorno: tagliare il disegno già fatto lascerebbe i bordi senza): [c0, r0, c1, r1]
+function bossPezzo(b, k, c0, r0, c1, r1) {
+  const key = 'bp_' + b.D.sprite + '_' + k; if (SPRITE_CACHE[key] !== undefined) return SPRITE_CACHE[key];
+  const R = b.D.righe, sub = R.rows.slice(r0, r1).map(s => s.padEnd(c1, '.').slice(c0, c1));
+  const pieni = sub.join('').replace(/\./g, '').length;
+  return (SPRITE_CACHE[key] = pieni < 4 ? null : { img: outlineCanvas(rowsToCanvas(sub, R.map, 2)), c0, r0, w: c1 - c0, h: r1 - r0 });
+}
+function drawPezzo(pz, ox, oy, rot) {
+  const im = pz.img, cx = Math.round(ox + im.width / 2), cy = Math.round(oy + im.height / 2);
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate((rot % 4) * Math.PI / 2); ctx.drawImage(im, -Math.floor(im.width / 2), -Math.floor(im.height / 2)); ctx.restore();
+}
+function drawBossBattuto(b) {
+  const img = bossImg(b), ix = Math.round(b.x - img.width / 2), iy = Math.round(b.y + 2 - img.height);
+  if (!b.fineT) {
+    // stordito: tre lampi bianchi, poi ondeggia piano con le stelline sopra la testa
+    const k = G.t - b.deadT, lampo = k < 0.45 && Math.floor(k / 0.075) % 2 === 0, sw = k < 0.45 || REDUCED_MOTION ? 0 : Math.round(Math.sin(G.t * 3) * 1);
+    shadow(b.x, b.y, 13); drawSpriteAt(img, b.x + sw, b.y + 2, 1, lampo);
+    for (let i = 0; i < 3; i++) { const a = G.t * 5 + i * 2.1; ctx.fillStyle = '#ffd84a'; ctx.fillRect(Math.round(b.x + sw + Math.cos(a) * 10) - 1, Math.round(iy - 4 + Math.sin(a) * 3) - 1, 3, 3); }
+    return;
+  }
+  const q = G.t - b.fineT, tipo = b.fineTipo;
+  if (tipo === 'fuga') {
+    // il salto di piomba al contrario: si accuccia, la polvere, su fuori dallo schermo; l'ombra resta a terra e si stringe
+    if (q < 0.2) { shadow(b.x, b.y, 13); drawSpriteAt(img, b.x, b.y + 4); return; }
+    if (!b._polvere) { b._polvere = true; burst(b.x, b.y + 4, '#c9b79a', 10); Audio.sfx('wind'); }
+    const u = Math.min(1, (q - 0.2) / 0.65), h = 190 * (1 - (1 - u) * (1 - u));
+    shadow(b.x, b.y, Math.max(4, 13 - h / 18));
+    if (h < 60) { ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(b.x - 4), Math.round(b.y - h + 2), 1, 4); ctx.fillRect(Math.round(b.x + 3), Math.round(b.y - h + 2), 1, 4); }
+    drawSpriteAt(img, b.x, b.y + 2 - h); return;
+  }
+  if (tipo === 'cocci' && b.D.righe) {
+    // l'anfora si crepa e si spacca in una griglia 4×3 di cocci che saltano, girano a scatti di 90°, rimbalzano e restano
+    const W = Math.max(...b.D.righe.rows.map(r => r.length)), H = b.D.righe.rows.length, cw = Math.ceil(W / 4), ch = Math.ceil(H / 3);
+    if (q < 0.2) {
+      const sh = REDUCED_MOTION ? 0 : (Math.floor(q / 0.05) % 2 ? 1 : -1);
+      drawSpriteAt(img, b.x + sh, b.y + 2); ctx.fillStyle = '#1a1024';
+      const crepa = [[0, 0], [1, 1], [0, 2], [1, 3], [2, 4], [1, 5], [2, 6], [3, 7], [2, 8]];
+      crepa.slice(0, q < 0.1 ? 5 : 9).forEach(([dx, dy]) => { ctx.fillRect(ix + sh + 22 + dx, iy + 6 + dy * 2, 1, 2); ctx.fillRect(ix + sh + 30 - dx, iy + 10 + dy * 2, 1, 2); });
+      shadow(b.x, b.y, 13); return;
+    }
+    if (!b._rotta) { b._rotta = true; burst(b.x, b.y - 16, '#c8693a', 8); burst(b.x, b.y - 16, '#e0bd84', 6); Audio.sfx('explode'); }
+    const t = q - 0.2, fine = Regia.FINI.cocci - 0.2;
+    if (t > fine - 0.25 && Math.floor(t / 0.06) % 2) return;
+    for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 4; gx++) {
+      const pz = bossPezzo(b, gx + '_' + gy, gx * cw, gy * ch, gx * cw + cw, gy * ch + ch); if (!pz) continue;
+      const i = gy * 4 + gx, x0 = ix + pz.c0 * 2, y0 = iy + pz.r0 * 2, mx = x0 + pz.w, terra = b.y + 2 + Math.floor(hash(i, 7) * 5) - pz.h;
+      const vx = (mx - b.x) * 2.5 + (hash(i, 3) - 0.5) * 20, vy = -(60 + hash(i, 5) * 40), g = 420;
+      // quando tocca terra (y = terra), poi un piccolo rimbalzo e si ferma
+      const dy0 = terra - y0, tc = (-vy + Math.sqrt(vy * vy + 2 * g * Math.max(0, dy0))) / g;
+      let x, y, rot;
+      if (t < tc) { x = x0 + vx * t; y = y0 + vy * t + g * t * t / 2; rot = Math.floor(t / 0.12) * (hash(i, 9) < 0.5 ? 1 : 3); }
+      else { const vb = (vy + g * tc) * 0.3, t2 = Math.min(t - tc, 2 * vb / g); x = x0 + vx * tc + vx * 0.2 * t2; y = terra - vb * t2 + g * t2 * t2 / 2; rot = Math.floor(tc / 0.12) * (hash(i, 9) < 0.5 ? 1 : 3); }
+      drawPezzo(pz, Math.round(x), Math.round(y), rot);
+    }
+    return;
+  }
+  if (tipo === 'fili' && b.D.righe) {
+    // una marionetta: tre fili dall'alto (testa, il pezzo a destra, il pezzo a sinistra) si spezzano uno alla volta,
+    // i pezzi cadono, la testa e il busto si afflosciano a scatti sopra le gambe
+    const R = b.D.righe.rows, W = Math.max(...R.map(r => r.length)), H = R.length, a = Math.round(W / 3), d = Math.round(W * 3 / 4), m = Math.round(H / 2);
+    const pz = { destra: bossPezzo(b, 'fd', d, 0, W, m + 1), sinistra: bossPezzo(b, 'fs', 0, m, a, H - 1), testa: bossPezzo(b, 'ft', a, 0, d, m), busto: bossPezzo(b, 'fb', a, m, W, H - 3), gambe: bossPezzo(b, 'fg', a, H - 3, W, H) };
+    const sw = q < 0.2 && !REDUCED_MOTION ? Math.round(Math.sin(q * 40)) : 0;
+    const rompe = { destra: 0.2, sinistra: 0.4, testa: 0.6 };
+    const at = (p, k) => p ? [ix + p.c0 * 2 + Math.round(p.w * k), iy + p.r0 * 2] : null;
+    const att = { destra: at(pz.destra, 0.5), sinistra: at(pz.sinistra, 0.5), testa: at(pz.testa, 0.5) };
+    // i fili
+    ctx.fillStyle = '#e8e4d8';
+    for (const k of ['destra', 'sinistra', 'testa']) {
+      const p = att[k]; if (!p) continue; const tr = q - rompe[k];
+      if (tr < 0) { ctx.fillRect(p[0] + sw, p[1] - 220, 1, 220); continue; }
+      if (!b['_rotto' + k]) { b['_rotto' + k] = true; burst(p[0], p[1] - 14, '#fff6e0', 3); Audio.sfx('hit'); }
+      const su = Math.min(60, tr / 0.15 * 60); ctx.fillRect(p[0], p[1] - 220 - su, 1, 206);
+    }
+    shadow(b.x, b.y, 13);
+    const terra = b.y + 2;
+    if (pz.gambe) drawPezzo(pz.gambe, ix + pz.gambe.c0 * 2, iy + pz.gambe.r0 * 2, 0);
+    if (pz.sinistra) { const t = q - rompe.sinistra, y = iy + pz.sinistra.r0 * 2, giu = t < 0 ? 0 : Math.min(10, t / 0.15 * 10) - (t > 0.15 && t < 0.25 ? 2 : 0); drawPezzo(pz.sinistra, ix + pz.sinistra.c0 * 2 + sw, Math.min(y + giu, terra - pz.sinistra.h * 2 - 2), 0); }
+    const crollo = q < 0.6 ? 0 : q < 0.68 ? 1 : 2;
+    if (pz.busto) drawPezzo(pz.busto, ix + pz.busto.c0 * 2 + sw - crollo, iy + pz.busto.r0 * 2 + crollo * 2, 0);
+    if (pz.testa) drawPezzo(pz.testa, ix + pz.testa.c0 * 2 + sw - crollo * 2, iy + pz.testa.r0 * 2 + crollo * 3, 0);
+    if (pz.destra) { const t = q - rompe.destra; if (t < 0) drawPezzo(pz.destra, ix + pz.destra.c0 * 2 + sw, iy + pz.destra.r0 * 2, 0);
+      else { const u = Math.min(1, t / 0.25), x = ix + pz.destra.c0 * 2 + 4 * u, y = iy + pz.destra.r0 * 2 + (terra - pz.destra.w * 2 - 2 - iy - pz.destra.r0 * 2) * u * u; drawPezzo(pz.destra, x, y, u >= 1 ? 1 : 0); } }
+    if (q > 0.8 && !b._polvere) { b._polvere = true; burst(b.x, b.y, '#c9b79a', 6); }
+    return;
+  }
+  // dissolve (di default): tremolio e lampi, poi si sfalda dal basso a scacchiera (Bayer 4×4), a celle di 2 px
+  if (q < 0.3) { const sh = REDUCED_MOTION ? 0 : (Math.floor(q / 0.05) % 2 ? 1 : -1); shadow(b.x, b.y, 13); drawSpriteAt(img, b.x + sh, b.y + 2, 1, Math.floor(q / 0.1) % 2 === 0); return; }
+  const p = Math.min(1, (q - 0.3) / 0.8), cv = b._dc || (b._dc = document.createElement('canvas'));
+  cv.width = img.width; cv.height = img.height; const c2 = cv.getContext('2d'); c2.drawImage(img, 0, 0);
+  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], rows = Math.ceil(img.height / 2);
+  for (let cy = 0; cy < rows; cy++) for (let cx = 0; cx < Math.ceil(img.width / 2); cx++) if (BY[(cy & 3) * 4 + (cx & 3)] / 16 + (cy / rows) * 0.3 < p * 1.3) c2.clearRect(cx * 2, cy * 2, 2, 2);
+  shadow(b.x, b.y, Math.round(13 * (1 - p)));
+  ctx.drawImage(cv, ix, iy);
+  if (!REDUCED_MOTION && Math.random() < 0.5) G.parts.push({ x: b.x + rnd(-10, 10), y: iy + img.height * (1 - p) + rnd(-4, 4), vx: rnd(-6, 6), vy: -25, life: 0.6, col: '#c9c3d6', sz: 1 });
 }
 function drawProj(p) {
   ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y));
@@ -6887,7 +7031,9 @@ function render() {
   let tx = P.x, ty = P.y + offY;
   if (G.boss && G.boss.active && G.boss.vis) { tx = P.x * 0.8 + G.boss.x * 0.2; ty = (P.y * 0.8 + G.boss.y * 0.2) + offY; }
   if (G.camFocus) { if (G.camFocus.solo) { tx = G.camFocus.x; ty = G.camFocus.y + offY; } else { tx = (P.x + G.camFocus.x) / 2; ty = (P.y + G.camFocus.y) / 2 + offY; } }
-  G.cam.x += (tx - G.cam.x) * 0.15; G.cam.y += (ty - G.cam.y) * 0.15;
+  // la panoramica all'arrivo (motore/storia.js) muove la camera direttamente, con la sua curva
+  if (G.camPan) { G.cam.x = G.camPan.x; G.cam.y = G.camPan.y + offY; }
+  else { G.cam.x += (tx - G.cam.x) * 0.15; G.cam.y += (ty - G.cam.y) * 0.15; }
   const mw = G.W * TILE, mh = G.H * TILE;
   let cx = mw <= VW ? mw / 2 : clamp(G.cam.x, VW / 2, mw - VW / 2);
   const ctrl = coverPx / SCALE * 0.9;   // a little room under the map's bottom edge, so speakers there stay clear of the dialog box
@@ -6918,6 +7064,8 @@ function render() {
   // la luce calda (punto 5b, Story.regia): l'ora d'oro nell'arena, la salita del capitolo 4, il finale. Sotto i colpi e le
   // particelle, così restano puliti; più calda in alto, al massimo .14
   if (G.oro > 0.004) { const gr = ctx.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, 'rgba(255,176,96,' + Math.min(0.14, G.oro * 1.25).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,128,72,' + (G.oro * 0.45).toFixed(3) + ')'); ctx.fillStyle = gr; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
+  // la furia dell'ultima fase (punto 5c): il cielo in alto si arrossa, più forte a ogni scatto del vulcano (ogni 2,2 s)
+  if (G.furia > 0.02) { const k = G.furia * (REDUCED_MOTION ? 0.75 : 0.7 + 0.3 * Math.max(0, 1 - (G.t % 2.2) / 0.6)), h = (y1 - y0) * 0.55, gr = ctx.createLinearGradient(0, y0, 0, y0 + h); gr.addColorStop(0, 'rgba(214,69,47,' + (0.13 * k).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(214,69,47,0)'); ctx.fillStyle = gr; ctx.fillRect(x0, y0, x1 - x0, h); }
   for (const p of G.projs) drawProj(p);
   drawGabbiani();
   if (G.M.top) G.M.top(ctx, x0, y0, x1, y1);   // quello che sta sopra a tutto (la galleria, l'orologio, la festa)
@@ -7759,6 +7907,9 @@ const RICORDI = (() => {
    - una cosa o un animale disegnato a mano: rows + map (una lettera per colore, il contorno lo aggiunge il gioco), di
      fronte, al massimo 24×18; nel gioco si vede grande il doppio.
    Ognuno dichiara i suoi `luoghi` (le mappe del catalogo dove sta bene): il build avvisa se un ordine lo mette altrove.
+   `fine` (facoltativo): come se ne va quando è battuto, uno di Regia.FINI (motore/regia.js): `dissolve` (di default),
+   `cocci` (si spacca in pezzi che cadono), `fili` (una marionetta: tre fili si spezzano e crolla), `fuga` (salta via).
+   `cocci` e `fili` solo per i disegni a righe (si tagliano le righe). Il build dà errore se il valore non esiste.
    Nome, sottotitolo e battuta stanno nell'ordine (capitoli[i].boss). I disegni restano qui e si riusano quando un altro
    cliente ha lo stesso luogo. */
 const BOSS_LUOGO = {
@@ -7781,7 +7932,7 @@ const BOSS_LUOGO = {
     '.r...r..r......r..r...r.'
   ], map: { R: '#d6452f', r: '#9c2a1e', L: '#f07a52', W: '#ffffff', e: '#1a1024', m: '#1a1024', Y: '#f2c48a' } },
   // Santorini (luoghi: santorini): un'anfora antica (gli scavi di Akrotiri), di terracotta con la fascia a meandro, gli occhi arrabbiati
-  anfora: { luoghi: ['santorini'], rows: [
+  anfora: { luoghi: ['santorini'], fine: 'cocci', rows: [
     '.........oOOOOOo........',
     '.........kkkkkkk........',
     '..........OLOOO.........',
@@ -7803,7 +7954,7 @@ const BOSS_LUOGO = {
   ], map: { O: '#c8693a', o: '#9a4a26', L: '#e08a55', k: '#1a1024', Y: '#f2c48a', e: '#ffffff' } },
   // Palermo (luoghi: palermo): un pupo siciliano, paladino dell'Opera dei Pupi: il ferro che lo regge, l'elmo col pennacchio,
   // i baffoni, la corazza lucida con la croce d'oro, lo scudo e la spada alzata
-  pupo: { luoghi: ['palermo'], rows: [
+  pupo: { luoghi: ['palermo'], fine: 'fili', rows: [
     '............g.RRr...W...',
     '..........sSgSRRr...WS..',
     '.........sSWWSSRr...WS..',
@@ -7868,14 +8019,15 @@ const FORZA = [
 ];
 CAPITOLI.forEach(c => {
   const F = FORZA[c.n - 1];
-  BOSSES['inc' + c.n] = { name: ANT.nome, hp: F.inc, look: 'antagonista', speed: 30, phases: [{ at: 1, pattern: ['aimed3', 'spread5', 'aimed3', 'charge'] }] };
-  BOSSES['boss' + c.n] = { name: ANT.nome, hp: F.hp, look: 'antagonista', speed: 30, phases: F.fasi.map((p, k) => ({ at: 1 - k / F.fasi.length, pattern: p, mul: k ? F.mul : 1, line: k === 1 ? T.arena.fase2 : k === 2 ? T.arena.fase3 : undefined })) };
+  // come se ne vanno (punto 5c, Regia.FINI): l'antagonista salta via; nel capitolo 4, battuto per sempre, si dissolve
+  BOSSES['inc' + c.n] = { name: ANT.nome, hp: F.inc, look: 'antagonista', speed: 30, fine: 'fuga', phases: [{ at: 1, pattern: ['aimed3', 'spread5', 'aimed3', 'charge'] }] };
+  BOSSES['boss' + c.n] = { name: ANT.nome, hp: F.hp, look: 'antagonista', speed: 30, fine: c.n === 4 ? 'dissolve' : 'fuga', phases: F.fasi.map((p, k) => ({ at: 1 - k / F.fasi.length, pattern: p, mul: k ? F.mul : 1, line: k === 1 ? T.arena.fase2 : k === 2 ? T.arena.fase3 : undefined })) };
   // nei capitoli 1–3 l'arena la difende il boss del luogo (catalogo/boss.js), con il suo nome, il cartello e le sue battute
   const BL = c.n < 4 && c.boss && BOSS_LUOGO[c.boss.disegno];
   if (BL) {
     const key = 'bl_' + c.boss.disegno, aspetto = BL.rows ? { sprite: key } : { look: key };
     if (BL.rows) CUSTOM[key] = { rows: BL.rows, map: BL.map }; else LOOKS[key] = { av: BL.personaggio, veste: BL.veste };
-    Object.assign(BOSSES['boss' + c.n], { name: c.boss.nome, luogo: true }, aspetto); if (BL.rows) delete BOSSES['boss' + c.n].look;
+    Object.assign(BOSSES['boss' + c.n], { name: c.boss.nome, luogo: true, fine: BL.fine || 'dissolve', righe: BL.rows ? { rows: BL.rows, map: BL.map } : null }, aspetto); if (BL.rows) delete BOSSES['boss' + c.n].look;
     SPEAKERS['boss' + c.n] = Object.assign({ name: c.boss.nome, col: '#ffb36b' }, aspetto);
   }
 });
@@ -8132,7 +8284,7 @@ const S = {
       saveGame(); return;
     }
     const c = capDi(id);
-    if (c && !f['arr_' + id]) { f['arr_' + id] = true; saveGame(); await say(T.arrivo[c.n - 1], V(c)); const gu = c.n === 1 && G.ents.find(x => x.talk === 'guida'); if (gu) await say(T.guida.intro, Object.assign({}, V(c), { dove: gu.dove })); }
+    if (c && !f['arr_' + id]) { f['arr_' + id] = true; saveGame(); await cut(() => panoramica(c)); await say(T.arrivo[c.n - 1], V(c)); const gu = c.n === 1 && G.ents.find(x => x.talk === 'guida'); if (gu) await say(T.guida.intro, Object.assign({}, V(c), { dove: gu.dove })); }
   },
   // ---- Personaggi ----
   async talk(e) {
@@ -8271,32 +8423,43 @@ const S = {
   // Il boss se ne va: l'incursione, l'arena (capitoli 1–2 scappa, 3 rapisce C, 4 è sconfitto per sempre)
   async bossGone(b) {
     const c = capDi(G.area); if (!c) return;
+    // l'antagonista dell'incursione salta via (la fine «fuga»), poi restano i suoi scagnozzi
     if (b.id === 'inc' + c.n) {
-      for (const [dx, dy] of [[-40, 10], [40, 10], [0, 40]]) spawnEnemy('grigio', b.x + dx, b.y + dy);
-      G.flags['c' + c.n + '_inc_ok'] = true; saveGame();
-      await cut(() => say((soli() ? T.incursioneFineSoli : T.incursioneFine).concat(T.cancelloAperto)));
+      await cut(async () => {
+        await bossFine(b);
+        for (const [dx, dy] of [[-40, 10], [40, 10], [0, 40]]) spawnEnemy('grigio', b.x + dx, b.y + dy);
+        G.flags['c' + c.n + '_inc_ok'] = true; saveGame();
+        await say((soli() ? T.incursioneFineSoli : T.incursioneFine).concat(T.cancelloAperto));
+      });
       return;
     }
     if (b.id !== 'boss' + c.n) return;
     G.enemies.forEach(e => { e.dead = true; burst(e.x, e.y, '#8a8f9c', 6); });
     for (let i = 0; i < 6; i++) G.drops.push({ x: b.x + rnd(-20, 20), y: b.y + rnd(-10, 10), kind: 'coin', v: 3, t: 0 });
     const lascia = () => { G.ents.push(newEnt({ type: 'ticket', id: 'c' + c.n + '_luogo', x: b.x, y: b.y })); if (c.n < 3 && !G.flags['treno' + (c.n + 1)]) G.ents.push(trenoPerso(c, b.x, b.y)); };
+    const luogo = (BOSSES[b.id] || {}).luogo;
+    // il boss battuto resta in scena, stordito, mentre parla: poi se ne va a modo suo (punto 5c) e compare il bigliettino
     if (c.n === 3) {
       await cut(async () => {
         // con il boss del luogo battuto arriva l'antagonista, piombando dall'alto, e si porta via C
         let ant = null;
-        if ((BOSSES[b.id] || {}).luogo) { await say(bossDi(c, T.arena.vintoLuogo), vBoss(c)); ant = await piomba(b.x + 30, b.y); await say(T.arena.rapimentoArrivo, V(c)); }
+        if (luogo) { await say(bossDi(c, T.arena.vintoLuogo), vBoss(c)); await bossFine(b); ant = await piomba(b.x + 30, b.y); await say(T.arena.rapimentoArrivo, V(c)); }
         await say(T.arena.rapimento.slice(0, 1));
-        if (ant) { burst(ant.x, ant.y - 10, '#8a8f9c', 24); removeActor(ant); G.guarda = null; G.camFocus = null; }
+        // senza boss del luogo è l'antagonista stesso, stordito: salta via con C
+        if (ant) { burst(ant.x, ant.y - 10, '#8a8f9c', 24); removeActor(ant); G.guarda = null; G.camFocus = null; } else bossFine(b);
         burst(CR.x, CR.y - 8, '#8a8f9c', 24); Audio.sfx('explode'); G.flags.crocco_captured = true; G.shake = 0.5;
-        await wait(700);
+        await wait(900);
         await say(T.arena.rapimento.slice(1));
         lascia(); G.ents.push(newEnt({ type: 'sign', id: 'biglietto_visita', text: fill(T.arena.biglietto), x: b.x + 16, y: b.y + 6 }));
       });
       return;
     }
-    if (c.n === 4) { await cut(() => say(T.sconfitta)); lascia(); return; }
-    lascia(); await cut(() => say((BOSSES[b.id] || {}).luogo ? bossDi(c, T.arena.vintoLuogo) : T.arena.fuga, vBoss(c)));
+    // capitolo 4: «Mi arrendo» detto da lui, poi si dissolve mentre il narratore lo racconta
+    if (c.n === 4) { await cut(async () => { await say(T.sconfitta.slice(0, 1)); const via = bossFine(b); await say(T.sconfitta.slice(1, 2)); await via; await say(T.sconfitta.slice(2)); }); lascia(); return; }
+    await cut(async () => {
+      if (luogo) { await say(bossDi(c, T.arena.vintoLuogo), vBoss(c)); await bossFine(b); lascia(); }
+      else { await bossFine(b); lascia(); await say(T.arena.fuga, vBoss(c)); }
+    });
   },
   // Ogni fotogramma, anche durante le scene: la luce calda e la musica (punto 5b)
   regia(dt) {
@@ -8313,6 +8476,11 @@ const S = {
       if (c.n === 4 && f.finale) oro = 0.12;
     }
     G.oro = (G.oro || 0) + (oro - (G.oro || 0)) * Math.min(1, dt * 1.4);
+    // la furia (punto 5c): nell'ultima fase di un boss che ne ha almeno tre (oggi quello del capitolo 4) sale a 1 e il punto
+    // riconoscibile che la sa leggere reagisce (il Teide trema); a boss battuto si spegne piano. Niente nomi di mappe.
+    const B = G.boss, su = !!(B && B.active && !B.dead && B.D.phases.length >= 3 && B.phase >= B.D.phases.length - 1);
+    const prima = G.furia || 0; G.furia = clamp(prima + (su ? dt * 1.2 : -dt / 3), 0, 1);
+    if (prima < 0.5 && G.furia >= 0.5) Audio.sfx('brontolio');   // un brontolio basso, una volta
   },
   // Ogni fotogramma
   tick(dt) {
@@ -8402,6 +8570,51 @@ async function piomba(x, y) {
   ant.hop = 0; Audio.sfx('explode'); G.shake = 0.45; burst(x, y + 6, '#c9b79a', 22); burst(x, y - 4, '#8a8f9c', 10);
   return ant;
 }
+// La panoramica all'arrivo (punto 5c): la prima volta in un capitolo la camera sale fino all'arena (nel capitolo 4 si
+// ferma prima su C legato), la scritta «Lassù, in cima.», e torna giù. Tutto dai pezzi della traccia: niente per mappa.
+// Un tocco (o un tasto) dopo 0,3 s la salta: la camera torna in 0,4 s. Con REDUCED_MOTION solo la scritta.
+async function panoramica(c) {
+  const a = G.regia && G.regia.arena; if (!a) return;
+  const casa = () => ({ x: P.x, y: P.y }), arena = { x: (a[0] + a[2]) / 2 * TILE + 8, y: (a[1] + a[3]) / 2 * TILE + 8 };
+  if (Math.abs(arena.y - P.y) < 10 * TILE && Math.abs(arena.x - P.x) < 8 * TILE) return;   // l'arena si vede già
+  const lg = c.n === 4 && !G.flags.crocco_freed && G.ents.find(e => e.id === 'c4_legato' && !e.hidden);
+  const el = $('pano');
+  if (!el._wired) { el._wired = true; el.addEventListener('pointerdown', ev => { ev.preventDefault(); panoSalta(); }); }
+  $('pano-txt').textContent = T.panoramica;
+  let fai; const saltata = new Promise(r => { fai = r; });
+  G.pano = { t0: performance.now(), salta: false, tappa: 'sale', fai };
+  el.hidden = false; document.body.classList.add('in-pano');
+  const attesa = ms => Promise.race([wait(ms), saltata]);
+  const ease = q => q < 0.5 ? 2 * q * q : 1 - (-2 * q + 2) ** 2 / 2;
+  // la camera va da un punto all'altro con una curva morbida (diretta: il lerp di render la farebbe rimbalzare)
+  const vola = (da, a2, ms, forzato) => new Promise(r => {
+    const t0 = performance.now();
+    const f = () => { if (!G.pano || (G.pano.salta && !forzato)) return r(); const q = Math.min(1, (performance.now() - t0) / ms), k = ease(q), b = typeof a2 === 'function' ? a2() : a2;
+      G.camPan = { x: da.x + (b.x - da.x) * k, y: da.y + (b.y - da.y) * k }; if (q < 1) requestAnimationFrame(f); else r(); };
+    f();
+  });
+  try {
+    if (REDUCED_MOTION) { el.classList.add('su'); await attesa(1600); return; }
+    await attesa(400);
+    const tappe = (lg ? [{ x: lg.x, y: lg.y }] : []).concat([arena]);
+    let da = casa(); const tot = tappe.reduce((s, p, i) => s + Math.hypot(p.x - (i ? tappe[i - 1] : da).x, p.y - (i ? tappe[i - 1] : da).y), 0) || 1;
+    for (const p of tappe) {
+      if (G.pano.salta) break;
+      G.pano.tappa = p === arena ? 'arena' : 'legato';
+      await vola(da, p, 2400 * Math.hypot(p.x - da.x, p.y - da.y) / tot); da = p;
+      if (G.pano.salta) break;
+      if (p === arena) { el.classList.add('su'); await attesa(1200); el.classList.remove('su'); }
+      else { G.floats.push({ x: lg.x, y: lg.y - 24, txt: T.mugugno, col: '#fff6e0', life: 1.2, big: true }); await attesa(900); }
+    }
+    el.classList.remove('su'); G.pano.tappa = 'torna';
+    const qui = G.camPan || da;
+    await vola({ x: qui.x, y: qui.y }, casa, G.pano.salta ? 400 : 1400, true);
+  } finally {
+    el.classList.remove('su'); el.hidden = true; document.body.classList.remove('in-pano');
+    G.camPan = null; G.pano = null;
+  }
+}
+function panoSalta() { const p = G.pano; if (!p || p.salta || performance.now() - p.t0 < 300) return; p.salta = true; p.fai(); }
 function trenoPerso(c, x, y) { return newEnt({ type: 'biglietto', id: 'treno' + (c.n + 1), req: 'c' + c.n + '_luogo', x: x + 24, y: y + 10 }); }
 // La prima volta in stazione: il capostazione viene incontro, la prima meta si gira sul Tabellone
 // (deciso il 26 novembre: il capostazione aspetta al centro, sulla rosa dei venti; vi vede, «!», viene a prendere il
@@ -8751,10 +8964,11 @@ function frame(now) {
     actorsUpdate(dt); guardaUpdate();
     if (G.mode === 'play' && G.M && !G.sudokuOpen && !UI.packOpen) {
       if (Input.takeA()) {
-        if (Dialog.open) Dialog.advance();
+        if (G.pano) panoSalta();   // la panoramica all'arrivo si salta anche con i tasti
+        else if (Dialog.open) Dialog.advance();
         else if (!G.ui && !G.cut) { const it = G.focus; if (it) cut(() => interact(it)); else playerAttack(); }
       }
-      if (Input.takeB()) { if (Dialog.open) Dialog.advance(); else if (!G.ui && !G.cut && !P.mounted) playerDash(); }
+      if (Input.takeB()) { if (G.pano) panoSalta(); else if (Dialog.open) Dialog.advance(); else if (!G.ui && !G.cut && !P.mounted) playerDash(); }
       updateWorld(dt);
     } else { Input.takeA(); Input.takeB(); }
     if (G.M) render();
