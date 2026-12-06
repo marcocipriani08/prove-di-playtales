@@ -592,7 +592,7 @@ button.tk.got:active { transform: translateY(1px); }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 6fab61c</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione b95d6d4</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -698,7 +698,7 @@ button.tk.got:active { transform: translateY(1px); }
 <script>
 window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Barba bianca e una barca.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del molo.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Il gyros","frase":"Il pranzo perfetto.","disegno":"gyros"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Tutti fermi a guardare.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"L'arancina","frase":"Croccante fuori, filante dentro. Una non basta mai.","disegno":"arancina"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "6fab61c";
+window.VERSIONE = "b95d6d4";
 </script>
 <script>
 'use strict';
@@ -3017,7 +3017,7 @@ const CARTOLINE = (() => {
    nascondigli) · Piazza Verdi con il Caffè (salvataggio) · il Teatro Massimo con la scalinata e la cupola (arena).
    Punti riconoscibili (catalogo/punti.js): teatroMassimo, sanCataldo. */
 MAPPE.palermo = {
-  name: 'Palermo', cartolina: 'palermo', music: 'island', floor: '.', inferFloor: true,
+  name: 'Palermo', cartolina: 'palermo', ambiente: ['campane'], music: 'island', floor: '.', inferFloor: true,
   // case di tufo e d'ocra con i tetti di coppi, persiane verdi, gerani sui balconi, tendoni rossi e gialli, palme
   tema: { base: 'stone', house: ['#e8c48a', '#d9a868', '#efd3a0', '#d49a62', '#e3b77a'], roof: '#b5523e', inferUnder: true, shutters: '#3f7a4a', doorC: '#6b3a24', geraniums: true, awning: ['#d64545', '#ffd84a'], palme: true },
   rows: [
@@ -3038,12 +3038,12 @@ MAPPE.palermo = {
     '#hhhhhhhhh,,,hhhhhhhhhh#',
     '#hhh......,,,......hhhh#',
     '#hh..f....,,,..t.t...hh#',
-    '#h...S....,,,........Th#',
+    '#h...S....,,,...y....Th#',
     '#h........,,,.t.t.....h#',
     '#hh..f.....,,......f.hh#',
     '#hhh.......,,.......hhh#',
     '#hhhhhhhhhh3hhhhhhhhhhh#',
-    '#hhh......,,......hhhhh#',
+    '#hhh..a...,,..z...hhhhh#',
     '#hh..mmm..,,..mmm.9..hh#',
     '#h........,,..........h#',
     '#h.mmmm...,,,,,...mmm.h#',
@@ -3063,11 +3063,11 @@ MAPPE.palermo = {
     '#hhhhhhhhhhhhhh,,hhhhhh#',
     '#hh%%%h.....,,,...hhhhh#',
     '#h..C.f....I,,.....f.hh#',
-    '#h.......P,,,,P.....E.h#',
+    '#h.p.....P,,,,P.....E.h#',
     '#h.......,FFFF,.......h#',
-    '#h.......,FFFF,.......h#',
+    '#ho......,FFFF,.......h#',
     '#h.......P,,,,P.......h#',
-    '#h.f...............T..h#',
+    '#hpf...............T..h#',
     '#hhhhhhhhP,,,Phhhhhhhhh#',
     '#.e,,,,,,,,,,,,,,,,,q.e#',
     '#hhhhhhhhP,,,Phhhhhhhhh#',
@@ -3105,6 +3105,12 @@ MAPPE.palermo = {
     'C': { type: 'arte', kind: 'sanCataldo', solido: true, bw: 24, bh: 6, boy: -2, text: 'San Cataldo: un cubo di pietra con tre cupolette rosse. Sembra un dolce appena sfornato.', floor: '.' },
     'Q': { type: 'arte', kind: 'teatroMassimo', solido: true, bw: 40, bh: 8, boy: -2, text: 'Il Teatro Massimo. Stasera, in cartellone: l\'Opera dei Pupi.', floor: '.' },
     'Z': { ruolo: 'boss', arena: [4, 6, 17, 11], floor: '.' },
+    // gli abitanti (punto 5a): una battuta ciascuno, del luogo (mai del cliente); il venditore di Ballarò grida; i piccioni in piazza
+    'a': { ruolo: 'abitante', nome: 'Venditore di Ballarò', look: 'pescatore', grida: ['Panelle caure!', 'Arancine, arancine!', 'Talìa che bellezza!', 'Pesce spada, fresco fresco!'], frase: 'Al mercato si grida per amore. Per litigare, basta un sussurro.', floor: '.' },
+    'o': { ruolo: 'abitante', nome: 'Signore dei Quattro Canti', look: 'senior', giornale: true, frase: 'Quattro Canti, quattro santi, quattro stagioni. E io, da cinquant\'anni, sempre allo stesso angolo.', floor: '.' },
+    'y': { ruolo: 'abitante', nome: 'Musicista', look: 'musicista', violino: true, frase: 'Suono davanti al Teatro da trent\'anni. Dentro non mi hanno mai chiamato, ma il pubblico migliore è qui fuori.', floor: '.' },
+    'p': { type: 'piccione', floor: '.' },
+    'z': { type: 'decor', kind: 'panni', colori: ['#ffffff', '#d64545', '#ffd84a', '#3f7a4a'], floor: '.' },
     'e': { ruolo: 'scagnozzo' }, 'E': { ruolo: 'tiratore' }
   }
 };
@@ -3135,12 +3141,12 @@ MAPPE.santorini = {
     '#~~~~~~~~~RR,,RR~~~~~~~#',
     '#~~~~~~RRRR,,,,RRRR~~~~#',
     '#~~~~~RR..t..,..t..RR~~#',
-    '#~~~~RR....S...,....R~~#',
+    '#~~~~RR....S...,.y..R~~#',
     '#~~~~R..t.....,...t.RR~#',
     '#~~~~RR......,,......R~#',
     '#~~~~~RRhhhhh3hhhhhhhh~#',
-    '#~~~~~RRxhh.,,..hhh..h~#',
-    '#~~~~RRx.hh.,,..hhh..h~#',
+    '#~~~~~RRxhh.,,..hhh.zh~#',
+    '#~~~~RRx.hh.,,..hhho.h~#',
     '#~~~~Rx....,,........h~#',
     '#~~~RRx..f,,...hh...9h~#',
     '#~~~Rx...,,....hh.....~#',
@@ -3178,7 +3184,7 @@ MAPPE.santorini = {
     '#~~~~RR,,,,,,,,,,,,RR~~#',
     '#~~~RR,,e,,,,,,,,,,,RR~#',
     '#~~~R,,,!,,,,,G,,K,,,R~#',
-    '#~~~R,,,,,,,,,,,,,,,,R~#',
+    '#~~~R,,,,,,,,,,,,,,,aR~#',
     '#~~~~====~~~~~~~~====~~#',
     '#~~~~~=~~~~~~~~~~~=~~~~#',
     '#~~~~~@~~~~~~~~~~~V~~~~#',
@@ -3204,6 +3210,11 @@ MAPPE.santorini = {
     'Q': { type: 'arte', kind: 'cupolaBlu', solido: true, bw: 30, bh: 8, boy: -2, text: 'La chiesa dalla cupola blu. Da qui si vede tutta la caldera.', floor: '.' },
     'M': { type: 'arte', kind: 'mulino', solido: true, bw: 12, bh: 6, boy: -2, text: 'Un mulino a vento. Le pale girano anche quando il vento non c\'è.', floor: '.' },
     'Z': { ruolo: 'boss', arena: [6, 4, 19, 9], floor: '.' },
+    // gli abitanti (punto 5a): una battuta ciascuno, del luogo (mai del cliente); i panni stesi tra le case
+    'a': { ruolo: 'abitante', nome: 'Mulattiere', look: 'pescatore', guarda: 'left', frase: 'Seicento gradini. I miei asini li salgono cantando, i turisti sbuffando.', floor: ',' },
+    'o': { ruolo: 'abitante', nome: 'Signora della porta blu', look: 'mamma', frase: 'Ogni primavera ridipingo la porta. Il blu, qui, non è un colore: è una legge.', floor: '.' },
+    'y': { ruolo: 'abitante', nome: 'Turista', look: 'turista', guarda: 'left', frase: 'Aspetto il tramonto da mezzogiorno. Ho il posto migliore e una fame da lupo.', floor: '.' },
+    'z': { type: 'decor', kind: 'panni', floor: '.' },
     'e': { ruolo: 'scagnozzo' }, 'E': { ruolo: 'tiratore' }
   }
 };
@@ -3234,7 +3245,7 @@ MAPPE.sporadi = {
     '#~~~~~~~~~~==~~~~~~~~~~#',
     '#~~~~~~~~~~==~~~~~~~~~~#',
     '#~~~sssssss==ssssss~~~~#',
-    '#~~ssssssssssssssssss~~#',
+    '#~~ssssssssssssssssys~~#',
     '#~sss........sssssssss~#',
     '#~ss.t..S..t.ssss?ssss~#',
     '#~sss........ssssssssss#',
@@ -3258,11 +3269,11 @@ MAPPE.sporadi = {
     '#hhhhhhhhhhh2hhhhhhhhhh#',
     '#hhhhhh....,,....hhhhhh#',
     '#hhhhhh.f..,,..f.hhhhhh#',
-    '#......,,,,,,,,,,......#',
+    '#.p.p..,,,,,,,,,,......#',
     '#.hhh..,....I...,..hhh.#',
     '#.hhh..,...FF...,..hhh.#',
     '#.hhhJ.,...FF...,..hhh.#',
-    '#......,........,......#',
+    '#..o...,........,......#',
     '#.hhh..,........,..hhh.#',
     '#.hhh..,,,,,,,,,,..hhh.#',
     '#.hhh......,,......hhh.#',
@@ -3274,7 +3285,7 @@ MAPPE.sporadi = {
     '#,,e,,,,,,,,,,,,,,,,,,,#',
     '#,,,,,,,,,,,,,,,e,,,,,,#',
     '#,,,!,,,,,,,,,,,,,,K,,,#',
-    '#,,,,,,,G,,,,,,,,,,=,,,#',
+    '#,,,,,,,G,,,,,a,,,,=,,,#',
     '#~~~~~=~~~~~~~~~~~~==~~#',
     '#~~~~~=~~~~~~~~~~~~=V~~#',
     '#~~~~~=~~~~~~~~~~~~~~~~#',
@@ -3301,6 +3312,11 @@ MAPPE.sporadi = {
     '?': { type: 'sign', text: 'PASSERELLA PER LO SCOGLIO. Sulla chiesetta qualcuno ha appeso un cartello: «Proprietà privata».', floor: 's' },
     'Q': { type: 'cappella', floor: 'R' },
     'Z': { ruolo: 'boss', arena: [6, 4, 18, 9], floor: ',' },
+    // gli abitanti (punto 5a): una battuta ciascuno, del luogo (mai del cliente); i piccioni in piazza
+    'a': { ruolo: 'abitante', nome: 'Pescatore', look: 'pescatore', guarda: 'right', frase: 'Qui l\'acqua è così limpida che i pesci, se li guardi, si mettono in posa.', floor: ',' },
+    'o': { ruolo: 'abitante', nome: 'Signore del kafeneio', look: 'senior', giornale: true, frase: 'Una partita a tavli ogni sera da quarant\'anni. Perdo sempre, ma con stile.', floor: '.' },
+    'y': { ruolo: 'abitante', nome: 'Bagnante', look: 'turista', frase: 'Sono qui dalle nove. Il libro è ancora a pagina uno.', floor: 's' },
+    'p': { type: 'piccione', floor: '.' },
     'e': { ruolo: 'scagnozzo' }, 'E': { ruolo: 'tiratore' }
   }
 };
@@ -3317,7 +3333,7 @@ MAPPE.sporadi = {
    Punti riconoscibili (catalogo/punti.js): teide, faroRasca. La sabbia nera solo sulla riva e nella caletta: mai dove
    si combatte (scagnozzi e colpi si leggerebbero male). */
 MAPPE.tenerife = {
-  name: 'Tenerife', cartolina: 'tenerife', music: 'island', floor: '.', inferFloor: true,
+  name: 'Tenerife', cartolina: 'tenerife', ambiente: ['vento'], music: 'island', floor: '.', inferFloor: true,
   // case basse bianche e colorate con i tetti piatti, persiane e porte blu, palme, cardoni sulla lava
   tema: { base: 'tenerife', floor: 'cobble', house: ['#fbfbf8', '#fbfbf8', '#f7d36b', '#9fd4e6', '#f2b5d4', '#ffcf99'], shutters: '#2f6fc0', doorC: '#2f6fc0', cardoni: true, inferUnder: true },
   rows: [
@@ -3335,15 +3351,15 @@ MAPPE.tenerife = {
     '#RRRuuuuuuuuuuuuuuuuRRR#',
     '#RRRRRRRRRjjjRRRRRRRRRR#',
     '#RRRRRRRRjjjjRRRRRRRRRR#',
-    '#RRRRcjjjjjjjjjjjcRRRRR#',
-    '#RRcjjjVjjOSjjjjejjjcRR#',
+    '#RRRRcjjjjjjjjOjjcRRRRR#',
+    '#RRcjjjVjjjSjjjjejjjcRR#',
     '#RRjjjejjjjjjjjjjjjjjRR#',
     '#RRRcjjjjjjjjjjjjjjcRRR#',
     '#RRRRRRRjjjjRRRRRRRRRRR#',
     '#RRRRRRRR3RRRRRRRRRRRRR#',
     '#RRRRcjjjjjjcRRRRRR~~~~#',
     '#RRRcjjjjjjjjjjjjjRRR~~#',
-    '#RR7jjcRRcjjjjjjjjjjR~~#',
+    '#RR7jjcRRcjjjjjjyjjjR~~#',
     '#RRRRRRRRRRRRcjjjejjjR~#',
     '#RRRRRRRRRRRRjjjjjjAjR~#',
     '#RRRRRRRRRRRcjjjllDlll~#',
@@ -3362,7 +3378,7 @@ MAPPE.tenerife = {
     '#hT,,....T........T..hh#',
     '#h....................h#',
     '#h.f.......Y........fEh#',
-    '#h....................h#',
+    '#ho...................h#',
     '#hT.........I........Th#',
     '#h....................h#',
     '#hh..f.....,,.....f..hh#',
@@ -3373,7 +3389,7 @@ MAPPE.tenerife = {
     '#hhhhhh1hhhhhhhhhhhhhhh#',
     '#,,C,,,,T,,,,,,T,,,,,T,#',
     '#,,,,K,,,,,,,,,,,,!,,,,#',
-    '#,,,,,,,,,e,,,,,,,,,,,,#',
+    '#,,,,,,,,,e,,,,,,,,,,a,#',
     '#llllTlllllllllll,,,lll#',
     '#llllllllllllllll,,,lll#',
     '#llllllllllllll~~==~~~~#',
@@ -3407,6 +3423,10 @@ MAPPE.tenerife = {
     'V': { type: 'decor', kind: 'fumarola', solidD: true, floor: 'j', text: 'Una fumarola: il Teide respira ancora. Profuma di zolfo e di uovo sodo.' },
     'Q': { type: 'arte', kind: 'teide', floor: '%' },
     'Z': { ruolo: 'boss', arena: [4, 5, 17, 11], floor: 'u' },
+    // gli abitanti (punto 5a): una battuta ciascuno, del luogo (mai del cliente)
+    'a': { ruolo: 'abitante', nome: 'Surfista', look: 'canaria', frase: 'La sabbia nera scotta il doppio. In compenso, nelle foto vengo benissimo.', floor: ',' },
+    'o': { ruolo: 'abitante', nome: 'Signore della piazzetta', look: 'senior', frase: 'Il drago ha mille anni, io ottantadue. Lui però non si lamenta mai.', floor: '.' },
+    'y': { ruolo: 'abitante', nome: 'Guardiano del faro', look: 'pescatore', frase: 'Il faro non si spegne mai. Io sì, verso le dieci.', floor: 'j' },
     'e': { ruolo: 'scagnozzo' }, 'E': { ruolo: 'tiratore' }
   }
 };
@@ -3492,8 +3512,7 @@ MAPS.stazione = {
   },
   spawns: { ritorno: [8, 11] },
   art: (c, w, h) => artStazione(c, w, h),
-  top: (c, x0, y0, x1, y1) => topStazione(c, x0, y0, x1, y1),
-  update: dt => updStazione(dt)
+  top: (c, x0, y0, x1, y1) => topStazione(c, x0, y0, x1, y1)
 };
 // le persone dei ricordi alla festa: dove stanno (caselle), intorno al Tabellone e nell'atrio
 // dove sta il capostazione: accanto al Tabellone; la prima volta aspetta sulla rosa dei venti
@@ -3966,8 +3985,8 @@ function festaStazione(c) {
   drawPix(c, txt, bx + 6, by + 3 + wave, '#fff6e0');
 }
 
-// ---------- ogni fotogramma: chi passeggia, il treno che parte ----------
-function updStazione(dt) {
+// ---------- ogni fotogramma: chi passeggia e i piccioni (in stazione e in tutte le mappe: updateScenery) ----------
+function updGente(dt) {
   for (const e of G.ents) {
     if (e.type === 'viaggiatore' && e.cammina) {
       const [a, b] = e.cammina, xa = a * 16 + 8, xb = b * 16 + 8;
@@ -4540,6 +4559,11 @@ const Audio = (() => {
         case 'firework': noise(t, 0.4, 0.06, sfxGain, 300); tone(500 + Math.random() * 500, t, 0.3, 'square', 0.012, sfxGain, 180); break;
         case 'horn': tone(330, t, 0.35, 'square', 0.05, sfxGain); tone(262, t, 0.35, 'square', 0.05, sfxGain); tone(330, t + 0.45, 0.55, 'square', 0.05, sfxGain); tone(262, t + 0.45, 0.55, 'square', 0.05, sfxGain); break;
         case 'bark': tone(720, t, 0.06, 'square', 0.05, sfxGain, 520); tone(600, t + 0.09, 0.08, 'square', 0.05, sfxGain, 430); break;
+        // i suoni d'ambiente delle mappe (updAmbiente in mondo.js): piano, sotto la musica
+        case 'onda': { if (!noiseBuf) noise(t, 0.01, 0.0001, sfxGain); const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.9); g.gain.exponentialRampToValueAtTime(0.0008, t + 2.6); src.connect(f); f.connect(g); g.connect(sfxGain); src.start(t); src.stop(t + 2.7); break; }
+        case 'gabbiano': tone(1500, t, 0.16, 'triangle', 0.02, sfxGain, 1050); tone(1450, t + 0.22, 0.2, 'triangle', 0.018, sfxGain, 950); tone(1350, t + 0.48, 0.14, 'triangle', 0.012, sfxGain, 1000); break;
+        case 'campane': tone(659, t, 2.2, 'sine', 0.035, sfxGain); tone(1318, t, 1.2, 'sine', 0.01, sfxGain); tone(523, t + 0.7, 2.4, 'sine', 0.03, sfxGain); tone(1046, t + 0.7, 1.2, 'sine', 0.008, sfxGain); break;
+        case 'vento': { if (!noiseBuf) noise(t, 0.01, 0.0001, sfxGain); const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(380, t); f.frequency.linearRampToValueAtTime(700, t + 1.2); f.frequency.linearRampToValueAtTime(420, t + 2.4); const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.04, t + 1); g.gain.exponentialRampToValueAtTime(0.0008, t + 2.5); src.connect(f); f.connect(g); g.connect(sfxGain); src.start(t); src.stop(t + 2.6); break; }
         case 'chain': noise(t, 0.3, 0.08, sfxGain, 2500); tone(140, t + 0.05, 0.35, 'square', 0.05, sfxGain, 70); break;
       }
     }
@@ -5120,7 +5144,7 @@ function loadArea(id, spawnName) {
   if (typeof Story !== 'undefined' && Story.areaSetup) Story.areaSetup(id);
   const chainGate = G.ents.find(x => x.id === 'gate_spo'); G.ents.forEach(x => { if (x.type === 'veliero') x.chainTo = chainGate; });
   if (!M.sea && !M.art) scatterCoins(id);   // niente monete nelle scene disegnate a mano (cameretta, stazione)
-  buildLayer();
+  buildLayer(); preparaGabbiani(M);
   const sp = G.spawns[spawnName] || G.spawns.start || [2, 2];
   placePlayer(sp[0] * TILE + 8, sp[1] * TILE + 8);
   P.mounted = false; P.quadEnt = null;
@@ -5643,8 +5667,49 @@ function firework() {
   G.parts.push({ x, y, vx: 0, vy: 0, life: 0.25, col: '#ffffff', sz: 4 });
   if (Math.random() < (G.fwSlow ? 0.25 : 0.5)) Audio.sfx('firework');
 }
+// ---------- la vita delle mappe (punto 5a): gabbiani sul mare e suoni d'ambiente, senza lavoro per mappa ----------
+// I gabbiani: dove c'è abbastanza mare (caselle «~») ne girano 2 in tondo sopra l'acqua; la mappa può dire gabbiani: n (0–4).
+function preparaGabbiani(M) {
+  G.gulls = []; G.acqua = []; G.ambT = rnd(2, 4);
+  for (let ty = 0; ty < G.H; ty++) for (let tx = 0; tx < G.W; tx++) if (G.tiles[ty][tx] === '~') G.acqua.push([tx, ty]);
+  if (M.sea || M.art) return;
+  const n = Math.min(4, M.gabbiani !== undefined ? M.gabbiani : G.acqua.length >= 24 ? 2 : 0);
+  const pieno = ([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => (G.tiles[y + b] || [])[x + a] === '~');
+  const cand = G.acqua.filter(pieno).sort((a, b) => hash(a[0], a[1]) - hash(b[0], b[1]));
+  for (const [x, y] of cand) {
+    if (G.gulls.length >= n) break;
+    if (G.gulls.some(g => Math.hypot(g.cx - x * TILE, g.cy - y * TILE) < 7 * TILE)) continue;
+    const h = hash(x, y);
+    G.gulls.push({ cx: x * TILE + 8, cy: y * TILE, r: 26 + h * 26, w: (0.35 + h * 0.25) * (h > 0.5 ? 1 : -1), ph: h * 6.28, x: 0, y: 0 });
+  }
+}
+function drawGabbiani() {
+  for (const g of G.gulls || []) {
+    const a = G.t * g.w + g.ph; g.x = g.cx + Math.cos(a) * g.r; g.y = g.cy + Math.sin(a) * g.r * 0.45 - 30;
+    const x = Math.round(g.x), y = Math.round(g.y), plana = Math.sin(G.t * 0.9 + g.ph) > 0.2, ala = plana ? 0 : (Math.floor(G.t * 9 + g.ph) % 2 ? -2 : 1);
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(x, y + 34, 4, 1.2, 0, 0, 7); ctx.fill();   // l'ombra sull'acqua
+    R(ctx, x - 1, y - 1, 3, 2, '#1a1024'); R(ctx, x, y - 1, 1, 1, '#ffffff');
+    R(ctx, x - 5, y - 1 + ala, 4, 1, '#1a1024'); R(ctx, x + 2, y - 1 + ala, 4, 1, '#1a1024');
+    R(ctx, x - 4, y - 2 + ala, 3, 1, '#f4f4f4'); R(ctx, x + 2, y - 2 + ala, 3, 1, '#f4f4f4');
+    R(ctx, x - 6, y + ala, 1, 1, '#5d6270'); R(ctx, x + 6, y + ala, 1, 1, '#5d6270');
+  }
+}
+// I suoni d'ambiente: ogni 5–9 secondi uno, piano: l'onda se c'è mare in vista, il gabbiano se ce n'è uno in vista,
+// e quelli che la mappa aggiunge con ambiente: ['campane' | 'vento'] (solo nei capitoli, mai durante scene e scontri).
+function updAmbiente(dt) {
+  if (!G.acqua || G.M.sea || G.M.art || typeof capDi !== 'function' || !capDi(G.area)) return;
+  G.ambT -= dt; if (G.ambT > 0) return; G.ambT = rnd(5, 9);
+  if (G.cut || G.ui || (G.boss && !G.boss.dead)) return;
+  const vede = (x, y) => Math.abs(x - G.cam.x) < VW / 2 + 24 && Math.abs(y - G.cam.y) < VH / 2 + 24;
+  const c = [];
+  if (G.acqua.some(([x, y]) => vede(x * TILE + 8, y * TILE + 8))) c.push('onda', 'onda');
+  if ((G.gulls || []).some(g => vede(g.x, g.y))) c.push('gabbiano');
+  (G.M.ambiente || []).forEach(a => c.push(a));
+  if (c.length) Audio.sfx(c[Math.floor(Math.random() * c.length)]);
+}
 function updateScenery(dt) {
   if (G.M && G.M.update) G.M.update(dt);
+  updGente(dt); updAmbiente(dt);
   for (const e of G.ents) if (e.type === 'pattinatore') { e.ang += dt * 0.55; const nx = e.cx + Math.cos(e.ang) * e.rx, ny = e.cy + Math.sin(e.ang) * e.ry; e.face = nx < e.x ? -1 : 1; e.x = nx; e.y = ny; }
   if (G.fireworks > 0) { G.fireworks -= dt; G.fwT = (G.fwT || 0) - dt; if (G.fwT <= 0) { G.fwT = G.fwSlow ? rnd(0.7, 1.6) : rnd(0.12, 0.35); firework(); } }
   if (G.strobe > 0) G.strobe -= dt;
@@ -6401,7 +6466,7 @@ function drawDecor(e) {
     return;
   }
   if (['anfiteatro', 'mulino', 'tomba', 'ombrellone'].includes(e.kind)) return drawIosDecor(e);
-  if (['bourtzi', 'cassa', 'dj', 'chiringuito', 'barchetta', 'roque', 'fumarola', 'drago'].includes(e.kind)) return drawDecor22(e);
+  if (['bourtzi', 'cassa', 'dj', 'chiringuito', 'barchetta', 'roque', 'fumarola', 'drago', 'panni'].includes(e.kind)) return drawDecor22(e);
   const t = G.t, x = e.x + (e.ox || 0);
   switch (e.kind) {
     case 'hotelsign': {
@@ -6626,13 +6691,24 @@ function drawDecor22(e) {
     }
     case 'roque': {
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - 6, b - 2, 12, 3);
-      ctx.fillStyle = '#7a5a48'; ctx.beginPath(); ctx.moveTo(x - 3, b - 1); ctx.lineTo(x - 5, b - 14); ctx.lineTo(x - 12, b - 30); ctx.lineTo(x - 7, b - 40); ctx.lineTo(x + 6, b - 42); ctx.lineTo(x + 12, b - 32); ctx.lineTo(x + 5, b - 14); ctx.lineTo(x + 3, b - 1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#7a5a48'; ctx.beginPath(); ctx.moveTo(x - 3, b - 1); ctx.lineTo(x - 5, b - 14); ctx.lineTo(x - 12, b - 30); ctx.lineTo(x - 7, b - 40); ctx.lineTo(x + 6, b - 42); ctx.lineTo(x + 12, b - 32); ctx.lineTo(x + 5, b - 14); ctx.lineTo(x + 3, b - 1); ctx.closePath(); ctx.strokeStyle = '#1a1024'; ctx.lineWidth = 2; ctx.stroke(); ctx.fill();   // il contorno scuro: sulla lava si legge
       ctx.fillStyle = '#5e4234'; ctx.fillRect(x - 4, b - 14, 2, 12); ctx.fillRect(x - 9, b - 30, 3, 10); ctx.fillStyle = '#9c7660'; ctx.fillRect(x - 5, b - 40, 9, 2); ctx.fillRect(x + 3, b - 34, 3, 8);
       break;
     }
     case 'fumarola': {
       ctx.fillStyle = '#3a2e2e'; ctx.beginPath(); ctx.ellipse(x, b - 4, 6, 3, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#d9c04a'; ctx.fillRect(x - 4, b - 6, 2, 1); ctx.fillRect(x + 3, b - 3, 2, 1);
       for (let i = 0; i < 5; i++) { const ph = (t * 0.45 + i / 5) % 1; ctx.fillStyle = 'rgba(235,235,240,' + (0.55 * (1 - ph)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(x + Math.sin(t + i * 2) * 3 + ph * 6, b - 6 - ph * 30, 2 + ph * 5, 0, 7); ctx.fill(); }
+      break;
+    }
+    // i panni stesi (punto 5a): un filo tra due ganci e quattro panni che ondeggiano col vento; non blocca
+    case 'panni': {
+      const cols = e.colori || ['#ffffff', '#4d7cfe', '#ff7a59', '#ffd84a'], y0 = b - 30;
+      ctx.strokeStyle = '#3a2e2e'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 22, y0); ctx.quadraticCurveTo(x, y0 + 5, x + 22, y0); ctx.stroke();
+      ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(x - 18, b - 1, 36, 2);
+      cols.forEach((c, i) => {
+        const px = x - 16 + i * 10, py = y0 + 2 + Math.round(Math.sin((px - x) / 22 * 1.5) * 0) + (i === 1 || i === 2 ? 2 : 1), sw = REDUCED_MOTION ? 0 : Math.round(Math.sin(t * 2.2 + i * 1.3) * 1.2);
+        R(ctx, px - 1, py, 8, i % 2 ? 7 : 9, '#1a1024'); R(ctx, px + sw, py + 1, 6, i % 2 ? 5 : 7, c); R(ctx, px + 1, py - 1, 1, 2, '#c9c2d8'); R(ctx, px + 4, py - 1, 1, 2, '#c9c2d8');
+      });
       break;
     }
     case 'drago': {
@@ -6786,6 +6862,7 @@ function render() {
   }]);
   list.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
   for (const p of G.projs) drawProj(p);
+  drawGabbiani();
   if (G.M.top) G.M.top(ctx, x0, y0, x1, y1);   // quello che sta sopra a tutto (la galleria, l'orologio, la festa)
   drawEmote(ctx, G.t);
   // il flash della macchina fotografica (flash()): un lampo bianco che svanisce
@@ -7868,6 +7945,9 @@ function costruisciCapitolo(c) {
     else if (r === 'salvataggio') legend[ch] = Object.assign(n === 4 ? { type: 'npc', id: 'c4_legato', crocco: true, name: RUOLI.C.nome, talk: 'legato', verb: T.legato, hideIf: 'crocco_freed' } : { type: 'save', id: 'c' + n + '_save' }, fl);
     // nel capitolo 4 l'antagonista aspetta nell'arena solo dopo la liberazione di C
     else if (r === 'boss') legend[ch] = Object.assign({ type: 'boss', id: 'boss' + n, arena: def.arena }, n === 4 ? { req: 'crocco_freed' } : {}, fl);
+    // gli abitanti del luogo (punto 5a): una persona standard con la sua battuta, scritta nella mappa del catalogo
+    // (è del luogo, non del cliente); grida: le frasi che ogni tanto salgono sopra di lei (un venditore che chiama)
+    else if (r === 'abitante') { const { ruolo, grida, ...resto } = def; legend[ch] = Object.assign({ type: 'viaggiatore', voce: 'abitante' }, resto, grida ? { shouts: grida } : {}); }
     else if (r === 'scagnozzo') legend[ch] = E_SCAGNOZZO;
     else if (r === 'tiratore') legend[ch] = E_TIRATORE;
     else throw new Error('Ruolo sconosciuto nella mappa ' + c.mappa + ': ' + r);
@@ -8070,6 +8150,10 @@ const S = {
       const f = G.flags, E = T.stazione.edicola;
       const riga = f.finale ? E.fine : f.crocco_captured && !f.crocco_freed ? E.rapito : f.c2_fatto ? fill(E.dopo2, V(CAPITOLI[2])) : f.c1_fatto ? fill(E.dopo1, V(CAPITOLI[0])) : E.inizio;
       await say([['edicola', riga]]); return;
+    }
+    if (e.voce === 'abitante') {   // un abitante di una mappa: nome e battuta dalla mappa
+      const id = 'ab_' + e.tx + '_' + e.ty; SPEAKERS[id] = { name: e.nome, look: e.look, col: '#c9bfe0' };
+      await say([[id, e.frase]]); return;
     }
     const [nome, frase] = T.stazione.voci[e.voce] || []; if (!frase) return;
     SPEAKERS['voce_' + e.voce] = { name: nome, look: e.seduto || e.look, col: '#c9bfe0' };
