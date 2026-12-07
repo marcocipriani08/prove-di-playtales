@@ -46,6 +46,12 @@ button:focus-visible { outline: 2px solid var(--lemon); outline-offset: 2px; }
 #tr-close { border-color: var(--lemon); color: var(--lemon); }
 .tr-sez { grid-column: 1 / -1; margin: 4px 0 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); }
 #tr-ver { margin: 0; font-size: 9px; opacity: .5; text-align: center; }
+/* i tempi veri nei Trucchi (punto 7c) */
+.tr-tempi { grid-column: 1 / -1; display: grid; grid-template-columns: auto auto auto 1fr; gap: 2px 8px; font-family: var(--f-num); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink); align-items: baseline; }
+.tr-tempi .tr-th { color: var(--ink-dim); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.tr-tempi .tr-qui { color: var(--lemon); }
+.tr-tempi .tr-en { font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; }
+.tr-tempi .tr-tot { font-weight: 700; border-top: 1px solid var(--line); padding-top: 2px; }
 #pz-trucco { border-style: dashed; border-color: var(--lemon); color: var(--lemon); }
 
 /* Controls */
@@ -170,7 +176,15 @@ button:focus-visible { outline: 2px solid var(--lemon); outline-offset: 2px; }
 @media (max-height: 700px) { .cd-note span { font-size: 16px; } .cd-note b { font-size: 19px; } .cd-notes { gap: 6px; margin-bottom: 10px; } .cd-col button { height: 34px; } .cd-dig { height: 46px; font-size: 30px; } }
 .mz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; background: #2a1a2e; padding: 3px; border-radius: 8px; border: 3px solid var(--ink); }
 .mz-grid.win { animation: win .6s ease 2; }
-.mz-tile { aspect-ratio: 1; padding: 0; border: 0; background: #000; overflow: hidden; }
+.mz-tile { position: relative; aspect-ratio: 1; padding: 0; border: 0; background: #000; overflow: hidden; }
+/* l'aiuto degli enigmi (punto 7c), una regola sola come la cifra fissa del lucchetto: oro fermo con il filo scuro = messo
+   a posto, non si tocca più; oro che lampeggia tre volte = tocca qui. Niente aloni né trasparenze. */
+.mz-tile.giusta::after, .mz-tile.fissa::after { content: ''; position: absolute; inset: 0; border: 3px solid #ffd84a; box-shadow: inset 0 0 0 2px #1a1024; pointer-events: none; }
+.mz-tile.giusta::after { border-width: 2px; }
+.mz-tile.fissa { pointer-events: none; }
+.mz-tile.fissa::after { animation: aiuto .5s steps(2) 3; }
+@keyframes aiuto { 50% { border-color: #1a1024; } }
+@keyframes aiutoBg { 50% { background-color: #1a1024; } }
 .mz-tile canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; transition: transform .18s ease; }
 .ml-score { display: flex; gap: 8px; justify-content: center; margin: 2px 0 12px; }
 .ml-score i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); }
@@ -178,12 +192,16 @@ button:focus-visible { outline: 2px solid var(--lemon); outline-offset: 2px; }
 .ml-keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 .ml-key { height: min(150px, 24vh); border: 3px solid #2a1a2e; border-radius: 4px 4px 12px 12px; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 8px; font-family: var(--f-num); font-weight: 700; font-size: 13px; color: #2a1a2e; box-shadow: 0 4px 0 #2a1a2e; touch-action: manipulation; }
 .ml-key.lit { filter: brightness(1.4) saturate(1.2); transform: translateY(3px); box-shadow: 0 1px 0 #2a1a2e; }
+.ml-key { position: relative; }
+.ml-key.prossimo { border-color: #1a1024; outline: 3px solid #ffd84a; outline-offset: 1px; animation: aiutoOut .5s steps(2) 3; }
+@keyframes aiutoOut { 50% { outline-color: #1a1024; } }
+.ml-key.prossimo::before { content: ''; position: absolute; top: -16px; left: calc(50% - 8px); width: 16px; height: 10px; background: #ffd84a; box-shadow: 0 0 0 2px #1a1024; clip-path: polygon(0 0, 100% 0, 50% 100%); animation: aiutoBg .5s steps(2) infinite; }
 .pz-tools { width: min(100%, 460px); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .pz-tools button { background: var(--panel-2); border: 2px solid var(--line); border-radius: 10px; padding: 10px 6px; font-size: 14px; font-weight: 600; }
 #pz-exit { color: var(--ink-dim); }
 #pz-msg { width: min(100%, 460px); font-family: var(--f-body); font-size: 20px; color: var(--ink-dim); text-align: center; min-height: 22px; line-height: 1.05; margin: 0; }
 #pz-msg.ok { color: var(--lemon); }
-@media (prefers-reduced-motion: reduce) { .mz-tile canvas { transition: none; } .mz-grid.win { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mz-tile canvas { transition: none; } .mz-grid.win { animation: none; } .mz-tile.fissa::after, .ml-key.prossimo, .ml-key.prossimo::before, .lo-cell.prossima, .mm-card.aiuto { animation: none; } }
 
 /* Album dei Viaggettini: a little book, one page per viaggettino */
 #album { z-index: 13; background: rgba(10,7,22,.82); }
@@ -357,6 +375,7 @@ button.tk.got:active { transform: translateY(1px); }
 .lo-cell i { width: 46%; height: 46%; border-radius: 50%; background: #3a4a40; }
 .lo-cell.on { background: #5a1a1a; }
 .lo-cell.on i { background: #ff4a3a; box-shadow: 0 0 12px 3px rgba(255,74,58,.75); }
+.lo-cell.prossima { border-color: #ffd84a; box-shadow: inset 0 0 0 3px #1a1024, 0 0 0 3px #ffd84a; animation: aiuto .5s steps(2) 3; }
 .cd-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .cd-note { background: #ffe97a; color: #2a1a2e; padding: 8px 10px; border-radius: 2px; box-shadow: 2px 3px 0 rgba(0,0,0,.35); transform: rotate(var(--r)); display: flex; flex-direction: column; gap: 2px; }
 .cd-notes.odd .cd-note:last-child { grid-column: 1 / -1; justify-self: center; width: 60%; }
@@ -416,7 +435,9 @@ button.tk.got:active { transform: translateY(1px); }
 .mm-card canvas { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
 .mm-back { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-family: "Caveat", cursive; font-weight: 700; font-size: 34px; color: #a8322a; background: repeating-linear-gradient(45deg, #ffd84a 0 8px, #f2c94c 8px 16px); transition: opacity .2s; }
 .mm-card.up .mm-back { opacity: 0; }
-.mm-card.gone { border-color: var(--leaf); opacity: .55; }
+.mm-card.gone { border-color: var(--leaf); }
+.mm-card.gone canvas { filter: brightness(.55); }
+.mm-card.aiuto { border-color: #ffd84a; box-shadow: inset 0 0 0 2px #1a1024; animation: aiuto .5s steps(2) 3; }
 .f4-board { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: #2f6fc0; padding: 6px; border-radius: 10px; border: 3px solid var(--ink); }
 .f4-cell { aspect-ratio: 1; border-radius: 50%; background: #14101e; display: grid; place-items: center; }
 .f4-cell i { width: 86%; height: 86%; border-radius: 50%; }
@@ -606,7 +627,7 @@ body.in-pano #controls { opacity: .4; }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 36b3540</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione e7d8276</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -708,7 +729,7 @@ body.in-pano #controls { opacity: .4; }
 <script>
 window.ORDINE = {"codice":"viaggettino","occasione":"birthday","regalo":{"per":"a","da":"b"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"luogo":{"titolo":"Sporadi","frase":"Gyros a pranzo e a cena, tuffi con Pirati e il SUP fino ad Alonissos. Chi ha mangiato più gyros? Pirati. Quasi.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Skopelos: barba bianca, una barca e un cane che si chiama Pirati.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del Capitano. Giudica tutti dal fondo del molo e mangia più gyros di voi. Quasi.","disegno":"pirati"}],"mappa":"sporadi","boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"luogo":{"titolo":"Santorini","frase":"Cupole blu, tramonti sulla caldera e un vento che ha spettinato anche le cupole.","disegno":"santorini"},"ricordi":[{"tipo":"persona","titolo":"El Falcon","frase":"Ricci biondi, giacca rossa e un Album pieno di biglietti dei viaggi sognati.","disegno":"@a"},{"tipo":"persona","titolo":"Il Crocco","frase":"Libero tutti i weekend. Compagno di viaggio a tempo pieno, ladro di penne a fenicottero.","disegno":"@b"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."},"mappa":"santorini"},{"luogo":{"titolo":"Palermo","frase":"Il mercato, il caos, il cibo. Si entra per un'arancina e si esce con tre.","disegno":"palermo"},"ricordi":[{"tipo":"persona","titolo":"Nonna Lina","frase":"«Falconciuffolo, sei pelle e ossa! Hai mangiato?» E al Crocco, di nascosto, un'altra arancina.","disegno":"nonna-lina"},{"tipo":"persona","titolo":"Salim","frase":"«Per voi, prezzi da amici.» E il tavolino giallo qui fuori resta sempre vostro.","disegno":"salim"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."},"mappa":"palermo"},{"luogo":{"titolo":"Tenerife","frase":"Las Galletas, il Teide e la sabbia nera. Il prossimo viaggettino è già cominciato.","disegno":"tenerife"},"ricordi":[{"tipo":"momento o atmosfera","titolo":"Salisburgo","frase":"Neve, montagne e un bus preso per un pelo, dopo il “penultimo” giro di pista.","disegno":"salisburgo"},{"tipo":"persona","titolo":"Mozart, il fantasma","frase":"Parrucca incipriata, inchino perfetto e un concerto per chiunque si fermi ad ascoltare.","disegno":"mozart"}],"mappa":"tenerife"}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "36b3540";
+window.VERSIONE = "e7d8276";
 </script>
 <script>
 'use strict';
@@ -2707,6 +2728,7 @@ const E_TIRATORE = { type: 'enemy', kind: 'scontrinista' };
    - Difficolta.ENIGMI: l'enigma del cancello 1 di ogni capitolo.
    - Difficolta.CADUTE: cosa lascia un nemico battuto (probabilità).
    - Difficolta.AIUTO_LUCCHETTO: dopo quanti tentativi sbagliati il lucchetto fissa una cifra giusta.
+   - Difficolta.AIUTI: l'aiuto del mosaico, del carillon, del memory e delle spie (punto 7c).
    - Difficolta.ordina(ricordi): l'ordine dei due ricordi di un capitolo (chi pesa di più va al ricordo 2: l'animale,
      che ha i nascondigli nella zona C; poi la persona con il lucchetto), senza toccare l'ordine del cliente.
    - Difficolta.lucchetto(n, k, ricordo): il lucchetto di quel ricordo, o null.
@@ -2733,6 +2755,13 @@ const Difficolta = (() => {
   // il boss lascia sempre un cuore
   const CADUTE = { moneta: 0.55, cuore: 0.20, cuoreEvocati: 0.35, cuoreFase: true };
   const AIUTO_LUCCHETTO = [2, 4];
+  // l'aiuto degli altri enigmi (punto 7c): scatta solo dopo errori veri (contati, non a tempo: check.js li prova), così
+  // chi gioca bene non lo vede mai. Mosaico: `girate` tessere storte (solo quelle con un verso chiaro), dopo `bordo`
+  // tessere girate oltre il posto giusto quelle a posto prendono il bordo d'oro, dopo `scatta` una storta si gira da sola
+  // e resta ferma, poi un'altra ogni `poi`. Carillon: dopo `errori` sbagli nella stessa frase il tasto giusto brilla.
+  // Memory: dopo `sbirciata` coppie sbagliate tutte le carte si scoprono per 1,5 s, dopo `coppia` (poi ogni `poi`) una
+  // coppia si gira da sola. Spie: dopo `tocchi` tocchi (o un «Ricomincia») brilla la prossima spia da toccare.
+  const AIUTI = { mosaico: { girate: 10, bordo: 3, scatta: 6, poi: 2 }, carillon: { errori: 2 }, memory: { sbirciata: 8, coppia: 14, poi: 4 }, spie: { tocchi: 16 } };
   const ritratto = r => !!(r && (r.ritratto || /^@/.test(r.disegno || '')));
   const peso = r => !r ? 0 : r.tipo === 'animale' ? 2 : r.tipo === 'persona' && !ritratto(r) ? 1 : 0;
   // a parità di peso resta l'ordine del cliente; il secondo pesa di più o uguale
@@ -2753,7 +2782,7 @@ const Difficolta = (() => {
     if (lucchetto(n, 2, rr[1])) out.push('lucchetto');
     return out;
   }
-  return { CUORI, CAPITOLI, NEMICI, acceso, PREAVVISO_TIRATORE, BOSS, INCURSIONE, ENIGMI, CADUTE, AIUTO_LUCCHETTO, ordina, lucchetto, enigmi, peso };
+  return { CUORI, CAPITOLI, NEMICI, acceso, PREAVVISO_TIRATORE, BOSS, INCURSIONE, ENIGMI, CADUTE, AIUTO_LUCCHETTO, AIUTI, ordina, lucchetto, enigmi, peso };
 })();
 if (typeof module !== 'undefined') module.exports = Difficolta;
 
@@ -2930,7 +2959,18 @@ const TESTI = {
       spie: [['G', 'Un quadro di spie tutte accese. Spegniamole.']]
     },
     gia: [['narr', 'L\'enigma è già risolto.']],
-    aperto: 'Il cancello si apre!'
+    aperto: 'Il cancello si apre!',
+    // l'aiuto degli enigmi (punto 7c: scatta solo dopo qualche errore, Difficolta.AIUTI); {C} = il secondo, se c'è
+    aiuto: {
+      bordo: 'Un aiutino: le tessere con il bordo d\'oro sono già a posto.',
+      scatta: 'Un aiutino: una tessera si è girata da sola. Resta ferma.',
+      carillon: 'Un aiutino: il tasto giusto brilla d\'oro.',
+      sbirciata: 'Una sbirciatina, svelti!',
+      coppia: 'Un aiutino: una coppia si gira da sola.',
+      spieInizio: 'Una spia alla volta, con calma: si vede cosa cambia.',
+      spie: 'Un aiutino: la spia che brilla d\'oro è quella giusta.',
+      spieC: '{C}: «Io toccherei quella che brilla. Dico per dire.»'
+    }
   },
   incursione: [
     [['ANT', 'Siete venuti fin qui per un bigliettino? Che tenerezza.'], ['G', 'Li rivogliamo. Tutti.']],
@@ -4778,54 +4818,92 @@ const Audio = (() => {
 })();
 
 /* motore/enigmi.js */
-// ===== Enigmi: uno per capitolo, sempre più difficili (motore/storia.js, ENIGMI): 1 il mosaico della cartolina, 2 il carillon, 3 il memory dei ricordi, 4 il quadro delle spie; il lucchetto lo fanno le persone dei ricordi =====
+// ===== Enigmi (con l'aiuto dopo qualche errore, punto 7c; i tempi in Tempo.enigma): uno per capitolo, sempre più difficili (motore/storia.js, ENIGMI): 1 il mosaico della cartolina, 2 il carillon, 3 il memory dei ricordi, 4 il quadro delle spie; il lucchetto lo fanno le persone dei ricordi =====
 const Puzzles = (() => {
   const el = id => document.getElementById(id);
-  let resolveFn = null, cleanup = null, againFn = null, wired = false;
+  let resolveFn = null, cleanup = null, againFn = null, wired = false, stato = null;
+  const AI = Difficolta.AIUTI, TA = () => TESTI.enigma.aiuto;
   function msg(t, ok) { const m = el('pz-msg'); m.textContent = t; m.className = ok ? 'ok' : ''; }
-  function close(ok) {
+  // punto 7c: ogni enigma lascia i suoi tempi (Tempo.enigma): quanto è durato, errori, aiuti, se risolto col trucco
+  const errore = () => { if (stato) stato.errori++; };
+  const aiutato = () => { if (stato) stato.aiuti++; };
+  function close(ok, trucco) {
+    if (el('puzzle').hidden) return;   // già chiuso (un tocco su «Trucco: risolvi» mentre si chiudeva da solo)
     el('puzzle').hidden = true; G.ui = Math.max(0, G.ui - 1);
     if (cleanup) cleanup(); cleanup = againFn = null;
+    if (stato) { Tempo.enigma(stato.tipo, { ms: Math.round(performance.now() - stato.t0), errori: stato.errori, aiuti: stato.aiuti, risolto: !!ok, trucco: !!trucco }); stato = null; }
     const f = resolveFn; resolveFn = null; if (f) f(ok);
   }
-  function open(title, sub) {
+  function open(title, sub, tipo) {
+    stato = { tipo: tipo || 'enigma', t0: performance.now(), errori: 0, aiuti: 0 };
     if (!wired) {
       wired = true;
       el('pz-exit').addEventListener('click', () => close(false));
       el('pz-again').addEventListener('click', () => { if (againFn) againFn(); });
       // il gioco di prova ha in più «Trucco: risolvi»
-      if (window.MODALITA !== 'consegna') { const t = document.createElement('button'); t.type = 'button'; t.id = 'pz-trucco'; t.textContent = 'Trucco: risolvi'; t.addEventListener('click', () => close(true)); el('pz-exit').after(t); }
+      if (window.MODALITA !== 'consegna') { const t = document.createElement('button'); t.type = 'button'; t.id = 'pz-trucco'; t.textContent = 'Trucco: risolvi'; t.addEventListener('click', () => close(true, true)); el('pz-exit').after(t); }
     }
     el('pz-title').textContent = title; el('pz-sub').textContent = sub; el('pz-area').innerHTML = ''; msg('');
     el('puzzle').hidden = false; G.ui++; Input.clear();
     return new Promise(r => { resolveFn = r; });
   }
-  // Rotating mosaic: { art, cols, rows, title, sub, done, ref }, square tiles; ref shows the picture to rebuild
+  // Rotating mosaic: { art, cols, rows, title, sub, done, ref }, square tiles; ref shows the picture to rebuild.
+  // Punto 7c: una tessera che girata resta uguale (cielo pieno, mare) è giusta in ogni verso (prima poteva bloccare per
+  // sempre); si storcono solo Difficolta.AIUTI.mosaico.girate tessere, tra quelle con un verso chiaro; l'aiuto: bordo
+  // d'oro sulle tessere a posto, poi una tessera storta che si gira da sola e resta ferma.
   function mosaic(o) {
     o = o || {};
-    const art = o.art, C = o.cols || 4, RW = o.rows || 4, T = Math.floor(art.width / C), N = C * RW;
+    const art = o.art, C = o.cols || 4, RW = o.rows || 4, T = Math.floor(art.width / C), N = C * RW, A = AI.mosaico;
     el('pz-again').hidden = true;
     const ref = el('pz-ref');
     if (o.ref) { ref.hidden = false; ref.width = art.width; ref.height = art.height; const rc = ref.getContext('2d'); rc.imageSmoothingEnabled = false; rc.drawImage(art, 0, 0); ref.style.width = Math.round(art.width / art.height * 64) + 'px'; ref.style.height = '64px'; }
     else ref.hidden = true;
-    const p = open(o.title, o.sub);
+    const p = open(o.title, o.sub, 'mosaico');
     const grid = document.createElement('div'); grid.className = 'mz-grid'; grid.style.gridTemplateColumns = 'repeat(' + C + ', 1fr)'; el('pz-area').appendChild(grid);
-    const rot = [], deg = [], cvs = []; let done = false;
-    for (let i = 0; i < N; i++) rot.push(Math.floor(Math.random() * 4));
-    const maxOk = Math.max(1, Math.floor(N / 5));
-    while (rot.filter(r => r === 0).length > maxOk) rot[Math.floor(Math.random() * N)] = 1 + Math.floor(Math.random() * 3);
+    // i versi giusti di ogni tessera: quelli in cui i pixel ruotati sono uguali a quelli dritti
+    const px = art.getContext('2d').getImageData(0, 0, art.width, art.height).data;
+    const pix = (i, x, y) => { const X = (i % C) * T + x, Y = Math.floor(i / C) * T + y, k = (Y * art.width + X) * 4; return (px[k] << 16 | px[k + 1] << 8 | px[k + 2]) >>> 0; };
+    const ruota = (r, x, y) => r === 1 ? [y, T - 1 - x] : r === 2 ? [T - 1 - x, T - 1 - y] : [T - 1 - y, x];
+    const versi = [];
+    for (let i = 0; i < N; i++) {
+      const v = new Set([0]);
+      for (let r = 1; r < 4; r++) { let ug = true; for (let y = 0; y < T && ug; y++) for (let x = 0; x < T; x++) { const [a, b] = ruota(r, x, y); if (pix(i, x, y) !== pix(i, a, b)) { ug = false; break; } } if (ug) v.add(r); }
+      versi.push(v);
+    }
+    const okT = i => versi[i].has(rot[i]);
+    const rot = Array(N).fill(0), deg = [], cvs = [], btns = [], fisse = new Set(); let done = false, giri = 0, bordo = false;
+    const conVerso = [...Array(N).keys()].filter(i => versi[i].size === 1).sort(() => Math.random() - 0.5);
+    conVerso.slice(0, Math.min(A.girate, conVerso.length)).forEach(i => { rot[i] = 1 + Math.floor(Math.random() * 3); });
+    // una cartolina quasi tutta a tinta unita: si storcono anche le tessere giuste solo dritte o capovolte
+    if (conVerso.length < 4) [...Array(N).keys()].filter(i => versi[i].size === 2).slice(0, 4).forEach(i => { rot[i] = 1; });
+    const segna = () => { if (bordo) btns.forEach((b, i) => b.classList.toggle('giusta', !fisse.has(i) && okT(i))); };
     const check = () => {
-      if (done || !rot.every(r => r === 0)) return;
+      segna();
+      if (done || !rot.every((r, i) => okT(i))) return;
       done = true; grid.classList.add('win'); Audio.sfx('solve'); msg(o.done, true);
       setTimeout(() => close(true), 1500);
+    };
+    const gira = i => { rot[i] = (rot[i] + 1) % 4; deg[i] += 90; cvs[i].style.transform = 'rotate(' + deg[i] + 'deg)'; };
+    const aiuta = () => {
+      if (giri === A.bordo) { bordo = true; aiutato(); segna(); msg(TA().bordo, true); }
+      if (giri >= A.scatta && (giri - A.scatta) % A.poi === 0) {
+        const storte = [...Array(N).keys()].filter(i => !okT(i) && !fisse.has(i)); if (storte.length < 2) return;
+        const i = storte[Math.floor(Math.random() * storte.length)];
+        while (!okT(i)) gira(i);
+        fisse.add(i); btns[i].classList.add('fissa'); btns[i].disabled = true; aiutato(); msg(TA().scatta, true); segna();
+      }
     };
     for (let i = 0; i < N; i++) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'mz-tile'; b.setAttribute('aria-label', 'Tessera ' + (i + 1));
       const cv = document.createElement('canvas'); cv.width = cv.height = T; const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
       c.drawImage(art, (i % C) * T, Math.floor(i / C) * T, T, T, 0, 0, T, T);
       deg[i] = rot[i] * 90; cv.style.transform = 'rotate(' + deg[i] + 'deg)';
-      b.appendChild(cv); grid.appendChild(b); cvs.push(cv);
-      b.addEventListener('click', () => { if (done) return; rot[i] = (rot[i] + 1) % 4; deg[i] += 90; cv.style.transform = 'rotate(' + deg[i] + 'deg)'; Audio.sfx('tap'); check(); });
+      b.appendChild(cv); grid.appendChild(b); cvs.push(cv); btns.push(b);
+      b.addEventListener('click', () => {
+        if (done || fisse.has(i)) return; const prima = okT(i); gira(i); Audio.sfx('tap');
+        if (prima && !okT(i)) { giri++; errore(); aiuta(); }
+        check();
+      });
     }
     msg(o.hint || 'Ogni tocco gira la tessera di un quarto.');
     return p;
@@ -4833,7 +4911,7 @@ const Puzzles = (() => {
   // Il mosaico della cartolina del capitolo: 6×4 tessere (24), con il modello in alto; vale per tutti i capitoli
   function cartolina() {
     const c = capDi(G.area), art = document.createElement('canvas'); art.width = 96; art.height = 64; Postcard.paint(art, 'c' + c.n + '_luogo');
-    return mosaic({ art, cols: 6, rows: 4, ref: true, title: 'Il mosaico della cartolina', sub: 'Tocca le tessere per ruotarle e ricomponi la cartolina di ' + c.luogo.titolo + '. In alto a destra c\'è come deve venire.', done: 'Eccola! Le tessere scattano e il cancello si apre.' });
+    return mosaic({ art, cols: 6, rows: 4, ref: true, title: 'Il mosaico della cartolina', sub: 'Tocca le tessere per ruotarle e ricomponi la cartolina ' + conDi(c.luogo.titolo) + '. In alto a destra c\'è come deve venire.', done: 'Eccola! Le tessere scattano e il cancello si apre.' });
   }
   const KEYS = [['D4', 'Re', '#7cc6e8'], ['F#4', 'Fa♯', '#7fd18a'], ['G4', 'Sol', '#ffd84a'], ['A4', 'La', '#ffb36b'], ['B4', 'Si', '#ff6b57'], ['C5', 'Do', '#f2a3b0'], ['D5', 'Re', '#b79cf0']];
   // Eine kleine Nachtmusik (Mozart, 1787): three phrases, longer and longer
@@ -4841,30 +4919,32 @@ const Puzzles = (() => {
   function melody() {
     el('pz-ref').hidden = true; el('pz-again').hidden = false; el('pz-again').textContent = 'Riascolta';
     const bgm = Audio.track; Audio.stop();
-    const p = open('Il carillon', 'Ascolta la melodia e ripetila sui tasti. Tre frasi, sempre più lunghe.');
+    const p = open('Il carillon', 'Ascolta la melodia e ripetila sui tasti. Tre frasi, sempre più lunghe.', 'carillon');
     p.then(() => { if (bgm && !Audio.track) Audio.play(bgm); });
     const score = document.createElement('div'); score.className = 'ml-score'; for (let i = 0; i < 3; i++) score.appendChild(document.createElement('i'));
     const keys = document.createElement('div'); keys.className = 'ml-keys';
     el('pz-area').append(score, keys);
-    let round = 0, pos = 0, playing = false, done = false; const timers = [];
+    let round = 0, pos = 0, playing = false, done = false, sbagli = 0; const timers = [];
     const btns = KEYS.map(([n, label, col]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ml-key'; b.style.background = col; b.textContent = label; keys.appendChild(b); return b; });
     const lit = (i, ms) => { btns[i].classList.add('lit'); timers.push(setTimeout(() => btns[i].classList.remove('lit'), ms)); };
     const upd = () => [...score.children].forEach((d, i) => d.classList.toggle('on', i < round));
+    // punto 7c: dopo Difficolta.AIUTI.carillon.errori sbagli nella stessa frase il tasto della nota giusta brilla d'oro
+    const prossimo = () => { const on = !playing && !done && sbagli >= AI.carillon.errori, n = on && ROUNDS[round][pos]; btns.forEach((b, i) => b.classList.toggle('prossimo', !!n && KEYS[i][0] === n)); };
     const play = () => {
-      if (done) return; playing = true; pos = 0; msg('Il carillon suona…');
+      if (done) return; playing = true; pos = 0; prossimo(); msg('Il carillon suona…');
       const seq = ROUNDS[round];
       seq.forEach((n, k) => timers.push(setTimeout(() => {
         const i = KEYS.findIndex(x => x[0] === n); Audio.note(n, 0.34); lit(i, 300);
-        if (k === seq.length - 1) timers.push(setTimeout(() => { playing = false; msg('Tocca a te! Frase ' + (round + 1) + ' di 3.'); }, 420));
+        if (k === seq.length - 1) timers.push(setTimeout(() => { playing = false; prossimo(); if (sbagli >= AI.carillon.errori) msg(TA().carillon, true); else msg('Tocca a te! Frase ' + (round + 1) + ' di 3.'); }, 420));
       }, 650 + k * 430)));
     };
     btns.forEach((b, i) => b.addEventListener('pointerdown', ev => {
       ev.preventDefault(); if (playing || done) return;
       const n = KEYS[i][0]; Audio.note(n, 0.3); lit(i, 180);
-      if (n !== ROUNDS[round][pos]) { Audio.sfx('error'); msg('Quasi! Il carillon la risuona da capo.'); playing = true; timers.push(setTimeout(play, 1000)); return; }
-      pos++;
+      if (n !== ROUNDS[round][pos]) { Audio.sfx('error'); errore(); sbagli++; if (sbagli === AI.carillon.errori) aiutato(); msg('Quasi! Il carillon la risuona da capo.'); playing = true; prossimo(); timers.push(setTimeout(play, 1000)); return; }
+      pos++; prossimo();
       if (pos < ROUNDS[round].length) return;
-      round++; upd();
+      round++; sbagli = 0; upd(); prossimo();
       if (round === ROUNDS.length) { done = true; Audio.sfx('solve'); msg('Il carillon si ferma, e il cancello si apre.', true); timers.push(setTimeout(() => close(true), 1500)); }
       else { playing = true; msg('Giusto! Ora la frase successiva.', true); timers.push(setTimeout(play, 1200)); }
     }));
@@ -4876,11 +4956,15 @@ const Puzzles = (() => {
   // Il quadro delle spie: 4×4 luci, ogni tocco cambia la luce e le quattro vicine
   function spie() {
     el('pz-ref').hidden = true; el('pz-again').hidden = false; el('pz-again').textContent = 'Ricomincia';
-    const p = open('Il quadro delle spie', 'Tocca una spia: cambia lei e anche quelle accanto. Spegnile tutte e il cancello si apre.');
+    const p = open('Il quadro delle spie', 'Tocca una spia: cambia lei e anche quelle accanto. Spegnile tutte e il cancello si apre.', 'spie');
     const N = 4, flip = (st, i) => { const r = Math.floor(i / N), c = i % N; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < N && cc >= 0 && cc < N) st[rr * N + cc] ^= 1; }); };
-    let start;
-    do { start = Array(16).fill(0); const picks = new Set(); while (picks.size < 6) picks.add(Math.floor(Math.random() * 16)); picks.forEach(i => flip(start, i)); } while (start.filter(x => x).length < 6);
-    let st = start.slice(), done = false;
+    let start, picks;
+    do { start = Array(16).fill(0); picks = new Set(); while (picks.size < 6) picks.add(Math.floor(Math.random() * 16)); picks.forEach(i => flip(start, i)); } while (start.filter(x => x).length < 6);
+    // punto 7c: le spie da toccare sono quelle usate per accenderle (ogni tocco aggiunge o toglie la sua): dopo
+    // Difficolta.AIUTI.spie.tocchi tocchi, o dopo un «Ricomincia», brilla d'oro la prossima
+    let st = start.slice(), done = false, serve = new Set(picks), tocchi = 0, aiuto = false;
+    const guida = () => { const k = aiuto && !done ? Math.min(...serve) : -1; cells.forEach((b, i) => b.classList.toggle('prossima', i === k)); };
+    const accendiAiuto = () => { if (aiuto) return; aiuto = true; aiutato(); msg(croccoActive() ? TA().spieC.replace('{C}', VAR.C) : TA().spie, true); };
     const grid = document.createElement('div'); grid.className = 'lo-grid'; el('pz-area').appendChild(grid);
     const cells = [];
     const draw = () => cells.forEach((b, i) => { b.classList.toggle('on', !!st[i]); b.setAttribute('aria-label', 'Spia ' + (i + 1) + (st[i] ? ' accesa' : ' spenta')); });
@@ -4888,13 +4972,15 @@ const Puzzles = (() => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'lo-cell'; b.innerHTML = '<i></i>';
       b.addEventListener('click', () => {
         if (done) return; flip(st, i); Audio.sfx('tap'); draw();
+        if (serve.has(i)) serve.delete(i); else { serve.add(i); errore(); }
+        tocchi++; if (tocchi >= AI.spie.tocchi) accendiAiuto(); guida();
         if (st.every(x => !x)) { done = true; grid.classList.add('win'); Audio.sfx('solve'); msg('Tutte spente! Clic: il cancello si sblocca.', true); setTimeout(() => close(true), 1500); }
       });
       grid.appendChild(b); cells.push(b);
     }
     draw();
-    msg(croccoActive() ? VAR.C + ': «Prova quella in alto a sinistra. No, l\'altra sinistra.»' : 'Prova a partire da quella in alto a sinistra.');
-    againFn = () => { if (done) return; st = start.slice(); draw(); Audio.sfx('tap'); msg('Da capo. Con calma.'); };
+    msg(TA().spieInizio);
+    againFn = () => { if (done) return; st = start.slice(); serve = new Set(picks); draw(); Audio.sfx('tap'); msg('Da capo. Con calma.'); accendiAiuto(); guida(); };
     return p;
   }
   // Il lucchetto (come la porta dell'Attico nella Torre del Valore): una combinazione e degli indizi. Le persone dei
@@ -4927,7 +5013,7 @@ const Puzzles = (() => {
   function codice(o = {}) {
     const n = o.cifre || 3, L = generaLucchetto(n, o.indizi || 6), CODE = L.code;
     el('pz-ref').hidden = true; el('pz-again').hidden = true;
-    const p = open(o.titolo || 'Il lucchetto', o.sotto || (n + ' cifre. Gli indizi sono su ' + L.indizi.length + ' foglietti.'));
+    const p = open(o.titolo || 'Il lucchetto', o.sotto || (n + ' cifre. Gli indizi sono su ' + L.indizi.length + ' foglietti.'), 'lucchetto');
     const notes = document.createElement('div'); notes.className = 'cd-notes' + (L.indizi.length % 2 ? ' odd' : '');
     L.indizi.forEach(([g, t], i) => { const nn = document.createElement('div'); nn.className = 'cd-note'; nn.style.setProperty('--r', ((i % 2 ? 1 : -1) * (1 + i % 3)) + 'deg'); nn.innerHTML = '<b></b><span></span>'; nn.querySelector('b').textContent = g.split('').join(' '); nn.querySelector('span').textContent = t; notes.appendChild(nn); });
     const lock = document.createElement('div'); lock.className = 'cd-lock';
@@ -4946,11 +5032,11 @@ const Puzzles = (() => {
       if (done) return;
       if (dig.join('') === CODE) { done = true; lock.classList.add('win'); Audio.sfx('solve'); msg('Clic! Il lucchetto si apre.', true); setTimeout(() => close(true), 1500); }
       else {
-        Audio.sfx('error'); lock.classList.remove('bad'); void lock.offsetWidth; lock.classList.add('bad'); errori++;
+        Audio.sfx('error'); lock.classList.remove('bad'); void lock.offsetWidth; lock.classList.add('bad'); errori++; errore();
         // l'aiuto: dopo 2 tentativi sbagliati (poi 4) una cifra giusta si accende e resta ferma
         const libere = [...Array(n).keys()].filter(k => !fisse.has(k));
         if ((o.aiuto || []).includes(errori) && libere.length > 1) {
-          const k = libere[Math.floor(Math.random() * libere.length)]; fisse.add(k); dig[k] = +CODE[k]; shows[k].textContent = CODE[k]; shows[k].classList.add('fissa'); shows[k].parentNode.classList.add('fissa');
+          const k = libere[Math.floor(Math.random() * libere.length)]; fisse.add(k); aiutato(); dig[k] = +CODE[k]; shows[k].textContent = CODE[k]; shows[k].classList.add('fissa'); shows[k].parentNode.classList.add('fissa');
           msg('Un aiutino: la ' + ['prima', 'seconda', 'terza', 'quarta'][k] + ' cifra è ' + CODE[k] + '. Resta ferma.', true);
         } else msg('Niente da fare. Rileggi gli indizi.');
       }
@@ -4964,7 +5050,7 @@ const Puzzles = (() => {
   // ritrovati, così non si svela nessun luogo. È l'enigma del cancello del capitolo 3.
   function memory() {
     el('pz-ref').hidden = true; el('pz-again').hidden = true;
-    const p = open('Il memory dei ricordi', 'Trova le coppie: sono i disegni dei bigliettini che avete già ritrovato.');
+    const p = open('Il memory dei ricordi', 'Trova le coppie: sono i disegni dei bigliettini che avete già ritrovato.', 'memory');
     // solo bigliettini già ritrovati (al cancello del capitolo 3 sono almeno 7): nessun luogo nuovo svelato
     const trovati = PC_ORDER.filter(id => G.flags[id]);
     const ids = (trovati.length >= 2 ? trovati : PC_ORDER.slice(0, 6)).slice().sort(() => Math.random() - 0.5).slice(0, 6);
@@ -4989,15 +5075,101 @@ const Puzzles = (() => {
         if (gone.every(x => x)) { done = true; grid.classList.add('win'); Audio.sfx('solve'); msg('Tutte le coppie! Il cancello si apre.', true); timers.push(setTimeout(() => close(true), 1500)); }
         else msg(POSTCARDS[deck[i]].name + '!', true);
       }, 600));
-      else timers.push(setTimeout(() => { up[a] = up[i] = false; paint(); busy = false; msg('Quasi! Tocca altre due carte.'); }, 1000));
+      else { errore(); sbagliate++; timers.push(setTimeout(() => { up[a] = up[i] = false; paint(); busy = false; msg('Quasi! Tocca altre due carte.'); aiuta(); }, 1000)); }
+    }
+    // punto 7c: dopo Difficolta.AIUTI.memory.sbirciata coppie sbagliate una sbirciatina di 1,5 s a tutte le carte; dopo
+    // `coppia` (poi ogni `poi`) una coppia si gira da sola, con il bordo d'oro
+    let sbagliate = 0;
+    function aiuta() {
+      const M = AI.memory;
+      if (sbagliate === M.sbirciata) {
+        aiutato(); busy = true; msg(TA().sbirciata, true); cards.forEach((b, k) => { if (!gone[k]) b.classList.add('up'); });
+        timers.push(setTimeout(() => { busy = false; paint(); }, 1500));
+      } else if (sbagliate >= M.coppia && (sbagliate - M.coppia) % M.poi === 0) {
+        const resta = deck.map((id, k) => k).filter(k => !gone[k]); if (resta.length < 4) return;
+        const a = resta[0], b = resta.find(k => k !== a && deck[k] === deck[a]);
+        aiutato(); busy = true; msg(TA().coppia, true); up[a] = up[b] = true; cards[a].classList.add('aiuto'); cards[b].classList.add('aiuto'); paint();
+        timers.push(setTimeout(() => { gone[a] = gone[b] = true; up[a] = up[b] = false; cards[a].classList.remove('aiuto'); cards[b].classList.remove('aiuto'); Audio.sfx('coin'); paint(); busy = false; }, 1200));
+      }
     }
     paint(); msg('Tocca due carte per girarle.');
     cleanup = () => timers.forEach(clearTimeout);
     return p;
   }
   // risolvi: solo per la partita automatica di tools/check.js (nella versione di consegna non fa niente)
-  const risolvi = () => { if (window.MODALITA !== 'consegna' && !el('puzzle').hidden) close(true); };
+  const risolvi = () => { if (window.MODALITA !== 'consegna' && !el('puzzle').hidden) close(true, true); };
   return { mosaic, cartolina, melodia: melody, codice, memory, spie, risolvi };
+})();
+
+/* motore/tempo.js */
+/* I tempi veri della partita (punto 7c dell'automazione, 7 dicembre 2026): quanto si gioca davvero, non quanto resta
+   aperta la pagina. Servono al conto sotto la lettera («48 minuti di viaggio insieme») e, nel gioco di prova, ai Trucchi
+   (sezione «Tempi», «Copia i tempi») per tarare la durata con una partita vera di Marco.
+   - Si conta solo con la pagina visibile, a partita in corso (G.mode 'play'), e con un tocco o un tasto negli ultimi
+     Tempo.FERMO secondi: chi posa il telefono a metà dialogo non allunga il viaggio. Ogni passo vale al massimo 0,05 s
+     (il dt di frame()), così una pagina rimasta ferma in background non fa salti.
+   - G.stats.tempo = { gioco, zona: { stazione, c1…c4 }, enigmi: [{ n, tipo, ms, errori, aiuti, risolto, trucco }],
+     sconfitte: { c1… } } (millisecondi). Un salvataggio vecchio senza `tempo` riceve `vecchio: true`: il conto finale
+     resta quello di prima (dall'inizio).
+   - Si salva con la partita (saveGame) e in più, senza toccare la posizione, quando la pagina si nasconde e ogni 30 s. */
+const Tempo = (() => {
+  const FERMO = 90, OGNI = 30;
+  let ultimoTocco = 0, daSalvare = 0;
+  const nuovo = () => ({ gioco: 0, zona: {}, enigmi: [], sconfitte: {} });
+  // completa un G.stats letto dal salvataggio (anche vecchio, anche rovinato)
+  function normalizza(st) {
+    st = st && typeof st === 'object' ? st : { deaths: 0, start: Date.now() };
+    const t = st.tempo;
+    if (!t || typeof t !== 'object') st.tempo = Object.assign(nuovo(), { vecchio: !!st.start && st.start < Date.now() - 1000 });
+    else { if (!(t.gioco >= 0)) t.gioco = 0; t.zona = t.zona || {}; t.enigmi = Array.isArray(t.enigmi) ? t.enigmi : []; t.sconfitte = t.sconfitte || {}; }
+    return st;
+  }
+  const zona = () => { const c = typeof capDi === 'function' && capDi(G.area); return c ? 'c' + c.n : G.area === 'stazione' ? 'stazione' : null; };
+  // un passo del ciclo: dt in secondi, già limitato da frame()
+  function conta(dt, adesso) {
+    if (!G.stats || G.mode !== 'play' || document.hidden || !(dt > 0)) return;
+    if ((adesso || performance.now()) - ultimoTocco > FERMO * 1000) return;
+    const t = normalizza(G.stats).tempo, ms = dt * 1000, z = zona();
+    t.gioco += ms; if (z) t.zona[z] = (t.zona[z] || 0) + ms;
+    daSalvare += dt; if (daSalvare >= OGNI) { daSalvare = 0; salvaSoloTempi(); }
+  }
+  // riscrive solo i tempi nel salvataggio che c'è già (mai la posizione: si riprende dall'ultimo salvataggio vero)
+  function salvaSoloTempi() {
+    if (!G.stats || typeof SAVE_KEY === 'undefined') return;
+    const s = lsGet(SAVE_KEY); if (!s) return;
+    s.stats = Object.assign({}, s.stats, { tempo: G.stats.tempo, deaths: G.stats.deaths }); lsSet(SAVE_KEY, s);
+  }
+  // un enigma finito (o lasciato): lo chiama Puzzles.close
+  function enigma(tipo, dati) {
+    if (!G.stats) return;
+    const z = zona(); normalizza(G.stats).tempo.enigmi.push(Object.assign({ n: z ? z.replace('c', '') : '', tipo }, dati));
+  }
+  function sconfitta() { if (!G.stats) return; const z = zona() || 'altro', s = normalizza(G.stats).tempo.sconfitte; s[z] = (s[z] || 0) + 1; }
+  // i minuti del conto finale: il tempo vero, o (salvataggio vecchio) dall'inizio come prima
+  function minuti() {
+    const t = G.stats && G.stats.tempo;
+    const ms = t && !t.vecchio && t.gioco > 0 ? t.gioco : Date.now() - ((G.stats && G.stats.start) || Date.now());
+    return Math.max(1, Math.round(ms / 60000));
+  }
+  const mmss = ms => { const s = Math.round((ms || 0) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  // la tabella dei Trucchi: per zona tempo, sconfitte ed enigmi
+  function righe() {
+    const t = normalizza(G.stats).tempo, out = [];
+    ['stazione', 'c1', 'c2', 'c3', 'c4'].forEach(z => {
+      const en = t.enigmi.filter(e => 'c' + e.n === z);
+      if (!t.zona[z] && !en.length) return;
+      out.push({ zona: z, tempo: mmss(t.zona[z]), sconfitte: t.sconfitte[z] || 0, enigmi: en.map(e => e.tipo + ' ' + mmss(e.ms) + (e.aiuti ? ' ★' + e.aiuti : '') + (e.trucco ? ' (trucco)' : e.risolto ? '' : ' (lasciato)')) });
+    });
+    return { righe: out, totale: mmss(t.gioco), vecchio: !!t.vecchio };
+  }
+  function setup() {
+    const tocco = () => { ultimoTocco = performance.now(); };
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, tocco, { capture: true, passive: true }));
+    tocco();
+    document.addEventListener('visibilitychange', () => { if (document.hidden) salvaSoloTempi(); else tocco(); });
+    window.addEventListener('pagehide', salvaSoloTempi);
+  }
+  return { FERMO, normalizza, conta, enigma, sconfitta, minuti, mmss, righe, salvaSoloTempi, setup, nuovo };
 })();
 
 /* motore/regia.js */
@@ -9221,6 +9393,20 @@ const Trucchi = (() => {
       }), !!(G.boss && !G.boss.dead));
       add('Torna in stazione', fai(() => tornaInStazione()), libero);
     }
+    // punto 7c: i tempi veri della partita (Tempo), per tarare la durata con una partita vera
+    sez('Tempi');
+    const R = Tempo.righe(), tab = document.createElement('div'); tab.className = 'tr-tempi';
+    const cella = (t, cls) => { const d = document.createElement('span'); d.textContent = t; if (cls) d.className = cls; tab.appendChild(d); };
+    ['', 'Tempo', 'Sconf.', 'Enigmi'].forEach(t => cella(t, 'tr-th'));
+    const qui = n ? 'c' + n : G.area === 'stazione' ? 'stazione' : '';
+    R.righe.forEach(r => { const cls = r.zona === qui ? 'tr-qui' : ''; cella(r.zona === 'stazione' ? 'Staz.' : 'Cap. ' + r.zona.slice(1), cls); cella(r.tempo, cls); cella(String(r.sconfitte), cls); cella(r.enigmi.join(' · ') || '–', cls + ' tr-en'); });
+    cella('Totale', 'tr-tot'); cella(R.totale + (R.vecchio ? '*' : ''), 'tr-tot'); cella('', 'tr-tot'); cella(R.vecchio ? '* salvataggio di prima: il conto parte da qui' : '', 'tr-tot tr-en');
+    lista.appendChild(tab);
+    add('Copia i tempi', () => {
+      const testo = JSON.stringify({ codice: window.ORDINE.codice, versione: window.VERSIONE, tempo: G.stats.tempo });
+      const ok = () => toast('Tempi copiati: incollali in chat.');
+      try { navigator.clipboard.writeText(testo).then(ok, () => prompt('Copia i tempi:', testo)); } catch (e) { prompt('Copia i tempi:', testo); }
+    });
     const v = $('tr-ver'); v.textContent = window.VERSIONE ? 'versione ' + window.VERSIONE : '';
     $('trucchi').hidden = false; G.ui++; Input.clear();
   }
@@ -9230,7 +9416,7 @@ const Trucchi = (() => {
     let salta = false; try { salta = sessionStorage.getItem('or-salta') === '1'; sessionStorage.removeItem('or-salta'); } catch (e) { }
     if (salta) setTimeout(() => {
       $('title').hidden = true; G.flags = { prologo_done: true, album: true, treno1: true }; G.inv = Object.assign(INV0(), { panizzo: 1 }); G.money = 0; G.maxHp = CUORI * 2; G.hp = G.maxHp;
-      G.stats = { deaths: 0, start: Date.now() }; G.buffs = { arro: 0, lim: 0, warm: 0 }; G.cut = 0; G.ui = 0; G.mode = 'play';
+      G.stats = { deaths: 0, start: Date.now(), tempo: Tempo.nuovo() }; G.buffs = { arro: 0, lim: 0, warm: 0 }; G.cut = 0; G.ui = 0; G.mode = 'play';
       travel('stazione', 'start', [[TESTI.cerchio.stazione, '', 900]]);
     }, 50);
     b.addEventListener('click', e => { e.stopPropagation(); Audio.unlock(); apri(); });
@@ -9265,7 +9451,7 @@ const CUORI = Difficolta.CUORI;
 const INV0 = () => ({ panizzo: 0, arrosticini: 0, salamini: 0 });   // un cibo per effetto: cura, forza, ti rialza
 function applyState(s) {
   G.flags = s.flags || {}; G.inv = Object.assign(INV0(), s.inv);
-  G.money = s.money || 0; G.maxHp = Math.max(s.maxHp || 0, CUORI * 2); G.hp = s.hp || G.maxHp; G.stats = s.stats || { deaths: 0, start: Date.now() };
+  G.money = s.money || 0; G.maxHp = Math.max(s.maxHp || 0, CUORI * 2); G.hp = s.hp || G.maxHp; G.stats = Tempo.normalizza(s.stats);
   P.dir = s.dir || 'down';
   const area = MAPS[s.area] ? s.area : 'stazione';
   loadArea(area, area === 'stazione' && area !== s.area ? 'ritorno' : 'start');
@@ -9283,7 +9469,7 @@ async function loadGame() {
 async function newGame() {
   $('title').hidden = true; $('over').hidden = true;
   G.flags = { prologo_done: true, album: true }; G.inv = Object.assign(INV0(), { panizzo: 1 }); G.money = 0; G.maxHp = CUORI * 2; G.hp = G.maxHp;
-  G.stats = { deaths: 0, start: Date.now() }; G.ripresa = {}; G.buffs = { arro: 0, lim: 0, warm: 0 }; G.cut = 0; G.ui = 0; P.dir = 'up';
+  G.stats = { deaths: 0, start: Date.now(), tempo: Tempo.nuovo() }; G.ripresa = {}; G.buffs = { arro: 0, lim: 0, warm: 0 }; G.cut = 0; G.ui = 0; P.dir = 'up';
   G.mode = 'play';
   await Story.prologo();
 }
@@ -9309,7 +9495,7 @@ async function travel(area, spawn, iris) {
 function tornaInStazione() { return travel('stazione', 'ritorno', [[TESTI.cerchio.stazione, '', 1300]]); }
 function playerDied() {
   if (G.mode !== 'play') return;
-  G.mode = 'over'; Deaths.add(); Audio.sfx('explode'); Audio.play('tension');
+  G.mode = 'over'; Deaths.add(); Tempo.sconfitta(); Audio.sfx('explode'); Audio.play('tension');
   const L = ['Gli scagnozzi hanno vinto questo giro. Il prossimo è vostro.', 'Respira, mangia qualcosa e riprova.', ANT.nome + ' se la ride. Ancora per poco.'];
   $('over-text').textContent = L[Math.floor(Math.random() * L.length)];
   setTimeout(() => { $('over').hidden = false; }, 700);
@@ -9378,7 +9564,8 @@ function showEnding(opts) {
   if (opts.reread) reveal();
   else showEnding.nudge = setInterval(() => { if (opened || env.classList.contains('open')) { clearInterval(showEnding.nudge); return; } env.classList.remove('nudge'); void env.offsetWidth; env.classList.add('nudge'); }, 10000);
   // il conto del viaggio (punto 6b: niente più «Sconfitte», non è il tono di un regalo)
-  const mins = Math.max(1, Math.round((Date.now() - (G.stats.start || Date.now())) / 60000));
+  // punto 7c: il tempo vero di gioco (Tempo.minuti), non quanto è rimasta aperta la pagina
+  const mins = Tempo.minuti();
   const tk = TICKETS.filter(t => G.flags[t.id]).length;
   $('end-stats').textContent = fill(T.festa.conto, { n: tk, tot: TICKETS.length, tempo: mins === 1 ? T.festa.minuto : fill(T.festa.minuti, { m: mins }) });
   // la scena sotto la lettera: le cartoline del viaggio, i due e l'occasione (Scena.fine in motore/festa.js)
@@ -9408,6 +9595,7 @@ let lastT = 0, lastLabel = '';
 function frame(now) {
   try {
   const dt = Math.min(0.05, (now - lastT) / 1000 || 0); lastT = now;
+  Tempo.conta(dt, now);
   if (G.mode === 'play' || G.mode === 'over' || G.mode === 'ending') {
     actorsUpdate(dt); guardaUpdate();
     if (G.mode === 'play' && G.M && !G.sudokuOpen && !UI.packOpen) {
@@ -9429,7 +9617,7 @@ function frame(now) {
 
 function boot(data) {
   cv = $('cv'); ctx = cv.getContext('2d'); fx = $('fx'); fctx = fx.getContext('2d');
-  Input.setupTouch(); UI.setupPack(); Trucchi.setup(); setupTitle();
+  Input.setupTouch(); UI.setupPack(); Trucchi.setup(); Tempo.setup(); setupTitle();
   $('dialog').addEventListener('pointerdown', e => { e.preventDefault(); Dialog.advance(); });
   window.addEventListener('resize', resize); resize();
   setTimeout(resize, 300);
