@@ -629,7 +629,7 @@ body.in-pano #controls { opacity: .4; }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 4022415</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione e1251c3</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -731,7 +731,7 @@ body.in-pano #controls { opacity: .4; }
 <script>
 window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Barba bianca e una barca.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del molo.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Il gyros","frase":"Il pranzo perfetto.","disegno":"gyros"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Tutti fermi a guardare.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"L'arancina","frase":"Croccante fuori, filante dentro. Una non basta mai.","disegno":"arancina"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "4022415";
+window.VERSIONE = "e1251c3";
 window.DURATA = {"tarato":null,"totale":3118,"zone":{"c1":{"s":616,"enigmi":[{"tipo":"mosaico","s":100},{"tipo":"animale","s":45}]},"c2":{"s":531,"enigmi":[{"tipo":"carillon","s":80}]},"c3":{"s":647,"enigmi":[{"tipo":"memory","s":75},{"tipo":"animale","s":45}]},"c4":{"s":668,"enigmi":[{"tipo":"spie","s":120}]},"cameretta":{"s":142},"stazione":{"s":514}}};
 </script>
 <script>
@@ -9488,28 +9488,92 @@ const Deaths = (() => {
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
+// punto 8a: il salvataggio non dipende dalla versione. La chiave resta «_v1» per sempre (cambiarla farebbe perdere le
+// partite dei clienti); dentro c'è `schema` (il formato: oggi 2; senza = 1, i salvataggi di prima del 7 dicembre) e la
+// versione del gioco che l'ha scritto (solo per l'assistenza). Si salvano i fatti (flags, zaino, soldi, tempi) e la
+// posizione; al caricamento `leggiSalvataggio` migra e controlla i tipi, `applyState` rimette il giocatore all'arrivo
+// del capitolo se la sua casella non è più raggiungibile (una mappa ritoccata dopo la consegna), e se qualcosa si rompe
+// lo stesso la copia va in «_rotto» e si riparte dalla stazione con i fatti intatti: mai una partita persa.
+const SCHEMA = 2;
 function snapshot() {
-  return { area: G.area, x: P.x, y: P.y, dir: P.dir, veh: P.veh, mv: 2, maxHp: G.maxHp, hp: G.hp, inv: Object.assign({}, G.inv), money: G.money, flags: JSON.parse(JSON.stringify(G.flags)), stats: G.stats };
+  return { schema: SCHEMA, versione: window.VERSIONE || '', area: G.area, x: P.x, y: P.y, dir: P.dir, veh: P.veh, mv: 2, maxHp: G.maxHp, hp: G.hp, inv: Object.assign({}, G.inv), money: G.money, flags: JSON.parse(JSON.stringify(G.flags)), stats: G.stats };
 }
 function saveGame() { const s = snapshot(); s.hp = s.maxHp; lsSet(SAVE_KEY, s); }
+const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+const num = v => typeof v === 'number' && isFinite(v);
+// migra un salvataggio di uno schema vecchio a quello di oggi (una funzione per passo: 1 → 2, poi 2 → 3…)
+const MIGRA = {
+  1: s => s,   // schema 1 → 2: stessi campi, cambia solo il segno
+};
+function leggiSalvataggio(grezzo) {
+  let s = grezzo === undefined ? lsGet(SAVE_KEY) : grezzo;
+  if (!obj(s)) return null;
+  s = JSON.parse(JSON.stringify(s));
+  let v = num(s.schema) ? s.schema : 1;
+  if (v > SCHEMA) return s;   // scritto da un gioco più nuovo: si prova così com'è (applyState ha i suoi ripieghi)
+  for (; v < SCHEMA; v++) s = (MIGRA[v] || (x => x))(s);
+  s.schema = SCHEMA;
+  // i tipi: quello che non torna prende il valore di partenza, senza buttare il resto
+  if (!obj(s.flags)) s.flags = { prologo_done: true, album: true };
+  if (!obj(s.inv)) s.inv = {};
+  Object.keys(s.inv).forEach(k => { if (!num(s.inv[k]) || s.inv[k] < 0) delete s.inv[k]; });
+  if (!num(s.money) || s.money < 0) s.money = 0;
+  if (typeof s.area !== 'string') s.area = 'stazione';
+  if (!num(s.x) || !num(s.y)) { s.x = s.y = null; }
+  if (!['up', 'down', 'left', 'right'].includes(s.dir)) s.dir = 'down';
+  if (!obj(s.stats)) s.stats = {};
+  return s;
+}
+// le caselle raggiungibili da dove si è adesso, con i cancelli di adesso (dopo loadArea)
+function raggiungibile(x, y) {
+  const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+  if (tx < 0 || ty < 0 || tx >= G.W || ty >= G.H || blockedAt(x, y)) return false;
+  const k = (a, b) => b * G.W + a, visto = new Set([k(Math.floor(P.x / TILE), Math.floor(P.y / TILE))]), coda = [[Math.floor(P.x / TILE), Math.floor(P.y / TILE)]];
+  while (coda.length) {
+    // la casella o una accanto (chi sta a cavallo di due caselle può avere il centro della sua su un bordo)
+    const [a, b] = coda.shift(); if (Math.abs(a - tx) + Math.abs(b - ty) <= 1) return true;
+    for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const na = a + da, nb = b + db; if (na < 0 || nb < 0 || na >= G.W || nb >= G.H || visto.has(k(na, nb))) continue;
+      if (blockedAt(na * TILE + 8, nb * TILE + 8)) continue;
+      visto.add(k(na, nb)); coda.push([na, nb]);
+    }
+  }
+  return false;
+}
 // i cuori del giocatore (deciso il 26 novembre: 5, prima erano 3)
 const CUORI = Difficolta.CUORI;
 const INV0 = () => ({ panizzo: 0, arrosticini: 0, salamini: 0 });   // un cibo per effetto: cura, forza, ti rialza
-function applyState(s) {
-  G.flags = s.flags || {}; G.inv = Object.assign(INV0(), s.inv);
-  G.money = s.money || 0; G.maxHp = Math.max(s.maxHp || 0, CUORI * 2); G.hp = s.hp || G.maxHp; G.stats = Tempo.normalizza(s.stats);
-  P.dir = s.dir || 'down';
-  const area = MAPS[s.area] ? s.area : 'stazione';
+function applyState(grezzo) {
+  const s = leggiSalvataggio(grezzo); if (!s) throw new Error('salvataggio illeggibile');
+  G.flags = s.flags; G.inv = Object.assign(INV0(), s.inv);
+  G.money = s.money; G.maxHp = Math.max(num(s.maxHp) ? s.maxHp : 0, CUORI * 2); G.hp = num(s.hp) && s.hp > 0 ? Math.min(s.hp, G.maxHp) : G.maxHp; G.stats = Tempo.normalizza(s.stats);
+  P.dir = s.dir;
+  const area = MAPS[s.area] && s.area !== 'prologo' ? s.area : 'stazione';
   loadArea(area, area === 'stazione' && area !== s.area ? 'ritorno' : 'start');
-  if (area === s.area) placePlayer(s.x, s.y);
+  // la casella salvata solo se è ancora raggiungibile dall'arrivo con i cancelli di adesso; se no si resta all'arrivo
+  if (area === s.area && s.x !== null && raggiungibile(s.x, s.y)) placePlayer(s.x, s.y);
+  else placePlayer(P.x, P.y);
+  return s;
 }
-function hasSave() { return !!lsGet(SAVE_KEY); }
+function hasSave() { return !!leggiSalvataggio(); }
+// il ripiego: la copia di quello che non si è riusciti a caricare in «_rotto», poi la stazione con i fatti che si leggono
+function ripiego(err) {
+  console.error(err);
+  try { localStorage.setItem(SAVE_KEY + '_rotto', localStorage.getItem(SAVE_KEY)); } catch (e) { }
+  const s = leggiSalvataggio() || {};
+  G.flags = obj(s.flags) ? s.flags : { prologo_done: true, album: true }; G.inv = Object.assign(INV0(), obj(s.inv) ? s.inv : {});
+  G.money = num(s.money) ? s.money : 0; G.maxHp = CUORI * 2; G.hp = G.maxHp;
+  try { G.stats = Tempo.normalizza(s.stats); } catch (e) { G.stats = Tempo.normalizza({}); }
+  G.flags.prologo_done = true; G.flags.arr_stazione = true;
+  loadArea('stazione', 'ritorno'); placePlayer(P.x, P.y);
+  saveGame();
+}
 async function loadGame() {
-  const s = lsGet(SAVE_KEY); if (!s) return newGame();
+  if (!hasSave()) return newGame();
   $('over').hidden = true; $('title').hidden = true;
   G.cut = 0; G.ui = 0; P.inv = 1.5; P.mounted = false; G.buffs = { arro: 0, lim: 0, warm: 0 };
   await fade(true);
-  try { applyState(s); G.hp = G.maxHp; G.mode = 'play'; }
+  try { try { applyState(); } catch (err) { ripiego(err); } G.hp = G.maxHp; G.mode = 'play'; }
   finally { await fade(false); }
 }
 async function newGame() {
@@ -9669,7 +9733,7 @@ function boot(data) {
   setTimeout(resize, 300);
   document.addEventListener('visibilitychange', () => { if (document.hidden) Input.clear(); });
   if (data && data.state && data.mode === 'play') {
-    $('title').hidden = true; G.mode = 'play'; applyState(data.state); G.hp = data.state.hp;
+    $('title').hidden = true; G.mode = 'play'; try { applyState(data.state); if (num(data.state.hp)) G.hp = data.state.hp; } catch (err) { console.error(err); showTitle(); }
   }
   requestAnimationFrame(frame);
 }
