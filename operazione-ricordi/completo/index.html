@@ -606,7 +606,7 @@ body.in-pano #controls { opacity: .4; }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 1906cdc</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 48d5740</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -708,7 +708,7 @@ body.in-pano #controls { opacity: .4; }
 <script>
 window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Barba bianca e una barca.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del molo.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Il gyros","frase":"Il pranzo perfetto.","disegno":"gyros"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Tutti fermi a guardare.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"L'arancina","frase":"Croccante fuori, filante dentro. Una non basta mai.","disegno":"arancina"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "1906cdc";
+window.VERSIONE = "48d5740";
 </script>
 <script>
 'use strict';
@@ -2698,6 +2698,9 @@ const E_TIRATORE = { type: 'enemy', kind: 'scontrinista' };
    - Difficolta.CUORI: i cuori del giocatore (5, deciso il 26 novembre).
    - Difficolta.CAPITOLI[n-1]: per capitolo l'incursione (colpi, secondi), l'arena (colpi, fasi, accelerazione delle fasi
      dopo la prima), gli scagnozzi lasciati dall'incursione, il lucchetto (cifre, indizi; null = nessun lucchetto).
+   - Difficolta.NEMICI[n-1]: quanti nemici della mappa sono accesi nel capitolo n (punto 7b): ogni mappa ne segna 6+3 e
+     ne accende 4+1, 5+2, 6+2, 6+3; quale si accende lo dice `da` nella legenda (Difficolta.acceso).
+   - Difficolta.PREAVVISO_TIRATORE: i secondi del «!» prima del colpo di un tiratore (spara solo se è nello schermo).
    - Difficolta.ENIGMI: l'enigma del cancello 1 di ogni capitolo.
    - Difficolta.CADUTE: cosa lascia un nemico battuto (probabilità).
    - Difficolta.AIUTO_LUCCHETTO: dopo quanti tentativi sbagliati il lucchetto fissa una cifra giusta.
@@ -2715,6 +2718,11 @@ const Difficolta = (() => {
     { inc: { hp: 16, secondi: 25 }, arena: { hp: 46, mul: 1.2, fasi: [['spread7', 'charge', 'summon_grigio', 'ring12', 'aimed3'], ['teleport', 'ring12', 'spread7', 'charge', 'summon_grigio']] }, lasciati: 3, lucchetto: { cifre: 3, indizi: 6 } },
     { inc: { hp: 18, secondi: 25 }, arena: { hp: 56, mul: 1.25, fasi: [['spread7', 'charge', 'ring12', 'summon_grigio', 'aimed3'], ['teleport', 'ring12', 'spread7', 'charge', 'summon_grigio'], ['teleport', 'ring12', 'charge', 'summon_grigio', 'spread7']] }, lasciati: 3, lucchetto: null }
   ];
+  // i nemici della mappa (punto 7b): la mappa ne segna 6 + 3 (4 + `da: 2` + `da: 3` scagnozzi, 1 + `da: 2` + `da: 4`
+  // tiratori); a una mappa basta segnarli una volta e vale per ogni capitolo
+  const NEMICI = [{ scagnozzi: 4, tiratori: 1 }, { scagnozzi: 5, tiratori: 2 }, { scagnozzi: 6, tiratori: 2 }, { scagnozzi: 6, tiratori: 3 }];
+  const acceso = (n, def) => (def && def.da || 1) <= n;
+  const PREAVVISO_TIRATORE = 0.3;
   const INCURSIONE = ['aimed3', 'spread5', 'aimed3', 'charge'];
   const ENIGMI = ['cartolina', 'melodia', 'memory', 'spie'];
   // un nemico battuto: moneta 55%, cuore 20% (35% se l'ha evocato il boss: nell'arena servono); a ogni cambio di fase
@@ -2741,7 +2749,7 @@ const Difficolta = (() => {
     if (lucchetto(n, 2, rr[1])) out.push('lucchetto');
     return out;
   }
-  return { CUORI, CAPITOLI, INCURSIONE, ENIGMI, CADUTE, AIUTO_LUCCHETTO, ordina, lucchetto, enigmi, peso };
+  return { CUORI, CAPITOLI, NEMICI, acceso, PREAVVISO_TIRATORE, INCURSIONE, ENIGMI, CADUTE, AIUTO_LUCCHETTO, ordina, lucchetto, enigmi, peso };
 })();
 if (typeof module !== 'undefined') module.exports = Difficolta;
 
@@ -3169,13 +3177,13 @@ MAPPE.palermo = {
     '#hhhhhhhhhh3hhhhhhhhhhh#',
     '#hhh..a...,,..z...hhhhh#',
     '#hh..mmm..,,..mmm.9..hh#',
-    '#h........,,..........h#',
+    '#h......&.,,..........h#',
     '#h.mmmm...,,,,,...mmm.h#',
     '#h..........,,........h#',
-    '#hh.mmm.mmm.,,.mmmm.e.h#',
-    '#h..........,,........h#',
-    '#h.Dt.E...,,,,..mmmmm.h#',
-    '#hh.mmm...,,..........h#',
+    '#hh.mmm.mmm.,,.mmmm...h#',
+    '#h......E...,,...e....h#',
+    '#h.Dt.....,,,,..mmmmm.h#',
+    '#hh.mmm...,,..N.......h#',
     '#h........,,.mmm.mmm..h#',
     '#h.mmmm...,,,,,,.....8h#',
     '#h..e.........,,.mmm..h#',
@@ -3187,22 +3195,22 @@ MAPPE.palermo = {
     '#hhhhhhhhhhhhhh,,hhhhhh#',
     '#hh%%%h.....,,,...hhhhh#',
     '#h..C.f....I,,.....f.hh#',
-    '#h.p.....P,,,,P.....E.h#',
+    '#h.p.....P,,,,P.......h#',
     '#h.......,FFFF,.......h#',
     '#ho......,FFFF,.......h#',
     '#h.......P,,,,P.......h#',
     '#hpf...............T..h#',
     '#hhhhhhhhP,,,Phhhhhhhhh#',
-    '#.e,,,,,,,,,,,,,,,,,q.e#',
+    '#.,,e,,,,,,,,,,U,,,dq..#',
     '#hhhhhhhhP,,,Phhhhhhhhh#',
     '#hhhhhhhhh,,,hhhhhhhhhh#',
     '##########P1P###########',
     '#,T,,,,T,,,,,,,,T,,,,T,#',
     '#,,,,,,,,,,,,,,t,,t,,,,#',
-    '#,,mmmK,,,,,,,,,,,,e,,,#',
-    '#,,,,,,,,,,,,,,t,,t,,f,#',
+    '#,,mmmK,,,,,,,,,,,,,,,,#',
+    '#,,,,,,,,,,,,e,t,,t,,f,#',
     '#,,,,,,,,~~~~~~~,,,,,,,#',
-    '#,,,,,G,,~~~~~~~~,,,,E,#',
+    '#,,,,,G,,~~~~~~~~,,,,,,#',
     '#,!,,,,,~~~~V~~~~,,,,,,#',
     '#,,,,,,~~~~~~~~~~~,,,,,#',
     '#~~~=~~~~~~~~~~~~~~~=~~#',
@@ -3235,7 +3243,9 @@ MAPPE.palermo = {
     'y': { ruolo: 'abitante', nome: 'Musicista', look: 'musicista', violino: true, frase: 'Suono davanti al Teatro da trent\'anni. Dentro non mi hanno mai chiamato, ma il pubblico migliore è qui fuori.', floor: '.' },
     'p': { type: 'piccione', floor: '.' },
     'z': { type: 'decor', kind: 'panni', colori: ['#ffffff', '#d64545', '#ffd84a', '#3f7a4a'], floor: '.' },
-    'e': { ruolo: 'scagnozzo' }, 'E': { ruolo: 'tiratore' }
+    // i nemici (punto 7b): 6 scagnozzi e 3 tiratori; `da` = acceso dal capitolo n (motore/difficolta.js, 4+1, 5+2, 6+2, 6+3)
+    'e': { ruolo: 'scagnozzo' }, 'd': { ruolo: 'scagnozzo', da: 2 }, '&': { ruolo: 'scagnozzo', da: 3 },
+    'E': { ruolo: 'tiratore' }, 'N': { ruolo: 'tiratore', da: 2 }, 'U': { ruolo: 'tiratore', da: 4 }
   }
 };
 
@@ -3273,14 +3283,14 @@ MAPPE.santorini = {
     '#~~~~RRx.hh.,,..hhho.h~#',
     '#~~~~Rx....,,........h~#',
     '#~~~RRx..f,,...hh...9h~#',
-    '#~~~Rx...,,....hh.....~#',
+    '#~~~Rx..N,,....hh.....~#',
     '#~~RRx.hh,,..e........~#',
     '#~~Rx..hh.,,....hhh...~#',
     '#~~Rx.D....,,...hhh..h~#',
     '#~~RRx..f...,,.......h~#',
-    '#~~~Rx...hh..,,...f..h~#',
-    '#~~~RRx8.hh...,,...E.h~#',
-    '#~~~~Rx........,,.....~#',
+    '#~~~Rx...hh.E,,...f..h~#',
+    '#~~~RRx8.hh...,,.....h~#',
+    '#~~~~Rx.......&,,.....~#',
     '#~~~~Rx.hhh.....,,....~#',
     '#~~~RRx.hhh.....,,...h~#',
     '#~~~Rx.........,,....h~#',
@@ -3298,11 +3308,11 @@ MAPPE.santorini = {
     '#~~~~Rhh......,,.....h~#',
     '#~~~~RRRRRRRRR1RRRRRRR~#',
     '#~~~~~RRRRRR,,,RRRRRR~~#',
-    '#~~~~~RRRR,,,RRRRRRR~~~#',
+    '#~~~~~RRRR,U,RRRRRRR~~~#',
     '#~~~~~RRRRR,,,,RRRRR~~~#',
-    '#~~~~~RRRRRRRR,,,RRRR~~#',
+    '#~~~~~RRRRRRRR,d,RRRR~~#',
     '#~~~~~RRRRRR,,,,RRRRR~~#',
-    '#~~~~~RRRR,,,,RRRRRR~~~#',
+    '#~~~~~RRRR,e,,RRRRRR~~~#',
     '#~~~~~RRRRR,,,,RRRRR~~~#',
     '#~~~~~RRRRRRR,,,RRRR~~~#',
     '#~~~~RR,,,,,,,,,,,,RR~~#',
@@ -3339,7 +3349,9 @@ MAPPE.santorini = {
     'o': { ruolo: 'abitante', nome: 'Signora della porta blu', look: 'mamma', frase: 'Ogni primavera ridipingo la porta. Il blu, qui, non è un colore: è una legge.', floor: '.' },
     'y': { ruolo: 'abitante', nome: 'Turista', look: 'turista', guarda: 'left', frase: 'Aspetto il tramonto da mezzogiorno. Ho il posto migliore e una fame da lupo.', floor: '.' },
     'z': { type: 'decor', kind: 'panni', floor: '.' },
-    'e': { ruolo: 'scagnozzo' }, 'E': { ruolo: 'tiratore' }
+    // i nemici (punto 7b): 6 scagnozzi e 3 tiratori; `da` = acceso dal capitolo n (motore/difficolta.js, 4+1, 5+2, 6+2, 6+3)
+    'e': { ruolo: 'scagnozzo' }, 'd': { ruolo: 'scagnozzo', da: 2 }, '&': { ruolo: 'scagnozzo', da: 3 },
+    'E': { ruolo: 'tiratore' }, 'N': { ruolo: 'tiratore', da: 2 }, 'U': { ruolo: 'tiratore', da: 4 }
   }
 };
 
@@ -3380,12 +3392,12 @@ MAPPE.sporadi = {
     '#gg9ggTggg,,ggTgggg8ggT#',
     '#gTgggggg,,gggggTgggggg#',
     '#gggTgg,,,ggggggggTgggg#',
-    '#Tgggg,,ggggTgggggggTgg#',
+    '#Tgggg,EggggTgggNgggTgg#',
     '#ggggg,gggggggeggggggTg#',
     '#gTggg,,ggggggggggggggg#',
-    '#ggTggg,,,ggggggTgggggT#',
+    '#ggT&gg,,,ggggggTgggggT#',
     '#gggggggg,,,ggggggggggg#',
-    '#ggTgggEggg,,ggTggg7ggg#',
+    '#ggTggggggg,,ggTggg7ggg#',
     '#Tgggggggggg,,ggggggggg#',
     '#ggggTgggggg,ggggTggggT#',
     '#gTgggggggDg,ggggggeggg#',
@@ -3404,8 +3416,8 @@ MAPPE.sporadi = {
     '#RRRRRRRRRRR1RRRRRRRRRR#',
     '#RRRRRRRRRR,,RRRRRRRRRR#',
     '#RRRRRRRRRR,,RRRRRRRRRR#',
-    '#RRRRRRRRR,,,,RRRRRRRRR#',
-    '#,,,,,,,,,,,,,,,,,,,,,,#',
+    '#RRRRRRRRRd,,,RRRRRRRRR#',
+    '#,,,,,,,,,,,,,,,,,,,,U,#',
     '#,,e,,,,,,,,,,,,,,,,,,,#',
     '#,,,,,,,,,,,,,,,e,,,,,,#',
     '#,,,!,,,,,,,,,,,,,,K,,,#',
@@ -3441,7 +3453,9 @@ MAPPE.sporadi = {
     'o': { ruolo: 'abitante', nome: 'Signore del kafeneio', look: 'senior', giornale: true, frase: 'Una partita a tavli ogni sera da quarant\'anni. Perdo sempre, ma con stile.', floor: '.' },
     'y': { ruolo: 'abitante', nome: 'Bagnante', look: 'turista', frase: 'Sono qui dalle nove. Il libro è ancora a pagina uno.', floor: 's' },
     'p': { type: 'piccione', floor: '.' },
-    'e': { ruolo: 'scagnozzo' }, 'E': { ruolo: 'tiratore' }
+    // i nemici (punto 7b): 6 scagnozzi e 3 tiratori; `da` = acceso dal capitolo n (motore/difficolta.js, 4+1, 5+2, 6+2, 6+3)
+    'e': { ruolo: 'scagnozzo' }, 'd': { ruolo: 'scagnozzo', da: 2 }, '&': { ruolo: 'scagnozzo', da: 3 },
+    'E': { ruolo: 'tiratore' }, 'N': { ruolo: 'tiratore', da: 2 }, 'U': { ruolo: 'tiratore', da: 4 }
   }
 };
 
@@ -3476,22 +3490,22 @@ MAPPE.tenerife = {
     '#RRRRRRRRRjjjRRRRRRRRRR#',
     '#RRRRRRRRjjjjRRRRRRRRRR#',
     '#RRRRcjjjjjjjjOjjcRRRRR#',
-    '#RRcjjjVjjjSjjjjejjjcRR#',
-    '#RRjjjejjjjjjjjjjjjjjRR#',
+    '#RRcjjjVjjjSjjjjjjjjcRR#',
+    '#RRjjjjjjjjjjjjjjjjjjRR#',
     '#RRRcjjjjjjjjjjjjjjcRRR#',
     '#RRRRRRRjjjjRRRRRRRRRRR#',
     '#RRRRRRRR3RRRRRRRRRRRRR#',
     '#RRRRcjjjjjjcRRRRRR~~~~#',
-    '#RRRcjjjjjjjjjjjjjRRR~~#',
-    '#RR7jjcRRcjjjjjjyjjjR~~#',
-    '#RRRRRRRRRRRRcjjjejjjR~#',
+    '#RRRcj&jjjjjjjjjjjRRR~~#',
+    '#RR7jjcRRcjjejjjyjjjR~~#',
+    '#RRRRRRRRRRRRcjjjjjjjR~#',
     '#RRRRRRRRRRRRjjjjjjAjR~#',
     '#RRRRRRRRRRRcjjjllDlll~#',
     '#RRRRRRRRRRRRjjjjllllR~#',
     '#RcjjjjcRRRRRRjjEjjjRR~#',
     '#Rjjj8jjjRRRRcjjjjjRRR~#',
-    '#RjjjjjjjjjjjjjjjjcRRR~#',
-    '#RcjjjjejjjjjjjjjjjRRR~#',
+    '#RNjjjjjjjjjjjjjjjcRRR~#',
+    '#RcjjjjjjejjjjjjjjjRRR~#',
     '#RjjjjRRRRRRRRRcjj9jRR~#',
     '#RjjjRRRRRRRRRRRRRRRRR~#',
     '#RcjjjRRRRRRRRRRRRRRRR~#',
@@ -3501,14 +3515,14 @@ MAPPE.tenerife = {
     '#hhh,,.........f....hhh#',
     '#hT,,....T........T..hh#',
     '#h....................h#',
-    '#h.f.......Y........fEh#',
+    '#h.f.......Y........f.h#',
     '#ho...................h#',
     '#hT.........I........Th#',
     '#h....................h#',
     '#hh..f.....,,.....f..hh#',
+    '#hhhhhhhhhhhhhhh,d,hhhh#',
     '#hhhhhhhhhhhhhhh,,,hhhh#',
-    '#hhhhhhhhhhhhhhh,,,hhhh#',
-    '#hh,,,,,,e,,,,,,,,,E,hh#',
+    '#hh,,,,,,,,,,,e,,,,U,hh#',
     '#hhhhh,,,hhhhhhhhhhhhhh#',
     '#hhhhhh1hhhhhhhhhhhhhhh#',
     '#,,C,,,,T,,,,,,T,,,,,T,#',
@@ -3551,7 +3565,9 @@ MAPPE.tenerife = {
     'a': { ruolo: 'abitante', nome: 'Surfista', look: 'canaria', frase: 'La sabbia nera scotta il doppio. In compenso, nelle foto vengo benissimo.', floor: ',' },
     'o': { ruolo: 'abitante', nome: 'Signore della piazzetta', look: 'senior', frase: 'Il drago ha mille anni, io ottantadue. Lui però non si lamenta mai.', floor: '.' },
     'y': { ruolo: 'abitante', nome: 'Guardiano del faro', look: 'pescatore', frase: 'Il faro non si spegne mai. Io sì, verso le dieci.', floor: 'j' },
-    'e': { ruolo: 'scagnozzo' }, 'E': { ruolo: 'tiratore' }
+    // i nemici (punto 7b): 6 scagnozzi e 3 tiratori; `da` = acceso dal capitolo n (motore/difficolta.js, 4+1, 5+2, 6+2, 6+3)
+    'e': { ruolo: 'scagnozzo' }, 'd': { ruolo: 'scagnozzo', da: 2 }, '&': { ruolo: 'scagnozzo', da: 3 },
+    'E': { ruolo: 'tiratore' }, 'N': { ruolo: 'tiratore', da: 2 }, 'U': { ruolo: 'tiratore', da: 4 }
   }
 };
 
@@ -5543,6 +5559,13 @@ function spawnEnemy(kind, x, y, extra) {
   const e = Object.assign({ kind, K, x, y, hx: x, hy: y, hp: K.hp + (hard ? 1 : 0), maxHp: K.hp, kx: 0, ky: 0, inv: 0, t: rnd(0, 2), cd: rnd(0.5, K.cd || 1), st: 'idle', st2: 0, dir: 1, wx: 0, wy: 0, flash: 0, dmg: K.dmg + (hard && K.ai === 'walker' ? 1 : 0) }, extra || {});
   G.enemies.push(e); return e;
 }
+// un nemico è nello schermo (punto 7b): dentro la vista, sotto la barra in alto e sopra i comandi
+const PREAVVISO_TIRO = typeof Difficolta !== 'undefined' ? Difficolta.PREAVVISO_TIRATORE : 0.3;
+function nemicoInVista(e) {
+  const v = G.view; if (!v) return false;
+  const sx = e.x + v.ox, sy = e.y + v.oy;
+  return sx >= 8 && sx <= VW - 8 && sy >= 22 + SAFE_TOP && sy <= VH - CONTROLS_H / SCALE - 8;
+}
 function enemyUpdate(e, dt) {
   const K = e.K; e.t += dt; e.inv = Math.max(0, e.inv - dt); e.flash = Math.max(0, e.flash - dt);
   const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
@@ -5568,8 +5591,10 @@ function enemyUpdate(e, dt) {
     case 'shooter':
       if (d < K.range) {
         if (d < 55) { mx = -dx / d; my = -dy / d; } else if (d > 95) { mx = dx / d * 0.7; my = dy / d * 0.7; } else { mx = -dy / d * 0.5 * e.dir; my = dx / d * 0.5 * e.dir; if (Math.random() < 0.01) e.dir *= -1; }
-        e.cd -= dt; if (e.cd <= 0) { e.cd = K.cd + rnd(-0.2, 0.3); shoot(e.x, e.y - 6, Math.atan2(dy, dx), K.ps, K.proj, e.dmg); }
-      }
+        // punto 7b: spara solo se è nello schermo, e prima mira (il «!» per Difficolta.PREAVVISO_TIRATORE secondi, fermo)
+        if (!nemicoInVista(e)) { e.cd = Math.max(e.cd, 0.6); e.mira = false; }
+        else { e.cd -= dt; e.mira = e.cd <= PREAVVISO_TIRO; if (e.mira) mx = my = 0; if (e.cd <= 0) { e.cd = K.cd + rnd(-0.2, 0.3); e.mira = false; shoot(e.x, e.y - 6, Math.atan2(dy, dx), K.ps, K.proj, e.dmg); } }
+      } else e.mira = false;
       break;
     case 'turret':
       if (d < K.range) { e.cd -= dt; if (e.cd <= 0) { e.cd = K.cd + rnd(-0.2, 0.3); shoot(e.x, e.y - 6, Math.atan2(dy, dx), K.ps, K.proj, e.dmg); } }
@@ -6619,14 +6644,15 @@ function drawBossBattuto(b) {
   ctx.drawImage(cv, ix, iy);
   if (!REDUCED_MOTION && Math.random() < 0.5) G.parts.push({ x: b.x + rnd(-10, 10), y: iy + img.height * (1 - p) + rnd(-4, 4), vx: rnd(-6, 6), vy: -25, life: 0.6, col: '#c9c3d6', sz: 1 });
 }
+// i colpi hanno il contorno scuro #1a1024 (punto 7b): sulla calce e sulla sabbia chiara il bianco non si vedeva (contrasto 1,1)
 function drawProj(p) {
   ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y));
   switch (p.type) {
-    case 'receipt': ctx.rotate(G.t * 8); ctx.fillStyle = '#ffffff'; ctx.fillRect(-2, -3, 4, 6); ctx.fillStyle = '#2a1a2e'; ctx.fillRect(-1, -1, 2, 1); ctx.fillRect(-1, 1, 2, 1); break;
+    case 'receipt': ctx.rotate(G.t * 8); ctx.fillStyle = '#1a1024'; ctx.fillRect(-3, -4, 6, 8); ctx.fillStyle = '#ffffff'; ctx.fillRect(-2, -3, 4, 6); ctx.fillStyle = '#2a1a2e'; ctx.fillRect(-1, -1, 2, 1); ctx.fillRect(-1, 1, 2, 1); break;
     case 'phone': ctx.fillStyle = '#1f1f28'; ctx.fillRect(-2, -3, 5, 7); ctx.fillStyle = '#7cc6e8'; ctx.fillRect(-1, -2, 3, 4); break;
-    case 'bubble': ctx.strokeStyle = '#bfe8f5'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, 7); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.fillRect(-1, -2, 1, 1); break;
-    case 'brick': ctx.rotate(G.t * 6); ctx.fillStyle = '#b5523e'; ctx.fillRect(-3, -2, 6, 4); ctx.fillStyle = '#e8c4b8'; ctx.fillRect(-3, 0, 6, 1); break;
-    case 'snow': ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 3, 0, 7); ctx.fill(); ctx.fillStyle = '#c9d6e3'; ctx.fillRect(0, 0, 2, 2); break;
+    case 'bubble': ctx.fillStyle = '#1a1024'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.fill(); ctx.strokeStyle = '#bfe8f5'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, 7); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.fillRect(-1, -2, 1, 1); break;
+    case 'brick': ctx.rotate(G.t * 6); ctx.fillStyle = '#1a1024'; ctx.fillRect(-4, -3, 8, 6); ctx.fillStyle = '#b5523e'; ctx.fillRect(-3, -2, 6, 4); ctx.fillStyle = '#e8c4b8'; ctx.fillRect(-3, 0, 6, 1); break;
+    case 'snow': ctx.fillStyle = '#1a1024'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, 7); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 3, 0, 7); ctx.fill(); ctx.fillStyle = '#c9d6e3'; ctx.fillRect(0, 0, 2, 2); break;
     case 'kpi': ctx.fillStyle = '#d64545'; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(4, 3); ctx.lineTo(-4, 3); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(-1, -1, 2, 3); break;
     case 'card': ctx.rotate(G.t * 7 + p.x * 0.1); ctx.fillStyle = '#1a1024'; ctx.fillRect(-4, -3, 8, 6); ctx.fillStyle = '#fff6e0'; ctx.fillRect(-3, -2, 6, 4); ctx.fillStyle = '#2f6fc0'; ctx.fillRect(-3, -2, 2, 4); ctx.fillStyle = '#ffd84a'; ctx.fillRect(0, -1, 2, 1); break;
     case 'anchor': ctx.rotate(G.t * 10); ctx.strokeStyle = '#2a2d36'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 6); ctx.moveTo(-5, 3); ctx.quadraticCurveTo(0, 9, 5, 3); ctx.moveTo(-3, -4); ctx.lineTo(3, -4); ctx.stroke(); break;
@@ -6643,7 +6669,8 @@ function drawEnemy(e) {
   // il dettaglio degli scagnozzi (catalogo/dettagli.js), in mano
   const dt = !K.sprite && LOOKS[K.look] && LOOKS[K.look].dettaglio, DT = dt && typeof DETTAGLI !== 'undefined' && DETTAGLI[dt];
   if (DT) { const key = 'dt_' + dt + (e.face < 0 ? 'L' : ''); const im = SPRITE_CACHE[key] || (SPRITE_CACHE[key] = (() => { const c = outlineCanvas(rowsToCanvas(DT.rows, DT.map)); return e.face < 0 ? flipCanvas(c) : c; })()); drawSpriteAt(im, e.x + (e.face < 0 ? -6 : 6), e.y + 4 + (Math.floor(e.t * 6) % 2)); }
-  if (e.st === 'tele') { ctx.fillStyle = '#ff6b57'; ctx.fillRect(e.x - 1, e.y - 26, 2, 5); ctx.fillRect(e.x - 1, e.y - 19, 2, 2); }
+  // il «!» (carica e mira del tiratore): rosso con il contorno scuro, sopra la barra della vita
+  if (e.st === 'tele' || e.mira) { ctx.fillStyle = '#1a1024'; ctx.fillRect(e.x - 2, e.y - 35, 4, 7); ctx.fillRect(e.x - 2, e.y - 29, 4, 4); ctx.fillStyle = '#ff6b57'; ctx.fillRect(e.x - 1, e.y - 34, 2, 5); ctx.fillRect(e.x - 1, e.y - 28, 2, 2); }
   if (e.hp < e.maxHp && e.hp > 0) { ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(e.x - 7, e.y - 24, 14, 2); ctx.fillStyle = '#ff6b57'; ctx.fillRect(e.x - 7, e.y - 24, 14 * Math.max(0, e.hp) / Math.max(e.maxHp, e.hp), 2); }
 }
 function drawPlayer() {
@@ -7314,6 +7341,11 @@ function drawHUD() {
   const hearts = G.maxHp / 2;
   for (let i = 0; i < hearts; i++) {
     const v = G.hp - i * 2; const img = customSprite(v >= 2 ? 'heart' : v === 1 ? 'heartHalf' : 'heartEmpty');
+    // l'ultimo cuore batte (punto 7b): due battiti ogni 0,9 s, un pixel più grande per lato; senza movimento, un segno rosso sotto
+    if (G.hp > 0 && G.hp <= 2 && i === 0) {
+      if (REDUCED_MOTION) { ctx.fillStyle = '#ff6b57'; ctx.fillRect(pad + i * 10, top + img.height + 1, img.width, 1); }
+      else { const ph = G.t % 0.9; if (ph < 0.1 || (ph >= 0.2 && ph < 0.3)) { const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(img, pad + i * 10 - 1, top - 1, img.width + 2, img.height + 2); ctx.imageSmoothingEnabled = sm; continue; } }
+    }
     ctx.drawImage(img, pad + i * 10, top);
   }
   // money
@@ -8412,8 +8444,8 @@ function costruisciCapitolo(c) {
     // gli abitanti del luogo (punto 5a): una persona standard con la sua battuta, scritta nella mappa del catalogo
     // (è del luogo, non del cliente); grida: le frasi che ogni tanto salgono sopra di lei (un venditore che chiama)
     else if (r === 'abitante') { const { ruolo, grida, ...resto } = def; legend[ch] = Object.assign({ type: 'viaggiatore', voce: 'abitante' }, resto, grida ? { shouts: grida } : {}); }
-    else if (r === 'scagnozzo') legend[ch] = E_SCAGNOZZO;
-    else if (r === 'tiratore') legend[ch] = E_TIRATORE;
+    // i nemici (punto 7b): la mappa ne segna 6+3, il capitolo accende quelli con `da` fino al suo numero (motore/difficolta.js)
+    else if (r === 'scagnozzo' || r === 'tiratore') legend[ch] = Difficolta.acceso(n, def) ? (r === 'scagnozzo' ? E_SCAGNOZZO : E_TIRATORE) : Object.assign({ type: 'spawn', name: 'spento' }, fl);
     else throw new Error('Ruolo sconosciuto nella mappa ' + c.mappa + ': ' + r);
   }
   return Object.assign({}, M, { name: c.luogo.titolo, legend });
