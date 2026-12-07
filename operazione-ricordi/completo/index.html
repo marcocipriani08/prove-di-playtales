@@ -51,6 +51,8 @@ button:focus-visible { outline: 2px solid var(--lemon); outline-offset: 2px; }
 .tr-tempi .tr-th { color: var(--ink-dim); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
 .tr-tempi .tr-qui { color: var(--lemon); }
 .tr-tempi .tr-en { font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; }
+.tr-tempi .tr-st { font-size: 11px; color: var(--ink-dim); }
+.tr-tempi .tr-st.tr-giusto { color: var(--leaf); } .tr-tempi .tr-st.tr-lungo { color: var(--coral); } .tr-tempi .tr-st.tr-corto { color: var(--sea); }
 .tr-tempi .tr-tot { font-weight: 700; border-top: 1px solid var(--line); padding-top: 2px; }
 #pz-trucco { border-style: dashed; border-color: var(--lemon); color: var(--lemon); }
 
@@ -627,7 +629,7 @@ body.in-pano #controls { opacity: .4; }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione df5fdc6</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 4022415</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -729,7 +731,8 @@ body.in-pano #controls { opacity: .4; }
 <script>
 window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Barba bianca e una barca.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Il cane del molo.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Il gyros","frase":"Il pranzo perfetto.","disegno":"gyros"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Tutti fermi a guardare.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"L'arancina","frase":"Croccante fuori, filante dentro. Una non basta mai.","disegno":"arancina"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
 window.MODALITA = "prova";
-window.VERSIONE = "df5fdc6";
+window.VERSIONE = "4022415";
+window.DURATA = {"tarato":null,"totale":3118,"zone":{"c1":{"s":616,"enigmi":[{"tipo":"mosaico","s":100},{"tipo":"animale","s":45}]},"c2":{"s":531,"enigmi":[{"tipo":"carillon","s":80}]},"c3":{"s":647,"enigmi":[{"tipo":"memory","s":75},{"tipo":"animale","s":45}]},"c4":{"s":668,"enigmi":[{"tipo":"spie","s":120}]},"cameretta":{"s":142},"stazione":{"s":514}}};
 </script>
 <script>
 'use strict';
@@ -2732,7 +2735,10 @@ const E_TIRATORE = { type: 'enemy', kind: 'scontrinista' };
    - Difficolta.ordina(ricordi): l'ordine dei due ricordi di un capitolo (chi pesa di più va al ricordo 2: l'animale,
      che ha i nascondigli nella zona C; poi la persona con il lucchetto), senza toccare l'ordine del cliente.
    - Difficolta.lucchetto(n, k, ricordo): il lucchetto di quel ricordo, o null.
-   - Difficolta.enigmi(n, ricordi): gli enigmi del capitolo, in ordine di gioco (per il build e per la durata). */
+   - Difficolta.enigmi(n, ricordi): gli enigmi del capitolo, in ordine di gioco (per il build e per la durata).
+   - Difficolta.TEMPO: i numeri della stima della durata (punto 7c2, tools/durata.js): lettura, passi, scontri, enigmi,
+     cameretta, stazione e finale; `tarato` dice da dove vengono (null = a tavolino, ancora da tarare con una partita
+     vera: `node tools/durata.js ordini/<codice>.json --tara tempi.json`). Non cambia niente nel gioco. */
 const Difficolta = (() => {
   const CUORI = 5;
   // la forza del boss sale piano (prima: incursione 14/16/18/20 colpi per 30 s, arena 36/44/52/64, fasi ×1,15–1,3);
@@ -2762,6 +2768,23 @@ const Difficolta = (() => {
   // Memory: dopo `sbirciata` coppie sbagliate tutte le carte si scoprono per 1,5 s, dopo `coppia` (poi ogni `poi`) una
   // coppia si gira da sola. Spie: dopo `tocchi` tocchi (o un «Ricomincia») brilla la prossima spia da toccare.
   const AIUTI = { mosaico: { girate: 10, bordo: 3, scatta: 6, poi: 2 }, carillon: { errori: 2 }, memory: { sbirciata: 8, coppia: 14, poi: 4 }, spie: { tocchi: 16 } };
+  // la stima della durata (punto 7c2): secondi, numeri a tavolino finché `tarato` è null. Lettura: caratteri al secondo,
+  // secondi per battuta (il tocco), le battute facoltative (abitanti, voci) a metà. Passo: una casella del percorso di
+  // traccia.js (74 px/s puri sono 0,22 s; giri ed esitazioni). Arena: colpi utili al secondo, secondi per cambio di fase e
+  // per l'entrata. Sconfitte attese per capitolo, ognuna costa `secondi` più mezza fase da rifare. Enigmi: secondi per
+  // tipo (il lucchetto: base + per indizio). Regia: panoramica, cartelli, mezzi, «Saluti da» per capitolo.
+  const TEMPO = {
+    tarato: null,
+    lettura: { cps: 13, riga: 0.7, facoltativo: 0.5 },
+    biglietto: 12, cartello: 5, passo: 0.35,
+    nemico: { scagnozzo: 6, tiratore: 8 }, incursione: 35,
+    arena: { colpi: 0.5, fase: 4, entrata: 8 },
+    sconfitta: { attese: [0.3, 0.5, 0.7, 1.0], secondi: 30 },
+    enigmi: { cartolina: 100, melodia: 80, memory: 75, spie: 120, animale: 45, lucchetto: [60, 12] },
+    regia: 40, primoCapitolo: 30,
+    cameretta: 90, stazione: { prima: 90, ritorno: 45, partenza: 15 }, finale: { gazzetta: 60, festa: 45 }, lettera: 60,
+    limiti: { totale: [45, 60], capitolo: [9, 16] }
+  };
   const ritratto = r => !!(r && (r.ritratto || /^@/.test(r.disegno || '')));
   const peso = r => !r ? 0 : r.tipo === 'animale' ? 2 : r.tipo === 'persona' && !ritratto(r) ? 1 : 0;
   // a parità di peso resta l'ordine del cliente; il secondo pesa di più o uguale
@@ -2782,7 +2805,7 @@ const Difficolta = (() => {
     if (lucchetto(n, 2, rr[1])) out.push('lucchetto');
     return out;
   }
-  return { CUORI, CAPITOLI, NEMICI, acceso, PREAVVISO_TIRATORE, BOSS, INCURSIONE, ENIGMI, CADUTE, AIUTO_LUCCHETTO, AIUTI, ordina, lucchetto, enigmi, peso };
+  return { CUORI, CAPITOLI, NEMICI, acceso, PREAVVISO_TIRATORE, BOSS, INCURSIONE, ENIGMI, CADUTE, AIUTO_LUCCHETTO, AIUTI, ordina, lucchetto, enigmi, peso, TEMPO };
 })();
 if (typeof module !== 'undefined') module.exports = Difficolta;
 
@@ -5115,13 +5138,13 @@ const Puzzles = (() => {
 const Tempo = (() => {
   const FERMO = 90, OGNI = 30;
   let ultimoTocco = 0, daSalvare = 0;
-  const nuovo = () => ({ gioco: 0, zona: {}, enigmi: [], sconfitte: {} });
+  const nuovo = () => ({ gioco: 0, zona: {}, enigmi: [], sconfitte: {}, trucchi: {} });
   // completa un G.stats letto dal salvataggio (anche vecchio, anche rovinato)
   function normalizza(st) {
     st = st && typeof st === 'object' ? st : { deaths: 0, start: Date.now() };
     const t = st.tempo;
     if (!t || typeof t !== 'object') st.tempo = Object.assign(nuovo(), { vecchio: !!st.start && st.start < Date.now() - 1000 });
-    else { if (!(t.gioco >= 0)) t.gioco = 0; t.zona = t.zona || {}; t.enigmi = Array.isArray(t.enigmi) ? t.enigmi : []; t.sconfitte = t.sconfitte || {}; }
+    else { if (!(t.gioco >= 0)) t.gioco = 0; t.zona = t.zona || {}; t.enigmi = Array.isArray(t.enigmi) ? t.enigmi : []; t.sconfitte = t.sconfitte || {}; t.trucchi = t.trucchi || {}; }
     return st;
   }
   const zona = () => { const c = typeof capDi === 'function' && capDi(G.area); return c ? 'c' + c.n : G.area === 'stazione' ? 'stazione' : null; };
@@ -5144,6 +5167,9 @@ const Tempo = (() => {
     if (!G.stats) return;
     const z = zona(); normalizza(G.stats).tempo.enigmi.push(Object.assign({ n: z ? z.replace('c', '') : '', tipo }, dati));
   }
+  // punto 7c2: una zona dove si è usato un Trucco che salta («Vai:», «Sconfiggi il boss», «Vai al capitolo»): il suo tempo
+  // non vale per tarare la durata (tools/durata.js --tara la scarta)
+  function trucco(z) { if (!G.stats) return; z = z || zona(); if (z) normalizza(G.stats).tempo.trucchi[z] = true; }
   function sconfitta() { if (!G.stats) return; const z = zona() || 'altro', s = normalizza(G.stats).tempo.sconfitte; s[z] = (s[z] || 0) + 1; }
   // i minuti del conto finale: il tempo vero, o (salvataggio vecchio) dall'inizio come prima
   function minuti() {
@@ -5152,15 +5178,17 @@ const Tempo = (() => {
     return Math.max(1, Math.round(ms / 60000));
   }
   const mmss = ms => { const s = Math.round((ms || 0) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  // la tabella dei Trucchi: per zona tempo, sconfitte ed enigmi
+  // la tabella dei Trucchi: per zona tempo, sconfitte ed enigmi; punto 7c2: la cameretta (il gioco fuori dalle zone), i
+  // millisecondi veri e le zone con i Trucchi, per metterli accanto alla stima (window.DURATA)
   function righe() {
-    const t = normalizza(G.stats).tempo, out = [];
+    const t = normalizza(G.stats).tempo, out = [], fuori = Math.max(0, t.gioco - Object.values(t.zona).reduce((a, b) => a + b, 0));
+    if (fuori >= 1000 && !t.vecchio) out.push({ zona: 'cameretta', tempo: mmss(fuori), ms: fuori, sconfitte: 0, enigmi: [], en: [] });
     ['stazione', 'c1', 'c2', 'c3', 'c4'].forEach(z => {
       const en = t.enigmi.filter(e => 'c' + e.n === z);
       if (!t.zona[z] && !en.length) return;
-      out.push({ zona: z, tempo: mmss(t.zona[z]), sconfitte: t.sconfitte[z] || 0, enigmi: en.map(e => e.tipo + ' ' + mmss(e.ms) + (e.aiuti ? ' ★' + e.aiuti : '') + (e.trucco ? ' (trucco)' : e.risolto ? '' : ' (lasciato)')) });
+      out.push({ zona: z, tempo: mmss(t.zona[z]), ms: t.zona[z] || 0, trucchi: !!t.trucchi[z], sconfitte: t.sconfitte[z] || 0, en, enigmi: en.map(e => e.tipo + ' ' + mmss(e.ms) + (e.aiuti ? ' ★' + e.aiuti : '') + (e.trucco ? ' (trucco)' : e.risolto ? '' : ' (lasciato)')) });
     });
-    return { righe: out, totale: mmss(t.gioco), vecchio: !!t.vecchio };
+    return { righe: out, totale: mmss(t.gioco), ms: t.gioco, vecchio: !!t.vecchio };
   }
   function setup() {
     const tocco = () => { ultimoTocco = performance.now(); };
@@ -5169,7 +5197,7 @@ const Tempo = (() => {
     document.addEventListener('visibilitychange', () => { if (document.hidden) salvaSoloTempi(); else tocco(); });
     window.addEventListener('pagehide', salvaSoloTempi);
   }
-  return { FERMO, normalizza, conta, enigma, sconfitta, minuti, mmss, righe, salvaSoloTempi, setup, nuovo };
+  return { FERMO, normalizza, conta, enigma, sconfitta, trucco, minuti, mmss, righe, salvaSoloTempi, setup, nuovo };
 })();
 
 /* motore/regia.js */
@@ -9359,7 +9387,7 @@ $('t-eyebrow').textContent = NOMI.a + ' & ' + NOMI.b;
 const Trucchi = (() => {
   let immortale = false;
   const PROVA = window.MODALITA !== 'consegna';
-  const vai = (e, dy = 1) => { P.x = e.x; P.y = e.y + dy * TILE; CR.trail = []; CR.x = P.x; CR.y = P.y + 14; G.lastSafe = { x: P.x, y: P.y }; P.inv = 1; };
+  const vai = (e, dy = 1) => { Tempo.trucco(); P.x = e.x; P.y = e.y + dy * TILE; CR.trail = []; CR.x = P.x; CR.y = P.y + 14; G.lastSafe = { x: P.x, y: P.y }; P.inv = 1; };
   const trova = test => G.ents.find(test);
   function chiudi() { const o = $('trucchi'); if (o.hidden) return; o.hidden = true; G.ui = Math.max(0, G.ui - 1); }
   function apri() {
@@ -9381,29 +9409,47 @@ const Trucchi = (() => {
     }
     if (G.area === 'stazione') {
       sez('Stazione');
-      CAPITOLI.filter(x => x.area).forEach(x => add('Vai al capitolo ' + x.n, fai(() => { for (let k = 1; k <= x.n; k++) f['visto' + k] = f['treno' + k] = true; for (let k = 1; k < x.n; k++) f['c' + k + '_fatto'] = true; travel(x.area, 'start', [[TESTI.cerchio.capitolo.replace('{n}', x.n), '', 1100]]); }), libero));
+      CAPITOLI.filter(x => x.area).forEach(x => add('Vai al capitolo ' + x.n, fai(() => { for (let k = 1; k <= x.n; k++) f['visto' + k] = f['treno' + k] = true; for (let k = 1; k < x.n; k++) f['c' + k + '_fatto'] = true; Tempo.trucco('c' + x.n); travel(x.area, 'start', [[TESTI.cerchio.capitolo.replace('{n}', x.n), '', 1100]]); }), libero));
     }
     if (c) {
       sez('Capitolo ' + n);
       const tappe = [['Ricordo 1', e => e.id === 'c' + n + '_ricordo1'], ['Cancello dell\'enigma', e => e.id === 'c' + n + '_cancello1'], ['Incursione', e => e.id === 'c' + n + '_inc', 2],
         ['Ricordo 2', e => e.id === 'c' + n + '_ricordo2'], ['Salvataggio', e => e.id === 'c' + n + '_save' || e.id === 'c4_legato'], ['Boss', e => e.type === 'boss', 3], ['Uscita', e => e.type === 'exit', -1]];
       for (const [t, test, dy] of tappe) { const e = trova(test); if (e) add('Vai: ' + t, fai(() => vai(e, dy === undefined ? 1 : dy)), libero); }
-      add('Sconfiggi il boss', fai(async () => {
+      add('Sconfiggi il boss', fai(async () => { Tempo.trucco();
         for (let i = 0; i < 120 && G.boss && !G.boss.dead; i++) { const b = G.boss; if (b.active && b.vis) { b.inv = 0; hurtBoss(Math.max(1, Math.ceil(b.hp))); } await new Promise(r => setTimeout(r, 120)); }
       }), !!(G.boss && !G.boss.dead));
       add('Torna in stazione', fai(() => tornaInStazione()), libero);
     }
     // punto 7c: i tempi veri della partita (Tempo), per tarare la durata con una partita vera
     sez('Tempi');
-    const R = Tempo.righe(), tab = document.createElement('div'); tab.className = 'tr-tempi';
-    const cella = (t, cls) => { const d = document.createElement('span'); d.textContent = t; if (cls) d.className = cls; tab.appendChild(d); };
-    ['', 'Tempo', 'Sconf.', 'Enigmi'].forEach(t => cella(t, 'tr-th'));
-    const qui = n ? 'c' + n : G.area === 'stazione' ? 'stazione' : '';
-    R.righe.forEach(r => { const cls = r.zona === qui ? 'tr-qui' : ''; cella(r.zona === 'stazione' ? 'Staz.' : 'Cap. ' + r.zona.slice(1), cls); cella(r.tempo, cls); cella(String(r.sconfitte), cls); cella(r.enigmi.join(' · ') || '–', cls + ' tr-en'); });
-    cella('Totale', 'tr-tot'); cella(R.totale + (R.vecchio ? '*' : ''), 'tr-tot'); cella('', 'tr-tot'); cella(R.vecchio ? '* salvataggio di prima: il conto parte da qui' : '', 'tr-tot tr-en');
+    // punto 7c2: accanto al tempo vero la stima a tavolino (window.DURATA, solo nella prova): «10:10 / ~10,5»; lo scarto
+    // si colora a zona finita (verde entro il 20%, corallo più lungo, azzurro più corto), mai giallo (= la riga di adesso)
+    const R = Tempo.righe(), DU = window.DURATA, tab = document.createElement('div'); tab.className = 'tr-tempi';
+    const cella = (t, cls) => { const d = document.createElement('span'); d.textContent = t; if (cls) d.className = cls; tab.appendChild(d); return d; };
+    const mezzi = s => '~' + String(Math.round(s / 30) / 2).replace('.', ',');
+    const stima = (d, ms, s, finita, segno) => { if (!(s > 0)) return; const sp = document.createElement('span'); sp.textContent = ' / ' + segno(s); const r = ms / 1000 / s;
+      sp.className = 'tr-st' + (!finita ? '' : r > 1.2 ? ' tr-lungo' : r < 0.8 ? ' tr-corto' : ' tr-giusto'); d.appendChild(sp); };
+    ['', DU ? 'Tempo / stima' : 'Tempo', 'Sconf.', 'Enigmi'].forEach(t => cella(t, 'tr-th'));
+    const qui = n ? 'c' + n : G.area === 'stazione' ? 'stazione' : G.area === 'prologo' ? 'cameretta' : '';
+    R.righe.forEach(r => {
+      const cls = r.zona === qui ? 'tr-qui' : '', z = DU && DU.zone[r.zona];
+      const finita = r.zona !== qui && (r.zona === 'cameretta' || (r.zona === 'stazione' ? !!f.festa : !!f[r.zona + '_fatto']));
+      cella(r.zona === 'stazione' ? 'Staz.' : r.zona === 'cameretta' ? 'Cam.' : 'Cap. ' + r.zona.slice(1), cls);
+      const dt = cella(r.tempo + (r.trucchi ? '*' : ''), cls); if (z) stima(dt, r.ms, z.s, finita && !r.trucchi, mezzi);
+      cella(String(r.sconfitte), cls);
+      const de = cella('', cls + ' tr-en');
+      (r.en || []).forEach((e, k) => { if (k) de.appendChild(document.createTextNode(' · ')); de.appendChild(document.createTextNode(r.enigmi[k]));
+        const es = z && z.enigmi && z.enigmi.find(x => x.tipo === e.tipo); if (es && e.risolto && !e.trucco) stima(de, e.ms, es.s, true, s => '~' + Tempo.mmss(s * 1000)); });
+      if (!(r.en || []).length) de.textContent = '–';
+    });
+    cella('Totale', 'tr-tot'); const dtot = cella(R.totale + (R.vecchio ? '*' : ''), 'tr-tot');
+    if (DU) stima(dtot, R.ms, DU.totale, !!f.festa, mezzi);
+    cella('', 'tr-tot');
+    cella(R.vecchio ? '* salvataggio di prima: il conto parte da qui' : R.righe.some(r => r.trucchi) ? '* con i Trucchi: non vale per tarare' : DU && !DU.tarato ? 'stima a tavolino, da tarare' : '', 'tr-tot tr-en');
     lista.appendChild(tab);
     add('Copia i tempi', () => {
-      const testo = JSON.stringify({ codice: window.ORDINE.codice, versione: window.VERSIONE, tempo: G.stats.tempo });
+      const testo = JSON.stringify({ codice: window.ORDINE.codice, versione: window.VERSIONE, tempo: G.stats.tempo, durata: window.DURATA || null });
       const ok = () => toast('Tempi copiati: incollali in chat.');
       try { navigator.clipboard.writeText(testo).then(ok, () => prompt('Copia i tempi:', testo)); } catch (e) { prompt('Copia i tempi:', testo); }
     });
