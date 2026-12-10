@@ -18,7 +18,7 @@
 <meta name="description" content="Un'avventura in quattro capitoli, fatta per te.">
 <meta property="og:site_name" content="Playtale">
 <meta property="og:url" content="https://marcocipriani08.github.io/prove-di-playtales/operazione-ricordi/completo/">
-<meta property="og:image" content="https://marcocipriani08.github.io/prove-di-playtales/operazione-ricordi/completo/anteprima.png?v=9ad0bf9">
+<meta property="og:image" content="https://marcocipriani08.github.io/prove-di-playtales/operazione-ricordi/completo/anteprima.png?v=6a6de13">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -576,6 +576,48 @@ body.in-pano #controls { opacity: .4; }
 /* punto 9: «Continua» con il capitolo, l'avviso del browser dentro un'app */
 #t-cont small { display: block; font-family: var(--f-body); font-size: 17px; font-weight: 400; opacity: .85; margin-top: 2px; }
 .t-inapp { font-family: var(--f-body); font-size: 18px; line-height: 1.1; color: #ffe08a; background: #2a1a2e; border-radius: 8px; padding: 6px 10px; text-align: center; margin: 12px 18px 0; max-width: 340px; position: relative; z-index: 1; }
+
+/* I giochi con le persone dei ricordi (10 dicembre 2026): i bussolotti e Forza 4 */
+.bu-tavolo { position: relative; width: min(100%, 360px); height: 190px; margin: 10px auto 0; background: #6b3a1e; border: 3px solid #2a1a2e; border-radius: 12px; box-shadow: inset 0 -10px 0 #4a2812; --bu-ms: 430ms; }
+.bu-cup { position: absolute; bottom: 22px; width: 33.33%; height: 90px; padding: 0; border: 0; background: none; display: grid; place-items: end center; transition: left var(--bu-ms) ease-in-out, transform .25s ease; z-index: 2; }
+.bu-cup canvas { width: 84px; height: 72px; image-rendering: pixelated; }
+.bu-cup.alto { z-index: 3; transform: translateY(-14px); }
+.bu-cup.su { transform: translateY(-62px); }
+.bu-cup.oro canvas { outline: 3px solid #ffd84a; outline-offset: 2px; box-shadow: 0 0 0 5px #1a1024; }
+.bu-ticket { position: absolute; bottom: 26px; width: 33.33%; height: auto; image-rendering: pixelated; object-fit: none; z-index: 1; }
+.f4-board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: min(100%, 360px); margin: 6px auto 0; padding: 8px; background: #2f5fb8; border: 3px solid #1a1024; border-radius: 10px; box-shadow: 0 5px 0 #1a1024; }
+.f4-board.win { animation: win .6s ease 2; }
+.f4-cell { aspect-ratio: 1; padding: 0; border-radius: 50%; border: 3px solid #1a1024; background: #14101e; }
+.f4-cell.g { background: #ffd84a; box-shadow: inset 0 -4px 0 #d9b21f; }
+.f4-cell.a { background: #ff6b57; box-shadow: inset 0 -4px 0 #c0392b; }
+.f4-cell.prossima { border-color: #ffd84a; box-shadow: 0 0 0 3px #1a1024; animation: aiutoBg .5s steps(2) 3; background: #5a4a1a; }
+@media (prefers-reduced-motion: reduce) { .bu-cup { transition: none; } .f4-board.win, .f4-cell.prossima { animation: none; } }
+
+/* Il biglietto del treno nello stile del gioco (10 dicembre 2026, con Marco): i dati veri restano, ma carta piena,
+   contorno scuro e ombra spostata come le cartoline, caratteri a pixel, bordo traforato a quadretti, codice a barre a
+   blocchi con un trenino, timbro quadrato. Niente sfumature né trasparenze. */
+#biglietto .bt { filter: none; transform: rotate(-2deg); }
+#biglietto .bt > span { background: #fff6e0; }
+#biglietto .bt-stub { border-right: 0; border-radius: 0; background: #fff6e0; box-shadow: 0 0 0 3px #1a1024; margin-right: 6px;
+  background-image: repeating-linear-gradient(180deg, #1a1024 0 4px, transparent 4px 10px); background-size: 4px 100%; background-repeat: no-repeat; background-position: right 0 top 0; }
+#biglietto .bt-main { border-radius: 0; box-shadow: 0 0 0 3px #1a1024, 9px 9px 0 3px #ffd84a; }
+#biglietto .bt-hole { border-radius: 0; width: 12px; height: 12px; background: #1a1024; box-shadow: none; }
+#biglietto .bt-stub-n { font-family: var(--f-body); font-size: 15px; letter-spacing: .08em; color: #4a3a5a; }
+#biglietto .bt-band { background: #2f8a5e; border-bottom: 3px solid #1a1024; }
+#biglietto .bt-head { font-family: var(--f-display); font-weight: 700; font-size: 14px; letter-spacing: .08em; }
+#biglietto .bt-n { font-family: var(--f-display); font-size: 13px; font-weight: 600; }
+#biglietto .bt-route b { font-family: var(--f-display); font-weight: 700; font-size: 21px; color: #1a1024; }
+#biglietto .bt-arrow { font-family: var(--f-display); color: #d64545; }
+#biglietto .bt-f small { font-family: var(--f-body); font-size: 15px; font-weight: 400; letter-spacing: .06em; color: #6b5a72; }
+#biglietto .bt-grid { border-top: 3px dotted #c9b89c; border-bottom: 3px dotted #c9b89c; }
+#biglietto .bt-grid b { font-family: var(--f-body); font-size: 21px; font-weight: 400; color: #1a1024; }
+#biglietto .bt-bar { height: 26px; image-rendering: pixelated; }
+#biglietto .bt-code { font-family: var(--f-body); font-size: 15px; color: #6b5a72; }
+#biglietto .bt-treno { width: 64px; height: 28px; image-rendering: pixelated; flex: none; }
+#biglietto .bt-stamp { border-radius: 0; width: auto; height: auto; padding: 4px 8px; border: 3px solid #a8322a; color: #a8322a; background: #fff6e0; mix-blend-mode: normal; box-shadow: 3px 3px 0 #1a1024; transform: rotate(-12deg); right: 14px; bottom: 64px; }
+#biglietto .bt-stamp span { font-family: var(--f-display); font-size: 11px; font-weight: 700; letter-spacing: .06em; }
+#biglietto .bt-stamp b { font-family: var(--f-display); font-size: 13px; font-weight: 700; }
+@keyframes btStamp { from { opacity: 0; transform: rotate(-12deg) scale(2.2); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
 </style>
 </head>
 <body>
@@ -652,7 +694,7 @@ body.in-pano #controls { opacity: .4; }
       <div id="pk-items"></div>
       <div class="pk-section"><span>Album dei ricordi</span><span id="pk-album-count"></span></div>
       <div id="pk-album"></div>
-      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 9ad0bf9</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
+      <p class="pk-keys" style="opacity:.45;font-size:10px">Versione 6a6de13</p><p class="pk-keys">Da tastiera: frecce o WASD per muoversi, Spazio per A, Shift per B, I per lo zaino.</p>
       <div class="pk-foot"><button id="pk-reset" type="button">Ricomincia da capo</button><button id="pk-menu" type="button">Torna al menu</button><button id="pk-close" type="button">Torna al gioco</button></div>
     </div>
   </div>
@@ -754,10 +796,10 @@ body.in-pano #controls { opacity: .4; }
   <div id="fade"></div>
 </div>
 <script>
-window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Conosceva ogni scoglio per nome e ogni isola per soprannome.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Quattro zampe e zero biglietti: saliva a bordo come un passeggero qualunque.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Il gyros","frase":"Il pranzo perfetto.","disegno":"gyros"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Un minuto di silenzio per tutta la scogliera, poi l'applauso al sole.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"L'arancina","frase":"Croccante fuori, filante dentro. Una non basta mai.","disegno":"arancina"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","dettaglio":"cartellina"},"lettera":{"testo":"Buon Natale, Crocco! Che questo gioco ti ricordi tutti i posti belli che hai visto con El Falcon, e quelli che vedrete ancora. Ti voglio bene.","firma":"Zia Anna"}};
+window.ORDINE = {"codice":"prova-completa","occasione":"christmas","regalo":{"per":"b","da":"altro","nome":"Zia Anna"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falconciuffolo","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"capitoli":[{"mappa":"sporadi","luogo":{"titolo":"Sporadi","frase":"Mare e gyros.","disegno":"sporadi"},"ricordi":[{"tipo":"persona","titolo":"Il Capitano","frase":"Conosceva ogni scoglio per nome e ogni isola per soprannome.","disegno":"capitano"},{"tipo":"animale","titolo":"Pirati","frase":"Quattro zampe e zero biglietti: saliva a bordo come un passeggero qualunque.","disegno":"pirati"}],"boss":{"disegno":"granchio","nome":"Il Granchio del Molo","presentazione":"Custode di scogli e di cose altrui","battuta":"Clic clac! Qui si passa solo di lato."}},{"mappa":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu.","disegno":"santorini"},"ricordi":[{"tipo":"persona","titolo":"Salim","frase":"Portava il gyros ballando tra i tavoli, e il conto lo scriveva sul tovagliolo.","disegno":"salim"},{"tipo":"momento o atmosfera","titolo":"Il tramonto","frase":"Un minuto di silenzio per tutta la scogliera, poi l'applauso al sole.","disegno":"tramonto"}],"boss":{"disegno":"anfora","nome":"L'Anfora di Akrotiri","presentazione":"Pezzo da museo, carattere da vulcano","battuta":"Ho resistito a un vulcano. Figuriamoci a voi due."}},{"mappa":"palermo","luogo":{"titolo":"Palermo","frase":"Arancine.","disegno":"palermo"},"ricordi":[{"tipo":"animale","titolo":"Il cane del mercato","frase":"Dormiva sotto il banco delle arance e si svegliava solo per chi aveva un panino.","disegno":"cane-mercato"},{"tipo":"animale","titolo":"Il topolino","frase":"Piccolo, velocissimo, sempre vicino ai banchi del formaggio.","disegno":"topolino"}],"boss":{"disegno":"pupo","nome":"Il Paladino dei Pupi","presentazione":"Armatura di latta, onore di ferro","battuta":"In guardia! Trecento repliche, mai un graffio."}},{"mappa":"tenerife","luogo":{"titolo":"Tenerife","frase":"Il vulcano.","disegno":"tenerife"},"ricordi":[{"tipo":"oggetto o cibo","titolo":"Le papas arrugadas","frase":"Rugose fuori, morbide dentro. Il mojo rosso o quello verde? Tutti e due.","disegno":"papas"},{"tipo":"persona","titolo":"El Falcon","frase":"Un ritratto al volo, sotto il faro, con il Teide alle spalle.","disegno":"@a"}]}],"antagonista":{"nome":"Il Consulente Grigio","presentazione":"Nemico giurato delle ferie altrui","ingresso":"Ferie? Non risultano approvate.","personaggio":{"v":2,"skin":"#F6C9A2","hairStyle":"side","hairColor":"#2B1A12","body":"athletic","height":"normal","top":"jacket","outfit":"#8E929E","legs":"pants","pants":"#3A3F55","shoes":"#26222E","facialHair":"none","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off","accessories":{"head":"none","face":"glasses","ears":"none","neck":"tie"}}},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E"},"lettera":{"testo":"Buon Natale, Crocco! Che questo gioco ti ricordi tutti i posti belli che hai visto con El Falcon, e quelli che vedrete ancora. Ti voglio bene.","firma":"Zia Anna"}};
 window.MODALITA = "prova";
-window.VERSIONE = "9ad0bf9";
-window.DURATA = {"tarato":null,"totale":3136,"zone":{"c1":{"s":618,"enigmi":[{"tipo":"mosaico","s":100},{"tipo":"animale","s":45}]},"c2":{"s":535,"enigmi":[{"tipo":"carillon","s":80}]},"c3":{"s":648,"enigmi":[{"tipo":"memory","s":75},{"tipo":"animale","s":45}]},"c4":{"s":667,"enigmi":[{"tipo":"spie","s":120}]},"cameretta":{"s":143},"stazione":{"s":526}}};
+window.VERSIONE = "6a6de13";
+window.DURATA = {"tarato":null,"totale":3358,"zone":{"c1":{"s":660,"enigmi":[{"tipo":"bussolotti","s":40},{"tipo":"mosaico","s":100},{"tipo":"animale","s":45}]},"c2":{"s":636,"enigmi":[{"tipo":"carillon","s":80},{"tipo":"forza4","s":100}]},"c3":{"s":691,"enigmi":[{"tipo":"spie","s":120},{"tipo":"animale","s":45}]},"c4":{"s":703,"enigmi":[{"tipo":"lucchetto","s":156}]},"cameretta":{"s":142},"stazione":{"s":526}}};
 </script>
 <script>
 'use strict';
@@ -2728,17 +2770,8 @@ const LOOKS = {
    (una lettera per colore), al massimo 7×8, guarda a destra; il gioco lo disegna sopra lo scagnozzo, all'altezza della
    mano. Resta nel catalogo e si riusa. */
 const DETTAGLI = {
-  // la pratica delle ferie respinta: una cartellina con il timbro rosso (il Consulente Grigio)
-  cartellina: { rows: [
-    '.kkkkk.',
-    'kYYYYYk',
-    'kyyyyyk',
-    'kyRRRyk',
-    'kyRyRyk',
-    'kyRRRyk',
-    'kyyyyyk',
-    '.kkkkk.'
-  ], map: { k: '#1a1024', Y: '#e8c98a', y: '#f2dcae', R: '#d64545' } }
+  // (10 dicembre, con Marco: la cartellina del Consulente Grigio era troppo piccola per capirsi, tolta. Un dettaglio nuovo
+  // solo se è grande e si riconosce subito)
 };
 
 /* motore/dati.js */
@@ -2771,7 +2804,8 @@ const E_TIRATORE = { type: 'enemy', kind: 'scontrinista' };
    - Difficolta.AIUTI: l'aiuto del mosaico, del carillon, del memory e delle spie (punto 7c).
    - Difficolta.ordina(ricordi): l'ordine dei due ricordi di un capitolo (chi pesa di più va al ricordo 2: l'animale,
      che ha i nascondigli nella zona C; poi la persona con il lucchetto), senza toccare l'ordine del cliente.
-   - Difficolta.lucchetto(n, k, ricordo): il lucchetto di quel ricordo, o null.
+   - Difficolta.gioco(n, k, ricordi): il gioco della persona del ricordo k (bussolotti, forza4, memory), o null.
+   - Difficolta.ENIGMI / GIOCHI / CANCELLO_LUCCHETTO: i cancelli, i giochi delle persone, il lucchetto del cancello 4.
    - Difficolta.enigmi(n, ricordi): gli enigmi del capitolo, in ordine di gioco (per il build e per la durata).
    - Difficolta.TEMPO: i numeri della stima della durata (punto 7c2, tools/durata.js): lettura, passi, scontri, enigmi,
      cameretta, stazione e finale; `tarato` dice da dove vengono (null = a tavolino, ancora da tarare con una partita
@@ -2779,7 +2813,7 @@ const E_TIRATORE = { type: 'enemy', kind: 'scontrinista' };
 const Difficolta = (() => {
   const CUORI = 5;
   // la forza del boss sale piano (prima: incursione 14/16/18/20 colpi per 30 s, arena 36/44/52/64, fasi ×1,15–1,3);
-  // il lucchetto sta solo al ricordo 2 dei capitoli 1–3 (nel 4 il peso è il salvataggio di C e lo scontro finale)
+  // `lucchetto` per capitolo non si usa più dal 10 dicembre (il lucchetto è il cancello del capitolo 4: CANCELLO_LUCCHETTO)
   const CAPITOLI = [
     { inc: { hp: 12, secondi: 25 }, arena: { hp: 32, mul: 1.1, fasi: [['aimed3', 'spread5', 'summon_grigio', 'ring10', 'aimed3'], ['charge', 'spread7', 'teleport', 'ring12', 'summon_grigio']] }, lasciati: 2, lucchetto: { cifre: 3, indizi: 7 } },
     { inc: { hp: 14, secondi: 25 }, arena: { hp: 40, mul: 1.15, fasi: [['aimed3', 'spread7', 'summon_grigio', 'ring12', 'charge'], ['teleport', 'spread7', 'ring12', 'charge', 'summon_grigio']] }, lasciati: 3, lucchetto: { cifre: 3, indizi: 7 } },
@@ -2793,7 +2827,11 @@ const Difficolta = (() => {
   const PREAVVISO_TIRATORE = 0.3;
   const BOSS = { prep: 0.3, carica: { vel: 175, durata: 0.6, avviso: 0.6 }, tele: { min: 70, max: 110, uscita: 0.3, attesa: 0.3, entrata: 0.15 } };
   const INCURSIONE = ['aimed3', 'spread5', 'aimed3', 'charge'];
-  const ENIGMI = ['cartolina', 'melodia', 'memory', 'spie'];
+  // dal 10 dicembre (con Marco): i cancelli sono meccanismi (1 mosaico, 2 carillon, 3 quadro delle spie, 4 il lucchetto a
+  // quattro cifre); le persone dei ricordi propongono un gioco (1 bussolotti, 2 Forza 4, 3 memory; nel 4 niente)
+  const ENIGMI = ['cartolina', 'melodia', 'spie', 'lucchetto'];
+  const GIOCHI = ['bussolotti', 'forza4', 'memory', null];
+  const CANCELLO_LUCCHETTO = { cifre: 4, indizi: 8 };
   // un nemico battuto: moneta 55%, cuore 20% (35% se l'ha evocato il boss: nell'arena servono); a ogni cambio di fase
   // il boss lascia sempre un cuore
   const CADUTE = { moneta: 0.55, cuore: 0.20, cuoreEvocati: 0.35, cuoreFase: true };
@@ -2804,7 +2842,10 @@ const Difficolta = (() => {
   // e resta ferma, poi un'altra ogni `poi`. Carillon: dopo `errori` sbagli nella stessa frase il tasto giusto brilla.
   // Memory: dopo `sbirciata` coppie sbagliate tutte le carte si scoprono per 1,5 s, dopo `coppia` (poi ogni `poi`) una
   // coppia si gira da sola. Spie: dopo `tocchi` tocchi (o un «Ricomincia») brilla la prossima spia da toccare.
-  const AIUTI = { mosaico: { girate: 10, bordo: 3, scatta: 6, poi: 2 }, carillon: { errori: 2 }, memory: { sbirciata: 8, coppia: 14, poi: 4 }, spie: { tocchi: 16 } };
+  const AIUTI = { mosaico: { girate: 10, bordo: 3, scatta: 6, poi: 2 }, carillon: { errori: 2 }, memory: { sbirciata: 8, coppia: 14, poi: 4 }, spie: { tocchi: 16 },
+    // i giochi con le persone (10 dicembre): bussolotti (scambi per tentativo, più piano dal 2°, bicchiere d'oro dal 3°), Forza 4
+    // (dalla prima sconfitta la colonna giusta brilla; l'avversario vince e ferma solo a volte)
+    bussolotti: { scambi: [5, 4, 3], lento: 1, oro: 2 }, forza4: { suggerisci: 1, vince: 0.35, ferma: 0.5 } };
   // la stima della durata (punto 7c2): secondi, numeri a tavolino finché `tarato` è null. Lettura: caratteri al secondo,
   // secondi per battuta (il tocco), le battute facoltative (abitanti, voci) a metà. Passo: una casella del percorso di
   // traccia.js (74 px/s puri sono 0,22 s; giri ed esitazioni). Arena: colpi utili al secondo, secondi per cambio di fase e
@@ -2817,7 +2858,7 @@ const Difficolta = (() => {
     nemico: { scagnozzo: 6, tiratore: 8 }, incursione: 35,
     arena: { colpi: 0.5, fase: 4, entrata: 8 },
     sconfitta: { attese: [0.3, 0.5, 0.7, 1.0], secondi: 30 },
-    enigmi: { cartolina: 100, melodia: 80, memory: 75, spie: 120, animale: 45, lucchetto: [60, 12] },
+    enigmi: { cartolina: 100, melodia: 80, memory: 75, spie: 120, animale: 45, lucchetto: [60, 12], bussolotti: 40, forza4: 100 },
     regia: 40, primoCapitolo: 30,
     cameretta: 90, stazione: { prima: 90, ritorno: 45, partenza: 15 }, finale: { gazzetta: 60, festa: 45 }, lettera: 60,
     limiti: { totale: [45, 60], capitolo: [9, 16] }
@@ -2830,19 +2871,24 @@ const Difficolta = (() => {
     const scambiati = rr.length === 2 && peso(rr[0]) > peso(rr[1]);
     return { ricordi: scambiati ? [rr[1], rr[0]] : rr, scambiati };
   }
-  function lucchetto(n, k, r) {
-    const C = CAPITOLI[n - 1];
-    return C && C.lucchetto && k === 2 && r && r.tipo === 'persona' && !ritratto(r) ? C.lucchetto : null;
+  // il gioco della persona: alla persona del ricordo 2; se il ricordo 2 non è una persona (un animale, un oggetto, un
+  // momento), a quella del ricordo 1; i ritratti dei protagonisti non giocano. `ricordi` già nell'ordine del motore.
+  function gioco(n, k, ricordi) {
+    const rr = ordina(ricordi).ricordi, pers = r => r && r.tipo === 'persona' && !ritratto(r);
+    const chi = pers(rr[1]) ? 2 : pers(rr[0]) ? 1 : 0;
+    return chi && chi === k ? GIOCHI[n - 1] || null : null;
   }
+  // in ordine di gioco: il ricordo 1 (il gioco della persona; un animale al ricordo 1 si fa trovare, senza caccia),
+  // il cancello, il ricordo 2 (la caccia all'animale, o il gioco della persona)
   function enigmi(n, ricordi) {
     const rr = ordina(ricordi).ricordi, out = [];
-    if (rr[0] && rr[0].tipo === 'animale') out.push('animale');
+    if (gioco(n, 1, ricordi)) out.push(gioco(n, 1, ricordi));
     out.push(ENIGMI[n - 1]);
     if (rr[1] && rr[1].tipo === 'animale') out.push('animale');
-    if (lucchetto(n, 2, rr[1])) out.push('lucchetto');
+    if (gioco(n, 2, ricordi)) out.push(gioco(n, 2, ricordi));
     return out;
   }
-  return { CUORI, CAPITOLI, NEMICI, acceso, PREAVVISO_TIRATORE, BOSS, INCURSIONE, ENIGMI, CADUTE, AIUTO_LUCCHETTO, AIUTI, ordina, lucchetto, enigmi, peso, TEMPO };
+  return { CUORI, CAPITOLI, NEMICI, acceso, PREAVVISO_TIRATORE, BOSS, INCURSIONE, ENIGMI, GIOCHI, CANCELLO_LUCCHETTO, CADUTE, AIUTO_LUCCHETTO, AIUTI, ordina, gioco, enigmi, peso, TEMPO };
 })();
 if (typeof module !== 'undefined') module.exports = Difficolta;
 
@@ -2912,12 +2958,14 @@ const TESTI = {
     // i bigliettini volano fuori dalla finestra
     volati: [['G', 'Oh no, i nostri ricordi!'], ['G', 'Tutti e dodici, volati via dalla finestra.']],
     caduto: [['C', 'Ha perso qualcosa!']],
-    preso: [['G', 'Un biglietto del treno per {luogo}. Scommetto che i nostri bigliettini sono lì.'], ['C', 'Allora si parte. Andiamo in stazione!']]
+    preso: [['G', 'Un biglietto del treno! Scommetto che i nostri bigliettini sono lì.'], ['C', 'Allora si parte. Andiamo in stazione!']]
   },
   // l'Album dei ricordi chiuso, come si vede all'inizio
   copertina: { titolo: 'Album dei ricordi', sotto: '12 bigliettini' },
   // Il biglietto del treno: quello della cameretta e quelli che l'antagonista perde alla fine dei capitoli 1 e 2
-  biglietto: { titolo: 'Biglietto del treno', tratta: 'Stazione centrale → {luogo}', altro: [['G', 'E nella fuga ha perso un altro biglietto del treno: {luogo}.'], ['C', 'Si torna in stazione.']] },
+  biglietto: { titolo: 'Biglietto del treno', tratta: 'Stazione centrale → {luogo}', altro: [['C', 'Ecco la prossima meta. Si torna in stazione!']],
+    // dal 10 dicembre: il biglietto del treno compare dopo il bigliettino, e G lo nota prima di prenderlo (mai la meta: la svela il biglietto)
+    visto: [['G', 'E quello laggiù? Sembra un biglietto del treno!']] },
   // Il cerchio che si chiude tra una scena e l'altra (come Run to You)
   cerchio: { titolo: 'Operazione Ricordi', stazione: 'Stazione centrale', capitolo: 'Capitolo {n}' },
   stazione: {
@@ -2971,14 +3019,19 @@ const TESTI = {
   },
   arrivo: [
     [['C', 'Eccoci, {luogo}! Il primo bigliettino non dev\'essere lontano.'], ['G', 'Occhi aperti: qui in giro ci sono {scagnozzi}.']],
-    [['C', '{luogo}. Me lo ricordavo proprio così.'], ['G', 'Due bigliettini nascosti, il terzo ce l\'ha {ant}. Andiamo.']],
+    [['C', '{luogo}. Me lo ricordavo proprio così.'], ['G', 'Tre bigliettini anche qui. Andiamo a cercarli.']],
     [['C', '{luogo}! Qui {scagnozzi} sono ancora di più.'], ['G', 'Allora stiamo vicini.']],
     [['G', '{luogo}. Senza {C} è tutto più silenzioso.'], ['G', 'Vengo a prenderti, {sC}.']]
   ],
   ricordo: {
     // le persone dei ricordi tengono il bigliettino chiuso con un lucchetto (come la porta dell'Attico)
-    persona: [['ricordo', 'Ehi, {voi}! Qualcuno è passato di qui di corsa e ha perso un bigliettino.'], ['ricordo', 'L\'ho chiuso con un lucchetto, così non lo prende nessun altro.']],
-    personaDiNuovo: [['ricordo', 'Il lucchetto è ancora qui. Riproviamo?']],
+    // i giochi delle persone (10 dicembre, motore/difficolta.js GIOCHI): la persona ha il bigliettino e lo dà se vinci
+    gioco: {
+      bussolotti: { invito: [['ricordo', 'Ehi, {voi}! Ho trovato un bigliettino, ma non lo regalo così.'], ['ricordo', 'Lo metto sotto uno di questi bicchieri e li mescolo. Se indovini dov\'è, è {vostro}.']], vinto: [['ricordo', 'Che occhio! Il bigliettino è {vostro}.']] },
+      forza4: { invito: [['ricordo', 'Ehi, {voi}! Questo bigliettino ce l\'ho io.'], ['ricordo', 'Una partita a Forza 4? Se vinci, è {vostro}.']], vinto: [['ricordo', 'Battuto! Promesso è promesso: ecco il bigliettino.']] },
+      memory: { invito: [['ricordo', 'Ehi, {voi}! Ho un bigliettino con il {vostro} nome sopra.'], ['ricordo', 'Prima, però, una partita a memory con i disegni dei {vostri} ricordi.']], vinto: [['ricordo', 'Tutte le coppie! Il bigliettino è {vostro}.']] }
+    },
+    giocoDiNuovo: [['ricordo', 'La rivincita? Il bigliettino è sempre qui.']],
     // il ricordo persona che è uno dei due protagonisti: un ritratto fatto da un ritrattista di strada
     ritratto: {
       nome: 'Ritrattista',
@@ -2989,14 +3042,16 @@ const TESTI = {
       fine: [['ricordo', 'Il ritratto resta a me, il bigliettino è {vostro}. Un flash per ricordo!']],
       dopo: [['ricordo', 'Passate quando volete: il prossimo ritratto è gratis.']]
     },
-    personaRiprova: [['ricordo', 'Nessuna fretta: il lucchetto non scappa.']],
+    personaRiprova: [['ricordo', 'Nessuna fretta: il bigliettino non scappa.']],
     // punto 7a: la persona del ricordo 1 (e quella del capitolo 4) non ha lucchetto: il bigliettino lo tiene da parte
     personaLibera: [['ricordo', 'Ehi, {voi}! {Guardate} cosa ho trovato per terra: un bigliettino.'], ['ricordo', 'L\'ho tenuto da parte: mi sa proprio che è {vostro}.']],
-    personaAperto: [['ricordo', 'Proprio quella! C\'è scritto sopra il {vostro} nome. {Tenetelo} stretto.']],
-    lucchetto: { titolo: 'Il lucchetto', sotto: '{cifre} cifre. Gli indizi sono qui sotto, sul taccuino.' },
     personaDopo: [['ricordo', 'Buon viaggio. E occhio a chi l\'ha perso.']],
-    animaleScappa: '{nome} scappa con il bigliettino!',
-    animaleFermo: [['narr', '{nome} si ferma, ti guarda e lascia cadere il bigliettino ai tuoi piedi.']],
+    // l'animale (10 dicembre): G lo vede, si avvicina, scappa tre volte (la scritta non dice del bigliettino: è la sorpresa)
+    animaleVisto: [['G', 'Guarda chi c\'è: {nome}!']],
+    animaleScappa: ['{nome} scappa!', '{nome} scappa di nuovo!', 'Ancora! {nome} non si fa prendere.'],
+    animaleFermo: [['narr', '{nome} si ferma, ti guarda e lascia cadere qualcosa ai tuoi piedi: un bigliettino!']],
+    // due animali nello stesso luogo: il primo (ricordo 1) non scappa, si fa trovare
+    animaleTrovato: [['narr', '{nome} si sveglia, ti fa un giro intorno e lascia cadere qualcosa ai tuoi piedi: un bigliettino!']],
     oggettoAlto: [['C', 'C\'è qualcosa lassù. Ci penso io.'], ['C', '{nome}! E attaccato sotto, un bigliettino.']],
     oggettoAltoSoli: [['G', 'C\'è qualcosa lassù, ma è troppo in alto. Ci vorrebbe {C}.']],
     oggettoBaule: [['narr', 'Nel baule c\'è «{nome}». E sotto, un bigliettino.']],
@@ -3006,10 +3061,10 @@ const TESTI = {
     primo: [['C', 'Il primo! Ora il cancello con l\'enigma.']],
     // se il cancello non l'hanno ancora visto, non possono sapere che c'è
     primoNuovo: [['C', 'Il primo! Gli altri non possono essere lontani.']],
-    secondo: [['C', 'Due su tre. Il terzo ce l\'ha ancora {ant}.'], ['G', 'Allora andiamo a prenderlo.']],
+    secondo: [['C', 'Due su tre. Il terzo non dev\'essere lontano.'], ['G', 'Avanti, allora.']],
     primoSoli: [['G', 'Il primo! Ora il cancello con l\'enigma.']],
     primoNuovoSoli: [['G', 'Il primo! Gli altri non possono essere lontani.']],
-    secondoSoli: [['G', 'Due su tre. Il terzo ce l\'ha ancora {ant}.']]
+    secondoSoli: [['G', 'Due su tre. Il terzo non dev\'essere lontano.']]
   },
   enigma: {
     chiuso: [['G', 'Il cancello è chiuso, e sopra c\'è un enigma.'], ['C', 'Prima cerchiamo il primo ricordo: dev\'essere qui vicino.']],
@@ -3018,7 +3073,8 @@ const TESTI = {
       cartolina: [['C', 'Guarda: la cartolina {diLuogo}, tutta a pezzi. Rimettiamo dritte le tessere.']],
       melodia: [['C', 'Un carillon. Se ripetiamo la sua melodia, il cancello si apre.']],
       memory: [['C', 'Un memory, con i disegni dei bigliettini che abbiamo già ritrovato.'], ['G', 'Troviamo le coppie e il cancello si apre.']],
-      spie: [['G', 'Un quadro di spie tutte accese. Spegniamole.']]
+      spie: [['G', 'Un quadro di spie tutte accese. Spegniamole.']],
+      lucchetto: [['G', 'Un lucchetto a quattro cifre. E sul taccuino, degli indizi.']]
     },
     gia: [['narr', 'L\'enigma è già risolto.']],
     aperto: 'Il cancello si apre!',
@@ -3031,7 +3087,9 @@ const TESTI = {
       coppia: 'Un aiutino: una coppia si gira da sola.',
       spieInizio: 'Una spia alla volta, con calma: si vede cosa cambia.',
       spie: 'Un aiutino: la spia che brilla d\'oro è quella giusta.',
-      spieC: '{C}: «Io toccherei quella che brilla. Dico per dire.»'
+      spieC: '{C}: «Io toccherei quella che brilla. Dico per dire.»',
+      bussolotti: 'Un aiutino: il bicchiere giusto ha il bordo d\'oro.',
+      forza4: 'Un aiutino: la colonna che brilla d\'oro è la mossa giusta.'
     }
   },
   incursione: [
@@ -4193,7 +4251,11 @@ function drawBigliettoTreno(e, pronto) {
   ctx.fillStyle = 'rgba(255,216,74,' + ((pronto ? 0.22 : 0.08) + Math.sin(t * 4) * 0.06).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(e.x, y, pronto ? 11 : 8, 0, 7); ctx.fill();
   ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + 5, 6, 2, 0, 0, 7); ctx.fill();
   ctx.save(); ctx.translate(Math.round(e.x), Math.round(y)); ctx.rotate(-0.15 + Math.sin(t * 2) * 0.1);
-  R(ctx, -7, -4, 14, 9, '#1a1024'); R(ctx, -6, -3, 12, 7, '#fff3d6'); R(ctx, -6, -3, 3, 7, '#e9b872'); R(ctx, -2, -1, 6, 1, '#a8322a'); R(ctx, -2, 1, 5, 1, '#8a6a44');
+  // dal 10 dicembre: più grande e diverso dai bigliettini dell'Album (che sono gialli): la fascia verde del biglietto
+  // del treno, la carta crema, il trenino e il codice a blocchi
+  R(ctx, -9, -6, 18, 12, '#1a1024'); R(ctx, -8, -5, 16, 10, '#fff6e0'); R(ctx, -8, -5, 16, 3, '#2f8a5e'); R(ctx, -7, -4, 6, 1, '#fff6e0');
+  R(ctx, -6, -1, 6, 2, '#2f8a5e'); R(ctx, -7, 0, 1, 1, '#2f8a5e'); R(ctx, -6, 1, 6, 1, '#d64545'); R(ctx, -6, 2, 1, 1, '#1a1024'); R(ctx, -2, 2, 1, 1, '#1a1024');
+  for (let k = 0; k < 6; k++) R(ctx, 2 + k, -1, 1, k % 2 ? 2 : 4, '#1a1024');
   ctx.restore();
   if (pronto) for (let k = 0; k < 3; k++) { const a = t * 1.8 + k * 2.1; if (Math.sin(t * 5 + k) > 0.3) R(ctx, e.x + Math.cos(a) * 10, y + Math.sin(a) * 6, 1, 1, '#fff6e0'); }
 }
@@ -4213,10 +4275,13 @@ function topStazione(c, x0, y0, x1, y1) {
     for (let x = T; x < (STZ.W - 1) * T; x += 8) { c.beginPath(); c.moveTo(x, y + 2); c.lineTo(x + 4, y + 7); c.lineTo(x + 5, y + 7); c.lineTo(x + 1, y + 2); c.fill(); c.beginPath(); c.moveTo(x + 4, y + 7); c.lineTo(x + 8, y + 2); c.lineTo(x + 9, y + 2); c.lineTo(x + 5, y + 7); c.fill(); }
     c.fillStyle = 'rgba(217,178,31,.8)'; for (let x = T + 4; x < (STZ.W - 1) * T; x += 16) c.fillRect(x, y, 1, 1);
   }
-  // le insegne dei binari, appese
-  for (const [i, cx] of STZ.BIN.entries()) {
-    const y = STZ.FINE * T - 22;
-    c.fillStyle = IRON_DK; c.fillRect(cx - 5, y - 12, 1, 12); c.fillRect(cx + 4, y - 12, 1, 12);
+  // le insegne dei binari (10 dicembre, con Marco: prima erano appese a due fili che finivano nel vuoto): su un palo di
+  // ferro piantato sulla banchina centrale, in testa al binario, come il cartello «STAZIONE» dei moli
+  for (const [i, bx] of STZ.BIN.entries()) {
+    const cx = bx + (i ? -30 : 30), y = STZ.FINE * T - 30, piede = STZ.FINE * T + 8;
+    c.fillStyle = '#1a1024'; c.fillRect(cx - 2, y + 9, 4, piede - y - 9); c.fillRect(cx - 4, piede - 2, 8, 3);
+    c.fillStyle = IRON; c.fillRect(cx - 1, y + 10, 2, piede - y - 11); c.fillStyle = IRON_HI; c.fillRect(cx - 1, y + 10, 1, piede - y - 11);
+    c.fillStyle = GOLD; c.fillRect(cx - 1, piede - 12, 2, 1);
     c.fillStyle = '#1a1024'; c.fillRect(cx - 8, y - 1, 16, 11); c.fillStyle = '#2f5fb0'; c.fillRect(cx - 7, y, 14, 9);
     drawPix(c, String(i + 1), cx - 1, y + 2, '#ffffff'); c.fillStyle = '#ffffff'; c.fillRect(cx - 6, y + 1, 1, 7); c.fillRect(cx + 5, y + 1, 1, 7);
   }
@@ -4236,15 +4301,6 @@ function topStazione(c, x0, y0, x1, y1) {
   c.globalCompositeOperation = 'source-over';
   for (let ty = 14; ty < STZ.H - 1; ty += 5) for (const x of [8, STZ.W * T - 8]) { const y = ty * T; R(c, x - 2, y - 2, 5, 6, '#1a1024'); R(c, x - 1, y - 1, 3, 4, '#ffe08a'); R(c, x - 2, y - 4, 5, 2, GOLD); }
   if (G.flags.festa) festaStazione(c);
-  // il «!» sopra la testa di qualcuno (il capostazione che vi vede arrivare)
-  const em = G.emoteSu;
-  if (em && t - em.t0 < 1.4) {
-    const k = t - em.t0, a = k > 1.1 ? (1.4 - k) / 0.3 : 1, up = k < 0.15 ? (1 - k / 0.15) * 4 : 0, x = Math.round(em.e.x), y = Math.round(em.e.y - 30 + up);
-    c.globalAlpha = Math.max(0, a);
-    R(c, x - 5, y - 8, 11, 12, '#1a1024'); R(c, x - 4, y - 7, 9, 10, '#fff6e0'); R(c, x - 1, y + 3, 3, 2, '#1a1024'); R(c, x, y + 4, 1, 2, '#fff6e0');
-    R(c, x - 1, y - 6, 3, 5, '#d64545'); R(c, x - 1, y, 3, 2, '#d64545');
-    c.globalAlpha = 1;
-  }
 }
 // la festa finale: festoni di lampadine sopra l'atrio e lo striscione davanti al Tabellone
 function festaStazione(c) {
@@ -4303,6 +4359,17 @@ function bandierine(c, ax, ay, bx, by, sag, passo) {
     c.fillStyle = col; c.fillRect(x, y, 5, 2); c.fillRect(x + 1, y + 2, 3, 1); c.fillRect(x + 2 + sc, y + 3, 1, 1);
     c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x, y, 5, 1);
   }
+}
+
+// il «!» sopra la testa di qualcuno (il capostazione che vi vede arrivare, una persona dei ricordi, la guida, l'animale):
+// in ogni luogo, sopra a tutto (motore/mondo.js lo chiama dopo il disegno del luogo)
+function drawEmoteSu(c) {
+  const t = G.t, em = G.emoteSu; if (!em || t - em.t0 >= 1.4) return;
+  const k = t - em.t0, a = k > 1.1 ? (1.4 - k) / 0.3 : 1, up = k < 0.15 ? (1 - k / 0.15) * 4 : 0, x = Math.round(em.e.x), y = Math.round(em.e.y - 30 + up);
+  c.globalAlpha = Math.max(0, a);
+  R(c, x - 5, y - 8, 11, 12, '#1a1024'); R(c, x - 4, y - 7, 9, 10, '#fff6e0'); R(c, x - 1, y + 3, 3, 2, '#1a1024'); R(c, x, y + 4, 1, 2, '#fff6e0');
+  R(c, x - 1, y - 6, 3, 5, '#d64545'); R(c, x - 1, y, 3, 2, '#d64545');
+  c.globalAlpha = 1;
 }
 
 /* catalogo/punti.js */
@@ -4889,7 +4956,7 @@ const Audio = (() => {
 })();
 
 /* motore/enigmi.js */
-// ===== Enigmi (con l'aiuto dopo qualche errore, punto 7c; i tempi in Tempo.enigma): uno per capitolo, sempre più difficili (motore/storia.js, ENIGMI): 1 il mosaico della cartolina, 2 il carillon, 3 il memory dei ricordi, 4 il quadro delle spie; il lucchetto lo fanno le persone dei ricordi =====
+// ===== Enigmi (con l'aiuto dopo qualche errore, punto 7c; i tempi in Tempo.enigma). Dal 10 dicembre: i cancelli (motore/difficolta.js, ENIGMI) 1 il mosaico della cartolina, 2 il carillon, 3 il quadro delle spie, 4 il lucchetto; i giochi con le persone dei ricordi (GIOCHI) 1 i bussolotti, 2 Forza 4, 3 il memory; il lucchetto lo fanno le persone dei ricordi =====
 const Puzzles = (() => {
   const el = id => document.getElementById(id);
   let resolveFn = null, cleanup = null, againFn = null, wired = false, stato = null;
@@ -5119,9 +5186,9 @@ const Puzzles = (() => {
   }
   // Il memory dei ricordi (dalla festa di Operazione Viaggettino): sei coppie fatte con i disegni dei bigliettini già
   // ritrovati, così non si svela nessun luogo. È l'enigma del cancello del capitolo 3.
-  function memory() {
+  function memory(o = {}) {
     el('pz-ref').hidden = true; el('pz-again').hidden = true;
-    const p = open('Il memory dei ricordi', 'Trova le coppie: sono i disegni dei bigliettini che avete già ritrovato.', 'memory');
+    const p = open(o.titolo || 'Il memory dei ricordi', o.sotto || 'Trova le coppie: sono i disegni dei bigliettini già ritrovati.', 'memory');
     // solo bigliettini già ritrovati (al cancello del capitolo 3 sono almeno 7): nessun luogo nuovo svelato
     const trovati = PC_ORDER.filter(id => G.flags[id]);
     const ids = (trovati.length >= 2 ? trovati : PC_ORDER.slice(0, 6)).slice().sort(() => Math.random() - 0.5).slice(0, 6);
@@ -5143,7 +5210,7 @@ const Puzzles = (() => {
       const a = open1; open1 = -1; busy = true;
       if (deck[a] === deck[i]) timers.push(setTimeout(() => {
         gone[a] = gone[i] = true; up[a] = up[i] = false; Audio.sfx('coin'); paint(); busy = false;
-        if (gone.every(x => x)) { done = true; grid.classList.add('win'); Audio.sfx('solve'); msg('Tutte le coppie! Il cancello si apre.', true); timers.push(setTimeout(() => close(true), 1500)); }
+        if (gone.every(x => x)) { done = true; grid.classList.add('win'); Audio.sfx('solve'); msg(o.fine || 'Tutte le coppie! Il cancello si apre.', true); timers.push(setTimeout(() => close(true), 1500)); }
         else msg(POSTCARDS[deck[i]].name + '!', true);
       }, 600));
       else { errore(); sbagliate++; timers.push(setTimeout(() => { up[a] = up[i] = false; paint(); busy = false; msg('Quasi! Tocca altre due carte.'); aiuta(); }, 1000)); }
@@ -5167,9 +5234,95 @@ const Puzzles = (() => {
     cleanup = () => timers.forEach(clearTimeout);
     return p;
   }
+  // Il lucchetto del cancello (dal 10 dicembre: il cancello del capitolo 4, quattro cifre; prima le persone dei ricordi)
+  function lucchetto(o = {}) {
+    const L = Difficolta.CANCELLO_LUCCHETTO;
+    return codice(Object.assign({ cifre: L.cifre, indizi: L.indizi, aiuto: Difficolta.AIUTO_LUCCHETTO, titolo: 'Il lucchetto del cancello', sotto: 'Quattro cifre. Gli indizi sono qui sotto, sul taccuino.' }, o));
+  }
+  // ---------- I giochi con le persone dei ricordi (deciso con Marco il 10 dicembre 2026) ----------
+  // La persona ha il bigliettino e lo dà se vinci: capitolo 1 i bussolotti, 2 Forza 4, 3 il memory (motore/difficolta.js,
+  // GIOCHI). Ognuno con l'aiuto dopo qualche errore, come gli enigmi dei cancelli.
+  const pixCanvas = (rows, map, k) => { const c = document.createElement('canvas'); c.width = rows[0].length * k; c.height = rows.length * k; const x = c.getContext('2d');
+    rows.forEach((r, y) => [...r].forEach((ch, xx) => { if (map[ch]) { x.fillStyle = map[ch]; x.fillRect(xx * k, y * k, k, k); } })); return c; };
+  const BICCHIERE = ['....kkkkkk....', '...kRRRRRRk...', '...kRRRRRRk...', '..kRRRRRRRRk..', '..kWWWWWWWWk..', '..kRRRRRRRRk..', '.kRRRRRRRRRRk.', '.kRRRRRRRRRRk.', '.kRRRRRRRRRRk.', 'kRRRRRRRRRRRRk', 'kDDDDDDDDDDDDk', 'kkkkkkkkkkkkkk'];
+  // I bussolotti: il bigliettino sotto uno di tre bicchieri, gli scambi, poi tocca a te. Sbagli? Si rifà, più piano;
+  // dopo `oro` errori il bicchiere giusto ha il bordo d'oro mentre si mescola.
+  function bussolotti(o = {}) {
+    el('pz-ref').hidden = true; el('pz-again').hidden = true;
+    const p = open(o.titolo || 'I bussolotti', o.sotto || 'Guarda bene sotto quale bicchiere finisce il bigliettino.', 'bussolotti');
+    const B = AI.bussolotti, tavolo = document.createElement('div'); tavolo.className = 'bu-tavolo'; el('pz-area').appendChild(tavolo);
+    const cup = pixCanvas(BICCHIERE, { k: '#1a1024', R: '#d64545', W: '#fff6e0', D: '#9e2f3a' }, 4);
+    const cups = [0, 1, 2].map(i => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bu-cup'; b.setAttribute('aria-label', 'Bicchiere ' + (i + 1));
+      const c = cup.cloneNode(); c.getContext('2d').drawImage(cup, 0, 0); b.appendChild(c); b.dataset.slot = i; tavolo.appendChild(b); return b; });
+    const tk = document.createElement('canvas'); tk.className = 'bu-ticket'; { const t = customSprite('ticket'); tk.width = t.width * 3; tk.height = t.height * 3; const x = tk.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, tk.width, tk.height); } tavolo.appendChild(tk);
+    const posa = () => cups.forEach(b => { b.style.left = (+b.dataset.slot * 33.33) + '%'; });
+    let giusto = 1, errori = 0, attivo = false, done = false; const timers = [], w = ms => new Promise(r => timers.push(setTimeout(r, ms)));
+    const mostraTicket = vis => { tk.style.left = (+cups[giusto].dataset.slot * 33.33) + '%'; tk.hidden = !vis; };
+    async function giro() {
+      attivo = false; cups.forEach(b => b.classList.remove('su', 'oro', 'scelto')); posa();
+      giusto = Math.floor(Math.random() * 3); mostraTicket(true); cups[giusto].classList.add('su'); msg('Il bigliettino è qui sotto. Occhio!'); await w(1300);
+      cups[giusto].classList.remove('su'); await w(350); tk.hidden = true;
+      if (errori >= B.oro) { cups[giusto].classList.add('oro'); aiutato(); msg(TA().bussolotti, true); }
+      const n = B.scambi[Math.min(errori, B.scambi.length - 1)], ms = errori >= B.lento ? 620 : 430;
+      if (errori < B.oro) msg('Mescolo, mescolo…');
+      tavolo.style.setProperty('--bu-ms', ms + 'ms');
+      for (let k = 0; k < n && !done; k++) {
+        const a = Math.floor(Math.random() * 3); let b2 = Math.floor(Math.random() * 2); if (b2 >= a) b2++;
+        const A = cups.find(c => +c.dataset.slot === a), Bc = cups.find(c => +c.dataset.slot === b2);
+        A.dataset.slot = b2; Bc.dataset.slot = a; A.classList.add('alto'); posa(); Audio.sfx('tap'); await w(ms + 60); A.classList.remove('alto');
+      }
+      if (done) return; attivo = true; msg('Dov\'è il bigliettino? Tocca un bicchiere.');
+    }
+    cups.forEach((b, i) => b.addEventListener('click', async () => {
+      if (!attivo || done) return; attivo = false; b.classList.add('su', 'scelto');
+      if (i === giusto) { done = true; mostraTicket(true); Audio.sfx('solve'); msg(o.fine || 'Trovato!', true); timers.push(setTimeout(() => close(true), 1500)); return; }
+      errori++; errore(); Audio.sfx('error'); await w(500); cups[giusto].classList.add('su'); mostraTicket(true); msg('No, era qui! Un\'altra volta, più piano.'); await w(1500); giro();
+    }));
+    posa(); tk.hidden = true; timers.push(setTimeout(giro, 400));
+    cleanup = () => { done = true; timers.forEach(clearTimeout); };
+    return p;
+  }
+  // Forza 4 contro la persona del ricordo: 7 colonne × 6 righe; chi gioca ha i dischi gialli e comincia. L'avversario
+  // gioca male apposta (chiude una tua quaterna solo a volte, vince solo a volte); se perdi si rigioca, e dalla prima
+  // sconfitta (Difficolta.AIUTI.forza4.suggerisci) la colonna giusta brilla d'oro a ogni tuo turno.
+  function forza4(o = {}) {
+    el('pz-ref').hidden = true; el('pz-again').hidden = true;
+    const p = open(o.titolo || 'Forza 4', o.sotto || 'Metti in fila quattro dischi gialli: in orizzontale, in verticale o in diagonale.', 'forza4');
+    const C = 7, R = 6, F = AI.forza4, board = document.createElement('div'); board.className = 'f4-board'; el('pz-area').appendChild(board);
+    const celle = []; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'f4-cell'; b.setAttribute('aria-label', 'Colonna ' + (c + 1)); b.addEventListener('click', () => mossa(c)); board.appendChild(b); celle.push(b); }
+    let g, turno, done = false, sconfitte = 0; const timers = [];
+    const libera = (st, c) => { for (let r = R - 1; r >= 0; r--) if (!st[r * C + c]) return r; return -1; };
+    const vince = (st, v) => { for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) { let k = 0; while (k < 4) { const rr = r + dr * k, cc = c + dc * k; if (rr < 0 || rr >= R || cc < 0 || cc >= C || st[rr * C + cc] !== v) break; k++; } if (k === 4) return true; } return false; };
+    const prova = (st, c, v) => { const r = libera(st, c); if (r < 0) return false; const s2 = st.slice(); s2[r * C + c] = v; return vince(s2, v); };
+    const ordineC = [3, 2, 4, 1, 5, 0, 6];
+    // la mossa buona per chi gioca: vincere, se no fermare l'avversario, se no il centro (senza regalare una vittoria)
+    const consiglio = st => { const ok = ordineC.filter(c => libera(st, c) >= 0); const v = ok.find(c => prova(st, c, 1)); if (v !== undefined) return v; const b = ok.find(c => prova(st, c, 2)); if (b !== undefined) return b;
+      return ok.find(c => { const r = libera(st, c), s2 = st.slice(); s2[r * C + c] = 1; return !ordineC.some(d => libera(s2, d) >= 0 && prova(s2, d, 2)); }) ?? ok[0]; };
+    const draw = () => { celle.forEach((b, i) => { b.classList.toggle('g', g[i] === 1); b.classList.toggle('a', g[i] === 2); });
+      const k = !done && turno === 1 && sconfitte >= F.suggerisci ? consiglio(g) : -1; celle.forEach((b, i) => b.classList.toggle('prossima', i % C === k && Math.floor(i / C) === libera(g, k))); };
+    const nuova = () => { g = Array(C * R).fill(0); turno = 1; draw(); msg(sconfitte ? 'Rivincita! Tocca a te.' : 'Tocca una colonna per far cadere il disco.'); };
+    function fine(v) {
+      if (v === 1) { done = true; draw(); board.classList.add('win'); Audio.sfx('solve'); msg(o.fine || 'Quattro in fila! Hai vinto.', true); timers.push(setTimeout(() => close(true), 1600)); return true; }
+      if (v === 2 || g.every(x => x)) { sconfitte++; errore(); if (sconfitte === F.suggerisci) aiutato(); Audio.sfx('error'); msg(v === 2 ? 'Quattro rossi in fila: stavolta vince lei. Rivincita!' : 'Pareggio. Rivincita!'); turno = 0; timers.push(setTimeout(nuova, 1800)); return true; }
+      return false;
+    }
+    function mossa(c) {
+      if (done || turno !== 1) return; const r = libera(g, c); if (r < 0) return;
+      g[r * C + c] = 1; Audio.sfx('tap'); turno = 2; draw(); if (fine(vince(g, 1) ? 1 : 0)) return;
+      timers.push(setTimeout(() => {
+        if (done) return; const ok = ordineC.filter(d => libera(g, d) >= 0);
+        const vinci = ok.find(d => prova(g, d, 2)), ferma = ok.find(d => prova(g, d, 1));
+        const d = vinci !== undefined && Math.random() < F.vince ? vinci : ferma !== undefined && Math.random() < F.ferma ? ferma : ok[Math.floor(Math.random() * ok.length)];
+        g[libera(g, d) * C + d] = 2; Audio.sfx('block'); turno = 1; draw(); if (!fine(vince(g, 2) ? 2 : 0)) msg(sconfitte >= F.suggerisci ? TA().forza4 : 'Tocca a te.', sconfitte >= F.suggerisci);
+      }, 550));
+    }
+    nuova();
+    cleanup = () => { done = true; timers.forEach(clearTimeout); };
+    return p;
+  }
   // risolvi: solo per la partita automatica di tools/check.js (nella versione di consegna non fa niente)
   const risolvi = () => { if (window.MODALITA !== 'consegna' && !el('puzzle').hidden) close(true, true); };
-  return { mosaic, cartolina, melodia: melody, codice, memory, spie, risolvi };
+  return { mosaic, cartolina, melodia: melody, codice, lucchetto, memory, spie, bussolotti, forza4, risolvi };
 })();
 
 /* motore/tempo.js */
@@ -6134,6 +6287,32 @@ function hurtBoss(dmg) {
   }
   if (b.hp <= 0) bossDeath();
 }
+// L'entrata del boss dell'arena (10 dicembre, con Marco): l'arena è vuota (anche nella panoramica) finché non ci entri;
+// allora un'ombra cresce, otto scintille d'oro girano verso il centro, compare la sagoma scura, i colori la riempiono dal
+// basso con una linea bianca, un saltino e la polvere; poi il cartello. Uguale per tutti i boss: niente per ordine.
+const ENTRATA = 1.3;
+async function entrataBoss(b) {
+  b.entrataT = G.t; G.cut++; G.camFocus = { x: b.x, y: b.y - 10 }; Audio.stop(); Audio.sfx('wind');
+  try {
+    await wait(ENTRATA * 1000 * 0.9); Audio.sfx('block');
+    await wait(ENTRATA * 1000 * 0.12); burst(b.x, b.y + 2, '#c9b79a', 14); G.shake = 0.3; Audio.sfx('explode');
+    G.flags[b.id + '_apparso'] = true; await wait(250);
+  } finally { G.cut = Math.max(0, G.cut - 1); G.camFocus = null; delete b.entrataT; }
+  b.active = true; Story.bossIntro(b.id); Audio.play('boss');
+}
+function drawEntrataBoss(b) {
+  const img = bossImg(b), k = Math.min(1.2, (G.t - b.entrataT) / ENTRATA), ix = Math.round(b.x - img.width / 2), iy = Math.round(b.y + 2 - img.height);
+  shadow(b.x, b.y, Math.max(2, Math.round(13 * Math.min(1, k / 0.35))));
+  if (k < 0.55) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + k * 7, r = 46 * (1 - Math.min(1, k / 0.55)); ctx.fillStyle = '#1a1024'; ctx.fillRect(Math.round(b.x + Math.cos(a) * r) - 2, Math.round(b.y - 16 + Math.sin(a) * r * 0.6) - 2, 4, 4); ctx.fillStyle = '#ffd84a'; ctx.fillRect(Math.round(b.x + Math.cos(a) * r) - 1, Math.round(b.y - 16 + Math.sin(a) * r * 0.6) - 1, 2, 2); }
+  if (k < 0.35) return;
+  const sil = b._sil || (b._sil = (() => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#1a1024'; x.fillRect(0, 0, c.width, c.height); return c; })());
+  const hop = k > 0.9 && k < 1 && !REDUCED_MOTION ? Math.round(Math.sin((k - 0.9) / 0.1 * Math.PI) * 6) : 0;
+  if (k < 0.55) { ctx.drawImage(sil, ix, iy); return; }
+  const f = Math.min(1, (k - 0.55) / 0.35), h = Math.round(img.height * f);
+  ctx.drawImage(sil, ix, iy - hop);
+  if (h > 0) ctx.drawImage(img, 0, img.height - h, img.width, h, ix, iy - hop + img.height - h, img.width, h);
+  if (f < 1) { ctx.fillStyle = '#ffffff'; ctx.fillRect(ix, iy + img.height - h - 1, img.width, 2); }
+}
 function bossShout(txt) { G.floats.push({ x: G.boss.x, y: G.boss.y - 52, txt, col: '#ffffff', life: 2.6, big: true }); }
 // Il boss battuto: un grido, poi resta in scena stordito mentre la storia fa parlare chi deve (bigliettino, scagnozzi…);
 // se ne va a modo suo con bossFine (punto 5c: il campo `fine`, Regia.FINI), chiamata dalla storia al momento giusto.
@@ -6141,8 +6320,11 @@ function bossDeath() {
   const b = G.boss; if (!b || b.dead) return;
   b.dead = true; b.active = false; b.deadT = G.t; b.vis = true; b.alpha = 1; b.st = 'stordito'; G.projs = [];
   Audio.sfx('boss'); G.shake = 0.4; const grido = Story.grido(b); if (grido) bossShout(grido);
+  // l'incursione (10 dicembre, con Marco): che si capisca di averlo battuto: il lampo, «BATTUTO!», più tempo stordito
+  const inc = /^inc\d$/.test(b.id);
+  if (inc) { flash(); Audio.sfx('solve'); G.shake = 0.5; G.floats.push({ x: b.x, y: b.y - 64, txt: 'BATTUTO!', col: '#ffd84a', life: 1.6, big: true }); burst(b.x, b.y - 20, '#ffd84a', 18); }
   G.flags[b.id + '_dead'] = true; if (G.ripresa) delete G.ripresa[b.id];
-  setTimeout(() => { Audio.play(G.M.music); Promise.resolve(Story.bossGone(b)).finally(() => { if (G.boss === b && !b.fineT) bossFine(b); }); }, 1000);
+  setTimeout(() => { Audio.play(G.M.music); Promise.resolve(Story.bossGone(b)).finally(() => { if (G.boss === b && !b.fineT) bossFine(b); }); }, inc ? 1600 : 1000);
 }
 async function bossFine(b) {
   if (G.boss !== b || b.fineT) return;
@@ -6159,7 +6341,11 @@ function bossUpdate(dt) {
   if (!b.active) {
     if (b.dead) return;
     if (b.id === 'squalo' && !G.flags.recipe) return;
-    if (!G.cut && bossInArena(P.x, P.y)) { b.active = true; Story.bossIntro(b.id); Audio.play('boss'); }
+    if (b.entrataT !== undefined) return;
+    if (!G.cut && bossInArena(P.x, P.y)) {
+      if (/^boss\d$/.test(b.id) && !G.flags[b.id + '_apparso']) { entrataBoss(b); return; }
+      b.active = true; Story.bossIntro(b.id); Audio.play('boss');
+    }
     return;
   }
   if (G.cut || G.ui) return;
@@ -6500,6 +6686,8 @@ function drawEntity(e) {
       if (e.kneel) { const h = img.height - 6; shadow(e.x, e.y + 6); ctx.drawImage(img, 0, 0, img.width, h, Math.round(e.x - img.width / 2), Math.round(e.y + 7 - h), img.width, h); break; }
       if (e.id === 'crocco_cell') { shadow(e.x, e.y + 6); drawSpriteAt(img, e.x, e.y + 7); const wv = Math.sin(t * 2.2) * 3; ctx.strokeStyle = '#8a4b2a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(e.x + 6, e.y - 4); ctx.lineTo(e.x + 16 + wv, e.y - 16 - wv); ctx.stroke(); ctx.fillStyle = '#ff6b57'; ctx.fillRect(Math.round(e.x + 15 + wv), Math.round(e.y - 17 - wv), 2, 2); break; }
       shadow(e.x, e.y + 6); drawSpriteAt(img, e.x, e.y + 7 + nod - Math.round(e.hop || 0) + (e.walking ? 0 : Math.round(Math.sin(t * 2 + e.x) * 0.4)));
+      // l'animale che dorme (il primo di due animali nello stesso luogo): le «z» che salgono finché non lo svegli
+      if (e.animale && e.dorme && !e._walk && !G.flags[e.id.replace('_ricordo', '_r')]) for (let q = 0; q < 2; q++) { const ph = (t * 0.7 + q * 0.5) % 1, zx = Math.round(e.x + 6 + ph * 6), zy = Math.round(e.y - 14 - ph * 12); ctx.fillStyle = '#1a1024'; ctx.fillRect(zx - 1, zy - 1, 6, 7); ctx.fillStyle = '#fff6e0'; ctx.fillRect(zx, zy, 4, 1); ctx.fillRect(zx + 2, zy + 1, 1, 1); ctx.fillRect(zx + 1, zy + 2, 1, 1); ctx.fillRect(zx, zy + 3, 4, 1); }
       if (e.carry === 'fetta') { const pz = Math.round(e.x), py = Math.round(e.y) - 3; ctx.fillStyle = '#1a1024'; ctx.fillRect(pz - 7, py + 5, 14, 2); ctx.fillStyle = '#f4f4f4'; ctx.fillRect(pz - 6, py + 5, 12, 1); drawSpriteAt(customSprite('fetta'), pz, py + 5); }   // sul piattino, davanti
       else if (e.carry === 'pacco') { const bx = e.x - 5, by = e.y - 16; ctx.fillStyle = '#2a1a2e'; ctx.fillRect(bx - 1, by - 1, 12, 9); ctx.fillStyle = '#c9a46a'; ctx.fillRect(bx, by, 10, 7); ctx.fillStyle = '#d64545'; ctx.fillRect(bx + 4, by, 2, 7); ctx.fillRect(bx, by + 3, 10, 1); }
       else if (e.carry) { const bx = e.x + 5, by = e.y - 5; ctx.fillStyle = '#2a1a2e'; ctx.fillRect(bx - 1, by - 1, 8, 7); ctx.fillStyle = '#a8322a'; ctx.fillRect(bx, by, 6, 5); ctx.fillStyle = '#ffd84a'; ctx.fillRect(bx + 1, by + 2, 4, 1); }
@@ -6555,7 +6743,7 @@ function drawEntity(e) {
       if (e.puzzle === 'spie') {
         ctx.fillStyle = '#2a2d36'; ctx.fillRect(e.x - 8, e.y - 9, 16, 17); ctx.fillStyle = '#5d6270'; ctx.fillRect(e.x - 7, e.y - 8, 14, 15);
         for (let i = 0; i < 16; i++) { const on = Math.sin(G.t * 3 + i * 1.3) > -0.3; ctx.fillStyle = on ? '#ff4a3a' : '#5a1a1a'; ctx.fillRect(e.x - 6 + (i % 4) * 3 + 1, e.y - 7 + Math.floor(i / 4) * 3 + 1, 2, 2); }
-      } else if (e.puzzle === 'codice') {
+      } else if (e.puzzle === 'codice' || e.puzzle === 'lucchetto') {
         ctx.fillStyle = '#8a6a2a'; ctx.fillRect(e.x - 8, e.y - 9, 16, 17); ctx.fillStyle = '#d9b21f'; ctx.fillRect(e.x - 7, e.y - 8, 14, 15);
         ctx.fillStyle = '#14101e'; ctx.fillRect(e.x - 4, e.y - 6, 8, 3); ctx.fillStyle = '#7fd18a'; ctx.fillRect(e.x - 3, e.y - 5, 6, 1);
         ctx.fillStyle = '#3b2f1e'; for (let i = 0; i < 9; i++) ctx.fillRect(e.x - 4 + (i % 3) * 3, e.y - 1 + Math.floor(i / 3) * 2, 2, 1);
@@ -6813,7 +7001,7 @@ function drawEntity(e) {
       ctx.fillRect(e.x - 6, e.y - 2 + Math.round(Math.sin(t * 4) * 1.5), 12, 2); ctx.fillRect(e.x - 4, e.y + 2 + Math.round(Math.sin(t * 4) * 1.5), 8, 2);
       break;
     }
-    case 'boss': if (!G.boss && !G.flags[e.id + '_dead']) { const D = BOSSES[e.id]; const img = D.sprite ? customSprite(D.sprite, 2) : humanoidSprite('boss_' + e.id, LOOKS[D.look], 2).down_stand; shadow(e.x, e.y + 8, 12); drawSpriteAt(img, e.x, e.y + 8); } break;
+    case 'boss': if (!G.boss && !G.flags[e.id + '_dead'] && (!/^boss\d$/.test(e.id) || G.flags[e.id + '_apparso'])) { const D = BOSSES[e.id]; const img = D.sprite ? customSprite(D.sprite, 2) : humanoidSprite('boss_' + e.id, LOOKS[D.look], 2).down_stand; shadow(e.x, e.y + 8, 12); drawSpriteAt(img, e.x, e.y + 8); } break;
   }
 }
 // ---- La leggibilità del boss (punto 7b2): solo blocchi a pixel interi, il contorno #1a1024 e il rosso del «!» ----
@@ -6852,6 +7040,8 @@ function segniBoss(b) {
 function drawBoss() {
   const b = G.boss; if (!b) return;
   if (b.dead) { drawBossBattuto(b); return; }
+  if (b.entrataT !== undefined) { drawEntrataBoss(b); return; }
+  if (!b.active && /^boss\d$/.test(b.id) && !G.flags[b.id + '_apparso']) return;   // l'arena è vuota finché non ci entri
   if (b.tp && b.st !== 'tpin') ombraArrivo(b);
   if (!b.vis) {
     if (b.st === 'diveunder' || b.st === 'divewarn') {
@@ -6891,7 +7081,8 @@ function drawBossBattuto(b) {
     // stordito: tre lampi bianchi, poi ondeggia piano con le stelline sopra la testa
     const k = G.t - b.deadT, lampo = k < 0.45 && Math.floor(k / 0.075) % 2 === 0, sw = k < 0.45 || REDUCED_MOTION ? 0 : Math.round(Math.sin(G.t * 3) * 1);
     shadow(b.x, b.y, 13); drawSpriteAt(img, b.x + sw, b.y + 2, 1, lampo);
-    for (let i = 0; i < 3; i++) { const a = G.t * 5 + i * 2.1; ctx.fillStyle = '#ffd84a'; ctx.fillRect(Math.round(b.x + sw + Math.cos(a) * 10) - 1, Math.round(iy - 4 + Math.sin(a) * 3) - 1, 3, 3); }
+    const nS = /^inc\d$/.test(b.id) ? 5 : 3;
+    for (let i = 0; i < nS; i++) { const a = G.t * 5 + i * (Math.PI * 2 / nS), sx = Math.round(b.x + sw + Math.cos(a) * 14), sy = Math.round(iy - 4 + Math.sin(a) * 4); ctx.fillStyle = '#1a1024'; ctx.fillRect(sx - 3, sy - 3, 6, 6); ctx.fillStyle = '#ffd84a'; ctx.fillRect(sx - 2, sy - 2, 4, 4); ctx.fillStyle = '#fff6e0'; ctx.fillRect(sx - 1, sy - 1, 1, 1); }
     return;
   }
   const q = G.t - b.fineT, tipo = b.fineTipo;
@@ -6959,15 +7150,26 @@ function drawBossBattuto(b) {
     if (q > 0.8 && !b._polvere) { b._polvere = true; burst(b.x, b.y, '#c9b79a', 6); }
     return;
   }
-  // dissolve (di default): tremolio e lampi, poi si sfalda dal basso a scacchiera (Bayer 4×4), a celle di 2 px
-  if (q < 0.3) { const sh = REDUCED_MOTION ? 0 : (Math.floor(q / 0.05) % 2 ? 1 : -1); shadow(b.x, b.y, 13); drawSpriteAt(img, b.x + sh, b.y + 2, 1, Math.floor(q / 0.1) % 2 === 0); return; }
-  const p = Math.min(1, (q - 0.3) / 0.8), cv = b._dc || (b._dc = document.createElement('canvas'));
-  cv.width = img.width; cv.height = img.height; const c2 = cv.getContext('2d'); c2.drawImage(img, 0, 0);
-  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], rows = Math.ceil(img.height / 2);
-  for (let cy = 0; cy < rows; cy++) for (let cx = 0; cx < Math.ceil(img.width / 2); cx++) if (BY[(cy & 3) * 4 + (cx & 3)] / 16 + (cy / rows) * 0.3 < p * 1.3) c2.clearRect(cx * 2, cy * 2, 2, 2);
-  shadow(b.x, b.y, Math.round(13 * (1 - p)));
-  ctx.drawImage(cv, ix, iy);
-  if (!REDUCED_MOTION && Math.random() < 0.5) G.parts.push({ x: b.x + rnd(-10, 10), y: iy + img.height * (1 - p) + rnd(-4, 4), vx: rnd(-6, 6), vy: -25, life: 0.6, col: '#c9c3d6', sz: 1 });
+  // dissolve (di default; 10 dicembre, con Marco: più bella della scacchiera di prima): due lampi bianchi, poi il disegno si
+  // rompe in blocchetti dei suoi colori che schizzano fuori, ricadono e si rimpiccioliscono a scatti; qualche scintilla sale
+  if (q < 0.25) { const sh = REDUCED_MOTION ? 0 : (Math.floor(q / 0.05) % 2 ? 1 : -1); shadow(b.x, b.y, 13); drawSpriteAt(img, b.x + sh, b.y + 2, 1, Math.floor(q / 0.0625) % 2 === 0); return; }
+  if (!b._blocchi) {
+    const c0 = document.createElement('canvas'); c0.width = img.width; c0.height = img.height; const x0 = c0.getContext('2d'); x0.drawImage(img, 0, 0);
+    const d = x0.getImageData(0, 0, img.width, img.height).data, B = 4; b._blocchi = [];
+    for (let by = 0; by < img.height; by += B) for (let bx = 0; bx < img.width; bx += B) {
+      // il colore del blocchetto: il più chiaro tra i suoi pixel pieni (così si vedono i colori del boss, non il contorno)
+      let o = -1, best = -1;
+      for (let yy = by; yy < Math.min(img.height, by + B); yy++) for (let xx = bx; xx < Math.min(img.width, bx + B); xx++) { const q2 = (yy * img.width + xx) * 4; if (d[q2 + 3] < 128) continue; const l = d[q2] + d[q2 + 1] + d[q2 + 2]; if (l > best) { best = l; o = q2; } }
+      if (o < 0) continue;
+      const k = b._blocchi.length;
+      b._blocchi.push({ x: ix + bx, y: iy + by, vx: (bx - img.width / 2) * 3.2 + (hash(k, 3) - 0.5) * 30, vy: -(50 + hash(k, 5) * 70), col: 'rgb(' + d[o] + ',' + d[o + 1] + ',' + d[o + 2] + ')' });
+    }
+    burst(b.x, b.y - 16, '#ffffff', 10); Audio.sfx('explode'); G.shake = 0.25;
+  }
+  const t = q - 0.25, T = Regia.FINI.dissolve - 0.25, g = 340, sz = Math.max(1, Math.round(4 * (1 - t / T)));
+  shadow(b.x, b.y, Math.max(2, Math.round(13 * (1 - t / T))));
+  for (const k of b._blocchi) { const x = Math.round(k.x + k.vx * t), y = Math.round(k.y + k.vy * t + g * t * t / 2); ctx.fillStyle = '#1a1024'; ctx.fillRect(x - 1, y - 1, sz + 2, sz + 2); ctx.fillStyle = k.col; ctx.fillRect(x, y, sz, sz); }
+  if (!REDUCED_MOTION && Math.random() < 0.6) G.parts.push({ x: b.x + rnd(-12, 12), y: b.y - 10 + rnd(-10, 6), vx: rnd(-4, 4), vy: -40, life: 0.6, col: '#ffd84a', sz: 1 });
 }
 // i colpi hanno il contorno scuro #1a1024 (punto 7b): sulla calce e sulla sabbia chiara il bianco non si vedeva (contrasto 1,1)
 function drawProj(p) {
@@ -7586,6 +7788,7 @@ function render() {
   for (const p of G.projs) drawProj(p);
   drawGabbiani();
   if (G.M.top) G.M.top(ctx, x0, y0, x1, y1);   // quello che sta sopra a tutto (la galleria, l'orologio, la festa)
+  drawEmoteSu(ctx);
   drawEmote(ctx, G.t);
   // il flash della macchina fotografica (flash()): un lampo bianco che svanisce
   if (G.lampo && G.t - G.lampo < 0.5) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(255,255,255,' + (1 - (G.t - G.lampo) / 0.5).toFixed(2) + ')'; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
@@ -8050,9 +8253,13 @@ const Biglietto = (() => {
     q('.bt-car').textContent = String(o.n + 2); q('.bt-posto').textContent = (10 + o.n * 3) + (o.n % 2 ? 'A' : 'B');
     q('.bt-stamp-d').textContent = dd.slice(0, 5);
     const code = String(70000000 + (hash(o.n, (o.a || '').length) * 9999999 | 0)); q('.bt-code').textContent = code; q('.bt-stub-n').textContent = 'N. ' + code.slice(-6);
-    // il codice a barre: righe nere di larghezze diverse
-    const bar = q('.bt-bar'); let g = [], x = 0; for (let i = 0; i < 46 && x < 100; i++) { const w = 0.6 + hash(i, o.n * 7) * 2.2, sp = 0.5 + hash(o.n, i * 3) * 1.6; g.push('#22303a ' + x.toFixed(1) + '% ' + (x + w).toFixed(1) + '%', 'transparent ' + (x + w).toFixed(1) + '% ' + (x + w + sp).toFixed(1) + '%'); x += w + sp; }
-    bar.style.background = 'linear-gradient(90deg,' + g.join(',') + ')';
+    // il codice a barre a blocchi (dal 10 dicembre: pixel interi, niente righe sottili) e accanto un trenino a pixel
+    const bar = q('.bt-bar'), bc = document.createElement('canvas'); bc.width = 60; bc.height = 13; const bx = bc.getContext('2d'); bx.fillStyle = '#1a1024';
+    for (let x = 0, i = 0; x < 60; i++) { const w = 1 + (hash(i, o.n * 7) * 3 | 0), sp = 1 + (hash(o.n, i * 3) * 2 | 0); bx.fillRect(x, 0, Math.min(w, 60 - x), 13); x += w + sp; }
+    bar.innerHTML = ''; bc.style.width = '100%'; bc.style.height = '100%'; bc.style.imageRendering = 'pixelated'; bar.appendChild(bc);
+    let tr = q('.bt-treno'); if (!tr) { tr = document.createElement('canvas'); tr.className = 'bt-treno'; tr.width = 16; tr.height = 7; q('.bt-foot').insertBefore(tr, q('.bt-code'));
+      const tx = tr.getContext('2d'), T = ['..kkkkkkkkkkkk..', '.kGGGGWGGWGGWGk.', 'kGGGGGWGGWGGWGGk', 'kGGGGGGGGGGGGGGk', 'kRRRRRRRRRRRRRRk', '.kkDkkkkkkkkDkk.', '..kk......kk....'], M = { k: '#1a1024', G: '#2f8a5e', W: '#fff6e0', R: '#d64545', D: '#5d6270' };
+      T.forEach((r, y) => [...r].forEach((ch, x) => { if (M[ch]) { tx.fillStyle = M[ch]; tx.fillRect(x, y, 1, 1); } })); }
     b.hidden = false; G.ui++; Input.clear(); Audio.sfx('ticket'); setTimeout(() => Audio.sfx('block'), 600);
     return new Promise(r => { res = r; });
   }
@@ -8488,6 +8695,9 @@ const RICORDI = (() => {
     salim: { tipo: 'persona', personaggio: { v: 2, skin: '#9A6440', hairStyle: 'short', hairColor: '#1A1414', facialHair: 'beard', brows: 'thick', body: 'athletic', height: 'normal', top: 'collar', outfit: '#FFD23F', legs: 'pants', pants: '#3A3F55', shoes: '#26222E', eyeShape: 'dots', mouth: 'smile', blush: 'off' }, veste: { extra: { apron: '#2F5FB8' } } },
     // animale · un topolino (prova-completa, capitolo 3): la pagina standard
     topolino: { tipo: 'animale', animale: 'topolino_lautaro' },
+    // animale · il cane del mercato (prova-completa, capitolo 3, con il topolino: due animali nello stesso luogo, il primo
+    // si fa trovare): la pagina standard
+    'cane-mercato': { tipo: 'animale', animale: 'cane_dumfries' },
     // oggetto o cibo · primo piano: l'arancina sulla carta del banco, la tenda rossa e gialla del mercato
     arancina: { tipo: 'oggetto o cibo', scena: c => {
       for (let i = 0; i < 96; i += 12) { R(c, i, 0, 6, 16, '#d64545'); R(c, i + 6, 0, 6, 16, '#ffd84a'); } R(c, 0, 16, 96, 2, '#9c2a2e');
@@ -8664,7 +8874,7 @@ CAPITOLI.forEach(c => {
 const bossDi = (c, righe) => righe.map(([w, t]) => [w === 'BOSS' ? 'boss' + c.n : w, t]);
 const vBoss = c => Object.assign({}, V(c), { battuta: (c.boss || {}).battuta || '' });
 // L'enigma del cancello di ogni capitolo (fisso, sempre più difficile)
-// gli enigmi dei cancelli (il lucchetto, che era il 3, lo fanno ora le persone dei ricordi; deciso il 26 novembre)
+// gli enigmi dei cancelli (dal 10 dicembre: 1 mosaico, 2 carillon, 3 quadro delle spie, 4 lucchetto; le persone dei ricordi propongono un gioco)
 const ENIGMI = Difficolta.ENIGMI;
 
 // La pagina dell'Album del ritratto di un protagonista (ricordo persona «@a» / «@b»): la cartolina del luogo, un po'
@@ -8750,7 +8960,7 @@ function costruisciCapitolo(c) {
     if (r.tipo === 'persona' && /^@[ab]$/.test(r.disegno)) return Object.assign(base, { type: 'npc', look: 'ritrattista', name: T.ricordo.ritratto.nome, ritratto: r.disegno[1], cavalletto: true, verb: 'Parla' });
     if (r.tipo === 'persona') return Object.assign(base, { type: 'npc', look: cat.personaggio ? 'ric_' + r.disegno : cat.look, verb: 'Parla' }, cat.fantasma ? { ghost: true, ghostA: 0.8 } : {});
     // gli animali vengono da animali.js del sito (il nome del disegno nel catalogo dei ricordi); «Bau!» se è un cane
-    if (r.tipo === 'animale') return Object.assign(base, { type: 'npc', animale: cat.animale, dog: /cane|barboncino|jack_russell|bassotto|labrador|carlino/.test(cat.animale || ''), verb: 'Accarezza' });
+    if (r.tipo === 'animale') return Object.assign(base, { trovato: k === 1, dorme: k === 1, type: 'npc', animale: cat.animale, dog: /cane|barboncino|jack_russell|bassotto|labrador|carlino/.test(cat.animale || ''), verb: 'Accarezza' });
     if (r.tipo === 'oggetto o cibo') {
       // dove sta lo decide la mappa: in alto (lo prende C), in un baule, su un banco; nel capitolo 4 C non c'è: niente «alto»
       const dove = def.nascosto === 'alto' && n !== 4 ? 'alto' : def.nascosto === 'banco' ? 'banco' : 'baule';
@@ -8900,7 +9110,7 @@ const S = {
     regiaCapitolo(c);
     // il biglietto del treno perso dall'antagonista, se non è ancora stato raccolto
     const boss = G.ents.find(e => e.type === 'boss' && e.id === 'boss' + c.n);
-    if (c.n < 3 && boss && G.flags['boss' + c.n + '_dead'] && !G.flags['treno' + (c.n + 1)]) G.ents.push(trenoPerso(c, boss.x, boss.y));
+    if (c.n < 3 && boss && G.flags['c' + c.n + '_luogo'] && !G.flags['treno' + (c.n + 1)]) G.ents.push(trenoPerso(c));
   },
   // ---- Prologo: la cameretta ----
   async prologo() {
@@ -8975,7 +9185,7 @@ const S = {
       const rt = e.talk === 'capo' && ritorno();
       await say(G.flags.crocco_captured && !G.flags.crocco_freed ? T.stazione.capoSoli : rt ? [['capo', T.stazione.capoTorna[rt.k]]] : T.stazione.capoDopo, rt ? V(rt.c) : undefined); return;
     }
-    if (e.talk === 'guida') { await say(G.flags.c1_fatto ? T.guida.fine : T.guida.dopo); return; }
+    if (e.talk === 'guida') { if (!G.flags.vista_guida) { G.flags.vista_guida = true; await esclama(e); } await say(G.flags.c1_fatto ? T.guida.fine : T.guida.dopo); return; }
     if (e.talk === 'ospite') { await say([[e.voce, T.festa.ospiti[(e.k || 0) % T.festa.ospiti.length]]]); return; }
     if (e.talk === 'legato') { await libera(e); return; }
     await say([['narr', '…']]);
@@ -8984,7 +9194,7 @@ const S = {
   async ricordo(e) {
     const f = G.flags, c = capDi(G.area); if (!c) return;
     const id = 'c' + c.n + '_r' + e.k, voce = 'ricordo' + c.n + e.k, v = Object.assign(V(c), { nome: e.name });
-    const tu = soli(), pers = { voi: tu ? 'tu' : 'voi due', vostro: tu ? 'tuo' : 'vostro', Tenetelo: tu ? 'Tienilo' : 'Tenetelo', Guardate: tu ? 'Guarda' : 'Guardate' };
+    const tu = soli(), pers = { voi: tu ? 'tu' : 'voi due', vostro: tu ? 'tuo' : 'vostro', vostri: tu ? 'tuoi' : 'vostri', Tenetelo: tu ? 'Tienilo' : 'Tenetelo', Guardate: tu ? 'Guarda' : 'Guardate' };
     const sayR = (L, x) => say(L.map(([vv, t]) => [vv === 'ricordo' ? voce : vv, t]), Object.assign({}, v, x));
     if (e.tipo === 'persona' && e.ritratto) {
       // il ritratto di uno dei protagonisti: niente lucchetto, un flash e il bigliettino (nel capitolo 4, se il ritratto è
@@ -8999,17 +9209,21 @@ const S = {
     }
     if (e.tipo === 'persona') {
       if (f[id]) { await sayR(T.ricordo.personaDopo); return; }
-      // il lucchetto solo al ricordo 2 dei capitoli 1–3 (punto 7a, Difficolta.lucchetto): mai tre enigmi di fila, mai un
-      // lucchetto subito prima del cancello; le altre persone danno il bigliettino e basta
-      const L = Difficolta.lucchetto(c.n, e.k, e);
-      if (!L) { await sayR(T.ricordo.personaLibera, pers); await S.ticket(id); return; }
-      await sayR(f['luc_' + id] ? T.ricordo.personaDiNuovo : T.ricordo.persona, pers); f['luc_' + id] = true;
-      const ok = await Puzzles.codice({ cifre: L.cifre, indizi: L.indizi, aiuto: Difficolta.AIUTO_LUCCHETTO, titolo: fill(T.ricordo.lucchetto.titolo, v), sotto: fill(T.ricordo.lucchetto.sotto, Object.assign({}, v, { cifre: ['', '', 'Due', 'Tre', 'Quattro'][L.cifre] })) });
+      // il gioco della persona (10 dicembre, Difficolta.gioco: alla persona del ricordo 2, se no a quella del ricordo 1):
+      // bussolotti, Forza 4 o memory; vinci e il bigliettino è tuo. Le altre persone lo danno e basta.
+      const gi = Difficolta.gioco(c.n, e.k, c.ricordi);
+      if (!f['vista_' + id]) { f['vista_' + id] = true; await esclama(e); }
+      if (!gi) { await sayR(T.ricordo.personaLibera, pers); await S.ticket(id); return; }
+      const TG = T.ricordo.gioco[gi];
+      await sayR(f['gio_' + id] ? T.ricordo.giocoDiNuovo : TG.invito, pers); f['gio_' + id] = true;
+      const ok = await Puzzles[gi]({});
       if (!ok) { await sayR(T.ricordo.personaRiprova, pers); return; }
-      await sayR(T.ricordo.personaAperto, pers); await S.ticket(id); return;
+      await sayR(TG.vinto, pers); await S.ticket(id); return;
     }
     if (e.tipo === 'animale') {
       if (f[id]) { verso(e); return; }
+      // due animali nello stesso luogo (10 dicembre): il primo non scappa, si fa trovare (si sveglia, un giro, il bigliettino)
+      if (e.trovato) { await svegliaAnimale(e); await sayR(T.ricordo.animaleTrovato); await S.ticket(id); return; }
       if ((f['c' + c.n + '_ani' + e.k] || 0) < 3) { animaleScappa(e); return; }
       await sayR(T.ricordo.animaleFermo); await S.ticket(id); return;
     }
@@ -9032,7 +9246,12 @@ const S = {
       f['c' + n + '_fatto'] = true; saveGame();
       if (n === 4) { await finale(); return; }
       if (n === 3) { await say(T.arena.rapitoFatto, V(c)); await tornaInStazione(); }
-      // capitoli 1 e 2: per terra c'è ancora il biglietto del treno perso dall'antagonista
+      // capitoli 1 e 2 (10 dicembre): solo ora, e qualche passo più in là, compare il biglietto del treno; G lo nota (senza
+      // dire la meta: la svela il biglietto)
+      if (n < 3 && !f['treno' + (n + 1)] && !G.ents.some(e => e.id === 'treno' + (n + 1))) {
+        const tb = trenoPerso(c); G.ents.push(tb); burst(tb.x, tb.y - 6, '#2f8a5e', 12);
+        await cut(async () => { G.camFocus = { x: tb.x, y: tb.y }; await wait(700); await say(T.biglietto.visto, V(c)); G.camFocus = null; });
+      }
     }
   },
   // La gente della stazione: una frase a testa; l'edicolante legge la prima pagina del giorno
@@ -9132,7 +9351,7 @@ const S = {
     if (b.id !== 'boss' + c.n) return;
     G.enemies.forEach(e => { e.dead = true; burst(e.x, e.y, '#8a8f9c', 6); });
     for (let i = 0; i < 6; i++) G.drops.push({ x: b.x + rnd(-20, 20), y: b.y + rnd(-10, 10), kind: 'coin', v: 3, t: 0 });
-    const lascia = () => { G.ents.push(newEnt({ type: 'ticket', id: 'c' + c.n + '_luogo', x: b.x, y: b.y })); if (c.n < 3 && !G.flags['treno' + (c.n + 1)]) G.ents.push(trenoPerso(c, b.x, b.y)); };
+    const lascia = () => { G.ents.push(newEnt({ type: 'ticket', id: 'c' + c.n + '_luogo', x: b.x, y: b.y })); };   // il biglietto del treno dopo (S.ticket)
     const luogo = (BOSSES[b.id] || {}).luogo;
     // il boss battuto resta in scena, stordito, mentre parla: poi se ne va a modo suo (punto 5c) e compare il bigliettino
     if (c.n === 3) {
@@ -9186,7 +9405,12 @@ const S = {
     // il colpo si impara con il primo scagnozzo del capitolo 1
     if (c.n === 1 && !f.hint_colpo && G.enemies.some(e => !e.dead && Math.hypot(e.x - P.x, e.y - P.y) < 70)) { f.hint_colpo = true; toast(T.suggerimento.colpo); }
     if (b && b.id === 'inc' + c.n && b.active && !b.dead) { G.incT = (G.incT || 0) + dt; if (G.incT > Difficolta.CAPITOLI[c.n - 1].inc.secondi) bossDeath(); }
-    for (const e of G.ents) if (e.ricordo && e.tipo === 'animale' && !f['c' + c.n + '_r' + e.k] && (f['c' + c.n + '_ani' + e.k] || 0) < 3 && !e._walk && Math.hypot(e.x - P.x, e.y - P.y) < 34) animaleScappa(e);
+    for (const e of G.ents) if (e.ricordo && e.tipo === 'animale' && !e.trovato && !f['c' + c.n + '_r' + e.k]) {
+      // la prima volta che è in vista (a 7 caselle, non dietro un cancello chiuso: dopo l'incursione) G lo nota e lo dice
+      const d = Math.hypot(e.x - P.x, e.y - P.y), kv = 'c' + c.n + '_anivisto' + e.k;
+      if (!f[kv] && d < 7 * TILE && f['c' + c.n + '_inc_ok'] && !G.cut && !G.ui) { f[kv] = true; G.emoteSu = { e, t0: G.t }; cut(() => say(T.ricordo.animaleVisto, Object.assign(V(c), { nome: e.name }))); continue; }
+      if (f[kv] && (f['c' + c.n + '_ani' + e.k] || 0) < 3 && !e._walk && d < 34) animaleScappa(e);
+    }
   }
 };
 const Story = new Proxy(S, { get(t, k) { return k in t ? t[k] : () => undefined; } });
@@ -9239,11 +9463,22 @@ function drawTraccia(e) {
   if (Math.floor(G.t / 1.5) % 2 === 0 && (G.t % 1.5) < 0.2) { ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(e.x - img.width / 2) + 3, Math.round(e.y - img.height / 2 + 2) + 2, 1, 1); }
 }
 function verso(e) { if (e.dog) Audio.sfx('bark'); G.floats.push({ x: e.x, y: e.y - 18, txt: e.dog ? 'Bau!' : '!', col: '#ffd84a', life: 1.2, big: true }); }
+// il «!» sopra chi sta per parlare (10 dicembre, con Marco): la prima volta che si parla con una persona dei ricordi o
+// con la guida, così si capisce chi parla
+async function esclama(e) { G.emoteSu = { e, t0: G.t }; Audio.sfx('warn'); await wait(650); }
+// il primo dei due animali (ricordo 1, due animali nello stesso luogo): dormiva; si sveglia con il «!» e il suo verso, ti
+// fa un giro intorno saltellando e si rimette al suo posto
+async function svegliaAnimale(e) {
+  e.dorme = false; G.emoteSu = { e, t0: G.t }; verso(e); await wait(600);
+  const x0 = e.x, y0 = e.y, cx = P.x, cy = P.y;
+  for (let k = 1; k <= 8; k++) { const a = Math.PI / 2 + k * Math.PI / 4; await walkActor(e, cx + Math.cos(a) * 20, cy + Math.sin(a) * 14, 150); }
+  await walkActor(e, x0, y0, 150); e.face = P.x < e.x ? -1 : 1;
+}
 // L'animale scappa al nascondiglio dopo (3 volte), poi si ferma e lascia il bigliettino
 function animaleScappa(e) {
   const k = 'c' + capDi(G.area).n + '_ani' + e.k, st = G.flags[k] || 0; if (st >= 3 || e._walk) return;
   const sp = G.spawns['nasc' + (st + 1)]; G.flags[k] = st + 1;
-  verso(e); if (st === 0) toast(fill(T.ricordo.animaleScappa, { nome: e.name }));
+  verso(e); toast(fill(T.ricordo.animaleScappa[st], { nome: e.name }));
   walkActor(e, sp[0] * TILE + 8, sp[1] * TILE + 8, 120);
 }
 // Un ricordo «momento o atmosfera»: per un attimo cambiano luce e musica, poi compare il bigliettino
@@ -9311,7 +9546,12 @@ async function panoramica(c) {
   }
 }
 function panoSalta() { const p = G.pano; if (!p || p.salta || performance.now() - p.t0 < 300) return; p.salta = true; p.fai(); }
-function trenoPerso(c, x, y) { return newEnt({ type: 'biglietto', id: 'treno' + (c.n + 1), req: 'c' + c.n + '_luogo', x: x + 24, y: y + 10 }); }
+// il biglietto del treno per il luogo dopo: in fondo all'arena del boss, verso l'uscita (lontano dal bigliettino)
+function trenoPerso(c) {
+  const a = (G.regia && G.regia.arena) || null, bo = G.ents.find(e => e.type === 'boss' && e.id === 'boss' + c.n) || P;
+  const x = a ? Math.round((a[0] + a[2]) / 2) * TILE + 8 + 2 * TILE : bo.x + 40, y = a ? a[3] * TILE + 8 : bo.y + 48;
+  return newEnt({ type: 'biglietto', id: 'treno' + (c.n + 1), x, y });
+}
 // La prima volta in stazione: il capostazione viene incontro, la prima meta si gira sul Tabellone
 // (deciso il 26 novembre: il capostazione aspetta al centro, sulla rosa dei venti; vi vede, «!», viene a prendere il
 // biglietto e poi va a mettersi accanto al Tabellone, dove resta)
