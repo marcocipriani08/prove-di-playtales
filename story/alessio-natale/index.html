@@ -289,6 +289,54 @@ canvas.pt-sprite { image-rendering: pixelated; }
     @keyframes rito-sciuff { from { transform: scale(.2) rotate(-15deg); opacity: 0; } to { transform: rotate(-6deg); opacity: 1; } }
     #app .lampo-gel { position: absolute; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.95), rgba(124,198,255,.5) 60%, transparent); animation: lampo-gel .45s ease-out both; }
     @keyframes lampo-gel { from { opacity: 1; } to { opacity: 0; } }
+    /* la frase d'aiuto delle stanze: va a capo invece di uscire dallo schermo */
+    #app .ptk-tap { white-space: pre-line; max-width: calc(100% - 28px); width: max-content; text-align: center; line-height: 1.2; }
+    /* la lettera finale */
+    #app .lettera-finale { position: absolute; inset: 0; z-index: 40; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, #2c3d78 0%, #1b2a5a 48%, #120e24 100%); animation: lf-entra .5s ease both; }
+    #app .lettera-finale.chiudi { opacity: 0; transition: opacity .35s; }
+    #app .lf-neve { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+    #app .lf-busta { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; cursor: pointer; transition: opacity .45s, transform .45s; }
+    #app .lf-busta.via { opacity: 0; transform: translateY(46px); pointer-events: none; }
+    #app .lf-busta .env { position: relative; width: min(78vw, 320px); aspect-ratio: 3 / 2; perspective: 700px; }
+    #app .lf-busta .env-back { position: absolute; inset: 0; background: #d9b04f; border: 3px solid #24124A; border-radius: 6px; }
+    #app .lf-busta .env-letter { position: absolute; left: 9%; right: 9%; top: 8%; height: 80%; background: #fff6e0; border: 3px solid #24124A; border-radius: 4px; padding: 12% 10% 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 9%; z-index: 1; transition: transform 1s cubic-bezier(.2,.8,.2,1) .75s; }
+    #app .lf-busta .env-letter i { display: block; height: 3px; background: #c9b89c; border-radius: 2px; }
+    #app .lf-busta .env-letter i:nth-child(2) { width: 82%; } #app .lf-busta .env-letter i:nth-child(3) { width: 64%; }
+    #app .lf-busta .env-letter b { margin-top: auto; margin-bottom: 10%; align-self: flex-end; font-family: 'Caveat', cursive; font-size: 20px; color: #c0392b; }
+    #app .lf-busta .env-front { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+    #app .lf-busta .env-front polygon { fill: #f2d27a; stroke: #24124A; stroke-width: 3; vector-effect: non-scaling-stroke; }
+    #app .lf-busta .env-flap { position: absolute; left: 0; right: 0; top: 0; height: 62%; z-index: 3; transform-origin: 50% 0; }
+    #app .lf-busta .env-flap svg { width: 100%; height: 100%; display: block; }
+    #app .lf-busta .env-flap polygon { fill: #e6bf5c; stroke: #24124A; stroke-width: 3; vector-effect: non-scaling-stroke; }
+    #app .lf-busta .env-seal { position: absolute; left: 50%; top: 86%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #c0392b; border: 3px solid #24124A; box-shadow: inset 0 0 0 3px #e0574a; }
+    #app .lf-busta .env-seal::after { content: '♥'; position: absolute; inset: 0; display: grid; place-items: center; color: #fff6e0; font-size: 14px; line-height: 1; }
+    #app .lf-busta:not(.open) .env { animation: lf-respira 2.4s ease-in-out infinite; }
+    #app .lf-busta:not(.open) .env-seal { animation: lf-sigillo 1.2s ease-in-out infinite; }
+    #app .lf-busta.open .env-flap { animation: lf-flap .8s ease forwards; }
+    #app .lf-busta.open .env-letter { transform: translateY(-58%); }
+    #app .lf-hint { margin: 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 600; font-size: 19px; color: #ffd84a; text-shadow: 2px 2px 0 #24124A; text-align: center; white-space: pre-line; line-height: 1.3; padding: 0 16px; animation: lf-pulsa 1.6s ease-in-out infinite; }
+    #app .lf-busta.open .lf-hint { visibility: hidden; }
+    #app .lf-carta { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86vw, 370px); box-sizing: border-box; background: #fff6e0; color: #24124A; border: 3px solid #24124A; border-radius: 10px; box-shadow: 7px 7px 0 #ff3d7f; padding: 20px 18px 16px; visibility: hidden; }
+    #app .lf-carta.su { visibility: visible; }
+    #app .lf-carta h2 { margin: 0 60px 12px 0; font-family: 'Pixelify Sans', sans-serif; font-size: 25px; line-height: 1.05; color: #c0392b; }
+    #app .lf-carta p { margin: 0; font-family: 'Caveat', cursive; font-weight: 700; font-size: 34px; line-height: 1.08; }
+    #app .lf-carta .ln { display: block; }
+    #app .lf-francobollo { position: absolute; top: 12px; right: 12px; width: 50px; height: 50px; background: #ffffff; border: 2px dashed #c9b89c; display: grid; place-items: center; transform: rotate(7deg); }
+    #app .lf-firma { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 14px; opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s; }
+    #app .lf-firma.su { opacity: 1; transform: none; }
+    #app .lf-firma canvas { width: 44px; height: 44px; image-rendering: pixelated; }
+    #app .lf-figli { display: flex; gap: 2px; }
+    #app .lf-chi { display: flex; align-items: flex-end; gap: 4px; }
+    #app .lf-chi span { font-family: 'Caveat', cursive; font-weight: 700; font-size: 32px; line-height: 1; color: #c0392b; margin-bottom: 6px; }
+    #app .lf-btn { display: block; margin: 16px auto 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 600; font-size: 20px; background: #ffd84a; color: #24124A; border: 3px solid #24124A; border-radius: 10px; box-shadow: 0 4px 0 #24124A; padding: 10px 20px; opacity: 0; pointer-events: none; transition: opacity .4s; }
+    #app .lf-btn.su { opacity: 1; pointer-events: auto; }
+    #app .lf-morph { position: absolute; background: #fff6e0; border: 3px solid #24124A; border-radius: 6px; box-sizing: border-box; z-index: 2; }
+    @keyframes lf-entra { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes lf-flap { 0% { transform: rotateX(0); z-index: 3; } 49% { z-index: 3; } 50% { z-index: 0; } 100% { transform: rotateX(180deg); z-index: 0; } }
+    @keyframes lf-respira { 50% { transform: scale(1.04); } }
+    @keyframes lf-sigillo { 50% { transform: scale(1.2); box-shadow: inset 0 0 0 3px #e0574a, 0 0 14px 5px rgba(255,107,87,.6); } }
+    @keyframes lf-pulsa { 50% { opacity: .55; } }
+    @keyframes lf-scrivi { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   </style>
 </head>
 <body>
@@ -4224,7 +4272,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
         return function () {
           const vx = S.cam.x, vy = S.cam.y;
           S.cam.x = asse('x', Math.round(P.x * T), vx); S.cam.y = asse('y', Math.round(P.y * T), vy);
-          try { d(); } finally { S.cam.x = vx; S.cam.y = vy; }
+          const gx = S.cam.x, gy = S.cam.y; // se durante il disegno qualcuno sposta la telecamera (una scena), vince lui
+          try { d(); } finally { if (S.cam.x === gx) S.cam.x = vx; if (S.cam.y === gy) S.cam.y = vy; }
         };
       }
       stage.loop(update, opts.fluida ? fluida(draw) : draw);
@@ -4344,7 +4393,35 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
   /* tutte le stanze del gioco: telecamera fluida (chi cammina non trema), persone che non si attraversano e niente riga in fondo (opzioni di stanza.js) */
   const stanzaBase = PT.stanza;
-  PT.stanza = Object.assign((st, k, o) => stanzaBase(st, k, conGel(st, k, Object.assign({ fluida: true, personeSolide: true, bordoPieno: true }, o))), stanzaBase);
+  PT.stanza = Object.assign((st, k, o) => {
+    o = Object.assign({ fluida: true, personeSolide: true, bordoPieno: true }, o);
+    const aiuto = o.hint; delete o.hint; // la frase d'aiuto la mostriamo noi: su due righe e più a lungo
+    const pr = stanzaBase(st, k, conGel(st, k, parlanoDaSoli(st, k, o)));
+    if (aiuto) { const un = k.tapHint(aiuto); setTimeout(un, PROVA ? 300 : 5200); }
+    return pr;
+  }, stanzaBase);
+  /* niente puntini sopra la testa: chi ha qualcosa da dire lo dice da solo quando Alessio gli passa vicino, nella striscia
+   * in alto, senza fermare il gioco (anche la frase che prima diceva a richiesta) */
+  function parlanoDaSoli(st, k, o) {
+    if (!(o.npcs || []).some(n => n.lines && !n.auto)) return o;
+    const aft = o.after;
+    const npcs = o.npcs.map(n => (n.lines && !n.auto) ? Object.assign({}, n, { lines: null, again: null, talked: true, daDire: n.lines.concat(n.again || []) }) : n);
+    return Object.assign({}, o, { npcs, after(A, room, T) {
+      if (aft) aft(A, room, T);
+      const D = st.debug; if (!D || !D.P || room.done || k.busy || room.t < 3) return;
+      if (st.root.querySelector('.ptk-banner, .didascalia, .ptk-comment')) return; // non sopra i titoli né sopra un'altra battuta
+      D.ents.npcs.forEach(n => {
+        if (!n.daDire || Math.hypot(n.x - D.P.x, n.y - D.P.y) > 2.6) return;
+        const righe = n.daDire; n.daDire = null;
+        const di = i => { // una battuta alla volta; se intanto parte un dialogo, aspetta che finisca
+          if (i >= righe.length || room.done) return;
+          if (k.busy) { setTimeout(() => di(i), 500); return; }
+          k.comment(righe[i][0], righe[i][1], 3000); setTimeout(() => di(i + 1), 3300);
+        };
+        di(0);
+      });
+    } });
+  }
   /* il gel 🧴 come «potere»: quando lo prendi lampo, «GEL!» sopra la testa e musica più veloce; finché dura i capelli
    * luccicano e Alessio lascia una scia di stelline; alla fine lo dice lui */
   function conGel(st, k, o) {
@@ -4388,6 +4465,71 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* le didascalie sul nero di questo gioco (al posto di quelle del kit): la data o l'ora in grande, la frase sotto,
    * e svaniscono da sole dopo qualche secondo (un tocco le chiude prima). Con ms = 0 aspettano il tocco, come
    * quelle del «Riproviamo» e la «Fine». */
+  /* la lettera finale: la busta col sigillo, «tocca per aprire», il lembo si apre, il foglio sale e diventa la lettera,
+   * scritta a mano una riga alla volta (come in Run to You), sotto la neve; poi il tasto */
+  const PIATTO = { pal: { w: '#FFFFFF', W: '#D9D3EA', y: '#F7D774', Y: '#E8B84A', k: '#3A2A20', r: '#D9576B' }, rows: [
+    '...wwwwww...', '.wwyyYyyYww.', 'wyYyrykyYyyw', 'wyykyYyyrkYw', 'wyYyyYkyyYyw', 'Wwyrkyyyywww', '.WWwwwwwwWW.', '...WWWWWW...'] };
+  function letteraFinale() {
+    K.letter = o => new Promise(resolve => {
+      const w = nodo('div', 'lettera-finale');
+      const neve = document.createElement('canvas'); neve.className = 'lf-neve'; neve.width = 130; neve.height = 260;
+      const busta = nodo('div', 'lf-busta');
+      busta.innerHTML = '<div class="env"><div class="env-back"></div><div class="env-letter"><i></i><i></i><i></i><b></b></div>' +
+        '<svg class="env-front" viewBox="0 0 120 80" preserveAspectRatio="none"><polygon points="2,2 60,46 118,2 118,78 2,78"/></svg>' +
+        '<div class="env-flap"><svg viewBox="0 0 120 50" preserveAspectRatio="none"><polygon points="2,2 118,2 60,48"/></svg><span class="env-seal"></span></div></div><p class="lf-hint"></p>';
+      busta.querySelector('.env-letter b').textContent = o.sign || '';
+      busta.querySelector('.lf-hint').textContent = (o.title || 'Per te') + '\ntocca per aprire';
+      const carta = nodo('div', 'lf-carta');
+      const fb = nodo('div', 'lf-francobollo'); fb.append(ingrGrande(PIATTO, 3));
+      const testo = nodo('p', '', (o.body || []).join(' '));
+      const firma = nodo('div', 'lf-firma'), figli = nodo('div', 'lf-figli');
+      [LOOK.ALESSIO, LOOK.ANNARITA].forEach(l => figli.append(PT.avatarCanvas(l, 44, { mood: 'happy' })));
+      const chi = nodo('div', 'lf-chi'); chi.append(nodo('span', '', o.sign || ''), PT.avatarCanvas(LOOK.MAMMA, 44, { mood: 'happy' }));
+      firma.append(figli, chi);
+      const tasto = nodo('button', 'lf-btn', o.button || 'Chiudi'); tasto.type = 'button';
+      carta.append(fb, nodo('h2', '', o.title || ''), testo, firma, tasto);
+      w.append(neve, busta, carta); stage.root.append(w);
+      // la neve a pixel
+      const nc = neve.getContext('2d'), fiocchi = Array.from({ length: 70 }, () => ({ x: Math.random() * 130, y: Math.random() * 260, v: 6 + Math.random() * 12, s: Math.random() < 0.25 ? 2 : 1 }));
+      let ult = performance.now();
+      (function cade(ora) { if (!w.isConnected) return; const dt = Math.min(0.05, ((ora || ult) - ult) / 1000); ult = ora || ult;
+        nc.clearRect(0, 0, 130, 260); nc.fillStyle = 'rgba(255,255,255,.85)';
+        fiocchi.forEach(f => { f.y += f.v * dt; f.x += Math.sin(f.y / 14 + f.v) * 0.15; if (f.y > 262) { f.y = -2; f.x = Math.random() * 130; } nc.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s); });
+        requestAnimationFrame(cade); })();
+      K.music.stop();
+      const veloce = trucco('veloci');
+      let aperto = false;
+      const scrivi = () => { // una riga alla volta, lunga quanto le sue parole
+        const parole = testo.textContent.trim().split(/\s+/);
+        testo.innerHTML = parole.map(p => '<span class="w">' + p.replace(/</g, '&lt;') + '</span>').join(' ');
+        const righe = []; let top = null;
+        testo.querySelectorAll('.w').forEach(s => { if (s.offsetTop !== top) { righe.push([]); top = s.offsetTop; } righe[righe.length - 1].push(s.textContent); });
+        testo.innerHTML = righe.map(r => '<span class="ln">' + r.join(' ').replace(/</g, '&lt;') + '</span>').join('');
+        let tt = 0.35;
+        testo.querySelectorAll('.ln').forEach(ln => { const d = Math.max(0.3, ln.textContent.length * 0.045); ln.style.animation = 'lf-scrivi ' + d + 's linear ' + tt + 's both'; tt += d + 0.08; });
+        setTimeout(() => { firma.classList.add('su'); PT.sfx('msg'); }, (tt + 0.2) * 1000);
+        setTimeout(() => tasto.classList.add('su'), (tt + 0.9) * 1000);
+        if (veloce) setTimeout(() => tasto.click(), (tt + 1.4) * 1000);
+      };
+      const apri = () => {
+        if (aperto) return; aperto = true;
+        busta.classList.add('open'); PT.sfx('pick'); setTimeout(() => PT.sfx('flip'), 280);
+        try { K.music.play('cucina_astro'); } catch (e) { /* niente */ }
+        setTimeout(() => { // il foglio uscito dalla busta diventa la lettera
+          const wr = w.getBoundingClientRect(), L = busta.querySelector('.env-letter').getBoundingClientRect(), Cr = carta.getBoundingClientRect();
+          const m = nodo('div', 'lf-morph');
+          Object.assign(m.style, { left: L.left - wr.left + 'px', top: L.top - wr.top + 'px', width: L.width + 'px', height: L.height + 'px' });
+          w.append(m); busta.querySelector('.env-letter').style.visibility = 'hidden'; busta.classList.add('via');
+          const an = m.animate([{ left: m.style.left, top: m.style.top, width: m.style.width, height: m.style.height },
+            { left: Cr.left - wr.left + 'px', top: Cr.top - wr.top + 'px', width: Cr.width + 'px', height: Cr.height + 'px' }], { duration: 750, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+          an.onfinish = () => { carta.classList.add('su'); m.remove(); PT.sfx('win'); scrivi(); };
+        }, 1750);
+      };
+      busta.addEventListener('click', apri);
+      if (veloce) setTimeout(apri, 300);
+      tasto.addEventListener('click', () => { w.classList.add('chiudi'); setTimeout(() => { w.remove(); resolve(); }, 380); });
+    });
+  }
   function nodo(tag, cls, testo) { const n = document.createElement(tag); if (cls) n.className = cls; if (testo != null) n.textContent = testo; return n; }
   function sulNero(K, el, ms, dopo) {
     return new Promise(resolve => {
@@ -4689,7 +4831,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     if (PROVA) { // nelle prove i dialoghi non aspettano il tocco
       K.caption = () => K.wait(30);
       K.letter = () => K.wait(30);
-    } else didascalieGrandi(K);
+    } else { didascalieGrandi(K); letteraFinale(); }
+    { const t0 = K.toast; K.toast = function () { stage.root.querySelectorAll('.ptk-toast').forEach(e => e.remove()); return t0.apply(K, arguments); }; } // un messaggio alla volta
     dialoghiStabili(K);
     creaChipRicetta();
     K.music.unlock();
@@ -12542,7 +12685,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
   function disegnaAncora(A, x, y, T, r, c, t) {
     if (!ST || ST.preso) return;
     const X = BASE.x * T, Yb = BASE.y * T;
-    if (ST.k <= 1) { aspirapolverino(A, X, Yb - 1, T / 13, { view: ST.stato === 'soffia' ? 'back' : 'front', t, tubo: ST.stato !== 'soffia' }); return; }
+    if (ST.k <= 1) {
+      if (ST.gira != null) { // «al contrario»: fa una giravolta saltellando e si volta verso la crepa
+        const g = ST.orologio - ST.gira, v = g < 0.9 ? (Math.floor(g * 9) % 2 ? 'back' : 'front') : 'back', hop = g < 0.9 ? Math.round(Math.abs(Math.sin(g * 14)) * 3) : 0;
+        aspirapolverino(A, X, Yb - 1 - hop, T / 13, { view: v, t, tubo: false }); return;
+      }
+      aspirapolverino(A, X, Yb - 1, T / 13, { view: ST.stato === 'soffia' ? 'back' : 'front', t, tubo: ST.stato !== 'soffia' }); return;
+    }
     const k = ST.k * T / 13;
     aspiratutto(A, X, Yb, k, { t, occhi: ST.occhi, rabbia: ST.rabbia, stordito: ST.stato === 'scossa' || ST.stato === 'crolla' || ST.stato === 'sgonfia', dorme: ST.stato === 'dorme',
       sacco: ST.sacco, trema: ST.trema, tip: [ST.tip.x * T, ST.tip.y * T], aspira: ST.stato === 'risucchio', guarda: ST.guarda, led: Math.floor(t * 1.5) % 2 === 0 });
@@ -13043,7 +13192,17 @@ canvas.pt-sprite { image-rendering: pixelated; }
           for (let i = 0; i < 6; i++) if (Math.random() < 0.5) linea(A, X + (Math.random() - 0.5) * 50 * kpx / 3, Yb - Math.random() * 30 * kpx, X + (Math.random() - 0.5) * 60 * kpx / 3, Yb - Math.random() * 30 * kpx, Math.random() < 0.5 ? '#FFE27A' : '#9FD8FF');
         }
         if (ST.stato === 'sgonfia') A.text('Pffffff…', X, top + 8, { size: 6, color: '#F3D9E0' });
-        if (ST.stato === 'soffia') A.text('FFFUUU!', X, Yb - 30, { size: 6, color: '#F3D9E0' });
+        if (ST.gira != null) { const g = ST.orologio - ST.gira; A.text('AL CONTRARIO!', X, Yb - 30 - Math.round(Math.min(1, g * 3) * 4), { size: 9, color: Math.floor(g * 6) % 2 ? '#FFD84A' : '#FFFFFF' }); }
+        if (ST.stato === 'soffia') {
+          // il getto: strisce chiare che salgono dall'aspirapolvere fino alla crepa, sempre più larghe
+          const x0 = X, y0 = Yb - 14, x1 = CREPA.x * T, y1 = (CREPA.y + 0.6) * T;
+          for (let i = 0; i < 22; i++) {
+            const u = (t * 0.9 + i / 22) % 1, lat = Math.sin(i * 2.37) * (3 + u * 16);
+            const x = x0 + (x1 - x0) * u + lat, y = y0 + (y1 - y0) * u, a = (0.75 * (1 - u * 0.6)).toFixed(2);
+            A.rect(Math.round(x), Math.round(y), 2, 6, 'rgba(232,244,255,' + a + ')');
+          }
+          A.text('FFFUUU!', X + Math.round(Math.sin(t * 40)), Yb - 34, { size: 10, color: '#9FD8FF' });
+        }
       }
 
       // 6. le creature (sopra al buio: si vedono gli occhi anche da lontano)
@@ -13223,12 +13382,19 @@ canvas.pt-sprite { image-rendering: pixelated; }
         [io, 'Al contrario… invece di aspirare, soffia! Dai, piccoletto: tutto verso la crepa!']
       ]);
       K.busy = true;
+      // «al contrario»: clic dell'interruttore, giravolta, poi si volta verso la crepa
+      PT.sfx('pick'); ST.gira = ST.orologio; stage.shake(0.25);
+      await R.wait(0.3); PT.sfx('flip');
+      await R.wait(1.1);
+      ST.gira = null;
       // soffia: tutta la roba vola nella crepa, verso casa
       ST.stato = 'soffia'; ST.tt = 0; K.music.sfx('sipario'); K.music.sfx('motore');
-      ST.roba.forEach((o, i) => { if (o.stato !== 'terra') { o.stato = 'terra'; } o.stato = 'via'; o.tv = ST.orologio + 0.3 + i * 0.06 + Math.hypot(o.x1 - BASE.x, o.y1 - BASE.y) * 0.05; o.dv = 1.0 + Math.random() * 0.4; o.cx = CREPA.x + (Math.random() - 0.5) * 0.6; o.cy = CREPA.y + 0.4; });
+      ST.roba.forEach((o, i) => { if (o.stato !== 'terra') { o.stato = 'terra'; } o.stato = 'via'; o.tv = ST.orologio + 0.3 + i * 0.075 + Math.hypot(o.x1 - BASE.x, o.y1 - BASE.y) * 0.05; o.dv = 1.0 + Math.random() * 0.4; o.cx = CREPA.x + (Math.random() - 0.5) * 0.6; o.cy = CREPA.y + 0.4; });
       await R.cam(BASE.x, 6.5, 1.2);
-      await R.wait(2.6);
+      await R.wait(3.6);
       ST.stato = 'piccolo';
+      ST.crepaForte = 1.1; scintille(CREPA.x, CREPA.y + 0.3, '#FF6A9A', 20, 0.9); K.music.sfx('bonus'); stage.shake(0.3); // l'ultimo lampo: è arrivato tutto
+      await R.wait(0.9);
       await K.talk([
         [io, 'Fiuuu! È volato tutto dentro la crepa. Dritto a casa.'],
         [walkie, 'Qui piove roba dal muro! Scarpe, magliette, il latte… Passo!'],
@@ -13808,10 +13974,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
         { key: '0', e: ' ', kind: 'ronda', speed: 1.7, dir: -1, effect: 'lascia', auto: '#3E6FD8' }
       ],
       npcs: [{ key: 'N', ch: LOOK.ANNARITA, view: 'side', flip: true,
-        lines: [[sis, 'Io mescolo, tu porti. La nuvoletta sopra i fornelli ti dice cosa serve adesso.']],
-        again: [[sis, AIUTI[0]]] }],
+        talked: true, again: [[sis, AIUTI[0]]] }], // niente puntini: la spiegazione la dice subito (vedi sotto)
       under: UNDER,
-      hint: 'Porta ad Annarita le cose della ricetta · A per prendere e mettere',
+      hint: 'Porta ad Annarita quello che serve\nA per prendere · A per mettere',
       onDeliver: lv => consegnato(lv),
       after: (A, room, T) => sopra(A, room, T)
     };
@@ -13934,6 +14099,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       K.hud.set({ maxLives: 0 }); // nel finale non si perde niente: via le vite dall'HUD
       await K.fade(false);
       K.banner('Finale', 'La carbonara');
+      setTimeout(() => { if (!D.S.done) K.talk([[PG.annarita, 'Io mescolo, tu porti. La nuvoletta sopra i fornelli ti dice cosa serve adesso. Se ti perdi, chiedi a me!']]); }, 1300);
       r = await pr;
     } finally {
       K.pad.label = padLabel; K.pad.take = padTake; K.toast = toast;
