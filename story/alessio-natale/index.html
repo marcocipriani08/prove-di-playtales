@@ -4294,8 +4294,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *     STORIA.capitolo('camera', async C => { …; return false se va rifatto; })
  * C = { stage, K, G, LOOK, PG, OBIETTIVO, fette(n), bonus(n), ingrediente(key), scena(draw, update), TILE(), ora(h, testo), INK, hash, clamp }
  *
- * DA CONFERMARE con Cristina (finché non risponde, scelte ragionevoli; cerca «[D1]»…):
- *   [D1] Annarita è la sorella di Alessio   [D2] età di Alessio (tono e difficoltà da ragazzo)
+ * Risposte di Cristina (11/12/2026): Annarita è la fidanzata di Alessio (20 anni), Alessio ha 21 anni e lavora al
+ * ristorante dell’hotel Marriott (nome sì, logo mai), il barbiere è generico, la lettera è firmata «Mamma».
  *   [D3] il mondo capovolto misterioso e buffo, non spaventoso   [D4] firma della lettera «Mamma» */
 (function () {
   'use strict';
@@ -6740,9 +6740,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
     /* ---------- in cucina: il frigo vuoto, il biglietto di Mamma ---------- */
     P.face = 'side'; P.flip = true; anna.view = 'side'; anna.flip = false;
     await K.talk([
-      [sisWow, 'Guarda qui. Il frigo era aperto così, stamattina.'],
+      [sisWow, 'Buongiorno! Sono passata presto per aiutarti con la cena… e guarda qui: il frigo era aperto così.'],
       [ioWow, 'Vuoto?! Ma ieri sera era pieno! Il formaggio l’ho visto io.'],
-      [sis, 'Pieno zeppo: Mamma l’ha riempito ieri. E leggi il biglietto.']
+      [sis, 'Pieno zeppo: tua mamma l’ha riempito ieri. E leggi il biglietto.']
     ]);
     P.face = 'back'; anna.view = 'back';
     await K.wait(300);
@@ -6751,7 +6751,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     P.face = 'side'; P.flip = true; anna.view = 'side';
     await K.talk([
       [io, 'La carbonara la facciamo noi! Pasta, guanciale, pecorino, uova e pepe… e qui non c’è più niente di tutto questo.'],
-      [sis, 'E Mamma torna alle otto. Bisogna ritrovare tutto prima di stasera.'],
+      [sis, 'E tua mamma torna alle otto. Bisogna ritrovare tutto prima di stasera.'],
       [io, 'E in camera mia sembra passato un tornado: vestiti, Nike, macchinine… perfino Saetta, tutto per terra.'],
       [sis, 'Allora comincia da lì: rimettila in ordine. E magari salta fuori qualcosa.'],
       [io, 'Ieri sera ho mangiato la pizza in camera… qualche fetta dovrebbe essere ancora in giro.'],
@@ -7692,7 +7692,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       console: ['Solo una partita… No. Prima la camera.', 'Il livello dodici mi aspetta. Dopo.', 'Ok, ok: prima l’ordine.'],
       specchio: ['Capelli perfetti. Almeno qualcosa è in ordine.', 'Bello come sempre. Andiamo avanti.'],
       finestra: ['La città è già tutta addobbata. E stanotte ha nevicato!', 'Lucine dappertutto. Si sente che è la vigilia.'],
-      zaino: ['Lo zaino di scuola. Fino a gennaio resta chiuso.', 'Compiti per le vacanze? Io non vedo nessun compito.']
+      zaino: ['Il mio vecchio zaino di scuola. Adesso ci porto la divisa da cameriere.', 'Dentro c’è ancora un quaderno del liceo. Brr.']
     };
     const scherzo = k => { ST.detto[k] = (ST.detto[k] || 0) + 1; K.comment(io, SCHERZI[k][(ST.detto[k] - 1) % SCHERZI[k].length]); };
     async function guardaSottoLetto() {
@@ -7842,7 +7842,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [sisWow, 'Cos’era quel botto? … E quella crepa?!'],
       [io, 'Era dietro l’armadio, che si è spostato da solo. E lì dentro qualcosa mi ha tirato la manica. Giuro.'],
       [sis, 'Prima il frigo vuoto, adesso questa. Che vigilia.'],
-      [sis, 'Mamma torna alle otto, e alla vigilia i negozi chiudono presto. Prima gli ingredienti veri.'],
+      [sis, 'Tua mamma torna alle otto, e alla vigilia i negozi chiudono presto. Prima gli ingredienti veri.'],
       [sis, 'Rimettiamo l’armadio davanti. Al buco nel muro ci pensiamo dopo, se ci resta tempo.']
     ]);
     // lo spingono insieme davanti alla crepa
@@ -7854,10 +7854,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
     P.face = 'side'; P.flip = true; anna.view = 'side';
     await K.talk([
       [io, 'Almeno la pasta l’ho trovata: era sotto il letto.'],
-      [sis, 'Una cosa in meno. Per il resto ho chiamato lo chef Gino, quello di «Da Gino» in piazza.'],
-      [sis, 'Oggi gli manca un cameriere. Se gli dai una mano a pranzo, in cambio puoi chiedergli gli ingredienti che ci mancano.'],
-      [io, 'Io? Cameriere? Con questi capelli?'],
-      [sis, 'Con quei capelli i clienti ti vedono da lontano. Alle undici esci: io intanto sistemo il resto della casa.']
+      [sis, 'Una cosa in meno. E oggi a pranzo hai il turno al Marriott, giusto?'],
+      [io, 'La vigilia al ristorante dell’hotel: sala piena, e io coi piatti in mano.'],
+      [sis, 'Allora a fine turno chiedi allo chef Gino: se gli fai fare bella figura, in cambio ti dà gli ingredienti che ci mancano.'],
+      [io, 'Gino a Natale diventa buono. Quasi. Ci provo.'],
+      [sis, 'Alle undici esci, così arrivi in orario. Io intanto sistemo il resto della casa.']
     ]);
     K.music.stop();
     await K.fade(true);
@@ -7974,8 +7975,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
   // la stessa mappa senza le cose (per il capitolo 6): al posto delle cose, «¤» = il pavimento intorno
   const MAPPA_BASE = MAPPA.map(riga => riga.split('').map(ch => COSE.indexOf(ch) >= 0 ? '¤' : ch).join(''));
   const LEGENDA = {
-    pavimenti: { '.': 'sampietrini', ',': 'marciapiede a lastre', ':': 'lastricato della piazza', '=': 'asfalto', '-': 'strisce pedonali', 'X': 'zerbino di Da Gino (arrivo)', '¤': 'il pavimento intorno' },
-    facciate: { R: 'tetto', W: 'piano ocra', E: 'piano rosa', O: 'piano salvia', H: 'piano terra', G: 'Da Gino', S: 'scuola', P: 'portone di Alessio', D: 'portone', Z: 'scarpe', T: 'bottega di Tonino', V: 'giochi', A: 'moda', Q: 'formaggi', F: 'forno', J: 'bar', M: 'musica' },
+    pavimenti: { '.': 'sampietrini', ',': 'marciapiede a lastre', ':': 'lastricato della piazza', '=': 'asfalto', '-': 'strisce pedonali', 'X': 'zerbino del Marriott (arrivo)', '¤': 'il pavimento intorno' },
+    facciate: { R: 'tetto', W: 'piano ocra', E: 'piano rosa', O: 'piano salvia', H: 'piano terra', G: 'hotel Marriott', S: 'scuola', P: 'portone di Alessio', D: 'portone', Z: 'scarpe', T: 'bottega di Tonino', V: 'giochi', A: 'moda', Q: 'formaggi', F: 'forno', J: 'bar', M: 'musica' },
     arredi: { l: 'lampione', a: 'alberello', b: 'panchina', c: 'macchina (coppie)', e: 'edicola (coppie)', i: 'fermata bus', n: 'neve sporca', h: 'siepe', s: 'cestino', m: 'lavagna menù', d: 'tavolino', u: 'fungo riscaldante', f: 'fontana', Y: 'albero grande', '%': 'base solida', g: 'cancellata', k: 'rastrelliera', o: 'giostra (base %o%)', N: 'pupazzo di neve', K: 'pista di ghiaccio', L: 'pista di ghiaccio (la fila davanti, coi pattinatori)', x: 'cartello ←', y: 'cartello →', w: 'cartello ↑', v: 'vin brulè', q: 'caldarroste', p: 'palline', j: 'giocattoli', t: 'torroni' }
   };
 
@@ -8301,78 +8302,95 @@ canvas.pt-sprite { image-rendering: pixelated; }
     p.rect(X, Y + h - 2, w, 2, '#A89FB0'); p.rect(X, Y + h - 2, w, 1, '#C4BCCB');
   }
 
-  /* «Da Gino»: il palazzo color crema con le persiane verdi, la grande insegna, la tenda rossa e il forno a legna */
+  /* il ristorante dell'hotel Marriott, dove lavora Alessio: palazzo di pietra chiara, insegna blu con le lettere dorate
+   * (solo il nome, nessun logo né colori del marchio), le stelle, la pensilina, la porta a vetri, il portiere, le bandiere */
   function pizzetta(p, x, y) { // una fetta di pizza in pixel (7×7), la punta in basso
     for (let j = 0; j < 6; j++) { const w = 7 - j; p.rect(x + (j >> 1), y + j, Math.max(1, w - (j >> 1)), 1, j === 0 ? '#C8863A' : '#F2C94C'); }
     p.rect(x + 1, y + 2, 1, 1, '#D64545'); p.rect(x + 4, y + 2, 1, 1, '#D64545'); p.rect(x + 2, y + 4, 1, 1, '#D64545');
   }
+  void pizzetta;
+  const NOME_HOTEL = 'MARRIOTT';
+  function stella(p, x, y, col) { p.rect(x + 2, y, 1, 1, col); p.rect(x, y + 1, 5, 1, col); p.rect(x + 1, y + 2, 3, 1, col); p.rect(x + 1, y + 3, 1, 1, col); p.rect(x + 3, y + 3, 1, 1, col); }
   function daGino(p, X, Y, w, h, T, room, r0, c0) {
-    const crema = '#F2E2BF', cremaD = '#D9C59C';
-    // il tetto
+    const pietra = '#EDE6D8', giunto = '#D6CCB8', blu = '#1B2440', oro = '#D9B24C', oroC = '#F3D57A';
+    // il tetto, con due aste e le bandiere (si muovono in animGino)
     tettoLargo(p, X, Y, w, T);
-    const fx = X + w - 22; p.rect(fx, Y + 1, 7, 9, '#9C8A78'); p.rect(fx, Y + 1, 7, 1, '#B8A690'); p.rect(fx - 1, Y, 9, 2, '#FFFFFF'); p.rect(fx + 1, Y + 4, 5, 1, '#7E6C5C'); p.rect(fx + 2, Y + 6, 3, 2, '#3A2A2A'); // la canna fumaria del forno
-    // il primo piano
-    p.rect(X, Y + T, w, 2 * T, crema);
-    for (let i = 0; i < w; i += 5) if (hash(i * 3.3) < 0.4) p.rect(X + i, Y + T + 2 + Math.floor(hash(i) * 8), 2, 1, '#FAF0D8');
-    p.rect(X, Y + 2 * T - 1, w, 1, cremaD);
+    [X + 18, X + w - 19].forEach(ax => { p.rect(ax, Y - 12, 1, 14, '#8C8C9C'); p.rect(ax - 1, Y + 1, 3, 1, '#5C5C6C'); p.rect(ax, Y - 13, 1, 1, oroC); });
+    // il piano alto: pietra a corsi, finestre alte con la luce calda e il balconcino di ferro
+    p.rect(X, Y + T, w, 2 * T, pietra);
+    for (let j = 4; j < 2 * T; j += 5) p.rect(X, Y + T + j, w, 1, giunto);
+    p.rect(X, Y + T, w, 2, '#F8F4EA'); p.rect(X, Y + 2 * T - 1, w, 1, giunto);
     const nf = Math.max(3, Math.floor(w / (2 * T) * 2) | 0), passo = w / nf;
     for (let k = 0; k < nf; k++) {
-      const wx = Math.round(X + passo * k + passo / 2 - 4), wy = Y + T + 2;
-      p.rect(wx - 1, wy - 1, 10, T - 3, '#F8F0DC'); p.rect(wx, wy, 8, T - 5, '#FFD98A'); p.rect(wx, wy, 8, 1, '#FFF3C4'); p.rect(wx + 4, wy, 1, T - 5, '#F8F0DC');
-      p.rect(wx - 4, wy - 1, 3, T - 3, '#2F6B4A'); p.rect(wx + 9, wy - 1, 3, T - 3, '#2F6B4A');
-      for (let j = 0; j < T - 3; j += 2) { p.rect(wx - 4, wy - 1 + j, 3, 1, '#3E8E5A'); p.rect(wx + 9, wy - 1 + j, 3, 1, '#3E8E5A'); }
-      p.rect(wx - 1, wy + T - 5, 10, 2, '#8A4A2E'); for (let i = 0; i < 10; i += 2) p.rect(wx - 1 + i, wy + T - 6, 2, 1, i % 4 ? '#D64545' : '#2F7A3E'); // le stelle di Natale nel vaso
+      const wx = Math.round(X + passo * k + passo / 2 - 4), wy = Y + T + 2, wh = T - 3;
+      p.rect(wx - 2, wy - 2, 12, wh + 3, '#CFC4AE'); p.rect(wx - 1, wy - 1, 10, wh + 1, '#F8F4EA');
+      p.rect(wx, wy, 8, wh - 1, '#FFD98A'); p.rect(wx, wy, 8, 2, '#FFF3C4'); p.rect(wx + 4, wy, 1, wh - 1, '#F8F4EA'); p.rect(wx, wy + 5, 8, 1, '#F8F4EA');
+      p.rect(wx - 2, wy + wh - 2, 12, 1, '#2A2A3A'); for (let i = 0; i < 12; i += 2) p.rect(wx - 2 + i, wy + wh - 1, 1, 2, '#2A2A3A'); // il balconcino
+      p.rect(wx + 2, wy + 1, 4, 3, '#2F7A3E'); p.rect(wx + 3, wy + 2, 2, 1, '#FFD98A'); p.rect(wx + 4, wy + 4, 1, 1, '#D64545'); // la ghirlanda
     }
-    // l'insegna grande
-    const sw = larghezza('DA GINO', 2) + 14, sx = Math.round(X + w / 2 - sw / 2), sy = Y + 2 * T;
-    p.rect(X, sy, w, T, crema);
-    p.rect(sx - 1, sy, sw + 2, T, '#0E2A1C'); p.rect(sx, sy + 1, sw, T - 2, '#1F5A3A'); p.rect(sx + 1, sy + 1, sw - 2, 1, '#E0B040');
-    const ty = sy + 1 + Math.max(1, (T - 12) >> 1); // le lettere (alte 10 + l'ombra) stanno tutte dentro l'insegna
-    if (ty + 11 < sy + T - 2) p.rect(sx + 1, sy + T - 2, sw - 2, 1, '#E0B040');
-    scritta(p, 'DA GINO', sx + sw / 2, ty, '#FFF3D6', 2, '#0E2A1C');
-    pizzetta(p, sx - 11, sy + 3); pizzetta(p, sx + sw + 4, sy + 3);
-    // il piano terra: la tenda, le vetrine col forno a legna e i tavoli, la porta sull'arrivo
+    // l'insegna: targa blu con il bordo dorato, le lettere dorate e tre stelle per parte
+    const sw = larghezza(NOME_HOTEL, 2) + 14, sx = Math.round(X + w / 2 - sw / 2), sy = Y + 2 * T;
+    p.rect(X, sy, w, T, pietra); for (let j = 4; j < T; j += 5) p.rect(X, sy + j, w, 1, giunto);
+    p.rect(sx - 2, sy, sw + 4, T, '#0F1528'); p.rect(sx - 1, sy + 1, sw + 2, T - 2, oro); p.rect(sx, sy + 2, sw, T - 4, blu);
+    const ty = sy + 2 + Math.max(0, (T - 4 - 11) >> 1);
+    scritta(p, NOME_HOTEL, sx + sw / 2, ty, oroC, 2, '#0F1528');
+    for (let k = 0; k < 3; k++) { stella(p, sx - 9 - k * 0, sy + 1 + k * 5, oro); stella(p, sx + sw + 4, sy + 1 + k * 5, oro); }
+    // il piano terra: pietra a bugne, le vetrate della hall, la pensilina sulla porta
     const gy = Y + 3 * T, gh = 2 * T;
-    p.rect(X, gy, w, gh, crema);
-    for (let j = 3; j < gh; j += 4) p.rect(X, gy + j, w, 1, cremaD);
-    p.rect(X, gy, w, 1, '#FFFFFF');
-    for (let i = 0; i < w; i++) { const col = Math.floor(i / 4) % 2 ? '#C8264B' : '#FFF6E8'; p.rect(X + i, gy + 1, 1, 4, col); if (i % 4 !== 3) p.rect(X + i, gy + 5, 1, 1, col); }
+    p.rect(X, gy, w, gh, '#E2D9C6');
+    for (let j = 0; j < gh; j += 4) { p.rect(X, gy + j, w, 1, giunto); for (let i = (j / 4) % 2 ? 0 : 6; i < w; i += 12) p.rect(X + i, gy + j, 1, 4, giunto); }
+    p.rect(X, gy, w, 2, '#F8F4EA');
     let dcx = X + (w >> 1);
     for (let c = c0; c < c0 + Math.round(w / T); c++) if (room.tileAt(c, r0 + Math.round(h / T)) === 'X') dcx = X + (c - c0) * T + (T >> 1); // la porta sta sopra l'arrivo
-    const dw = 11, dx = dcx - (dw >> 1), dy = gy + 7, dh = gy + gh - 2 - dy;
-    // vetrina sinistra: i tavoli con la tovaglia a quadri e l'alberello
-    const lx = X + 4, lw = dx - 6 - lx, vy = gy + 8, vh = gy + gh - 4 - vy;
-    vetrinaBase(p, lx, vy, lw, vh, '#FFE2A8');
-    for (let i = 3; i + 6 < lw; i += 9) { p.rect(lx + i, vy + vh - 5, 6, 2, '#FFFFFF'); for (let k = 0; k < 6; k += 2) p.rect(lx + i + k, vy + vh - 5 + (k / 2) % 2, 1, 1, '#D64545'); p.rect(lx + i + 1, vy + vh - 3, 1, 3, '#6B4128'); p.rect(lx + i + 4, vy + vh - 3, 1, 3, '#6B4128'); p.rect(lx + i + 2, vy + vh - 7, 2, 2, '#FFFFFF'); }
-    const ax = lx + lw - 4; [[0, 1], [-1, 3], [-2, 5]].forEach(([o, j]) => p.rect(ax + o, vy + j, 1 - 2 * o, 2, '#2F7A3E')); p.rect(ax, vy, 1, 1, '#FFD23F'); p.rect(ax, vy + 7, 1, 2, '#6B4128');
-    riflesso(p, lx, vy, lw, vh);
-    // vetrina destra: il forno a legna acceso (il fuoco si anima)
-    const rx = dx + dw + 6, rw = X + w - 4 - rx;
-    vetrinaBase(p, rx, vy, rw, vh, '#FFE2A8');
-    const ox = rx + (rw >> 1);
-    p.rect(ox - 7, vy + 2, 14, vh - 2, '#B5523A'); p.rect(ox - 6, vy + 1, 12, 1, '#B5523A'); p.rect(ox - 4, vy, 8, 1, '#B5523A');
-    for (let j = 2; j < vh; j += 2) for (let i = -7 + (j % 4 ? 0 : 2); i < 7; i += 4) p.rect(ox + i, vy + j, 1, 1, '#8A3A26');
-    p.rect(ox - 3, vy + 3, 6, vh - 4, '#2A1410'); p.rect(ox - 2, vy + 2, 4, 1, '#2A1410');
-    riflesso(p, rx, vy, rw, vh);
-    // la porta di legno col vetro caldo e la ghirlanda
-    p.rect(dx - 2, dy - 2, dw + 4, dh + 2, '#1F5A3A'); p.rect(dx, dy, dw, dh, '#6B4128');
-    p.rect(dx + 2, dy + 2, dw - 4, Math.max(3, dh - 9), '#FFD98A'); p.rect(dx + 2, dy + 2, dw - 4, 1, '#FFF3C4');
-    p.rect(dx + (dw >> 1) - 2, dy + 3, 5, 4, '#2F7A3E'); p.rect(dx + (dw >> 1) - 1, dy + 4, 3, 2, '#FFD98A'); p.rect(dx + (dw >> 1), dy + 7, 1, 1, '#D64545');
-    p.rect(dx + dw - 3, dy + dh - 6, 1, 2, '#FFD23F');
+    const dw = 15, dx = dcx - (dw >> 1), dy = gy + 10, dh = gy + gh - 2 - dy;
+    // le vetrate: a sinistra la hall col lampadario, a destra il ristorante con l'albero
+    const vy = gy + 7, vh = gy + gh - 4 - vy, lx = X + 4, lw = dx - 14 - lx, rx = dx + dw + 14, rw = X + w - 4 - rx;
+    if (lw > 8) {
+      vetrinaBase(p, lx, vy, lw, vh, '#FFE2A8');
+      const cx = lx + (lw >> 1); p.rect(cx, vy, 1, 3, oro); p.rect(cx - 3, vy + 3, 7, 1, oro); p.rect(cx - 2, vy + 4, 5, 2, oroC); p.rect(cx - 3, vy + 4, 1, 1, '#FFFFFF'); p.rect(cx + 3, vy + 4, 1, 1, '#FFFFFF');
+      for (let i = 2; i + 5 < lw; i += 8) { p.rect(lx + i, vy + vh - 4, 5, 2, '#FFFFFF'); p.rect(lx + i + 2, vy + vh - 2, 1, 2, '#6B4128'); }
+      riflesso(p, lx, vy, lw, vh);
+    }
+    if (rw > 8) {
+      vetrinaBase(p, rx, vy, rw, vh, '#FFE2A8');
+      const ax = rx + (rw >> 1); for (let j = 0; j < vh - 3; j++) { const half = Math.min(5, 1 + (j >> 1)); p.rect(ax - half + 1, vy + 1 + j, half * 2 - 1, 1, j % 3 === 2 ? '#256B36' : '#2F7A3E'); }
+      p.rect(ax, vy, 1, 1, '#FFD23F'); p.rect(ax, vy + vh - 2, 1, 2, '#6B4128');
+      riflesso(p, rx, vy, rw, vh);
+    }
+    // la porta a vetri con i maniglioni dorati e il tappeto rosso
+    p.rect(dx - 2, dy - 2, dw + 4, dh + 2, '#2A2A3A'); p.rect(dx, dy, dw, dh, '#BFE3F0');
+    p.rect(dx + (dw >> 1), dy, 1, dh, '#2A2A3A'); p.rect(dx, dy + 2, dw, 1, '#E6F6FC'); p.rect(dx + 2, dy + 3, 1, dh - 5, '#E6F6FC');
+    p.rect(dx + (dw >> 1) - 2, dy + (dh >> 1) - 2, 1, 5, oroC); p.rect(dx + (dw >> 1) + 2, dy + (dh >> 1) - 2, 1, 5, oroC);
+    p.rect(dx + 1, gy + gh - 2, dw - 2, 2, '#B3203A');
+    // la pensilina blu con la frangia dorata, sorretta da due paletti
+    const px0 = dx - 9, pw = dw + 18, py = dy - 8;
+    p.rect(px0, py, pw, 5, blu); p.rect(px0, py, pw, 1, '#2E3A66'); p.rect(px0, py + 5, pw, 1, oro);
+    for (let i = 0; i < pw; i += 3) p.rect(px0 + i, py + 6, 2, 1, oro);
+    p.rect(px0 + 1, py + 7, 1, gy + gh - py - 9, oro); p.rect(px0 + pw - 2, py + 7, 1, gy + gh - py - 9, oro);
+    // i vasi con gli alberelli e le lucine, ai lati della porta
+    [dx - 7, dx + dw + 3].forEach(vx => { p.rect(vx, gy + gh - 6, 5, 4, '#3A3A4A'); p.rect(vx - 1, gy + gh - 6, 7, 1, '#55556A'); p.rect(vx, gy + gh - 13, 5, 7, '#2F7A3E'); p.rect(vx + 1, gy + gh - 15, 3, 2, '#2F7A3E'); });
+    // il portiere, alla sinistra della porta: cappello col nastro d'oro, cappotto blu coi bottoni dorati
+    const mx = dx - 14, my = gy + gh - 16;
+    if (mx > X + 2) {
+      p.rect(mx, my, 6, 2, blu); p.rect(mx - 1, my + 2, 8, 1, '#0F1528'); p.rect(mx, my + 1, 6, 1, oro);
+      p.rect(mx + 1, my + 3, 4, 3, '#E8B48C'); p.rect(mx + 2, my + 4, 1, 1, '#2A1A2E'); p.rect(mx + 4, my + 4, 1, 1, '#2A1A2E');
+      p.rect(mx, my + 6, 6, 6, blu); p.rect(mx + 3, my + 7, 1, 1, oroC); p.rect(mx + 3, my + 9, 1, 1, oroC); p.rect(mx - 1, my + 7, 1, 4, blu); p.rect(mx + 6, my + 7, 1, 4, blu);
+      p.rect(mx + 1, my + 12, 1, 3, '#2A2A3A'); p.rect(mx + 4, my + 12, 1, 3, '#2A2A3A');
+    }
     p.rect(X, gy + gh - 2, w, 2, '#A89FB0'); p.rect(X, gy + gh - 2, w, 1, '#C4BCCB');
   }
   function tettoLargo(p, X, Y, w, T) { for (let i = 0; i < w; i += T) tetto(p, X + i, Y, Math.min(T, w - i), 0, (X + i) / T | 0); }
   function animGino(A, X, Y, w, h, T, t, room, r0, c0) {
     // le lampadine intorno all'insegna, che si rincorrono
-    const sw = larghezza('DA GINO', 2) + 14, sx = Math.round(X + w / 2 - sw / 2), sy = Y + 2 * T;
-    const giro = []; for (let i = 0; i < sw + 2; i += 3) { giro.push([sx - 1 + i, sy - 1]); giro.push([sx + sw - i, sy + T]); }
+    const sw = larghezza(NOME_HOTEL, 2) + 14, sx = Math.round(X + w / 2 - sw / 2), sy = Y + 2 * T;
+    const giro = []; for (let i = 0; i < sw + 4; i += 3) { giro.push([sx - 2 + i, sy - 1]); giro.push([sx + sw + 1 - i, sy + T]); }
     giro.forEach(([gx, gy], k) => A.rect(gx, gy, 1, 1, (k + Math.floor(t * 6)) % 4 < 2 ? '#FFF3B0' : '#C99A2E'));
-    // il fuoco del forno a legna
-    const dcx = gino.porta, dx = dcx - 5, rx = dx + 11 + 6, rw = X + w - 4 - rx, ox = rx + (rw >> 1), vy = Y + 3 * T + 8, vh = Y + 5 * T - 4 - vy;
-    for (let i = -2; i < 2; i++) { const fh = 2 + Math.round((Math.sin(t * 9 + i * 1.7) + 1) * 1.2); A.rect(ox + i, vy + vh - fh, 1, fh, i % 2 ? '#FF9A3D' : '#FFD23F'); }
-    // il fumo della canna fumaria
-    const fx = X + w - 19;
-    for (let i = 0; i < 4; i++) { const ph = (t * 0.45 + i / 4) % 1; const s = 2 + Math.round(ph * 3); A.rect(fx + Math.round(Math.sin(ph * 5 + i) * 2 + ph * 5), Y - 2 - Math.round(ph * 16), s, s, 'rgba(240,240,248,' + (0.75 * (1 - ph)).toFixed(2) + ')'); }
+    // le bandiere che sventolano
+    [X + 18, X + w - 19].forEach((ax, n) => { for (let i = 0; i < 9; i++) { const o = Math.round(Math.sin(t * 6 + i * 0.7 + n) * 1); const col = n ? (i < 3 ? '#2F7A3E' : i < 6 ? '#FFFFFF' : '#D64545') : (i < 3 ? '#2F7A3E' : i < 6 ? '#FFFFFF' : '#D64545'); A.rect(ax + 1 + i, Y - 12 + o, 1, 5, col); } });
+    // le lucine degli alberelli ai lati della porta e il lampadario che brilla
+    const dx = gino.porta - 7, gy = Y + 3 * T, gh = 2 * T;
+    [dx - 7, dx + 15 + 3].forEach((vx, n) => { for (let k = 0; k < 4; k++) if ((k + n + Math.floor(t * 3)) % 3 === 0) A.rect(vx + (k % 3) + 1, gy + gh - 13 + k * 2, 1, 1, ['#FFD23F', '#FF6A9A', '#7CE0FF'][k % 3]); });
+    const lx = X + 4, lw = dx - 14 - lx; if (lw > 8 && Math.floor(t * 2) % 3 === 0) A.rect(lx + (lw >> 1), gy + 11, 1, 1, '#FFFFFF');
   }
   const gino = { porta: 0 };
 
@@ -8892,7 +8910,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const suonatore = { name: 'Il suonatore', look: SUONATORE, col: '#ffd84a' };
     musica(K);
 
-    await C.ora('11:00', 'Alessio esce di casa. Lo chef Gino lo aspetta a mezzogiorno, al ristorante in piazza.');
+    await C.ora('11:00', 'Alessio esce di casa: a mezzogiorno comincia il suo turno al ristorante del Marriott, in piazza.');
     K.music.play('citta_vie');
 
     const vicino = { people: true, effect: 'ferma', stun: 1.5, speed: 1.5 };
@@ -8917,16 +8935,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
       ],
       npcs: [{ key: '0', ch: SUONATORE, view: 'front',
         lines: [[suonatore, 'Buona vigilia, ragazzo! Questa con la fisarmonica la suono per te: «Corri, che è tardi».'], [PG.alessio, 'Bella! Ci starebbe bene un remix.']],
-        again: [[suonatore, 'Il ristorante di Gino? Sempre dritto, lassù, dietro la pista. Senti che profumo!']] }],
+        again: [[suonatore, 'Vai al lavoro? Il Marriott è sempre dritto, lassù, dietro la pista. Senti che profumo!']] }],
       under: { '!': 'g' },
-      chatter: ['«Alessio! Come sei cresciuto!»', '«Salutami tanto la mamma!»', '«E la scuola? Tutto bene?»', '«Ma che bei capelli! Sempre così?»',
+      chatter: ['«Alessio! Come sei cresciuto!»', '«Salutami tanto la mamma!»', '«E il lavoro? Tutto bene?»', '«Ma che bei capelli! Sempre così?»',
         '«Hai visto che freddo stamattina?»', '«Ti ricordi di me? Ti tenevo in braccio!»', '«Il mio gatto è scappato di nuovo…»', '«Già fatti i regali?»',
-        '«Buona vigilia! Come sta tua sorella?»', '«Aspetta, ti racconto una cosa…»'],
+        '«Buona vigilia! Come sta la tua ragazza?»', '«Aspetta, ti racconto una cosa…»'],
       intro: { x: 8.5, y: 3, hold: 2.6 },
       onHeart: () => { preseFette++; C.fette(1); K.toast(`🍕 Una fetta! ${preseFette}/5`); },
       onBonus: () => C.bonus(1),
       onPickup: pk => { if (pk.kind === 'scudo') K.toast('🧴 Gel! Pettinatura perfetta: per 6 secondi niente ti ferma.'); },
-      hint: 'Raggiungi Da Gino, in piazza · B per correre',
+      hint: 'Raggiungi il Marriott, in piazza\nB per correre',
       after: (A, room, T) => { if (agganciato) agganciato(A, room, T); }
     });
     const dbg = stage.debug, P = dbg.P, S = dbg.S;
@@ -9008,9 +9026,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
       // le battute di Alessio per strada (non fermano il gioco)
       if (P.y < 42.6 && P.y > 41 && P.x > 3.6 && P.x < 7.2) una('scarpe', () => K.comment(PG.alessio, 'Nike nuove in vetrina… Concentrati, Alessio. Prima la carbonara.', 2600));
       if (P.y < 43 && P.x > 10.5 && P.x < 14 && P.y > 41) una('giochi', () => K.comment(PG.alessio, 'Una console in vetrina. Mi sta chiamando. Non adesso!', 2600));
-      if (P.y < 37.6) una('scuola', () => K.comment(PG.alessio, 'La mia scuola. Anche il 24 dicembre mi guarda storto.', 2800));
+      if (P.y < 37.6) una('scuola', () => K.comment(PG.alessio, 'La mia vecchia scuola. Ho finito da tre anni e ancora mi guarda storto.', 2800));
       if (P.y < 32.8 && dbg.ents.foes.some(f => f.key === '!' && f.state === 'squilla' && Math.hypot(P.x - f.x, P.y - f.y) < 6)) una('campana', () => K.comment(PG.alessio, 'La campanella?! La scuola è chiusa e suona lo stesso. Mi perseguita!', 3000));
-      if (P.y < 23.5) una('piazza', () => K.comment(PG.alessio, 'La piazza! L\'insegna di Gino è lassù, in fondo.', 2600));
+      if (P.y < 23.5) una('piazza', () => K.comment(PG.alessio, 'La piazza! L\'insegna del Marriott è lassù, in fondo.', 2600));
       if (P.y < 12.4 && P.y > 6.5 && fatto.piazza) una('pista', () => K.comment(PG.alessio, 'La pista di ghiaccio! Coi pattini sono un disastro: meglio girarci intorno.', 2800));
       if (P.y < 6.8 && P.x < 4.6) una('formaggi', () => K.comment(PG.alessio, 'Il negozio dei formaggi. Il paradiso esiste.', 2400));
     };
@@ -9020,7 +9038,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     K.banner('Tappa 2', 'Le vie del centro');
     await K.wait(C.PROVA ? 300 : 4200);
     await K.talk([
-      [PG.alessio, 'Da Gino è in piazza, in fondo al centro. A mezzogiorno devo essere lì.'],
+      [PG.alessio, 'Il Marriott è in piazza, in fondo al centro. Il turno comincia a mezzogiorno.'],
       [PG.alessio, 'Alla vigilia il centro è un formicaio. Se un vicino mi attacca bottone, non mi molla più.'],
       [PG.alessio, 'E alla vigilia le pizzerie offrono assaggi per strada: ogni fetta 🍕 che trovo è mia.']
     ]);
@@ -9029,7 +9047,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       await K.caption('', 'Troppi intoppi per strada… Si riparte dal portone!', 0);
       return false;
     }
-    await K.talk([[PG.alessio, 'Che profumo di sugo… Chef Gino? È arrivato il cameriere!']]);
+    await K.talk([[PG.alessio, 'Eccomi, in orario! Chef Gino? È arrivato il suo cameriere preferito!']]);
     await K.fade(true);
   });
 
@@ -9230,12 +9248,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const m = x + Math.floor(T / 2); A.rect(m - 1, y + 5, 3, 2, '#C8264B'); A.rect(m, y + 7, 1, 2, '#C8264B');
       A.rect(x + 2, y + 3, 1, 1, Math.sin(t * 3 + c) > 0 ? '#FFF3B0' : '#2F7A3E'); A.rect(x + T - 3, y + 3, 1, 1, Math.sin(t * 3 + c + 2) > 0 ? '#7CF0FF' : '#2F7A3E');
     } },
-    'N': { solid: true, draw: (A, x, y, T, r, c, t, room) => { // l'insegna di legno «Da Gino»
+    'N': { solid: true, draw: (A, x, y, T, r, c, t, room) => { // la targa del ristorante dell'hotel (blu e oro come l'insegna fuori; solo il nome, nessun logo)
       intonaco(A, x, y, T);
       if (room && room.tileAt(c - 1, r) === 'N') return;
       const w = 2 * T - 2, px = x + 1, py = y + 1, h = T - 5;
-      A.rect(px - 1, py - 1, w + 2, h + 2, '#3A1E18'); A.rect(px, py, w, h, '#6B3E26'); A.rect(px, py, w, 1, '#8A5236');
-      A.text('Da Gino', px + w / 2, py + h / 2 + 0.5, { size: 4.2, color: '#FFD84A', shadow: '#3A1E18' });
+      A.rect(px - 1, py - 1, w + 2, h + 2, '#0F1528'); A.rect(px, py, w, h, '#D9B24C'); A.rect(px + 1, py + 1, w - 2, h - 2, '#1B2440');
+      A.text('Marriott', px + w / 2, py + h / 2 + 0.5, { size: 4.2, color: '#F3D57A', shadow: '#0F1528' });
       A.rect(px + 1, py + 1, 1, 1, '#E0B040'); A.rect(px + w - 2, py + 1, 1, 1, '#E0B040');
     } },
     'I': { solid: true, draw: (A, x, y, T, r, c, t, room) => { // il muro tra cucina e sala, con la targhetta
@@ -9712,7 +9730,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const tonino = { name: 'Tonino', look: TONINO, col: '#ff9a8a' }; // come nel capitolo 3
     K.music.add('ginoTarantella', TARANTELLA);
 
-    await C.ora('13:00', 'Ristorante «Da Gino», il pranzo della vigilia');
+    await C.ora('13:00', 'Il ristorante del Marriott, il pranzo della vigilia');
     K.music.play('ginoTarantella');
     const turno = TURNO = nuovoTurno();
     let toninoVisto = false, toninoDetto = false, vite = K.hud.state.lives;
@@ -9916,7 +9934,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     K.banner('Tappa 3', 'Il ristorante');
     await K.wait(900);
     await K.talk([
-      [gino, 'Alessio, eccoti! Oggi è la vigilia, la sala è piena e il mio cameriere è a letto con l\'influenza.'],
+      [gino, 'Alessio, eccoti! Vigilia di Natale, sala piena, e il tuo collega è a letto con l\'influenza: oggi i tavoli sono tutti tuoi.'],
       [PG.alessio, 'Ci penso io, chef! E dopo… posso chiederle qualche ingrediente per la carbonara di stasera?'],
       [gino, 'Prima il turno, poi ne parliamo. Affare fatto!'],
       [gino, 'Patti chiari: io cucino e i piatti pronti li metto qui, sul passavivande. Tu li prendi con A.'],
@@ -9962,7 +9980,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.talk([
       [PG.alessio, 'Niente uova e niente pepe… Vabbè, a casa ci pensiamo con Annarita.'],
       [PG.alessio, 'Grazie di tutto, chef! Buon Natale!'],
-      [gino, 'Buon Natale, Alessio! E salutami tua sorella.']
+      [gino, 'Buon Natale, Alessio! E salutami Annarita.']
     ]);
     await K.wait(400);
     await K.fade(true);
@@ -11038,7 +11056,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* L'interrogazione a sorpresa. La lavagna (DOM, sopra la scuola ferma) fa tre domande sulla carbonara: si risponde
    * toccando una delle tre risposte; se sbagli, gesso rosso, Annarita suggerisce e si riprova. Alla fine «10 e lode». */
   const DOMANDE = [
-    { d: 'La carbonara vera… ha la panna?', r: ['Sì, tantissima', 'No, mai!', 'Solo a Natale'], ok: 1, aiuto: 'Mamma la panna nella carbonara non la mette mai. Mai! Passo.' },
+    { d: 'La carbonara vera… ha la panna?', r: ['Sì, tantissima', 'No, mai!', 'Solo a Natale'], ok: 1, aiuto: 'Tua mamma la panna nella carbonara non la mette mai. Mai! Passo.' },
     { d: 'Quale formaggio ci va?', r: ['La mozzarella', 'Il formaggino', 'Il pecorino'], ok: 2, aiuto: 'Quello che ti ha dato Gino. Doppio. Passo.' },
     { d: 'E la carne?', r: ['Il guanciale', 'Il prosciutto cotto', 'I würstel'], ok: 0, aiuto: 'Pensa a cosa ti ha regalato Gino, quello buono. Passo.' }
   ];
@@ -11058,7 +11076,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.wait(1700 * v);
     o.classList.add('basso'); // la lavagna sale un po': sotto c'è posto per il walkie
     await K.talk([
-      [ioWow, 'Un’interrogazione?! Alla vigilia di Natale? Questo posto è peggio della scuola vera.'],
+      [ioWow, 'Un’interrogazione?! Ho finito la scuola da tre anni!'],
       [walkie, 'Tranquillo: sulla carbonara sei preparatissimo. Rispondi ed esci. Passo.']
     ]);
     o.classList.remove('basso');
@@ -11104,7 +11122,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     o.classList.add('basso');
     await K.talk([
       [ioWow, 'Dieci e lode! Il primo della mia vita. Ovviamente sulla carbonara.'],
-      [walkie, 'Questa la racconto a Mamma. Adesso esci di lì! Passo.']
+      [walkie, 'Questa la racconto a tua mamma. Adesso esci di lì! Passo.']
     ]);
     o.classList.add('via'); await K.wait(400 * v); o.remove();
   }
@@ -11146,13 +11164,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
     st.vistaA = 'side'; st.vistaB = 'side'; st.flipB = true;
     await K.say(sisWow, 'Lampeggia ancora. E fa freddo, da lì dentro esce aria gelata.');
     st.walkie = true; PT.sfx('pick');
-    await K.say(sis, 'Tieni: i walkie-talkie di quando eravamo piccoli. Io resto qui e ti guido.');
+    await K.say(sis, 'Tieni: i tuoi vecchi walkie-talkie, li ho trovati nell’armadio. Io resto qui e ti guido.');
     st.walkieB = true;
     await K.say(io, 'Funzionano ancora? Prova, prova…');
     for (let i = 0; i < 4; i++) { K.music.sfx('lane'); await K.wait(70); }
     await K.say(walkie, 'Ti sento forte e chiaro. Passo.');
     st.torcia = true; PT.sfx('flip');
-    await K.say(io, 'Torcia accesa, zaino di scuola in spalla per le uova. Vado a dare solo un’occhiata.');
+    await K.say(io, 'Torcia accesa, il vecchio zaino in spalla per le uova. Vado a dare solo un’occhiata.');
+    await K.say(sis, 'Solo un’occhiata, eh. Ti voglio tutto intero per cena.');
     st.passoT0 = casa.t; st.vistaB = 'back';
     await K.wait(2200);
     st.lampoT0 = casa.t; st.via = true; K.music.sfx('bonus'); stage.shake(0.6);
@@ -11201,10 +11220,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
       await K.wait(900);
       if (tentativi++ > 0) await K.talk([[walkie, 'Alessio! Tutto bene? Sei di nuovo nella tua classe. Riproviamo: ti guido io.'], [io, 'Ricevuto. Stavolta corro.']]);
       else await K.talk([
-        [io, 'Ma questa… è la mia classe! I banchi, la lavagna, la cattedra…'],
+        [io, 'Ma questa… è la mia vecchia classe! I banchi, la lavagna, la cattedra…'],
         [io, 'Però è tutto al contrario. E c’è un buio che si taglia col coltello.'],
         [walkie, 'Alessio? Mi senti? Dove sei? Passo.'],
-        [io, 'A scuola. Nella mia classe. Capovolta. La vigilia di Natale. Passo.'],
+        [io, 'A scuola. Nella mia vecchia classe. Capovolta. La vigilia di Natale. Passo.'],
         [walkie, 'Ci sono andata anch’io, me la ricordo a memoria. Ti porto io fino al portone.']
       ]);
       const un = K.tapHint('Trova il portone · B per correre'); setTimeout(un, 4200);
@@ -11254,7 +11273,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
  * Sera. Alessio esce dal portone della scuola capovolta (lì finisce il capitolo 5) e si ritrova nella sua città,
  * quella del capitolo 3, ma al contrario e al buio:
  *   - la pianta è la stessa, rovesciata: i quattro isolati sono in ordine inverso (in alto la via di casa, poi la via
- *     dei negozi, la scuola, in fondo la piazza) e tutto è allo specchio (le insegne si leggono al contrario: «ONIG AD»);
+ *     dei negozi, la scuola, in fondo la piazza) e tutto è allo specchio (le insegne si leggono al contrario: «TTOIRRAM»);
  *   - i disegni sono quelli del capitolo 3 (tema PT.stanzaThemes.centro, la stessa legenda), spenti, con muffa,
  *     rampicanti, crepe che luccicano di rosso, biciclette abbandonate, l'albero di Natale secco, la giostra quasi ferma;
  *   - buio intorno con il cerchio della torcia (BIBBIA §3.8), lampioni al neon che sfarfallano, lucine di Natale che
@@ -11323,7 +11342,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     '=cc====cc=====----', // 35
     ',,,,ee,,,,i,,6,,,,', // 36
     ',,,,,1,,,,,,,3,,nn', // 37
-    // 4 · la piazza (in fondo) con «Da Gino» rovesciato
+    // 4 · la piazza (in fondo) con il Marriott rovesciato
     ',,RRRGGGGGGGGGRRRR', // 38
     ',,EEEGGGGGGGGGWWWW', // 39
     ',,EEEGGGGGGGGGWWWW', // 40
@@ -12025,7 +12044,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         else una('barattolo', () => K.comment(PG.alessio, 'La marmellata di Mamma! La scia gira tutta intorno alla piazza.', 2800));
       });
       if (P.y > 43.6 && P.y < 45) una('piazza', () => K.comment(PG.alessio, 'La piazza. L’albero di Natale è secco e la giostra gira da sola. Brr.', 3000));
-      if (fatto.piazza && P.y > 44.8 && P.y < 47 && P.x > 5 && P.x < 13) una('gino', () => K.comment(PG.alessio, '«ONIG AD». Quaggiù Gino la carbonara non la fa di sicuro.', 2800));
+      if (fatto.piazza && P.y > 44.8 && P.y < 47 && P.x > 5 && P.x < 13) una('gino', () => K.comment(PG.alessio, '«TTOIRRAM». Quaggiù il pranzo della vigilia lo servono al contrario.', 2800));
       if (P.y > 43 && P.y < 44.6 && P.x > 14) una('formaggi', () => K.comment(PG.alessio, 'Anche il negozio dei formaggi, al contrario. Più buio, ma sempre il paradiso.', 2800));
       if (P.y > 15.5 && P.y < 17.5 && P.x > 7.5 && P.x < 11.5) una('tonino', () => K.comment(PG.alessio, 'La bottega di Tonino. Il palo gira all’incontrario… e per fortuna Tonino non c’è.', 3000));
       if (P.y < 23.6 && P.y > 20) una('destra', () => K.comment(PG.walkie, 'Se ti dico «destra», tu vai a sinistra: lì è tutto al contrario, no? Passo.', 3200));
@@ -13472,7 +13491,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [io, 'Sparita. Neanche un graffio. Meglio così.'],
       [PG.annarita, 'Uova e pepe?'],
       [io, 'Al sicuro. Intere, giuro.'],
-      [PG.annarita, 'Allora di corsa in cucina: la carbonara non si fa da sola. E Mamma è puntuale!']
+      [PG.annarita, 'Allora di corsa in cucina: la carbonara non si fa da sola. E tua mamma è puntuale!']
     ]);
     await K.wait(300);
     K.music.stop();
@@ -13885,7 +13904,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.talk([
       [sisWow, 'Fermo! Quello zaino è pieno di polvere luccicante. In cucina non entra.'],
       [io, 'Va bene, lo lascio qui. Dentro ci sono le uova e il macinapepe di Mamma.'],
-      [sis, 'Sono le sette e mezza. Mamma torna alle otto in punto: abbiamo mezz’ora.'],
+      [sis, 'Sono le sette e mezza. Tua mamma torna alle otto in punto: abbiamo mezz’ora.'],
       [io, 'Mezz’ora per una carbonara. Si può fare.']
     ]);
     await K.talk([
@@ -14157,7 +14176,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     ]);
     st.scritte.push({ txt: 'clic… clac!', x: 9, y: 11.4, col: '#FFD84A', t0: room.t, dur: 1.6 });
     PT.sfx('flip'); await R.wait(0.18); PT.sfx('flip'); await R.wait(0.25); K.music.sfx('pick');
-    await K.say(sisWow, 'Le chiavi! È Mamma! Svelto, la tavola!');
+    await K.say(sisWow, 'Le chiavi! È tua mamma! Svelto, la tavola!');
     K.music.stop();
     // si apparecchia di corsa
     await K.fade(true);
@@ -14426,6 +14445,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.wait(1600);
     await K.talk([
       [io, 'Buon Natale, Mamma.'],
+      [sis, 'Buon Natale anche a te, chef. La carbonara più buona della città.'],
       [mamma, 'Buon Natale, ragazzi miei. E adesso tutti a mangiare, che si fredda!']
     ]);
     await K.wait(1500);
