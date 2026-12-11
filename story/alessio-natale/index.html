@@ -180,6 +180,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
     #app .didascalia.via, #app .titolo-gioco.via { opacity: 0; }
     #app .didascalia .did-data { font-family: "Pixelify Sans", "Courier New", monospace; font-size: clamp(34px, 10vw, 46px); font-weight: 700; line-height: 1; color: #ffd84a; text-shadow: 3px 3px 0 #2a1a2e; margin-bottom: 14px; }
     #app .didascalia .did-testo { font-size: 24px; line-height: 1.12; max-width: 340px; margin: 0 auto; }
+    /* i dialoghi fermi (come in Operazione Viaggettino): la parte di frase non ancora scritta c'è già, ma trasparente */
+    #app .ptk-text.dlg-fermo .dlg-spento { color: transparent; }
+    #app .ptk-more[hidden], #app .ptk-name[hidden] { display: none; }
     /* il titolo del gioco, dopo la notte */
     #app .titolo-gioco { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; text-align: center; pointer-events: none; font-family: "Pixelify Sans", "Courier New", monospace; color: #fff6e0; transition: opacity .6s ease; }
     #app .titolo-gioco small { display: block; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #ffd84a; margin-bottom: 10px; animation: ptk-in .8s .2s both; }
@@ -4208,6 +4211,65 @@ canvas.pt-sprite { image-rendering: pixelated; }
       return sulNero(K, c, ms === undefined ? Math.min(6000, 2600 + (text || '').length * 40) : ms);
     };
   }
+  /* i dialoghi in basso, fermi come in Operazione Viaggettino (al posto di quelli del kit, che sfarfallavano):
+   * - la frase intera è già al suo posto, invisibile, e le lettere si «accendono»: le parole non saltano a capo mentre si scrive;
+   * - fra una battuta e l'altra il riquadro resta lì (cambiano solo nome, faccia e testo): lo sfondo non sparisce;
+   * - i comandi in basso ricompaiono solo quando il dialogo è finito davvero, non fra una battuta e l'altra. */
+  function dialoghiStabili(K) {
+    const root = stage.root;
+    let box = null, pic = null, nome = null, testo = null, piu = null, chi = null, via = 0;
+    const ritratto = (who, size) => who.look ? PT.avatarCanvas(who.look, size, { mood: who.mood || 'happy' }) : PT.emojiCanvas(who.emoji || '💌', size * 0.75);
+    function crea() {
+      box = nodo('div', 'ptk-dialog'); pic = nodo('div', 'ptk-portrait');
+      const corpo = nodo('div', 'ptk-dlg-body');
+      nome = nodo('div', 'ptk-name'); testo = nodo('p', 'ptk-text dlg-fermo'); piu = nodo('span', 'ptk-more', '▼');
+      corpo.append(nome, testo); box.append(pic, corpo, piu); root.append(box); chi = null;
+    }
+    // una battuta che arriva mentre un'altra è aperta (il gioco che parla durante un dialogo) aspetta il suo turno, come in Viaggettino
+    let coda = Promise.resolve();
+    K.say = function (who, text) {
+      const p = coda.then(() => battuta(who, text));
+      coda = p.catch(() => {});
+      return p;
+    };
+    function battuta(who, text) {
+      text = String(text == null ? '' : text);
+      return new Promise(resolve => {
+        clearTimeout(via);
+        const padEl = root.querySelector('.ptk-pad');
+        K.busy = true; PT.sfx('msg'); if (padEl) padEl.classList.add('off'); K.pad.clear();
+        if (!box || !box.isConnected) crea();
+        if (who !== chi) {
+          pic.replaceChildren(ritratto(who, 64));
+          nome.textContent = who.name || ''; nome.style.color = who.col || ''; nome.hidden = !who.name; chi = who;
+        }
+        const acceso = nodo('span'), spento = nodo('span', 'dlg-spento');
+        spento.setAttribute('aria-hidden', 'true');
+        testo.replaceChildren(acceso, spento);
+        let i = 0;
+        const scrivi = () => { acceso.textContent = text.slice(0, i); spento.textContent = text.slice(i); };
+        scrivi(); piu.hidden = true;
+        const typer = setInterval(() => { i += 2; if (i >= text.length) { i = text.length; clearInterval(typer); piu.hidden = false; } scrivi(); }, 26);
+        let chiuso = false;
+        const chiudi = e => {
+          if (e && e.stopPropagation) e.stopPropagation();
+          if (chiuso) return;
+          if (i < text.length) { i = text.length; clearInterval(typer); scrivi(); piu.hidden = false; return; }
+          chiuso = true; clearInterval(typer);
+          box.removeEventListener('pointerdown', chiudi); window.removeEventListener('keydown', tasto);
+          K.busy = false;
+          // il riquadro aspetta un attimo: se arriva subito un'altra battuta si scrive qui dentro
+          const b = box;
+          via = setTimeout(() => { b.remove(); if (box === b) box = null; if (K.pad.on && padEl) padEl.classList.remove('off'); }, 150);
+          resolve();
+        };
+        const tasto = e => { if (['Space', 'Enter', 'KeyZ'].includes(e.code)) { e.preventDefault(); chiudi(); } };
+        box.addEventListener('pointerdown', chiudi);
+        window.addEventListener('keydown', tasto);
+        if (PROVA) setTimeout(() => { chiudi(); chiudi(); }, 30); // nelle prove automatiche si chiude da sola (ma passa da qui)
+      });
+    }
+  }
   /* il titolo del gioco, come nei film: dopo la notte, prima della mattina */
   function titoloGioco() {
     if (PROVA) return K.wait(30);
@@ -4299,10 +4361,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
     stage = PT.createStage(app, {});
     K = PT.kit(stage, { id: ID });
     if (PROVA) { // nelle prove i dialoghi non aspettano il tocco
-      K.say = () => K.wait(30);
       K.caption = () => K.wait(30);
       K.letter = () => K.wait(30);
     } else didascalieGrandi(K);
+    dialoghiStabili(K);
     K.music.unlock();
     musicaPiuUdibile(K.music);
     // il bottone in alto a destra apre il menu invece di spegnere l'audio (il kit lo ridisegna a ogni cambio della barra)
