@@ -2416,6 +2416,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     if (!cur || !ac) return;
     const tr = TRACKS[cur]; if (!tr) return;
     const sd = 60 / tr.bpm / 2;
+    // al ritorno nella pagina (timer fermi mentre era nascosta) le note perse si saltano: si riparte da adesso
+    if (nextT < ac.currentTime - 0.2) nextT = ac.currentTime + 0.05;
     while (nextT < ac.currentTime + 0.12) {
       const i = step, n = tr.lead.length, l = tr.lead[i % n];
       if (l && l !== '.') {
@@ -2463,6 +2465,24 @@ canvas.pt-sprite { image-rendering: pixelated; }
       }
     }
   };
+
+  /* ---------- l'audio si riaccende da solo ----------
+   * Uscendo dal browser (o cambiando app) il telefono sospende l'audio; al ritorno la musica restava muta perché si
+   * provava a riaccenderla solo alla pressione del dito (pointerdown), che sul telefono non vale come gesto.
+   * Qui si riaccende quando la pagina torna visibile e a ogni tocco finito, clic o tasto, anche se lo stato è
+   * «interrupted» (iPhone) e non solo «suspended»; la musica e gli effetti del motore insieme. */
+  function riaccendi() {
+    try {
+      if (ac && ac.state !== 'running' && ac.state !== 'closed') ac.resume().then(() => { nextT = ac.currentTime + 0.05; }, () => {});
+      if (ac && ac.state === 'closed') { ac = null; ensure(); nextT = ac ? ac.currentTime + 0.06 : 0; }
+    } catch (e) { /* niente audio */ }
+    try { PT.unlockAudio && PT.unlockAudio(); } catch (e) { /* niente */ }
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) riaccendi(); });
+    window.addEventListener('pageshow', riaccendi);
+    ['touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, riaccendi, { capture: true, passive: true }));
+  }
 
   /* ---------- disegno in pixel dell'arte ----------
    * Lo stage disegna in pixel CSS con la scala 1/P; qui si lavora direttamente in pixel dell'arte. */
@@ -4136,6 +4156,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const G = { fette: 0, ingr: [] }; // ingr: 'pasta', 'guanciale', 'pecorino', 'torcia', 'uova', 'pepe'
 
   const registro = {};
+
+  /* la telecamera più lontana, come in Operazione Viaggettino: sul telefono 1 pixel del disegno = 2 pixel dello schermo
+   * (di base sarebbero 3); si vede più mondo e i personaggi sono più piccoli. Le caselle delle stanze restano da 16. */
+  PT.pixelFor = w => Math.max(2, Math.min(8, Math.floor(w / 190)));
 
   /* tutte le stanze del gioco con la telecamera fluida (opzione di stanza.js): chi cammina non trema */
   const stanzaBase = PT.stanza;
