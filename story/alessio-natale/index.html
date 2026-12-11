@@ -183,6 +183,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
     /* i dialoghi fermi (come in Operazione Viaggettino): la parte di frase non ancora scritta c'è già, ma trasparente */
     #app .ptk-text.dlg-fermo .dlg-spento { color: transparent; }
     #app .ptk-more[hidden], #app .ptk-name[hidden] { display: none; }
+    /* i trucchi nel menu (solo con ?trucchi=1) */
+    .menu-pausa .scheda { max-height: calc(100% - 24px); overflow-y: auto; }
+    .menu-pausa .trucchi { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding-top: 12px; border-top: 2px dashed rgba(255,246,224,.35); }
+    .menu-pausa .trucchi h3 { margin: 0; font-family: "Pixelify Sans", "Courier New", monospace; font-size: 18px; color: #7cc6e8; }
+    .menu-pausa .trucchi select { font: 700 16px "Pixelify Sans", "Courier New", monospace; padding: 10px; border: 3px solid #2a1a2e; border-radius: 12px; background: #fff6e0; color: #2a1a2e; }
+    .menu-pausa .trucchi button { padding: 9px 12px; font-size: 15px; }
+    .menu-pausa .trucchi button.acceso { background: #7fd18a; }
+    /* la camera: la scritta-guida fissa in basso (cosa fare adesso) */
+    #app .guida-camera { animation: none; }
+    #app .guida-camera[hidden] { display: none; }
     /* il titolo del gioco, dopo la notte */
     #app .titolo-gioco { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; text-align: center; pointer-events: none; font-family: "Pixelify Sans", "Courier New", monospace; color: #fff6e0; transition: opacity .6s ease; }
     #app .titolo-gioco small { display: block; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #ffd84a; margin-bottom: 10px; animation: ptk-in .8s .2s both; }
@@ -4166,6 +4176,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const app = document.getElementById('app');
   const Q = new URLSearchParams(location.search);
   const PROVA = Q.get('prova') === '1'; // per le prove automatiche: dialoghi e didascalie si chiudono da soli
+  /* i trucchi per provare il gioco: compaiono nel menu ☰ solo aprendo la pagina con ?trucchi=1 (Alessio non li vede) */
+  const TRUCCHI = Q.get('trucchi') === '1';
+  const trucco = k => { if (!TRUCCHI) return false; try { return sessionStorage.getItem('pt_trucco_' + k) === '1'; } catch (e) { return false; } };
   let stage = null, K = null;
   const G = { fette: 0, ingr: [] }; // ingr: 'pasta', 'guanciale', 'pecorino', 'torcia', 'uova', 'pepe'
 
@@ -4174,6 +4187,54 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* la telecamera più lontana, come in Operazione Viaggettino: sul telefono 1 pixel del disegno = 2 pixel dello schermo
    * (di base sarebbero 3); si vede più mondo e i personaggi sono più piccoli. Le caselle delle stanze restano da 16. */
   PT.pixelFor = w => Math.max(2, Math.min(8, Math.floor(w / 190)));
+
+  /* gli oggetti piccoli disegnati a pixel col bordo scuro, nitidi come in Operazione Viaggettino (al posto delle emoji,
+   * che rimpicciolite diventavano macchie morbide e cambiavano da telefono a telefono).
+   * pixel(def, palAlt) → canvas: 1 carattere = 1 pixel dell'arte, il bordo scuro si aggiunge da solo intorno. */
+  const BORDO = '#24124A';
+  const cachePixel = new Map();
+  function pixel(def, alt) {
+    const key = def.rows.join('/') + '|' + (alt ? JSON.stringify(alt) : '');
+    if (cachePixel.has(key)) return cachePixel.get(key);
+    const pal = Object.assign({}, def.pal, alt || {}), h = def.rows.length, w = Math.max(...def.rows.map(r => r.length));
+    const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2;
+    const x = c.getContext('2d'), pieno = [];
+    for (let r = 0; r < h; r++) for (let q = 0; q < w; q++) { const ch = def.rows[r][q]; if (ch && ch !== '.' && pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(q + 1, r + 1, 1, 1); pieno[(r + 1) * (w + 2) + q + 1] = 1; } }
+    x.fillStyle = def.bordo || BORDO;
+    for (let r = 0; r < h + 2; r++) for (let q = 0; q < w + 2; q++) {
+      if (pieno[r * (w + 2) + q]) continue;
+      if (pieno[(r - 1) * (w + 2) + q] || pieno[(r + 1) * (w + 2) + q] || (q > 0 && pieno[r * (w + 2) + q - 1]) || (q < w + 1 && pieno[r * (w + 2) + q + 1])) x.fillRect(q, r, 1, 1);
+    }
+    cachePixel.set(key, c);
+    return c;
+  }
+  const OGGETTI = {
+    '🍕': { pal: { C: '#9A5A24', c: '#C8803A', w: '#F2C48A', o: '#F2A93B', y: '#FFD23F', Y: '#FFE88A', r: '#D63C3C', R: '#A82828' }, rows: [
+      '.CCCCCCCCC.', 'CcwcccccccC', '.ooooooooo.', '.yrryYyrry.', '..rRyyyrR..', '..yyyYyyy..', '...yrryy...', '...yRryo...', '....yyy....', '....yy.....', '.....y.....'] },
+    '⏰': { pal: { b: '#FFD23F', B: '#D9A21F', g: '#8A80A0', r: '#E8344E', R: '#B01E36', h: '#FF8FA0', w: '#FFF6E0', k: '#24124A' }, rows: [
+      '.bb..g..bb.', 'bbBb...bBbb', '.bBrrrrrBb.', '.rhwwwwwrR.', 'rhwwwkwwwrR', 'rrwwwkwwwrR', 'rrwwwkkwwrR', 'rrwwwwwwwrR', '.rRwwwwwRR.', '..RRRRRRR..', '.gg.....gg.'] },
+    '🧴': { pal: { k: '#4A4466', b: '#3FA9F5', B: '#1E78C8', s: '#BFE6FF', w: '#FFFFFF', p: '#FF3D7F' }, rows: [
+      'kkkk...', '...k...', '..kkk..', '.bbbbb.', 'bsbbbbB', 'bswwwbB', 'bswppwB', 'bbwwwbB', 'bbbbbbB', 'bbbbbbB', '.BBBBB.'] },
+    '🧀': { pal: { Y: '#FFE88A', y: '#FFD23F', h: '#D98A1F', o: '#E0A030' }, rows: [
+      '......YYY..', '...YYYYYYY.', 'YYYYYYYYYYY', 'yyyyyyyyyyy', 'yyhyyyyyhyy', 'yhhyyhyyyyy', 'yyyyyhhyyhy', 'ooooooooooo'] },
+    '🎮': { pal: { g: '#6A5CE0', G: '#463A9E', d: '#24124A', a: '#FF3D7F', b: '#FFD23F', c: '#3FAF6A', w: '#7CC6E8', s: '#9C92F0' }, rows: [
+      '.gsssssssss.', 'ggdgggggggag', 'gdddgggggcgb', 'ggdgggggggwg', 'gggggGGGgggg', 'GGGG....GGGG', '.GG......GG.'] }
+  };
+  const emojiBase = PT.emoji;
+  PT.emoji = function (ch, size, P) {
+    const def = OGGETTI[ch];
+    if (!def) return emojiBase.apply(this, arguments);
+    // come l'originale: un quadrato in pixel dell'arte, centrato, con logicalSize per chi lo disegna nel DOM
+    P = P || 1;
+    const spr = pixel(def), k = Math.max(1, Math.round((size / P) / def.rows.length)), key = ch + '|x' + k + '|' + P;
+    if (cachePixel.has(key)) return cachePixel.get(key);
+    const lato = Math.max(spr.width, spr.height) * k, c = document.createElement('canvas'); c.width = c.height = lato;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.drawImage(spr, Math.floor((lato - spr.width * k) / 2), Math.floor((lato - spr.height * k) / 2), spr.width * k, spr.height * k);
+    c.logicalSize = lato * P;
+    cachePixel.set(key, c);
+    return c;
+  };
 
   /* tutte le stanze del gioco con la telecamera fluida (opzione di stanza.js): chi cammina non trema */
   const stanzaBase = PT.stanza;
@@ -4208,7 +4269,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       if (kicker) dentro.append(nodo('div', 'did-data', kicker));
       if (text) dentro.append(nodo('div', 'did-testo', text));
       c.append(dentro);
-      return sulNero(K, c, ms === undefined ? Math.min(6000, 2600 + (text || '').length * 40) : ms);
+      return sulNero(K, c, trucco('veloci') ? 700 : ms === undefined ? Math.min(6000, 2600 + (text || '').length * 40) : ms);
     };
   }
   /* i dialoghi in basso, fermi come in Operazione Viaggettino (al posto di quelli del kit, che sfarfallavano):
@@ -4267,6 +4328,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         box.addEventListener('pointerdown', chiudi);
         window.addEventListener('keydown', tasto);
         if (PROVA) setTimeout(() => { chiudi(); chiudi(); }, 30); // nelle prove automatiche si chiude da sola (ma passa da qui)
+        else if (trucco('veloci')) setTimeout(() => { chiudi(); chiudi(); }, 650); // trucco «dialoghi veloci»
       });
     }
   }
@@ -4277,7 +4339,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     dentro.append(nodo('span', 'stella', '⭐'), nodo('small', '', 'Buon Natale, Alessio'), nodo('h1', '', 'L’avventura di Alessio'));
     c.append(dentro);
     PT.sfx('win');
-    return sulNero(K, c, 4200, 900);
+    return sulNero(K, c, trucco('veloci') ? 700 : 4200, trucco('veloci') ? 300 : 900);
   }
 
   /* i brani lenti (legato, quelli della crepa e delle scene tranquille): sul telefono i bassi gravi non si sentono
@@ -4323,6 +4385,27 @@ canvas.pt-sprite { image-rendering: pixelated; }
       location.reload();
     });
     bottone('Torna al titolo', '', () => location.reload());
+    if (TRUCCHI) {
+      const NOMI = ['Prologo · A casa', 'La camera', 'Le vie del centro', 'Il ristorante', 'La scuola capovolta', 'La città capovolta', 'La tana', 'La carbonara'];
+      // fette e ingredienti che si hanno all'inizio di ogni capitolo, giocando tutto
+      const PARTENZA = [[0, ''], [0, ''], [6, 'pasta'], [12, 'pasta'], [18, 'pasta,guanciale,pecorino,torcia'], [21, 'pasta,guanciale,pecorino,torcia'], [26, 'pasta,guanciale,pecorino,torcia,pepe,uova'], [30, 'pasta,guanciale,pecorino,torcia,pepe,uova']];
+      const vai = i => { const [f, g] = PARTENZA[i]; location.href = location.pathname + '?trucchi=1&capitolo=' + ORDINE[i] + '&fette=' + f + (g ? '&ingr=' + g : ''); };
+      const t = PT.el('div', 'trucchi');
+      t.append(PT.el('h3', '', 'Trucchi'));
+      const sel = document.createElement('select');
+      ORDINE.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + '. ' + NOMI[i]; if (i === capCorrente) o.selected = true; sel.append(o); });
+      const tasto = (testo, fn) => { const x = PT.el('button', '', testo); x.type = 'button'; x.onclick = e => { e.stopPropagation(); fn(x); }; t.append(x); return x; };
+      t.append(sel);
+      tasto('Vai al capitolo scelto', () => vai(+sel.value));
+      if (capCorrente + 1 < ORDINE.length) tasto('Salta questo capitolo', () => vai(capCorrente + 1));
+      const interruttore = (nome, k) => {
+        const scritta = () => nome + ': ' + (trucco(k) ? 'sì' : 'no');
+        tasto(scritta(), x => { try { sessionStorage.setItem('pt_trucco_' + k, trucco(k) ? '0' : '1'); } catch (e) { /* niente */ } x.textContent = scritta(); x.classList.toggle('acceso', trucco(k)); }).classList.toggle('acceso', trucco(k));
+      };
+      interruttore('Invincibile', 'inv');
+      interruttore('Dialoghi veloci', 'veloci');
+      b.append(t);
+    }
     s.append(b); m.append(s);
     m.addEventListener('pointerdown', e => e.stopPropagation());
     m.addEventListener('click', e => { e.stopPropagation(); if (e.target === m) chiudi(); });
@@ -4352,7 +4435,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const ora = (h, testo) => K.caption('Ore ' + h, testo || '');
 
   function contesto() {
-    return { stage, K, G, LOOK, PG, OBIETTIVO, fette, bonus, ingrediente, scena, TILE, ora, titolo: titoloGioco, INK, hash, clamp, PROVA };
+    return { stage, K, G, LOOK, PG, OBIETTIVO, fette, bonus, ingrediente, scena, TILE, ora, titolo: titoloGioco, pixel, INK, hash, clamp, PROVA };
   }
 
   /* ---------- la partita: capitolo dopo capitolo, si riparte dall'ultimo raggiunto ---------- */
@@ -4366,6 +4449,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
     } else didascalieGrandi(K);
     dialoghiStabili(K);
     K.music.unlock();
+    if (TRUCCHI) { // trucco «invincibile»: i formaggi non scendono mai
+      const setHud = K.hud.set;
+      K.hud.set = function (o) {
+        if (trucco('inv') && o && typeof o.lives === 'number' && o.lives < K.hud.state.lives) o = Object.assign({}, o, { lives: K.hud.state.lives });
+        return setHud.call(K.hud, o);
+      };
+    }
     musicaPiuUdibile(K.music);
     // il bottone in alto a destra apre il menu invece di spegnere l'audio (il kit lo ridisegna a ogni cambio della barra)
     stage.root.addEventListener('click', e => { if (e.target.closest && e.target.closest('.ptk-mute')) { e.preventDefault(); e.stopPropagation(); menuPausa(); } }, true);
@@ -6224,7 +6314,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.talk([
       [io, 'La carbonara la facciamo noi! Pasta, guanciale, pecorino, uova e pepe… e qui non c’è più niente di tutto questo.'],
       [sis, 'E Mamma torna alle otto. Bisogna ritrovare tutto prima di stasera.'],
-      [io, 'E in camera mia sembra passato un tornado: vestiti, scarpe, macchinine, tutto per terra.'],
+      [io, 'E in camera mia sembra passato un tornado: vestiti, Nike, macchinine… perfino Saetta, tutto per terra.'],
       [sis, 'Allora comincia da lì: rimettila in ordine. E magari salta fuori qualcosa.'],
       [io, 'Ieri sera ho mangiato la pizza in camera… qualche fetta dovrebbe essere ancora in giro.'],
       [sis, 'In camera?! Raccoglile tutte, allora. Su, fila!']
@@ -6275,6 +6365,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const INK = '#24124A';
   let ST = null; // lo stato della camera (nuovo a ogni tentativo)
   let KK = null; // il kit, per i disegni
+  let PX = null; // i disegni a pixel col bordo (dal nucleo, C.pixel)
   const Qf = T => n => Math.round(n * T / 13); // le misure sono pensate per caselle da 13 pixel e scalano con T
 
   /* ---------- la mappa ----------
@@ -6322,10 +6413,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
     '2': { cat: 'vestiti', em: '👖', spr: 'jeans', nome: 'i jeans' },
     '3': { cat: 'vestiti', em: '🧥', spr: 'giubbotto', nome: 'il giubbotto' },
     '4': { cat: 'vestiti', em: '🧦', spr: 'calzini', nome: 'i calzini' },
-    '5': { cat: 'scarpe', em: '👟', spr: 'scarpe', nome: 'le scarpe' },
-    '6': { cat: 'scarpe', em: '👟', spr: 'scarpe', nome: 'le scarpe' },
-    '7': { cat: 'scarpe', em: '👟', spr: 'scarpe', nome: 'le scarpe' },
-    '8': { cat: 'macchinine', em: '🚗', spr: 'auto8', nome: 'la macchinina rossa', col: '#D64545' },
+    '5': { cat: 'scarpe', em: '👟', spr: 'scarpe', nome: 'le Nike' },
+    '6': { cat: 'scarpe', em: '👟', spr: 'scarpe', nome: 'le Nike' },
+    '7': { cat: 'scarpe', em: '👟', spr: 'scarpe', nome: 'le Nike' },
+    '8': { cat: 'macchinine', em: '🚗', spr: 'auto8', nome: 'Saetta', col: '#D64545' }, // la macchinina rossa preferita di Alessio
     '9': { cat: 'macchinine', em: '🏎️', spr: 'auto9', nome: 'la macchina da corsa', col: '#3E6FD8' },
     '0': { cat: 'macchinine', em: '🚙', spr: 'auto0', nome: 'il fuoristrada', col: '#2E9E5A' }
   };
@@ -6919,15 +7010,21 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const ph = (t * 2.5 + k / 3 + f.ph) % 1, ddx = side ? dir : 0, ddy = side ? 0 : dir, d = 6 - ph * 5;
       A.rect(Math.round(nx + nw / 2 + ddx * d + (side ? 0 : Math.sin(k * 2 + t * 5) * 2)), Math.round(ny + nh / 2 + ddy * d + (side ? Math.sin(k * 2 + t * 5) * 2 : 0)), 1, 1, 'rgba(236,230,220,.85)');
     }
-    // il corpo: grigio lavanda con la riga rosa, due lucine gialle per occhi
-    const by = cy - 5 - j;
-    A.rect(cx - 4, by - 1, 8, 1, '#8E95B0'); A.rect(cx - 5, by, 10, 7, '#8E95B0'); A.rect(cx - 4, by, 8, 1, '#C3C8DA');
-    A.rect(cx - 5, by + 4, 10, 3, '#6B7090'); A.rect(cx - 5, by + 2, 10, 1, '#FF3D7F');
-    A.rect(cx - 5, by + 6, 2, 2, INK); A.rect(cx + 3, by + 6, 2, 2, INK);
-    const eyeX = side ? dir : 0, blink = on && Math.floor(t * 0.7 + f.ph) % 5 === 0 && (t * 0.7 + f.ph) % 1 < 0.12;
-    if (!(side ? false : dir < 0)) { A.rect(cx - 3 + eyeX, by + 4, 2, blink ? 1 : 2, on ? '#FFE27A' : '#3A3550'); A.rect(cx + 1 + eyeX, by + 4, 2, blink ? 1 : 2, on ? '#FFE27A' : '#3A3550'); }
-    if (on && !blink && !(side ? false : dir < 0)) { A.rect(cx - 3 + eyeX, by + 4, 1, 1, '#FFFFFF'); A.rect(cx + 1 + eyeX, by + 4, 1, 1, '#FFFFFF'); }
+    // il corpo: l'aspirapolvere di casa in piccolo (la cupola, il corpo lavanda con la riga rosa, gli occhioni gialli),
+    // disegnato a pixel col bordo scuro come gli oggetti di Viaggettino
+    const blink = on && Math.floor(t * 0.7 + f.ph) % 5 === 0 && (t * 0.7 + f.ph) % 1 < 0.12;
+    const occhi = !on ? { y: '#3A3550', w: '#3A3550' } : blink ? { y: '#8E95B0', w: '#8E95B0', k: '#8E95B0' } : null;
+    const def = side ? VAC.lato : dir < 0 ? VAC.dietro : VAC.fronte, spr = PX(def, occhi);
+    const sx = Math.round(cx - spr.width / 2), sy = cy + 3 - spr.height - j;
+    if (side && dir < 0) { A.ctx.save(); A.ctx.translate(sx + spr.width, sy); A.ctx.scale(-1, 1); A.ctx.drawImage(spr, 0, 0); A.ctx.restore(); }
+    else A.ctx.drawImage(spr, sx, sy);
   }
+  const VAC_PAL = { d: '#F3E7CF', D: '#C9BBA4', w: '#FFFFFF', l: '#C3C8DA', L: '#8E95B0', m: '#6B7090', p: '#FF3D7F', y: '#FFE27A', k: '#24124A', n: '#3A3550' };
+  const VAC = {
+    fronte: { pal: VAC_PAL, rows: ['....ddddd....', '...dwddddD...', '..lllllllll..', '.lkkkllkkklL.', 'lkwyykLkwyykL', 'lkyyykLkyyykL', 'lLkkkLLLkkkLL', 'ppppppppppppp', 'mmmmmmmmmmmmm', '.nn.......nn.'] },
+    lato: { pal: VAC_PAL, rows: ['...ddddd.....', '..dwddddD....', '.llllllllll..', 'lllllllkkkl..', 'lllllllkwykL.', 'LLLLLLLkyykL.', 'LLLLLLLLkkLL.', 'ppppppppppp..', 'mmmmmmmmmmm..', '.nn......nn..'] },
+    dietro: { pal: VAC_PAL, rows: ['....ddddd....', '...Dddddd....', '..lllllllll..', '.lllllllllll.', 'lllllllllllll', 'LLLLLnnnLLLLL', 'LLLLLnnnLLLLL', 'ppppppppppppp', 'mmmmmmmmmmmmm', '.nn.......nn.'] }
+  };
   function basse(A, T, t) {
     if (!ST) return;
     const N = PISTA.length;
@@ -7026,6 +7123,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
     // dove va la cosa che hai in mano: la freccia sopra il posto giusto e, se è fuori dallo schermo, sul bordo
     if (ST.inMano && !ST.fine) {
       const d = DEST[ST.inMano.cat];
+      { // il posto giusto si illumina, piano
+        const x0 = Math.round(d.x0 * T), y0 = Math.round(d.y0 * T), w = Math.round((d.x1 - d.x0) * T), h = Math.round((d.y1 - d.y0) * T), a = 0.45 + 0.3 * Math.sin(t * 5);
+        A.rect(x0, y0, w, h, 'rgba(255,210,63,' + (a * 0.22).toFixed(2) + ')');
+        const col = 'rgba(255,210,63,' + a.toFixed(2) + ')';
+        A.rect(x0, y0, w, 1, col); A.rect(x0, y0 + h - 1, w, 1, col); A.rect(x0, y0, 1, h, col); A.rect(x0 + w - 1, y0, 1, h, col);
+      }
       frecciaGiu(A, Math.round(d.arrow[0] * T), Math.round(d.arrow[1] * T) + Math.round(Math.sin(t * 6) * 2));
       const cx = Math.round(room.cam.x), cy = Math.round(room.cam.y), gx = (d.x0 + d.x1) / 2 * T, gy = (d.y0 + d.y1) / 2 * T;
       const top = cy + 40, bot = cy + A.H - KK.pad.bottom() - 6, left = cx + 6, right = cx + A.W - 6;
@@ -7055,7 +7158,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
    * ===================================================================== */
   STORIA.capitolo('camera', async C => {
     const { K, stage, PG, LOOK } = C;
-    KK = K;
+    KK = K; PX = C.pixel;
     musiche(K);
     const io = PG.alessio, ioWow = PG.alessioSorpreso, sis = PG.annarita, sisWow = PG.annaritaSorpresa;
     const sisCucina = { name: 'Annarita (dalla cucina)', look: LOOK.ANNARITA, col: PG.annarita.col };
@@ -7107,15 +7210,35 @@ canvas.pt-sprite { image-rendering: pixelated; }
     }
     aggiornaChip();
 
+    /* la scritta-guida in basso, sempre accesa mentre si riordina: dice cosa fare adesso (si nasconde durante dialoghi e messaggi) */
+    const guida = document.createElement('div');
+    guida.className = 'ptk-tap guida-camera';
+    stage.root.append(guida);
+    let guidaAccesa = false, guidaTesto = '';
+    const POSTO = { vestiti: 'nell’armadio', scarpe: 'sulla scarpiera', macchinine: 'sulla pista' };
+    function aggiornaGuida() {
+      let t = '';
+      if (guidaAccesa && ST && !ST.fine && !K.busy && !stage.root.querySelector('.ptk-toast')) {
+        const restano = Object.keys(DEST).reduce((n, k) => n + DEST[k].tot - ST.cons[k], 0);
+        if (ST.inMano) t = ST.inMano.em + ' Porta ' + ST.inMano.nome + ' ' + POSTO[ST.inMano.cat];
+        else if (restano > 0) t = 'Prendi una cosa da terra con A · ne mancano ' + restano;
+        else if (!ST.pasta) t = 'Guarda sotto il letto, in alto a sinistra';
+      }
+      if (t !== guidaTesto) { guidaTesto = t; guida.textContent = t; guida.hidden = !t; }
+    }
+    aggiornaGuida();
+
     const burst = (x, y, col, n) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 1 + Math.random() * 2.5; ST.room.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, life: 0.35 + Math.random() * 0.35, col }); } };
-    const PRIME = { vestiti: 'Vestiti: vanno nell’armadio, in alto a destra.', scarpe: 'Le mie scarpe da ginnastica! Sulla scarpiera, vicino alla porta.', macchinine: 'Una macchinina! Torna sulla pista, campionessa.' };
-    const FATTO = { vestiti: 'Armadio pieno e chiuso. Mai visto così ordinato.', scarpe: 'Scarpiera a posto. Tutte bianche, tutte in fila.', macchinine: 'Guarda come corrono! La pista è di nuovo viva.' };
+    const PRIME = { vestiti: 'Vestiti nell’armadio, in alto a destra: la freccia gialla mi fa vedere dove.', scarpe: 'Le mie Nike! Ancora bianche come nuove. Vanno sulla scarpiera, giù vicino alla porta.', macchinine: 'Una macchinina! Torna sulla pista, in mezzo alla camera.' };
+    const SAETTA = 'Saetta! La mia macchina più veloce. Subito in pista, campionessa.';
+    const FATTO = { vestiti: 'Armadio pieno e chiuso. Mai visto così ordinato.', scarpe: 'Tutte le Nike in fila sulla scarpiera. Bianche e perfette.', macchinine: 'Saetta e le altre di nuovo in pista. Guarda come corre!' };
 
     function prendi(o) {
       const i = ST.ents.sources.indexOf(o); if (i >= 0) ST.ents.sources.splice(i, 1);
       ST.inMano = o; ST.P.carry = { e: '', name: 'tutto di mano' };
       K.music.sfx('pick');
-      if (!ST.detto['p' + o.cat]) { ST.detto['p' + o.cat] = 1; K.comment(io, PRIME[o.cat]); }
+      if (o.id === '8' && !ST.detto.saetta) { ST.detto.saetta = 1; ST.detto['p' + o.cat] = 1; K.comment(io, SAETTA); ST.ultimo = ST.room.t; }
+      else if (!ST.detto['p' + o.cat]) { ST.detto['p' + o.cat] = 1; K.comment(io, PRIME[o.cat]); ST.ultimo = ST.room.t; }
     }
     function metti(o) {
       const d = DEST[o.cat];
@@ -7171,8 +7294,15 @@ canvas.pt-sprite { image-rendering: pixelated; }
         const o = ST.inMano; ST.inMano = null; o.x = P.x; o.y = P.y; ST.ents.sources.push(o);
         if (!ST.detto.caduto) { ST.detto.caduto = 1; K.comment(io, 'Ehi! Quell’aspirapolvere mi ha fatto cadere tutto!'); }
       }
-      if (H.lives < ST.vite && !ST.detto.sveglia) { ST.detto.sveglia = 1; K.comment(io, 'DRIIN! Odio le sveglie. Oggi più che mai.'); }
+      if (H.lives < ST.vite && !ST.detto.sveglia) { ST.detto.sveglia = 1; K.comment(io, 'DRIIN! Mi ha preso: un formaggio in meno. Odio le sveglie.'); ST.ultimo = ST.room.t; }
       ST.vite = H.lives;
+      if (ST.room.t - (ST.ultimo || 0) > 4.5) {
+        const vicino = (o, r) => Math.hypot(o.x - P.x, o.y - P.y) < r, dì = (k, testo) => { ST.detto[k] = 1; ST.ultimo = ST.room.t; K.comment(io, testo, 3800); };
+        if (!ST.detto.vac && ST.vac.some(f => vicino(f, 3.6))) dì('vac', 'Un aspirapolvere che gira da solo! Se mi tocca, mi cade quello che ho in mano. Alla larga.');
+        else if (!ST.detto.sveglia && !ST.detto.svegliaVista && ST.ents.foes.some(f => f.kind === 'squilla' && vicino(f, 3.4))) dì('svegliaVista', 'Una sveglia… quando trema sta per suonare. Se squilla mentre le sono vicino, perdo un formaggio.');
+        else if (!ST.detto.gel && ST.ents.pickups.some(q => !q.got && q.kind === 'scudo' && vicino(q, 3))) dì('gel', 'Il mio gel! Pettinatura perfetta: per qualche secondo niente mi ferma.');
+        else if (!ST.detto.pizza && ST.ents.pickups.some(q => !q.got && q.kind === 'cuore' && vicino(q, 2.6))) dì('pizza', 'Una fetta della pizza di ieri sera! Me le riprendo tutte.');
+      }
     }
     function controlla() {
       if (ST.fine) return;
@@ -7226,6 +7356,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     K.pad.label = function (text, active) {
       suaAzione = !!active; mia = null;
       if (!active && ST && ST.P && !ST.room.done && !K.busy) { logica(); mia = azione(); }
+      aggiornaGuida();
       return padLabel.call(K.pad, mia ? mia.label : text, active || !!mia);
     };
     K.pad.take = function (n) {
@@ -7240,18 +7371,15 @@ canvas.pt-sprite { image-rendering: pixelated; }
       K.banner('Tappa 1', 'La camera');
       await K.wait(900);
       await K.talk([
-        [io, 'Vista da sveglio è ancora peggio. Sembra passato un tornado!'],
-        [io, 'Vestiti per terra, scarpe sparse, macchinine ovunque… e la mia pista è vuota!'],
-        [sisCucina, 'Vestiti nell’armadio, scarpe sulla scarpiera, macchinine sulla pista! Una cosa alla volta, col tasto A.'],
-        [sisCucina, 'E guarda anche sotto il letto: lì sotto finisce sempre tutto.'],
-        [ioWow, 'E quegli aspirapolvere? Da dove sono usciti? Girano da soli! Meglio non farmi toccare.'],
-        [io, 'Sveglie ⏰ che squillano, aspirapolvere… Per fortuna c’è il gel 🧴: pettinatura perfetta, niente mi ferma.']
+        [io, 'Vista da sveglio è ancora peggio. Le mie Nike per terra, Saetta fuori pista… sembra passato un tornado!'],
+        [sisCucina, 'Rimetti tutto a posto: vestiti nell’armadio, Nike sulla scarpiera, macchinine sulla pista.'],
+        [sisCucina, 'Una cosa alla volta: ti avvicini, premi A per prenderla e la porti dove indica la freccia gialla.']
       ]);
-      const un = K.tapHint('Prendi con A e porta ogni cosa al suo posto'); setTimeout(un, 3500);
+      guidaAccesa = true;
       r = await pr;
     } finally {
       K.pad.label = padLabel; K.pad.take = padTake;
-      chip.remove();
+      chip.remove(); guida.remove();
       stage.root.querySelectorAll('.ptk-comment').forEach(e => e.remove()); // nessuna battuta della stanza resta appesa dopo
     }
     if (!r.ok) {
@@ -8398,7 +8526,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       vite = ora;
       if (busy) return;
       // le battute di Alessio per strada (non fermano il gioco)
-      if (P.y < 42.6 && P.y > 41 && P.x > 3.6 && P.x < 7.2) una('scarpe', () => K.comment(PG.alessio, 'Scarpe da ginnastica nuove in vetrina… Concentrati, Alessio.', 2600));
+      if (P.y < 42.6 && P.y > 41 && P.x > 3.6 && P.x < 7.2) una('scarpe', () => K.comment(PG.alessio, 'Nike nuove in vetrina… Concentrati, Alessio. Prima la carbonara.', 2600));
       if (P.y < 43 && P.x > 10.5 && P.x < 14 && P.y > 41) una('giochi', () => K.comment(PG.alessio, 'Una console in vetrina. Mi sta chiamando. Non adesso!', 2600));
       if (P.y < 37.6) una('scuola', () => K.comment(PG.alessio, 'La mia scuola. Anche il 24 dicembre mi guarda storto.', 2800));
       if (P.y < 32.8 && dbg.ents.foes.some(f => f.key === '!' && f.state === 'squilla' && Math.hypot(P.x - f.x, P.y - f.y) < 6)) una('campana', () => K.comment(PG.alessio, 'La campanella?! La scuola è chiusa e suona lo stesso. Mi perseguita!', 3000));
@@ -13114,8 +13242,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     { L: 't', d: 0.95, frasi: ['Il calzino rosa di Annarita. È lì da stamattina.'] },
     { L: 's', d: 0.95, frasi: ['I miei calzini bianchi sullo stendino. Bianchi… più o meno.'] },
     { L: 'c', d: 0.95, frasi: ['I miei vestiti! Tornati tutti. Li metto a posto domani. Forse.'] },
-    { L: 'S', d: 0.95, frasi: ['Le mie scarpe da ginnastica, bianche come prima. Quasi.'] },
-    { L: '8', d: 0.95, frasi: ['Le mie macchinine! Ci sono tutte… ma due vanno ancora da sole.'] },
+    { L: 'S', d: 0.95, frasi: ['Le mie Nike, bianche come prima. Quasi.'] },
+    { L: '8', d: 0.95, frasi: ['Saetta e le altre macchinine! Ci sono tutte… ma due vanno ancora da sole.'] },
     { L: 'E', d: 0.95, frasi: ['La mia camera. La crepa si è richiusa: non esce più aria fredda.'] }
   ].map(g => {
     const pts = cercaIn(MAPPA, g.L);
@@ -13233,7 +13361,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       // le battute che arrivano da sole
       if (!K.busy && !S.done) {
         const auto = D.ents.foes.find(f => f.auto && Math.hypot(P.x - f.x, P.y - f.y) < 3.2);
-        if (auto && !detto.auto && S.t > 5) { detto.auto = 1; K.comment(io, 'La mia macchinina gira da sola! Dev’essere rimasta un po’ capovolta.', 3600); }
+        if (auto && !detto.auto && S.t > 5) { detto.auto = 1; K.comment(io, 'Saetta gira da sola! Dev’essere rimasta un po’ capovolta.', 3600); }
         if (!detto.corridoio && P.y < 15 && S.level === 0 && S.t > 1) { detto.corridoio = 1; K.comment(sis, 'Eccoti! Prima l’acqua: il lavello è qui accanto ai fornelli.', 3200); }
         if (!detto.uova && P.carry && P.carry.e === '🥚') { detto.uova = 1; K.comment(io, 'Uova in mano. Cammino piano. Pianissimo.', 2600); }
       }
