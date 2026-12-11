@@ -260,6 +260,35 @@ canvas.pt-sprite { image-rendering: pixelated; }
     @keyframes lav-scrivi { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
     /* il tasto dei trucchi (solo per le prove: TASTO_TRUCCHI in storia.js) */
     #app .tasto-trucchi { position: absolute; z-index: 5; top: max(8px, env(safe-area-inset-top)); right: 54px; height: 32px; min-width: 36px; padding: 0 6px; border-radius: 10px; border: 2px dashed #7cc6e8; background: rgba(18,14,36,.72); font-size: 16px; cursor: pointer; }
+    /* il rito del gel nel prologo: il bagno, lo specchio, il barattolo, il cartello */
+    #app .rito-gel { position: absolute; inset: 0; z-index: 8; overflow: hidden; font-family: "Pixelify Sans", "Courier New", monospace; color: #fff;
+      background: linear-gradient(#bfe3e8 0 62%, #8fc5cc 62% 63%, #e9f4f5 63%); background-size: 100% 100%; }
+    #app .rito-gel::before { content: ""; position: absolute; inset: 0 0 37% 0; background-image: linear-gradient(rgba(255,255,255,.55) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.55) 2px, transparent 2px); background-size: 28px 28px; }
+    #app .rito-specchio { position: absolute; left: 50%; top: 9%; width: 210px; height: 260px; margin-left: -105px; border-radius: 50% / 46%; background: radial-gradient(ellipse at 35% 25%, #f4fbff, #c7dfe8 60%, #a9c7d4); border: 8px solid #e0b040; box-shadow: 0 0 0 3px #24124a, inset 0 0 0 3px #24124a, 0 10px 0 rgba(0,0,0,.18); overflow: hidden; display: grid; place-items: end center; }
+    #app .rito-viso { position: absolute; left: 50%; top: 34px; transform: translateX(-50%); margin: 0; }
+    #app .rito-viso canvas { image-rendering: pixelated; display: block; width: 250px !important; height: 250px !important; }
+    #app .rito-gel::after { content: ""; position: absolute; left: 50%; top: 60%; width: 240px; height: 46px; margin-left: -120px; background: #fff; border: 3px solid #24124a; border-radius: 6px 6px 40px 40px; box-shadow: inset 0 -8px 0 #d9e6ea; }
+    #app .rito-viso.pettina canvas { animation: rito-pettina .45s ease-in-out; }
+    #app .rito-luce { position: absolute; left: 50%; top: 12%; width: 120px; height: 60px; margin-left: -60px; opacity: 0; pointer-events: none;
+      background: radial-gradient(circle at 20% 40%, #fff 0 3px, transparent 4px), radial-gradient(circle at 70% 20%, #fff 0 4px, transparent 5px), radial-gradient(circle at 50% 70%, #ffe680 0 3px, transparent 4px), radial-gradient(circle at 88% 60%, #fff 0 2px, transparent 3px); }
+    #app .rito-luce.on { animation: rito-luccica 1s steps(2) infinite; }
+    #app .rito-gel.bling .rito-specchio { animation: rito-bling .6s ease-out; }
+    #app .rito-barattolo { position: absolute; z-index: 1; right: 8%; top: 53%; transition: transform .55s cubic-bezier(.4,1.6,.5,1); filter: drop-shadow(0 4px 0 rgba(0,0,0,.25)); }
+    #app .rito-barattolo.su { transform: translate(-90px, -285px) rotate(-30deg); }
+    #app .rito-barattolo.giu { transform: none; }
+    #app .rito-scritte { position: absolute; left: 0; right: 0; top: 11%; height: 60px; pointer-events: none; }
+    #app .rito-scritte span { position: absolute; top: 0; font-size: 26px; font-weight: 700; color: #3fa9f5; text-shadow: 2px 2px 0 #24124a; animation: rito-sciuff .6s cubic-bezier(.2,1.6,.4,1) both; }
+    #app .rito-carta { position: absolute; z-index: 2; left: 0; right: 0; bottom: 7%; padding: 12px 18px; text-align: center; background: linear-gradient(90deg, rgba(30,120,200,.96), rgba(63,169,245,.96)); border-top: 3px solid #ffd84a; border-bottom: 3px solid #ffd84a; box-shadow: 0 8px 0 rgba(0,0,0,.25); transform: translateX(-110%); transition: transform .45s cubic-bezier(.2,1.3,.4,1); }
+    #app .rito-carta.on { transform: none; }
+    #app .rito-carta small { display: block; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #ffd84a; }
+    #app .rito-carta b { display: block; font-size: clamp(40px, 13vw, 54px); line-height: .95; text-shadow: 3px 3px 0 #12305a; }
+    #app .rito-carta i { display: block; font-style: normal; font-size: 16px; margin-top: 4px; }
+    @keyframes rito-pettina { 0%, 100% { transform: none; } 30% { transform: translateX(-4px) rotate(-2deg); } 70% { transform: translateX(4px) rotate(2deg); } }
+    @keyframes rito-luccica { 0% { opacity: 1; } 100% { opacity: .35; } }
+    @keyframes rito-bling { 0% { box-shadow: 0 0 0 3px #24124a, inset 0 0 0 3px #24124a, 0 0 0 0 rgba(255,230,128,.9); } 100% { box-shadow: 0 0 0 3px #24124a, inset 0 0 0 3px #24124a, 0 0 0 40px rgba(255,230,128,0); } }
+    @keyframes rito-sciuff { from { transform: scale(.2) rotate(-15deg); opacity: 0; } to { transform: rotate(-6deg); opacity: 1; } }
+    #app .lampo-gel { position: absolute; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.95), rgba(124,198,255,.5) 60%, transparent); animation: lampo-gel .45s ease-out both; }
+    @keyframes lampo-gel { from { opacity: 1; } to { opacity: 0; } }
   </style>
 </head>
 <body>
@@ -2476,7 +2505,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       bass: T('C3 . G2 .  C3 . G2 .  C3 . G2 .  C3 . G2 .  F2 . C3 .  C3 . G2 .  D3 . A2 .  G2 . D3 .  C3 . G2 .  C3 . G2 .  C3 . G2 .  C3 . G2 .  F2 . C3 .  C3 . G2 .  G2 . D3 .  C3 . . .'),
       drum: T('k h s h') }
   };
-  let ac = null, mg = null, timer = null, cur = null, step = 0, nextT = 0, noiseBuf = null;
+  let ac = null, mg = null, timer = null, cur = null, step = 0, nextT = 0, noiseBuf = null, velo = 1;
   function ensure() {
     if (ac) return true;
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
@@ -2500,7 +2529,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   function tick() {
     if (!cur || !ac) return;
     const tr = TRACKS[cur]; if (!tr) return;
-    const sd = 60 / tr.bpm / 2;
+    const sd = 60 / tr.bpm / 2 / velo;
     // al ritorno nella pagina (timer fermi mentre era nascosta) le note perse si saltano: si riparte da adesso
     if (nextT < ac.currentTime - 0.2) nextT = ac.currentTime + 0.05;
     while (nextT < ac.currentTime + 0.12) {
@@ -2522,13 +2551,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
     add(name, tr) { TRACKS[name] = Object.assign({ lv: 0.045 }, tr, { lead: T(tr.lead), bass: T(tr.bass || '.'), drum: T(tr.drum || '.') }); },
     play(name) {
       if (cur === name) return;
-      cur = name; step = 0;
+      cur = name; step = 0; velo = 1;
       if (!ensure()) return;
       if (ac.state === 'suspended') ac.resume();
       nextT = ac.currentTime + 0.06;
       if (!timer) timer = setInterval(tick, 30);
     },
     stop() { cur = null; },
+    speed(v) { velo = v > 0 ? v : 1; }, // la traccia corrente più veloce (1 = normale; si rimette a 1 cambiando traccia)
     get track() { return cur; },
     unlock() { if (ensure() && ac.state === 'suspended') ac.resume(); PT.unlockAudio(); },
     mute(m) { if (mg) mg.gain.value = m ? 0 : 1; },
@@ -4314,7 +4344,46 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
   /* tutte le stanze del gioco: telecamera fluida (chi cammina non trema), persone che non si attraversano e niente riga in fondo (opzioni di stanza.js) */
   const stanzaBase = PT.stanza;
-  PT.stanza = Object.assign((st, k, o) => stanzaBase(st, k, Object.assign({ fluida: true, personeSolide: true, bordoPieno: true }, o)), stanzaBase);
+  PT.stanza = Object.assign((st, k, o) => stanzaBase(st, k, conGel(st, k, Object.assign({ fluida: true, personeSolide: true, bordoPieno: true }, o))), stanzaBase);
+  /* il gel 🧴 come «potere»: quando lo prendi lampo, «GEL!» sopra la testa e musica più veloce; finché dura i capelli
+   * luccicano e Alessio lascia una scia di stelline; alla fine lo dice lui */
+  function conGel(st, k, o) {
+    if (!(o.pickups || []).some(p => p.e === '🧴' && p.kind === 'scudo')) return o;
+    const onP = o.onPickup, aft = o.after;
+    let attivo = false, preso = 0, scia = [], ultimo = 0;
+    return Object.assign({}, o, {
+      onPickup(pk) {
+        if (onP) onP(pk);
+        if (!(pk && pk.kind === 'scudo' && pk.e === '🧴')) return;
+        attivo = true; preso = performance.now(); scia = [];
+        const l = document.createElement('div'); l.className = 'lampo-gel'; st.root.append(l); setTimeout(() => l.remove(), 500);
+        PT.sfx('win'); if (k.music.speed) k.music.speed(1.3);
+      },
+      after(A, room, T) {
+        if (aft) aft(A, room, T);
+        const P = st.debug && st.debug.P; if (!P || !attivo) return;
+        const ora = performance.now();
+        if (P.shield <= 0 || room.done) {
+          attivo = false; scia = []; if (k.music.speed) k.music.speed(1);
+          if (!room.done && !k.busy && k.comment) k.comment(PG.alessio, 'Oh no, l’effetto del gel è finito.', 2200);
+          return;
+        }
+        const x = Math.round(P.x * T), y = Math.round(P.y * T);
+        if (P.moving && ora - ultimo > 70) { ultimo = ora; scia.push({ x, y: y - 6 + Math.round(Math.random() * 6 - 3), t: ora }); }
+        scia = scia.filter(s => ora - s.t < 600);
+        scia.forEach(s => { // le stelline: una crocetta che si spegne
+          const a = (ora - s.t) / 600, c = a < 0.5 ? '#FFE680' : '#FFFFFF';
+          A.rect(s.x, s.y, 1, 1, c); if (a < 0.6) { A.rect(s.x - 1, s.y, 3, 1, c); A.rect(s.x, s.y - 1, 1, 3, c); }
+        });
+        const f = Math.floor(ora / 140) % 4; // il luccichio sui capelli
+        A.rect(x - 3 + f * 2, y - 21 + (f % 2), 1, 1, '#FFFFFF');
+        if (f % 2 === 0) { A.rect(x + 3 - f, y - 23, 1, 3, '#FFFFFF'); A.rect(x + 2 - f, y - 22, 3, 1, '#FFFFFF'); }
+        const age = (ora - preso) / 1000; // «GEL!» che sale sopra la testa appena preso
+        if (age < 1.1) A.text('GEL!', x, y - 30 - Math.round(age * 10), { size: 7, color: '#7cc6ff' });
+        if (P.shield < 1.2 && Math.floor(ora / 120) % 2) A.rect(x - 4, y - 24, 9, 1, 'rgba(255,255,255,.6)'); // sta per finire: lampeggia
+      }
+    });
+  }
 
   /* le didascalie sul nero di questo gioco (al posto di quelle del kit): la data o l'ora in grande, la frase sotto,
    * e svaniscono da sole dopo qualche secondo (un tocco le chiude prima). Con ms = 0 aspettano il tocco, come
@@ -4593,7 +4662,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const hud = stage.root.querySelector('.ptk-hud'), radice = stage.root;
     const giro = setInterval(() => {
       if (!chipRicetta || !radice.isConnected) { clearInterval(giro); return; }
-      const si = capCorrente >= 1 && capCorrente <= 6 && (!hud || hud.style.display !== 'none') && !radice.querySelector('.ptk-caption, .ptk-banner, .didascalia, .titolo-gioco');
+      const si = capCorrente >= 1 && capCorrente <= 6 && capCorrente !== 3 && (!hud || hud.style.display !== 'none') && !radice.querySelector('.ptk-caption, .ptk-banner, .didascalia, .titolo-gioco');
       chipRicetta.hidden = !si; if (si) aggiornaRicetta();
     }, 250);
   }
@@ -6371,7 +6440,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     { L: 'Q', d: 0.95, frasi: ['Io, Annarita e Mamma. Io sono quello coi capelli migliori.', 'Questa foto è al mare. Capelli perfetti anche col vento.'] },
     { L: 'a', d: 0.95, frasi: ['La camera di Annarita. Letto già fatto: è sveglia da un pezzo.'] },
     { L: 'm', d: 0.95, frasi: ['Capelli in forma anche appena sveglio. È un talento.', 'Occhiaie da vigilia. Capelli comunque perfetti.'] },
-    { L: 'B', d: 0.95, frasi: ['Il bagno. Il gel lo metto dopo: prima sento cosa vuole Annarita.'] },
+    { L: 'B', d: 0.95, frasi: ['Il bagno. Il gel è fatto: capelli perfetti, si parte.', 'Il mio gel è lì dentro. Ne porto un po’ in tasca, non si sa mai.'] },
     { L: 'r', d: 0.95, frasi: ['Il ripostiglio è aperto… e per terra c’è un posto vuoto, pulitissimo.', 'Qui dentro manca qualcosa. Ma cosa?'] },
     { L: 'g', d: 1.1, frasi: ['L’albero è rimasto acceso tutta la notte. Bello, però.'] },
     { L: 'p', d: 0.95, frasi: ['Il presepe di Mamma. Il bue ha perso un corno anni fa.'] },
@@ -6453,8 +6522,53 @@ canvas.pt-sprite { image-rendering: pixelated; }
     }
     function logica() {
       if (!detto.aiuto && azione()) { detto.aiuto = 1; K.toast('Vicino alle cose: premi A per guardare'); }
+      // passando davanti al bagno: il rito del gel (una volta sola)
+      if (!detto.gel && !K.busy && P.y < 16.6 && P.y > 12.6) { detto.gel = 1; ritoGel(); }
       if (!detto.cucina && P.y < 11.6) { detto.cucina = 1; K.comment(sis, 'Eccoti, finalmente! Vieni qui, al frigo.'); anna.view = 'side'; anna.flip = false; setTimeout(() => { anna.view = 'back'; }, 2200); }
       if (!detto.scia && P.y < 17.2 && P.x > 10 && P.y > 15) { detto.scia = 1; K.comment(io, 'Che è questa scia di polvere? Va dappertutto.'); }
+    }
+    /* il rito del gel: in bagno, davanti allo specchio. Il gioco si ferma, si vede Alessio nello specchio, il barattolo
+     * si avvicina, sciuff sciuff, i capelli brillano e il cartello spiega cosa fa il gel nel gioco */
+    async function ritoGel() {
+      const v = C.PROVA ? 0.03 : 1, eraPausa = stage.paused;
+      K.busy = true; stage.paused = true;
+      await K.say(io, 'Un attimo: prima il gel. Senza, non esco di casa.');
+      K.busy = true;
+      await K.fade(true);
+      const o = document.createElement('div'); o.className = 'rito-gel';
+      const sp = document.createElement('div'); sp.className = 'rito-specchio';
+      const viso = document.createElement('div'); viso.className = 'rito-viso';
+      try { viso.append(PT.avatarCanvas(LOOK.ALESSIO, 150, { mood: 'happy' })); } catch (e) { /* niente */ }
+      const luce = document.createElement('div'); luce.className = 'rito-luce';
+      sp.append(viso, luce);
+      const gel = document.createElement('div'); gel.className = 'rito-barattolo';
+      try { const c = PT.emoji('🧴', 72); c.style.width = c.style.height = '72px'; c.style.imageRendering = 'pixelated'; gel.append(c); } catch (e) { gel.textContent = '🧴'; }
+      const scritte = document.createElement('div'); scritte.className = 'rito-scritte';
+      const carta = document.createElement('div'); carta.className = 'rito-carta';
+      carta.innerHTML = '<small>Il tesoro di Alessio</small><b>IL GEL</b><i>Pettinatura perfetta: per qualche secondo niente ti ferma.</i>';
+      o.append(sp, gel, scritte, carta); stage.root.append(o);
+      await K.fade(false);
+      await K.wait(700 * v);
+      gel.classList.add('su');                       // il barattolo sale verso i capelli
+      await K.wait(600 * v);
+      for (const w of ['SCIUFF!', 'SCIUFF!']) {       // due passate di gel
+        const t = document.createElement('span'); t.textContent = w; t.style.left = (w === scritte.lastChild?.textContent ? 58 : 18) + '%';
+        scritte.append(t); PT.sfx('flip'); viso.classList.remove('pettina'); void viso.offsetWidth; viso.classList.add('pettina');
+        await K.wait(520 * v);
+      }
+      gel.classList.remove('su'); gel.classList.add('giu');
+      luce.classList.add('on'); o.classList.add('bling'); PT.sfx('win');   // i capelli brillano
+      await K.wait(900 * v);
+      carta.classList.add('on');
+      await K.wait(2600 * v);
+      await K.say(io, 'Perfetti. Come sempre.');
+      await K.say(sisCucina, 'Alessio! Ancora col gel? Sei in bagno da mezz’ora! Vieni in cucina!');
+      await K.say(io, 'Arrivo! La perfezione richiede tempo.');
+      K.busy = true;
+      await K.fade(true);
+      o.remove();
+      await K.fade(false);
+      stage.paused = eraPausa; K.busy = false;
     }
     const padLabel = K.pad.label, padTake = K.pad.take;
     K.pad.label = function (text, active) {
@@ -9077,7 +9191,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const tv = TURNO && TURNO.tavoloDi(c, r), piatto = tv && tv.stato === 'mangia' ? tv.piatto : null;
       const su = room && room.tileAt(c, r - 1) === 'P', giu = room && room.tileAt(c, r + 1) === 'P';
       [[su, y - 3], [giu, y + T - 7]].forEach(([chi, py]) => {
-        if (piatto && chi) { A.rect(m - 3, py, 7, 3, '#FFFFFF'); A.emoji(piatto, m, py + 1, 6); }
+        if (piatto && chi && !(tv.atterra > t)) {
+          const pt = PIATTI.find(q => q.e === piatto), mc = pt ? pt.mini : ['#F2C14E', '#D8352B'];
+          A.rect(m - 4, py, 9, 3, '#FFFFFF'); A.rect(m - 4, py + 2, 9, 1, '#C9C3D6');
+          A.rect(m - 2, py - 1, 5, 2, mc[0]); A.rect(m - 1, py - 2, 3, 1, mc[0]); A.rect(m, py - 1, 1, 1, mc[1]); A.rect(m - 2, py, 1, 1, mc[1]);
+          const eta = t - (tv.atterra || -9);
+          if (eta >= 0 && eta < 4.5) for (let i = 0; i < 3; i++) { // il vapore che sale
+            const ph = (eta * 1.4 + i * 0.33) % 1, sx = m - 2 + i * 2 + Math.round(Math.sin(eta * 5 + i * 2) * 1);
+            A.rect(sx, py - 4 - Math.round(ph * 8), 1, 2, ph < 0.6 ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.4)');
+          }
+        }
         else { A.rect(m - 2, py, 5, 3, '#FFFFFF'); A.rect(m - 2, py + 2, 5, 1, '#DCD3C2'); A.rect(m - 4, py, 1, 3, '#B8BCC8'); A.rect(m + 4, py, 1, 3, '#B8BCC8'); }
       });
       const v = Math.floor(hash(r * 7.7 + c * 3.1) * 4);
@@ -9305,12 +9428,33 @@ canvas.pt-sprite { image-rendering: pixelated; }
     [14, 2, 3], [14, 5, 6],
     [18, 2, 3], [18, 5, 6], [18, 13, 14], [18, 16, 17]
   ];
+  const PIATTO_PAL = { w: '#FFFFFF', W: '#C9C3D6' };
   const PIATTI = [
-    { key: '1', e: '🍝', name: 'il piatto di spaghetti' },
-    { key: '2', e: '🍲', name: 'il brodo coi tortellini' },
-    { key: '3', e: '🍗', name: 'il pollo arrosto' },
-    { key: '4', e: '🍰', name: 'il dolce' }
+    { key: '1', e: '🍝', name: 'gli spaghetti al pomodoro', mini: ['#F2C14E', '#D8352B'],
+      def: { pal: Object.assign({ y: '#F7D474', Y: '#D9A441', r: '#D8352B', R: '#9E1F24', g: '#3E9B4F' }, PIATTO_PAL), rows: [
+        '....yyy....', '..yyYyyyy..', '.yyrrrryYy.', '.yYrRrrgyy.', 'wyyyrrryYyw', 'wwyYyyyyyww', '.wwwwwwwww.', '..WWWWWWW..'] } },
+    { key: '2', e: '🦪', name: 'gli spaghetti alle vongole', mini: ['#F2C14E', '#B9A88E'],
+      def: { pal: Object.assign({ y: '#F7D474', Y: '#D9A441', c: '#E3D6BE', C: '#8A7A66', g: '#3E9B4F' }, PIATTO_PAL), rows: [
+        '....yyy....', '..yyYyyyy..', '.ycCyyycCy.', '.yccyYyccy.', 'wyyygyyyYyw', 'wwyYyycCyww', '.wwwwwwwww.', '..WWWWWWW..'] } },
+    { key: '3', e: '🍲', name: 'i tortellini in brodo', mini: ['#F2C14E', '#F7E0A0'],
+      def: { pal: Object.assign({ b: '#F0B840', t: '#FBE3A0', T: '#D99A3C', B: '#3F72C4' }, PIATTO_PAL), rows: [
+        '.wwwwwwwww.', 'wbbtTbbtTbw', 'wbtTbbbtTbw', 'wwwwwwwwwww', 'wBBBBBBBBBw', '.wwwwwwwww.', '..wWWWWWw..', '...WWWWW...'] } },
+    { key: '4', e: '🥘', name: 'la lasagna', mini: ['#D9822B', '#C0392B'],
+      def: { pal: Object.assign({ o: '#E08A2E', O: '#A0521E', p: '#F5D89A', r: '#C0392B' }, PIATTO_PAL), rows: [
+        '...ooooo...', '..oOooOoo..', '..ppppppp..', '..rrrrrrr..', '..ppppppp..', '.wrrrrrrrw.', 'wwwwwwwwwww', '.WWWWWWWWW.'] } },
+    { key: '5', e: '🍰', name: 'il panettone', mini: ['#C98A3A', '#F2C86A'],
+      def: { pal: Object.assign({ f: '#FFD84A', F: '#FF8A3A', c: '#FF5D73', d: '#C98A3A', D: '#8A5426', y: '#F4CE72', m: '#5A3020', r: '#E8344E', k: '#F4E1B5' }, PIATTO_PAL), rows: [
+        '.....f.....', '.....F.....', '.....c.....', '...ddcdd...', '..dDdddDd..', '..ymyyyry..', '..yyrymyy..', '..kkkkkkk..', 'wwwwwwwwwww', '.WWWWWWWWW.'] } }
   ];
+  const SPRITE_PIATTI = {};
+  let PX = null; // C.pixel, per disegnare i piatti
+  /* disegna un piatto a pixel al posto dell'emoji (stesso disegno nella nuvoletta, in mano, sul passavivande) */
+  function piattoPixel(A, e, x, y, size, pixel) {
+    const pt = PIATTI.find(q => q.e === e); if (!pt || !pixel) return false;
+    const spr = SPRITE_PIATTI[e] || (SPRITE_PIATTI[e] = pixel(pt.def)), k = size >= 18 ? 2 : 1;
+    A.ctx.drawImage(spr, Math.round(x - spr.width * k / 2), Math.round(y - spr.height * k / 2), spr.width * k, spr.height * k);
+    return true;
+  }
   const BATTUTE = ['«Che profumino!»', '«Velocissimo!»', '«Grazie, ragazzo!»', '«Buon Natale!»', '«Proprio quello che volevo!»', '«Bel servizio!»', '«Che fame!»', '«Bravo, bravo!»'];
 
   /* la sala: 20 colonne × 27 righe. Cucina e passavivande in alto (1-4 sono i piatti pronti), il forno a legna e la
@@ -9318,7 +9462,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const SALA = [
     '#KKKKKKKKKK#QHHNNHQ#',
     '#sskkGkknnkIpFF.ll.#',
-    '#=1=2=3=4==D......f#',
+    '#=1=2=3=4=5D......f#',
     '#f.........X.......#',
     '#........,,........#',
     '#.PP.hP..,,..PP.Ph.#',
@@ -9420,6 +9564,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
   STORIA.capitolo('ristorante', async C => {
     const { K, stage, PG, LOOK } = C;
+    PX = C.pixel;
     const gino = { name: 'Chef Gino', look: GINO, col: '#ffb37a' };
     const tonino = { name: 'Tonino', look: TONINO, col: '#ff9a8a' }; // come nel capitolo 3
     K.music.add('ginoTarantella', TARANTELLA);
@@ -9446,16 +9591,23 @@ canvas.pt-sprite { image-rendering: pixelated; }
         { key: '*', e: '🧴', kind: 'scudo', secs: 6 }
       ],
       goal: { key: 'X', label: 'Turno finito! Torna da Gino: la porta della cucina ⬆', action: 'Entra', enter: true },
-      under: { '1': '=', '2': '=', '3': '=', '4': '=', '@': ',', T: 'C', q: '.', m: '.', r: '.', f: '.', x: '.', '+': '.', '*': '.' },
+      under: { '1': '=', '2': '=', '3': '=', '4': '=', '5': '=', '@': ',', T: 'C', q: '.', m: '.', r: '.', f: '.', x: '.', '+': '.', '*': '.' },
       intro: { x: 6, y: 3.4, hold: 1e9 },
       onHeart: () => C.fette(1),
       onBonus: () => C.bonus(1),
       onPickup: pk => { if (pk.kind === 'scudo') K.toast('🧴 Gel! Pettinatura perfetta: per 6 secondi niente ti ferma.'); },
       onDeliver: (lv, need) => {
         const tv = turno.cur;
-        if (tv) { tv.stato = 'mangia'; tv.piatto = turno.carry; tv.t = 11 + Math.random() * 5; tv.cuori = D.S.t; turno.cur = null; }
-        turno.serviti = lv; turno.servito = true;
-        K.toast(`${(tv && tv.piatto) || '🍽️'} Servito! ${lv}/${need}  ${BATTUTE[(lv * 3 + Math.floor(Math.random() * 3)) % BATTUTE.length]}`);
+        const P0 = D.P, VOLO = 0.38;
+        if (tv) {
+          tv.stato = 'mangia'; tv.piatto = turno.carry; tv.t = 11 + Math.random() * 5; tv.cuori = D.S.t + VOLO; turno.cur = null;
+          tv.atterra = D.S.t + VOLO;
+          turno.volo = { e: turno.carry, x0: P0.x, y0: P0.y, tv, t0: D.S.t, durata: VOLO };
+          turno.fumetto = { tv, testo: BATTUTE[(lv * 3 + Math.floor(Math.random() * 3)) % BATTUTE.length].replace(/[«»]/g, ''), t0: D.S.t + VOLO };
+          setTimeout(() => PT.sfx('match'), VOLO * 1000);
+        }
+        turno.serviti = lv; turno.servito = true; turno.popT = D.S.t + VOLO;
+        PT.sfx('flip');
         if (lv === 5) K.comment(gino, 'Metà turno! Vai così, ragazzo!');
         if (lv === need - 1) K.comment(gino, 'Ancora un piatto e hai finito!');
         if (lv >= need) {
@@ -9539,6 +9691,32 @@ canvas.pt-sprite { image-rendering: pixelated; }
         const age = room.t - o.cuori; if (age < 0 || age > 1.8) return;
         for (let i = 0; i < 3; i++) cuore(A, X(o.cx) - 6 + i * 5, Math.round(X(o.r) - 14 - age * 10 - (i % 2) * 3), age > 1.3 && Math.floor(age * 10) % 2 ? '#FFB3C7' : '#FF3D7F');
       });
+      // il piatto che vola dalle mani di Alessio al tavolo, con un piccolo arco
+      const vo = turno.volo;
+      if (vo) {
+        const u = (room.t - vo.t0) / vo.durata;
+        if (u >= 1) turno.volo = null;
+        else {
+          const x0 = X(vo.x0), y0 = X(vo.y0) - 26, x1 = X(vo.tv.cx), y1 = X(vo.tv.r) - 2;
+          const e = u * u * (3 - 2 * u), x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - Math.sin(u * Math.PI) * 14;
+          A.rect(Math.round(x) - 4, Math.round(y1) + 3, 9, 1, 'rgba(36,18,74,.25)');
+          if (!piattoPixel(A, vo.e, x, y, 11, PX)) A.emoji(vo.e, x, y, 11);
+        }
+      }
+      // il fumetto del cliente servito, sopra il tavolo
+      const fu = turno.fumetto;
+      if (fu) {
+        const age = room.t - fu.t0;
+        if (age > 2.4) turno.fumetto = null;
+        else if (age >= 0) {
+          const cssArt = stage.w / A.W, g = A.ctx; g.save(); g.font = '700 ' + Math.round(5.6 * 2) + 'px "Atkinson Hyperlegible", system-ui, sans-serif';
+          const w = Math.ceil(g.measureText(fu.testo).width / cssArt) + 8; g.restore();
+          const bx = Math.round(X(fu.tv.cx)), by = Math.round(X(fu.tv.r) - 26 - Math.min(1, age * 6) * 4), h = 10;
+          A.rect(bx - w / 2 - 1, by - h / 2 - 1, w + 2, h + 2, INK); A.rect(bx - w / 2, by - h / 2, w, h, '#FFFFFF');
+          A.rect(bx - 1, by + h / 2, 3, 1, '#FFFFFF'); A.rect(bx - 1, by + h / 2 + 1, 3, 1, INK); A.rect(bx, by + h / 2 + 1, 1, 1, '#FFFFFF'); A.rect(bx, by + h / 2 + 2, 1, 1, INK);
+          A.text(fu.testo, bx, by + 0.5, { size: 5.6, color: '#2A1A2E', shadow: false });
+        }
+      }
       // le nuvolette delle comande (fuori dallo schermo: un cartellino sul bordo con la freccia verso il tavolo)
       const cam = room.cam, vx0 = Math.round(cam.x), vx1 = vx0 + A.W, vy0 = Math.round(cam.y) + 30, vy1 = Math.round(cam.y) + A.H - K.pad.bottom();
       const usate = [];
@@ -9580,11 +9758,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
         const px = vx0 + 3, py = Math.round(cam.y) + 15;
         A.rect(px, py, 33, 12, 'rgba(18,14,36,.78)'); A.rect(px, py, 33, 1, '#4A3D78'); A.rect(px, py + 11, 33, 1, '#4A3D78'); A.rect(px, py, 1, 12, '#4A3D78'); A.rect(px + 32, py, 1, 12, '#4A3D78');
         piattino(A, px + 7, py + 6);
-        A.text(Math.min(room.level, NEED) + '/' + NEED, px + 22, py + 6, { size: 4.8, color: room.level >= NEED ? '#7fd18a' : '#fff6e0', shadow: false });
+        const pop = room.t - (turno.popT == null ? -9 : turno.popT), salta = pop >= 0 && pop < 0.45;
+        if (salta) { A.rect(px - 1, py - 1, 35, 14, '#FFD84A'); A.rect(px, py, 33, 12, 'rgba(18,14,36,.92)'); piattino(A, px + 7, py + 6 - Math.round(Math.sin(pop / 0.45 * Math.PI) * 2)); }
+        A.text(Math.min(room.level, NEED) + '/' + NEED, px + 22, py + 6 - (salta ? Math.round(Math.sin(pop / 0.45 * Math.PI) * 2) : 0), { size: salta ? 5.8 : 4.8, color: salta ? '#FFD84A' : room.level >= NEED ? '#7fd18a' : '#fff6e0', shadow: false });
       }
     }
 
+    const artOrig = K.art;
+    K.art = function () { const A = artOrig.call(K), em = A.emoji; A.emoji = function (e, x, y, size) { if (!piattoPixel(A, e, x, y, size, PX)) em.call(A, e, x, y, size); }; return A; };
     const p = PT.stanza(stage, K, opz);
+    p.then(() => { K.art = artOrig; }, () => { K.art = artOrig; });
     const D = stage.debug;
     await K.fade(false);
     K.banner('Tappa 3', 'Il ristorante');
@@ -10688,6 +10871,27 @@ canvas.pt-sprite { image-rendering: pixelated; }
       drum: 'k . h . s . h .  k k h . s . h h' });
   }
 
+  /* Il passaggio nella crepa: la scena ruota a testa in giù rimpicciolendo, il colore vira al rosso, un suono che
+   * scende di tono; poi il nero (sotto il nero la scena torna dritta). */
+  function capovolgi(C) {
+    const { K, stage } = C, v = C.PROVA ? 0.03 : 1, cv = stage.canvas;
+    if (!PT.muted) try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sawtooth'; o2.type = 'triangle'; o2.detune.value = 14;
+      const t = ac.currentTime, d = 1.9 * v;
+      [o, o2].forEach(x => { x.frequency.setValueAtTime(520, t); x.frequency.exponentialRampToValueAtTime(42, t + d); x.connect(g); x.start(t); x.stop(t + d + 0.1); });
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      g.connect(ac.destination); setTimeout(() => ac.close(), (d + 0.5) * 1000);
+    } catch (e) { /* niente audio */ }
+    cv.style.transition = 'transform ' + 1.9 * v + 's cubic-bezier(.6,0,.4,1), filter ' + 1.9 * v + 's ease-in';
+    cv.style.transformOrigin = '50% 50%';
+    void cv.offsetWidth;
+    cv.style.transform = 'rotate(180deg) scale(.72)';
+    cv.style.filter = 'hue-rotate(-40deg) saturate(1.6) brightness(.75)';
+    stage.shake(0.8);
+    return K.wait(1500 * v).then(() => K.fade(true)).then(() => { cv.style.transition = ''; cv.style.transform = ''; cv.style.filter = ''; });
+  }
+
   /* L'interrogazione a sorpresa. La lavagna (DOM, sopra la scuola ferma) fa tre domande sulla carbonara: si risponde
    * toccando una delle tre risposte; se sbagli, gesso rosso, Annarita suggerisce e si riprova. Alla fine «10 e lode». */
   const DOMANDE = [
@@ -10813,8 +11017,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
     st.vistaA = 'side'; st.flipA = false;
     await K.say(sisWow, 'Alessio? … Alessio!');
     K.music.stop();
-    await K.fade(true);
+    await capovolgi(C); // il mondo si gira: lo schermo ruota, il suono scende, poi il nero
     entrato = true;
+    await K.caption('Nel mondo capovolto', 'Dall’altra parte della crepa, tutto è al contrario.');
     }
 
     /* ---------- la scuola capovolta ---------- */
@@ -11384,7 +11589,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     tema();
     musica(K);
 
-    await K.caption('Nel mondo capovolto', 'Davanti alla scuola. Fuori è sera, ed è buio pesto: si vede solo dove arriva la torcia.');
+    await K.caption('Fuori dalla scuola', 'È sera, ed è buio pesto: si vede solo dove arriva la torcia.');
     K.music.play('capo_buio');
 
     const chiacchiere = ['«Buu!» … Niente? Uffa.', '«Scusa, hai visto la mia persona? È alta così.»', '«Buu! Ah, sei tu. Scusa.»', '«Bella torcia. Me la presti?»',
