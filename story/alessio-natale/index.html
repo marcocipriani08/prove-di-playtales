@@ -11502,42 +11502,60 @@ canvas.pt-sprite { image-rendering: pixelated; }
       }
     }
   }
-  let buf = null, tw = null, mk = null;
-  /** luci: [{ x, y (pixel della tela), r (pixel), l (livello 0…1), torcia }] */
+  /* Il buio fatto dalla scheda video, senza mai rileggere i pixel dello schermo (sul telefono rileggerli a ogni
+   * fotogramma faceva rallentare tutto, scritte comprese):
+   *   1. colori spenti (fusione «saturation» con un grigio) e viraggio rosso-viola («multiply»);
+   *   2. un velo scuro (14,2,10) che lascia AMB di luce, con i buchi delle luci: la torcia a gradini netti, lampioni e
+   *      crepe sfumati (stessi livelli di prima: luce = 1 − opacità del velo);
+   *   3. un filo di luce calda dentro la torcia;
+   *   4. Alessio e le cose vicine ridisegnati sopra coi loro colori. */
+  let NERO = null, TINTA = null;
+  function cerchio(g, x, y, r) { // un disco a pixel netti, riga per riga
+    const R = Math.max(1, r), y0 = Math.ceil(y - R), y1 = Math.floor(y + R);
+    for (let yy = y0; yy <= y1; yy++) { const dy = yy + 0.5 - y; if (Math.abs(dy) > R) continue; const hw = Math.sqrt(R * R - dy * dy); const xa = Math.round(x - hw), xb = Math.round(x + hw); if (xb > xa) g.fillRect(xa, yy, xb - xa, 1); }
+  }
+  /** luci: [{ x, y (pixel della tela), r (pixel), l (livello 0…1), torcia, ky }] */
   function buio(A, luci, protetti) {
     const ctx = A.ctx, cv = ctx.canvas, W = cv.width, H = cv.height;
     if (!W || !H) return;
-    const img = ctx.getImageData(0, 0, W, H), d = img.data, N = W * H;
-    if (!buf || buf.length !== N) { buf = new Float32Array(N); tw = new Float32Array(N); mk = new Uint8Array(N); }
-    buf.fill(AMB); tw.fill(0); mk.fill(0);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,0.58)'; ctx.fillRect(0, 0, W, H);
+    // il viraggio rosso-viola, più leggero dentro la torcia (come prima: lì i colori restano più caldi)
+    if (!TINTA) TINTA = document.createElement('canvas');
+    if (TINTA.width !== W || TINTA.height !== H) { TINTA.width = W; TINTA.height = H; }
+    const tg = TINTA.getContext('2d'); tg.fillStyle = 'rgb(245,189,219)'; tg.fillRect(0, 0, W, H);
+    const tt = luci.find(L => L.torcia);
+    if (tt) [[1, '237,200,213'], [0.8, '239,205,211'], [0.6, '240,210,209'], [0.4, '241,215,206']].forEach(([k, c]) => { tg.fillStyle = 'rgb(' + c + ')'; cerchio(tg, tt.x, tt.y, tt.r * k); });
+    ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(TINTA, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    if (!NERO) NERO = document.createElement('canvas');
+    if (NERO.width !== W || NERO.height !== H) { NERO.width = W; NERO.height = H; }
+    const g = NERO.getContext('2d');
+    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+    g.fillStyle = 'rgba(14,2,10,' + (1 - AMB) + ')'; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'destination-out';
     luci.forEach(L => {
-      const x0 = Math.max(0, Math.floor(L.x - L.r)), x1 = Math.min(W - 1, Math.ceil(L.x + L.r)), y0 = Math.max(0, Math.floor(L.y - L.r)), y1 = Math.min(H - 1, Math.ceil(L.y + L.r));
-      const R2 = L.r * L.r;
-      for (let y = y0; y <= y1; y++) {
-        const dy = (y + 0.5 - L.y) * (L.ky || 1), dy2 = dy * dy, row = y * W;
-        for (let x = x0; x <= x1; x++) {
-          const dx = x + 0.5 - L.x, q = (dx * dx + dy2) / R2;
-          if (q >= 1) continue;
-          let v;
-          if (L.torcia) v = q < 0.4 ? 0.86 : q < 0.6 ? 0.7 : q < 0.8 ? 0.54 : 0.38; // il bordo morbido a tre gradini
-          else v = L.l * (1 - Math.sqrt(q));
-          const p = row + x;
-          if (v > buf[p]) buf[p] = v;
-          if (L.torcia && v > tw[p]) tw[p] = v;
-        }
+      if (L.x < -L.r || L.y < -L.r * 2 || L.x > W + L.r || L.y > H + L.r * 2) return;
+      if (L.torcia) { // velo 0.84 → 0.62 → 0.46 → 0.30 → 0.14 (luce 0.38, 0.54, 0.70, 0.86)
+        [[1, 0.262], [0.8, 0.258], [0.6, 0.348], [0.4, 0.533]].forEach(([k, a]) => { g.fillStyle = 'rgba(0,0,0,' + a + ')'; cerchio(g, L.x, L.y, L.r * k); });
+      } else {
+        const c0 = Math.max(0, 1 - (1 - L.l) / (1 - AMB));
+        g.save(); g.translate(L.x, L.y); g.scale(1, 1 / (L.ky || 1));
+        const gr = g.createRadialGradient(0, 0, 0.5, 0, 0, L.r);
+        gr.addColorStop(0, 'rgba(0,0,0,' + c0.toFixed(3) + ')'); gr.addColorStop(0.5, 'rgba(0,0,0,' + (c0 * 0.45).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.fillRect(-L.r, -L.r, L.r * 2, L.r * 2); g.restore();
       }
     });
-    protetti.forEach(o => { if (o.spr) maschera(mk, d, W, H, o.spr, o.d, o.x, o.y, o.flip); });
-    for (let p = 0, i = 0; p < N; p++, i += 4) {
-      if (mk[p]) continue;
-      const r = d[i], g = d[i + 1], b = d[i + 2];
-      const lum = 0.3 * r + 0.59 * g + 0.11 * b;
-      let rr = lum + (r - lum) * 0.42, gg = lum + (g - lum) * 0.42, bb = lum + (b - lum) * 0.42; // colori spenti
-      const L = buf[p], w = tw[p], s = 1 - L, u = 1 - w * 0.75;                                        // verso il rosso-viola (meno sotto la torcia)
-      rr = rr * (0.92 + 0.04 * (1 - u)) + 4 * u; gg = gg * (0.74 * u + 0.9 * (1 - u)); bb = bb * (0.86 * u + 0.78 * (1 - u)) + 3 * u;
-      d[i] = rr * L + s * 14 + w * 12; d[i + 1] = gg * L + s * 2 + w * 9; d[i + 2] = bb * L + s * 10 + w * 2;
-    }
-    ctx.putImageData(img, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    ctx.drawImage(NERO, 0, 0);
+    const tl = luci.find(L => L.torcia);
+    if (tl) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgb(10,8,2)'; cerchio(ctx, tl.x, tl.y, tl.r * 0.8); ctx.globalCompositeOperation = 'source-over'; }
+    protetti.forEach(o => {
+      if (!o.spr) return;
+      if (o.flip) { ctx.save(); ctx.translate(o.x + o.spr.width, o.y); ctx.scale(-1, 1); ctx.drawImage(o.spr, 0, 0); ctx.restore(); }
+      else ctx.drawImage(o.spr, o.x, o.y);
+    });
+    ctx.restore();
   }
 
   /* La stanza disegna su una tela «di lavoro» tutta in memoria (willReadFrequently): leggere i pixel della tela vera
@@ -11596,7 +11614,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       '«Ssst! Sto facendo paura a un lampione.»', '«Buuu… ho sbagliato strada.»', '«Cerco il mio padrone. Ha le scarpe grandi.»'];
     let nUova = 0;
     let agganciato = null;
-    const tavola = tavolaDiLavoro(stage, K);
+    const tavola = { spegni() {} }; // il buio non rilegge più i pixel: si disegna direttamente sulla tela vera
     const p = PT.stanza(stage, K, {
       theme: 'cittaSotto', hero: LOOK.ALESSIO, shieldLook: LOOK.ALESSIO_CUFFIE, mode: 'raccogli', map: MAPPA, tile: C.TILE(),
       items: [
@@ -11723,9 +11741,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
         const look = P.shield > 0 ? LOOK.ALESSIO_CUFFIE : LOOK.ALESSIO, mood = P.stun > 0 ? 'wow' : P.inv > 0 ? 'sad' : '';
         const spr = PTAvatar.sprite(look, { view: P.face, mood, frame, armsUp: false });
         const x = P.x * T, y = P.y * T + 3, dx = Math.round(x - spr.width / 2), dy = Math.round(y - spr.height + 1);
-        prot.push({ spr, d: pixelDi(spr, [look === LOOK.ALESSIO ? 'a' : 'c', P.face, mood, frame].join('|')), x: dx + ox, y: dy + oy, flip: P.face === 'side' && P.flip });
+        prot.push({ spr, x: dx + ox, y: dy + oy, flip: P.face === 'side' && P.flip });
       }
-      const emo = (e, x, y, size, key) => { if (!e) return; const spr = PT.emoji(e, size * A.P, A.P); prot.push({ spr, d: pixelDi(spr, 'e|' + key + '|' + size), x: Math.round(x - spr.width / 2) + ox, y: Math.round(y - spr.height / 2) + oy }); };
+      const emo = (e, x, y, size, key) => { if (!e) return; const spr = PT.emoji(e, size * A.P, A.P); prot.push({ spr, x: Math.round(x - spr.width / 2) + ox, y: Math.round(y - spr.height / 2) + oy }); };
       ents.items.forEach(it => { if (it.got || !vicino(it.x, it.y, 2.2)) return; emo(it.e, it.x * T, it.y * T - 2 + Math.round(Math.sin(S.t * 4 + it.x) * 1.5), 11, it.e); });
       ents.pickups.forEach(q => { if (q.got || !vicino(q.x, q.y, 2)) return; emo(q.e, q.x * T, q.y * T - 2 + Math.round(Math.sin(S.t * 4 + q.y) * 1.5), 10, q.e); });
 
