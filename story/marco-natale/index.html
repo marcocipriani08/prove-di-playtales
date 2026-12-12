@@ -2750,7 +2750,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         for (let i = 0; i < H.maxLives; i++) l.append(el('span', i < H.lives ? 'on' : 'off', H.lifeIcon));
         hud.append(l);
       }
-      if (H.goal) hud.append(el('div', 'ptk-chip ptk-goal', `${H.goal.icon || '❤️'} ${Math.min(H.goal.n, H.goal.of)}/${H.goal.of}`));
+      if (H.goal) hud.append(el('div', 'ptk-chip ptk-goal', `${H.goal.icon || '❤️'} ${H.goal.of == null ? H.goal.n : Math.min(H.goal.n, H.goal.of) + '/' + H.goal.of}`));
       if (H.energy != null) { const e = el('div', 'ptk-energy'); const i = el('i'); i.style.width = Math.max(0, Math.min(1, H.energy)) * 100 + '%'; e.append(i); hud.append(e); }
       if (H.timer != null) hud.append(el('div', 'ptk-chip ptk-timer' + (H.timer <= 10 ? ' low' : ''), (H.timerLabel ? H.timerLabel + ' ' : '') + Math.max(0, Math.ceil(H.timer)) + 's'));
       const mute = el('button', 'ptk-chip ptk-mute', PT.muted ? '🔇' : '🔊');
@@ -3561,7 +3561,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *     after(A, room, T): disegno in più sopra a tutto, nelle coordinate della mappa (luci, lampadari…)
  *     fluida: true → mentre la telecamera segue, si aggancia al pixel del protagonista: lui resta fermo sullo schermo
  *              e scorre solo lo sfondo, senza il tremolio di un pixel avanti e indietro (di base spento: niente cambia)
+ *     passo: 4.6, corsa: 1.35 → velocità del passo (caselle al secondo, di base 3.4) e quanto più svelti si va con B (di base 1.6)
+ *     freccia: (A, x, y, dir, t) => … → disegna lei la freccia gialla dell’arrivo (dir: 'giu' sopra l’arrivo, 'su'/'giu' sul bordo); di base quella piccola
+ *     solidi: ['squilla'] → i nemici di quel tipo (fermi) non si attraversano: ci sbatti contro
  *     personeSolide: true → le persone ferme (npcs) non si attraversano: ci giri intorno (di base spento: niente cambia)
+ *     bordoPieno: '#' → come true, ma sotto si ripete sempre quella casella (es. il muro), non le porte dell'ultima fila
  *     bordoPieno: true → sotto l'ultima fila della mappa (dietro i comandi) si ripete l'ultima fila, invece del buio con
  *              la riga netta dove la mappa finisce (di base spento: niente cambia)
  *     Comandi: quelli in basso del kit (K.pad), come in Operazione Viaggettino: levetta, A = azione, B = corri
@@ -3873,13 +3877,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
         }
         // movimento
         const st = K.stick(), run = K.pad.held('b');
-        let sp = 3.4 * (run ? 1.6 : 1) * (S.energy != null && S.energy <= 0 ? 0.55 : 1) * (P.carry && P.carry.heavy ? 0.85 : 1) * dt;
+        let sp = (opts.passo || 3.4) * (run ? (opts.corsa || 1.6) : 1) * (S.energy != null && S.energy <= 0 ? 0.55 : 1) * (P.carry && P.carry.heavy ? 0.85 : 1) * dt;
         P.moving = !P.stun && Math.hypot(st.x, st.y) > 0.1;
         if (P.moving) {
-          P.phase += dt * (run ? 18 : 12);
+          P.phase += dt * (run ? 18 : 12) * (opts.passo ? Math.min(1.3, opts.passo / 3.4) : 1);
           if (Math.abs(st.x) > Math.abs(st.y) * 0.8) { P.face = 'side'; P.flip = st.x < 0; } else P.face = st.y < 0 ? 'back' : 'front';
           // con personeSolide non si entra nel cerchio di una persona ferma (ci si può sempre allontanare)
-          const contro = (x, y) => opts.personeSolide && ents.npcs.some(n => { const d = Math.hypot(x - n.x, y - n.y); return d < 0.62 && d < Math.hypot(P.x - n.x, P.y - n.y); });
+          const contro = (x, y) => (opts.personeSolide && ents.npcs.some(n => { const d = Math.hypot(x - n.x, y - n.y); return d < 0.62 && d < Math.hypot(P.x - n.x, P.y - n.y); })) ||
+            (opts.solidi && ents.foes.some(f => opts.solidi.indexOf(f.kind) >= 0 && (() => { const d = Math.hypot(x - f.x, y - f.y); return d < 0.55 && d < Math.hypot(P.x - f.x, P.y - f.y); })()));
           if (!blocked(P.x + st.x * sp, P.y) && !contro(P.x + st.x * sp, P.y)) P.x += st.x * sp;
           if (!blocked(P.x, P.y + st.y * sp) && !contro(P.x, P.y + st.y * sp)) P.y += st.y * sp;
         }
@@ -4015,7 +4020,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         // bordoPieno: sotto la mappa si ripete l'ultima fila (pavimento, marciapiede…) fino in fondo allo schermo
         if (opts.bordoPieno && cy + A.H > ROWS * T) {
           for (let r = ROWS; r * T < cy + A.H; r++) for (let c = 0; c < COLS; c++) {
-            const k = kindAt(c, ROWS - 1), f = k.tall ? TH.kinds[TH.floor] : k;
+            const k = typeof opts.bordoPieno === 'string' ? (TH.kinds[opts.bordoPieno] || kindAt(c, ROWS - 1)) : kindAt(c, ROWS - 1), f = k.tall ? TH.kinds[TH.floor] : k;
             f && f.draw && f.draw(A, c * T, r * T, T, ROWS - 1, c, S.t, room);
           }
         }
@@ -4096,7 +4101,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
         } });
         list.sort((a, b) => a.y - b.y).forEach(o => o.d());
         // il punto d'arrivo, quando è aperto
-        if (S.goalOn && !P.gone) ents.goal.forEach(g => { const bob = Math.round(Math.sin(S.t * 6) * 2); A.rect(X(g.x) - 1, Y(g.y) - 15 + bob, 3, 6, '#FFD23F'); A.rect(X(g.x) - 3, Y(g.y) - 11 + bob, 7, 2, '#FFD23F'); A.rect(X(g.x) - 2, Y(g.y) - 9 + bob, 5, 1, '#FFD23F'); A.rect(X(g.x), Y(g.y) - 8 + bob, 1, 1, '#FFD23F'); });
+        if (S.goalOn && !P.gone && opts.freccia) ents.goal.forEach(g => opts.freccia(A, X(g.x), Y(g.y) - 16, 'giu', S.t));
+        else if (S.goalOn && !P.gone) ents.goal.forEach(g => { const bob = Math.round(Math.sin(S.t * 6) * 2); A.rect(X(g.x) - 1, Y(g.y) - 15 + bob, 3, 6, '#FFD23F'); A.rect(X(g.x) - 3, Y(g.y) - 11 + bob, 7, 2, '#FFD23F'); A.rect(X(g.x) - 2, Y(g.y) - 9 + bob, 5, 1, '#FFD23F'); A.rect(X(g.x), Y(g.y) - 8 + bob, 1, 1, '#FFD23F'); });
         if (TH.after) TH.after(A, room, T, COLS, ROWS);
         if (opts.after) opts.after(A, room, T);
         S.parts.forEach(p => A.rect(X(p.x), Y(p.y), 2, 2, p.col));
@@ -4104,8 +4110,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
         // freccia verso l'arrivo quando è fuori dallo schermo
         if (S.goalOn && ents.goal.length && !S.done) {
           const g = ents.goal[0], gy = g.y * T - cy;
-          if (gy < 22) { const gx = clamp(g.x * T - cx, 8, A.W - 8), by = 26 + Math.round(Math.sin(S.t * 6) * 2); A.rect(gx - 1, by, 3, 6, '#FFD23F'); A.rect(gx - 3, by + 2, 7, 1, '#FFD23F'); A.rect(gx - 2, by + 1, 5, 1, '#FFD23F'); A.rect(gx, by - 1, 1, 2, '#FFD23F'); }
-          const gb = A.H - K.pad.bottom(); if (gy > gb - 6) { const gx = clamp(g.x * T - cx, 8, A.W - 8), by = gb - 14 + Math.round(Math.sin(S.t * 6) * 2); A.rect(gx - 1, by, 3, 6, '#FFD23F'); A.rect(gx - 3, by + 4, 7, 1, '#FFD23F'); A.rect(gx - 2, by + 5, 5, 1, '#FFD23F'); }
+          if (opts.freccia) { const gx = clamp(g.x * T - cx, 12, A.W - 12), gb = A.H - K.pad.bottom(); if (gy < 22) opts.freccia(A, gx, 30, 'su', S.t); else if (gy > gb - 6) opts.freccia(A, gx, gb - 12, 'giu', S.t); }
+          else if (gy < 22) { const gx = clamp(g.x * T - cx, 8, A.W - 8), by = 26 + Math.round(Math.sin(S.t * 6) * 2); A.rect(gx - 1, by, 3, 6, '#FFD23F'); A.rect(gx - 3, by + 2, 7, 1, '#FFD23F'); A.rect(gx - 2, by + 1, 5, 1, '#FFD23F'); A.rect(gx, by - 1, 1, 2, '#FFD23F'); }
+          const gb = A.H - K.pad.bottom(); if (!opts.freccia && gy > gb - 6) { const gx = clamp(g.x * T - cx, 8, A.W - 8), by = gb - 14 + Math.round(Math.sin(S.t * 6) * 2); A.rect(gx - 1, by, 3, 6, '#FFD23F'); A.rect(gx - 3, by + 4, 7, 1, '#FFD23F'); A.rect(gx - 2, by + 5, 5, 1, '#FFD23F'); }
         }
         // l'ombra intorno quando la stanza è al buio (opts.dark: 0…1)
         if (opts.dark) { A.ctx.fillStyle = `rgba(12,6,30,${opts.dark})`; A.ctx.fillRect(0, 0, A.W, A.H); }
@@ -4421,89 +4428,170 @@ canvas.pt-sprite { image-rendering: pixelated; }
     K.hud.show(false);
     K.music.play('risveglio');
     await K.caption('24 dicembre', 'La vigilia di Natale. Fuori è ancora buio…');
-    const st = { squilla: true, cri: 0, criVia: 0, alza: 0 }; // quando succedono le cose (secondi della scena; 0 = non ancora)
+    /* la camera da letto della vigilia: il letto matrimoniale con Marco dal suo lato e quello di Cristina già vuoto,
+     * l'albero nell'angolo, la finestra con l'alba e la neve, il villaggio in miniatura sulla mensola, la tastiera.
+     * All'inizio è la luce azzurra dell'alba; quando Cristina entra accende le lucine e la stanza si scalda */
+    const st = { squilla: false, girato: 0, cri: 0, luci: 0, seduto: 0, criVia: 0, alza: 0 }; // quando succedono le cose (secondi della scena; 0 = non ancora)
+    const LUCI = ['#FF3D7F', '#FFD23F', '#4DE1FF', '#7DFF9B'];
+    // Marco che dorme: lo stesso disegno dell'editor, con gli occhi chiusi (si fa una volta sola)
+    let dorme = null;
+    const marcoDorme = () => {
+      if (dorme) return dorme;
+      const s = PTAvatar.sprite(MARCO, { view: 'front', mood: '', frame: 'stand' }), c = document.createElement('canvas'); c.width = s.width; c.height = s.height;
+      const x = c.getContext('2d'); x.drawImage(s, 0, 0);
+      const im = x.getImageData(0, 0, c.width, c.height), d = im.data, w = c.width, h = c.height;
+      const occhio = parseInt(MARCO.eyes.slice(1), 16), pelle = parseInt(MARCO.skin.slice(1), 16);
+      const is = i => d[i + 3] > 0 && ((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]) === occhio, eye = [];
+      for (let y = 0; y < h; y++) for (let q = 0; q < w; q++) if (is((y * w + q) * 4)) eye.push([q, y]);
+      const giu = new Set(eye.filter(([q, y]) => !eye.some(([a, b]) => a === q && b === y + 1)).map(([q, y]) => q + ',' + y));
+      eye.forEach(([q, y]) => { const i = (y * w + q) * 4, col = giu.has(q + ',' + y) ? 0x5A3A2A : pelle; d[i] = col >> 16; d[i + 1] = (col >> 8) & 255; d[i + 2] = col & 255; });
+      x.putImageData(im, 0, 0);
+      return (dorme = c);
+    };
+    const tazza = (A, x, y, t, k) => { A.rect(x, y, 5, 5, '#FFFFFF'); A.rect(x, y, 5, 1, '#6B3E1F'); A.rect(x + 5, y + 1, 2, 3, '#FFFFFF'); A.rect(x + 1, y + 2, 3, 1, '#FF3D7F'); for (let i = 0; i < 2; i++) { const ph = (t * 0.9 + i * 0.5 + k) % 1; A.rect(x + 1 + i * 2 + Math.round(Math.sin(t * 4 + i) * 1), y - 2 - Math.round(ph * 6), 1, 2, `rgba(255,255,255,${(0.7 - ph * 0.7).toFixed(2)})`); } };
     const camera = scena((A, t) => {
-      const W = A.W, H = A.H, fy = Math.round(H * 0.4); // con la telecamera lontana la parete è più bassa: il pavimento prende il resto
-      // la parete, la finestra con la notte (sopra il letto) e il calendario
-      A.rect(0, 0, W, fy, '#2E2A5C');
-      for (let x = 3; x < W; x += 8) A.rect(x, 0, 2, fy, '#34306A');
-      const wx = Math.round(W * 0.3) - 17, wy = fy - 74; // la finestra, il calendario e la foto stanno poco sopra il letto, non in cima alla parete
-      A.rect(wx - 2, wy - 2, 38, 32, '#E8E4F0'); A.rect(wx, wy, 34, 28, '#16224A');
-      for (let i = 0; i < 9; i++) A.rect(wx + 2 + Math.floor(hash(i) * 30), wy + 2 + Math.floor(hash(i + 9) * 24), 1, 1, Math.sin(t * 3 + i) > 0 ? '#FFF3C4' : '#8A93C8');
-      A.rect(wx + 25, wy + 5, 5, 5, '#FFF3C4'); A.rect(wx + 27, wy + 5, 3, 3, '#16224A');
-      for (let i = 0; i < 14; i++) { const fx = wx + 1 + Math.floor((hash(i * 4.1) * 32 + Math.sin(t + i) * 2 + 34) % 32), fy2 = wy + Math.floor((hash(i * 2.3) * 28 + t * (5 + (i % 3) * 2)) % 27); A.rect(fx, fy2, 1, 1, '#FFFFFF'); } // nevica
-      A.rect(wx, wy + 24, 34, 4, '#E8EEFC'); A.rect(wx + 3, wy + 23, 9, 1, '#E8EEFC'); A.rect(wx + 20, wy + 23, 11, 1, '#E8EEFC'); // la neve sul davanzale, fuori
-      A.rect(wx + 16, wy, 2, 28, '#E8E4F0'); A.rect(wx, wy + 13, 34, 2, '#E8E4F0');
-      const kx = wx + 44; A.rect(kx, wy + 4, 18, 20, '#fff'); A.rect(kx, wy + 4, 18, 5, '#FF3D7F'); A.text('24', kx + 9, wy + 16, { size: 8, color: INK, shadow: false });
-      const LUCI = ['#FF3D7F', '#FFD23F', '#4DE1FF', '#7DFF9B'];
+      const W = A.W, H = A.H, fy = Math.round(H * 0.42), mid = Math.round(W / 2);
+      const acc = st.luci ? clamp((t - st.luci) / 0.8, 0, 1) : 0; // quanto sono accese le lucine
+      const lampeggia = (i, k) => acc > 0 && Math.floor(t * 2.5 + i * 1.7 + (k || 0)) % 3 !== 0;
+      // la parete: carta da parati a righe con le stelline
+      A.rect(0, 0, W, fy, '#3A3570');
+      for (let x = 3; x < W; x += 8) A.rect(x, 0, 2, fy, '#403B7A');
+      for (let y = 10; y < fy - 10; y += 16) for (let x = (y / 16) % 2 ? 7 : 15; x < W; x += 16) { A.rect(x, y, 1, 3, '#55509A'); A.rect(x - 1, y + 1, 3, 1, '#55509A'); }
+      A.rect(0, fy - 5, W, 5, '#E8E4F0'); A.rect(0, fy - 5, W, 1, '#FFFFFF');
+      // la ghirlanda con le lucine, in cima alla parete
       for (let x = 0; x < W; x++) { const y = 5 + Math.round(Math.abs(Math.sin(x / W * Math.PI * 4)) * 6); A.rect(x, y, 1, 2, '#2F6B4A'); if (x % 3 === 0) A.rect(x, y - 1, 1, 1, '#3E8A5E'); }
-      for (let i = 0; i * 9 < W; i++) { const x = 4 + i * 9, y = 8 + Math.round(Math.abs(Math.sin(x / W * Math.PI * 4)) * 6), on = Math.floor(t * 2 + i) % 3 !== 0, col = LUCI[i % 4]; A.rect(x, y, 2, 3, on ? col : '#4A4466'); if (on) { A.ctx.globalCompositeOperation = 'lighter'; A.ctx.fillStyle = 'rgba(255,255,255,.08)'; A.ctx.fillRect(x - 2, y - 1, 6, 6); A.ctx.globalCompositeOperation = 'source-over'; } }
-      const fx0 = kx + 26; A.rect(fx0, wy + 6, 16, 13, '#D2A066'); A.rect(fx0 + 2, wy + 8, 12, 9, '#FFE9F0'); // la foto: noi due (un cuore)
-      A.rect(fx0 + 4, wy + 10, 3, 2, '#FF3D7F'); A.rect(fx0 + 9, wy + 10, 3, 2, '#FF3D7F'); A.rect(fx0 + 4, wy + 12, 8, 1, '#FF3D7F'); A.rect(fx0 + 5, wy + 13, 6, 1, '#FF3D7F'); A.rect(fx0 + 7, wy + 14, 2, 1, '#FF3D7F');
-      const cs = wx - 10; A.rect(cs + 2, wy + 6, 1, 3, '#8A8FA0'); A.rect(cs, wy + 9, 6, 3, '#FFFFFF'); A.rect(cs, wy + 12, 5, 9, '#D64545'); A.rect(cs - 3, wy + 18, 8, 4, '#D64545'); A.rect(cs - 3, wy + 21, 7, 1, '#A8323A'); A.rect(cs + 1, wy + 14, 2, 2, '#FFD23F'); // la calza
-      // la porta, a destra: si apre quando arriva Cristina
-      const dw = 30, dh = 62, dx = W - dw - 6, dTop = fy - dh;
+      for (let i = 0; i * 9 < W; i++) { const x = 4 + i * 9, y = 8 + Math.round(Math.abs(Math.sin(x / W * Math.PI * 4)) * 6); A.rect(x, y, 2, 3, lampeggia(i) ? LUCI[i % 4] : '#4A4466'); }
+      // la finestra sopra il letto: l'alba rosa, i tetti con la neve, i fiocchi che cadono
+      const ww = 50, wh = 38, wx = mid - 25, wy = fy - 104;
+      A.rect(wx - 3, wy - 3, ww + 6, wh + 6, '#E8E4F0');
+      ['#1A2350', '#2A2F66', '#4A3C7A', '#8A5A96', '#D885A8', '#F2B6B0'].forEach((c, i) => A.rect(wx, wy + Math.round(i * wh / 6), ww, Math.ceil(wh / 6), c));
+      A.rect(wx + 8, wy + wh - 12, 14, 12, '#2A2E55'); A.rect(wx + 6, wy + wh - 14, 18, 3, '#F4F7FF'); A.rect(wx + 13, wy + wh - 8, 3, 3, '#FFD98A'); // i tetti di fronte
+      A.rect(wx + 28, wy + wh - 9, 18, 9, '#262A50'); A.rect(wx + 26, wy + wh - 11, 22, 3, '#F4F7FF'); A.rect(wx + 34, wy + wh - 6, 3, 3, acc > 0.5 ? '#FFD98A' : '#3A3E66');
+      A.rect(wx + 40, wy + wh - 18, 2, 6, '#262A50');
+      for (let i = 0; i < 16; i++) { const fx = wx + 1 + Math.floor((hash(i * 4.1) * (ww - 2) + Math.sin(t + i) * 2 + ww) % (ww - 2)), fy2 = wy + Math.floor((hash(i * 2.3) * wh + t * (5 + (i % 3) * 2)) % (wh - 1)); A.rect(fx, fy2, 1, 1, '#FFFFFF'); } // nevica
+      A.rect(wx + 24, wy, 2, wh, '#E8E4F0'); A.rect(wx, wy + 17, ww, 2, '#E8E4F0');
+      for (let i = 0; i < 26; i++) { const p = i / 26 * 2 * (ww + wh), x = p < ww ? wx + p : p < ww + wh ? wx + ww + 1 : p < 2 * ww + wh ? wx + ww - (p - ww - wh) : wx - 2, y = p < ww ? wy - 2 : p < ww + wh ? wy + (p - ww) : p < 2 * ww + wh ? wy + wh + 1 : wy + wh - (p - 2 * ww - wh); A.rect(Math.round(x), Math.round(y), 1, 1, lampeggia(i, 1) ? LUCI[i % 4] : '#8A86A8'); } // le lucine sul bordo
+      A.rect(wx - 6, wy + wh + 3, ww + 12, 3, '#FFFFFF'); A.rect(wx - 6, wy + wh + 6, ww + 12, 1, '#C8C4D8'); // il davanzale
+      { const px = wx + ww - 10, py = wy + wh + 3; A.rect(px - 3, py - 5, 7, 5, '#B23A3A'); A.rect(px - 3, py - 5, 7, 1, '#D45A5A'); // la stella di Natale nel vaso
+        [[-5, -8], [3, -8], [-1, -11], [-4, -12], [2, -12], [-1, -7]].forEach(([dx, dy], i) => A.rect(px + dx, py + dy, 4, 3, i % 2 ? '#E8344E' : '#C8264B')); A.rect(px, py - 9, 2, 2, '#FFD23F'); }
+      // le tende rosse, legate col cordone d'oro, e il bastone
+      A.rect(wx - 14, wy - 8, ww + 28, 2, '#8A5A2E'); A.rect(wx - 15, wy - 9, 3, 4, '#D2A066'); A.rect(wx + ww + 12, wy - 9, 3, 4, '#D2A066');
+      [[wx - 13, 1], [wx + ww + 3, -1]].forEach(([cx, s]) => { for (let y = wy - 6; y < wy + wh + 14; y++) { const tie = wy + wh - 8, w = y < tie ? 10 - Math.round((y - wy + 6) / (tie - wy + 6) * 5) : 5 + Math.round((y - tie) / 4); const x0 = s > 0 ? cx : cx + 10 - w; A.rect(x0, y, w, 1, '#C8264B'); A.rect(x0 + (s > 0 ? 2 : w - 3), y, 1, 1, '#A51D3A'); A.rect(x0 + (s > 0 ? 6 : w - 7), y, 1, 1, w > 6 ? '#A51D3A' : '#C8264B'); } A.rect(cx + (s > 0 ? 3 : 2), wy + wh - 9, 5, 2, '#FFD23F'); });
+      // la mensola col villaggio in miniatura (le finestrelle accese)
+      { const sx0 = 6, sy0 = wy + 14, sw = Math.max(40, wx - 26); A.rect(sx0, sy0, sw, 3, '#8A5A2E'); A.rect(sx0, sy0, sw, 1, '#B07A45'); A.rect(sx0 + 3, sy0 + 3, 2, 3, '#6B4A2E'); A.rect(sx0 + sw - 5, sy0 + 3, 2, 3, '#6B4A2E');
+        const case_ = [[0, 9, 8, '#E8B4A0'], [10, 8, 10, '#B8D4E8'], [20, 10, 7, '#F2E3C6'], [31, 8, 9, '#D9C2E8']];
+        case_.forEach(([ox, w, h, col], i) => { const x = sx0 + 2 + ox; if (x + w > sx0 + sw - 6) return; A.rect(x, sy0 - h, w, h, col); A.rect(x - 1, sy0 - h - 2, w + 2, 2, '#FFFFFF'); A.rect(x + 2, sy0 - h + 2, 2, 2, Math.floor(t * 1.3 + i) % 5 ? '#FFD23F' : '#FFB04A'); if (w > 8) A.rect(x + w - 4, sy0 - h + 2, 2, 2, '#FFD23F'); A.rect(x + Math.floor(w / 2) - 1, sy0 - 3, 2, 3, '#6B4A2E'); });
+        const tx = sx0 + sw - 6; A.rect(tx, sy0 - 2, 1, 2, '#6B4A2E'); A.rect(tx - 2, sy0 - 5, 5, 3, '#2F6B4A'); A.rect(tx - 1, sy0 - 8, 3, 3, '#2F6B4A'); A.rect(tx, sy0 - 9, 1, 1, '#FFD23F'); }
+      // il calendario dell'Avvento: tutte le finestrelle aperte tranne la grande del 24
+      { const cx0 = Math.max(32, wx - 30), cy0 = wy + 24; A.rect(cx0, cy0, 22, 30, '#C8264B'); A.rect(cx0, cy0, 22, 2, '#FFFFFF');
+        for (let i = 0; i < 22; i++) { const c = i % 4, r = Math.floor(i / 4); A.rect(cx0 + 2 + c * 5, cy0 + 4 + r * 4, 3, 3, '#7A1028'); A.rect(cx0 + 2 + c * 5, cy0 + 4 + r * 4, 1, 3, '#FFE9B0'); }
+        A.rect(cx0 + 12, cy0 + 23, 9, 5, '#FFD23F'); A.rect(cx0 + 12, cy0 + 23, 9, 1, '#FFF3B0'); A.text('24', cx0 + 16.5, cy0 + 26, { size: 5, color: '#7A1028', shadow: false }); }
+      // la foto di noi due, a destra della finestra
+      { const fx0 = wx + ww + 16, fy0 = wy + 6; A.rect(fx0, fy0, 16, 14, '#D2A066'); A.rect(fx0 + 2, fy0 + 2, 12, 10, '#FFE9F0');
+        A.rect(fx0 + 4, fy0 + 4, 3, 2, '#FF3D7F'); A.rect(fx0 + 9, fy0 + 4, 3, 2, '#FF3D7F'); A.rect(fx0 + 4, fy0 + 6, 8, 1, '#FF3D7F'); A.rect(fx0 + 5, fy0 + 7, 6, 1, '#FF3D7F'); A.rect(fx0 + 7, fy0 + 8, 2, 1, '#FF3D7F'); }
+      // la porta, a destra, con la ghirlanda e la calza: si apre quando arriva Cristina
+      const dw = 28, dh = 62, dx = W - dw - 5, dTop = fy - dh;
       const open = st.criVia ? 1 - clamp((t - st.criVia) / 0.35, 0, 1) : st.cri ? clamp((t - st.cri) / 0.35, 0, 1) : 0;
       A.rect(dx - 3, dTop - 3, dw + 6, dh + 3, '#E8E4F0');
       A.rect(dx, dTop, dw, dh, '#FFD98A'); A.rect(dx, dTop + dh - 10, dw, 10, '#E8B868'); // il corridoio, con la luce accesa
       const dwNow = Math.round(dw * (1 - 0.82 * open));
-      A.rect(dx, dTop, dwNow, dh, '#8A5A2E'); if (dwNow > 8) { A.rect(dx + 3, dTop + 4, dwNow - 6, 24, '#7A4E26'); A.rect(dx + 3, dTop + 32, dwNow - 6, 26, '#7A4E26'); A.rect(dx + dwNow - 5, dTop + 33, 2, 3, '#FFD23F'); }
-      // il pavimento, il tappeto e la luce che entra dalla porta
-      A.rect(0, fy, W, H - fy, '#6E4A35'); for (let y = fy + 4; y < H; y += 6) A.rect(0, y, W, 1, '#5E3E2C');
+      A.rect(dx, dTop, dwNow, dh, '#8A5A2E');
+      if (dwNow > 16) {
+        A.rect(dx + 3, dTop + 4, dwNow - 6, 24, '#7A4E26'); A.rect(dx + 3, dTop + 32, dwNow - 6, 26, '#7A4E26'); A.rect(dx + dwNow - 5, dTop + 33, 2, 3, '#FFD23F');
+        const gx = dx + Math.floor(dwNow / 2), gy = dTop + 14; // la ghirlanda
+        for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; A.rect(gx + Math.round(Math.cos(an) * 6) - 1, gy + Math.round(Math.sin(an) * 6) - 1, 3, 3, a % 2 ? '#2F6B4A' : '#3E8A5E'); }
+        [[-5, -2], [4, 3], [-2, 5], [5, -4]].forEach(([ox, oy], i) => A.rect(gx + ox, gy + oy, 1, 1, lampeggia(i, 2) ? LUCI[i] : '#D64545'));
+        A.rect(gx - 3, gy + 5, 7, 3, '#D62839'); A.rect(gx - 1, gy + 8, 1, 3, '#D62839'); A.rect(gx + 1, gy + 8, 1, 3, '#D62839');
+        const cs = gx - 3, cy = dTop + 30; A.rect(cs + 1, cy - 2, 4, 2, '#FFFFFF'); A.rect(cs + 1, cy, 4, 7, '#D64545'); A.rect(cs - 2, cy + 5, 7, 4, '#D64545'); A.rect(cs - 2, cy + 8, 6, 1, '#A8323A'); A.rect(cs + 2, cy + 2, 2, 2, '#FFD23F'); // la calza
+      }
+      A.rect(dx - 9, fy - 34, 4, 6, '#F4F4FA'); A.rect(dx - 8, fy - 32, 2, 2, acc > 0 ? '#BFC3D0' : '#9A9EB0'); // l'interruttore
+      // il pavimento di legno, il tappeto di Natale ai piedi del letto e la luce che entra dalla porta
+      A.rect(0, fy, W, H - fy, '#7A5238'); for (let y = fy + 5; y < H; y += 7) { A.rect(0, y, W, 1, '#664430'); for (let x = (y * 7) % 23; x < W; x += 23) A.rect(x, y - 6, 1, 6, '#664430'); }
       A.rect(0, fy, W, 2, '#3A2418');
-      A.rect(Math.round(W * 0.42), (fy + 92), Math.round(W * 0.4), 22, '#B23A5E'); A.rect(Math.round(W * 0.42) + 3, (fy + 92) + 3, Math.round(W * 0.4) - 6, 16, '#D45A7E');
+      { const rx = mid - 30, ry = fy + 96, rw = 72, rh = 30; A.rect(rx, ry, rw, rh, '#2F6B4A'); A.rect(rx + 2, ry + 2, rw - 4, rh - 4, '#C8264B'); A.rect(rx + 5, ry + 5, rw - 10, rh - 10, '#E8E4F0'); A.rect(rx + 6, ry + 6, rw - 12, rh - 12, '#C8264B');
+        for (let x = rx + 9; x < rx + rw - 9; x += 8) { A.rect(x, ry + 13, 3, 1, '#FFFFFF'); A.rect(x + 1, ry + 12, 1, 3, '#FFFFFF'); } }
       if (open > 0) { A.ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 40; i++) { A.ctx.fillStyle = 'rgba(255,214,140,' + (0.1 * open * (1 - i / 40)) + ')'; A.ctx.fillRect(dx - i, fy + i, dw + i, 1); } A.ctx.globalCompositeOperation = 'source-over'; }
-      { const ax = Math.round(W * 0.73), ab = fy + 10;
-        const gl = A.ctx.createRadialGradient(ax, ab - 22, 2, ax, ab - 22, 34); gl.addColorStop(0, 'rgba(255,200,120,.22)'); gl.addColorStop(1, 'rgba(255,200,120,0)'); A.ctx.globalCompositeOperation = 'lighter'; A.ctx.fillStyle = gl; A.ctx.fillRect(ax - 34, ab - 56, 68, 68); A.ctx.globalCompositeOperation = 'source-over';
-        A.rect(ax - 9, ab - 1, 19, 2, 'rgba(36,18,74,.3)'); A.rect(ax - 4, ab - 6, 9, 6, '#B23A3A'); A.rect(ax - 4, ab - 6, 9, 1, '#D45A5A'); A.rect(ax, ab - 8, 1, 3, '#6B4A2E'); // il vaso
-        for (let j = 0; j < 30; j++) { const tier = Math.floor(j / 10), w = 1 + tier * 3 + Math.floor((j % 10) * 0.5); A.rect(ax - w, ab - 38 + j, w * 2 + 1, 1, j % 10 < 2 ? '#2F6B4A' : '#24543A'); }
-        for (let i = 0; i < 11; i++) { const j = 4 + Math.floor(hash(i * 5.3) * 25), tier = Math.floor(j / 10), w = tier * 3 + Math.floor((j % 10) * 0.5); A.rect(ax - w + Math.floor(hash(i * 2.9) * (w * 2 + 1)), ab - 38 + j, 1, 1, Math.floor(t * 3 + i) % 4 ? LUCI[i % 4] : '#24543A'); }
-        A.rect(ax - 1, ab - 42, 3, 3, '#FFD23F'); A.rect(ax, ab - 43, 1, 5, '#FFD23F');
-        [[-9, '#4D7CFE', 6, 5], [3, '#FFD23F', 6, 4]].forEach(([ox, col, w, h]) => { const bx2 = ax + ox, by2 = ab + 2 - h; A.rect(bx2, by2, w, h, col); A.rect(bx2 + Math.floor(w / 2), by2, 1, h, '#FFFFFF'); A.rect(bx2, by2 + 2, w, 1, '#FFFFFF'); });
-      }
-      // il letto, visto dall'alto, con la testiera contro il muro
-      const bw = 46, bcx = Math.round(W * 0.3), bx = bcx - bw / 2;
-      A.rect(bx - 2, fy - 18, bw + 4, 16, '#8A5A2E'); A.rect(bx - 2, fy - 18, bw + 4, 2, '#B07A45'); A.rect(bx + 4, fy - 14, bw - 8, 8, '#7A4E26');
-      A.rect(bx, fy - 4, bw, 66, '#F3F0FF'); A.rect(bx, fy - 4, 1, 66, '#D8D2E8'); A.rect(bx + bw - 1, fy - 4, 1, 66, '#D8D2E8');
-      A.rect(bx + 5, fy - 1, bw - 10, 13, '#FFFFFF'); A.rect(bx + 5, fy + 11, bw - 10, 1, '#D8D2E8');
-      A.rect(bx - 2, fy + 60, bw + 4, 6, '#8A5A2E'); A.rect(bx - 2, fy + 60, bw + 4, 1, '#B07A45');
-      // Marco: a letto, poi si tira su, salta giù e si stiracchia
-      const u = st.alza ? clamp((t - st.alza) / 1.8, 0, 1) : 0, p = clamp(u / 0.3, 0, 1);
-      const blanketTop = fy + 20 + Math.round(14 * p);
+      // l'albero nell'angolo, coi regali sotto (uno col biglietto per Marco)
+      const ax = 18, ab = fy + 14;
+      { A.rect(ax - 13, ab - 1, 27, 3, 'rgba(36,18,74,.3)'); A.rect(ax - 4, ab - 6, 9, 6, '#B23A3A'); A.rect(ax - 4, ab - 6, 9, 1, '#D45A5A'); A.rect(ax, ab - 9, 1, 3, '#6B4A2E');
+        for (let j = 0; j < 48; j++) { const tier = Math.floor(j / 12), w = 2 + tier * 3 + Math.floor((j % 12) * 0.55); A.rect(ax - w, ab - 57 + j, w * 2 + 1, 1, j % 12 < 2 ? '#3E8A5E' : j % 12 < 6 ? '#2F6B4A' : '#24543A'); }
+        for (let i = 0; i < 4; i++) { const yy = ab - 50 + i * 11; for (let k = -6 - i * 3; k <= 6 + i * 3; k++) A.rect(ax + k, yy + Math.round(Math.abs(k) * 0.35), 1, 1, (k + i) % 3 ? '#E8E4F0' : '#C8C4D8'); } // il festone
+        for (let i = 0; i < 18; i++) { const j = 4 + Math.floor(hash(i * 5.3) * 43), tier = Math.floor(j / 12), w = 1 + tier * 3 + Math.floor((j % 12) * 0.5), lx = ax - w + Math.floor(hash(i * 2.9) * (w * 2 + 1)); A.rect(lx, ab - 57 + j, 2, 2, i % 4 === 3 ? '#D64545' : lampeggia(i, 3) ? LUCI[i % 4] : '#3A3E5A'); }
+        A.rect(ax - 1, ab - 62, 3, 3, acc > 0 ? '#FFE27A' : '#B89A3A'); A.rect(ax, ab - 64, 1, 7, acc > 0 ? '#FFE27A' : '#B89A3A'); A.rect(ax - 3, ab - 61, 7, 1, acc > 0 ? '#FFE27A' : '#B89A3A');
+        [[-12, '#4D7CFE', 8, 6], [-3, '#D62839', 9, 7], [7, '#FFD23F', 7, 5]].forEach(([ox, col, w, h], i) => { const bx2 = ax + ox, by2 = ab + 4 - h; A.rect(bx2, by2, w, h, col); A.rect(bx2 + Math.floor(w / 2), by2, 1, h, '#FFFFFF'); A.rect(bx2, by2 + 2, w, 1, '#FFFFFF'); if (i === 1) { A.rect(bx2 + 2, by2 - 2, 5, 2, '#FFFFFF'); A.rect(bx2 + w, by2 + 3, 5, 4, '#FFF6E0'); } }); }
+      // la tastiera sul suo supporto, nell'angolo in basso
+      { const kx = 8, ky = fy + 72; A.rect(kx + 4, ky + 4, 2, 12, '#4A4466'); A.rect(kx + 30, ky + 4, 2, 12, '#4A4466'); A.rect(kx + 2, ky + 15, 6, 2, '#4A4466'); A.rect(kx + 28, ky + 15, 6, 2, '#4A4466');
+        A.rect(kx, ky, 36, 9, '#24124A'); A.rect(kx + 1, ky + 3, 34, 5, '#FFFFFF'); for (let i = 0; i < 34; i += 3) A.rect(kx + 1 + i, ky + 3, 1, 5, '#C8C8D8'); for (let i = 0; i < 34; i += 6) { A.rect(kx + 3 + i, ky + 3, 1, 3, '#24124A'); A.rect(kx + 5 + i, ky + 3, 1, 3, '#24124A'); }
+        A.rect(kx + 2, ky + 1, 4, 1, '#FF3D7F'); A.rect(kx + 26, ky + 1, 2, 1, '#3FDF8A'); A.rect(kx + 30, ky + 1, 2, 1, '#FFD23F'); }
+      // il letto matrimoniale, visto dall'alto, con la testiera contro il muro
+      const bw = 66, bx = mid - 33, lx = bx + 17; // lx: il lato di Marco (sinistra)
+      A.rect(bx - 3, fy - 24, bw + 6, 22, '#8A5A2E'); A.rect(bx - 3, fy - 24, bw + 6, 2, '#B07A45'); A.rect(bx + 3, fy - 19, Math.floor(bw / 2) - 6, 12, '#7A4E26'); A.rect(bx + Math.ceil(bw / 2) + 3, fy - 19, Math.floor(bw / 2) - 6, 12, '#7A4E26');
+      A.rect(bx, fy - 4, bw, 76, '#F3F0FF'); A.rect(bx, fy - 4, 1, 76, '#D8D2E8'); A.rect(bx + bw - 1, fy - 4, 1, 76, '#D8D2E8');
+      A.rect(bx + 3, fy - 1, 28, 13, '#FFFFFF'); A.rect(bx + 3, fy + 11, 28, 1, '#D8D2E8'); // il cuscino di Marco
+      A.rect(bx + bw - 31, fy - 2, 28, 14, '#FFFFFF'); A.rect(bx + bw - 30, fy - 1, 26, 2, '#F4F2FF'); A.rect(bx + bw - 31, fy + 11, 28, 1, '#D8D2E8'); A.rect(bx + bw - 17, fy + 3, 1, 5, '#ECE8F8'); // quello di Cristina, sprimacciato
+      // Marco nel letto: dorme, poi si gira e tira su il piumone, poi si tira su a sedere
+      const u = st.alza ? clamp((t - st.alza) / 1.8, 0, 1) : 0;
+      const sed = st.seduto ? clamp((t - st.seduto) / 0.5, 0, 1) : 0, gir = st.girato && !st.seduto;
+      const blanketTop = fy + (gir ? 15 : 20) + Math.round(14 * sed);
       if (u < 0.3) {
-        const spr = PTAvatar.sprite(MARCO, { view: 'front', mood: '', frame: 'stand' });
-        const top = fy - 6 - Math.round(6 * p), rows = Math.min(24, Math.ceil((blanketTop - top) / 2) + 1);
-        A.ctx.drawImage(spr, 0, 0, 16, rows, bcx - 16, top, 32, rows * 2);
+        const top = fy - 6 - Math.round(6 * sed), rows = Math.min(24, Math.ceil((blanketTop - top) / 2) + 1);
+        const spr = gir ? PTAvatar.sprite(MARCO, { view: 'back', frame: 'stand' }) : sed ? PTAvatar.sprite(MARCO, { view: 'front', mood: '', frame: 'stand' }) : marcoDorme();
+        A.ctx.drawImage(spr, 0, 0, 16, rows, lx - 16, top, 32, rows * 2);
       }
-      // la coperta, con il risvolto del lenzuolo
-      A.rect(bx + 1, blanketTop, bw - 2, fy + 58 - blanketTop, '#FF8FB1');
-      for (let yy = blanketTop + 6; yy < fy + 56; yy += 7) for (let xx = bx + 4 + ((yy - blanketTop) % 14 ? 3 : 0); xx < bx + bw - 3; xx += 7) A.rect(xx, yy, 2, 2, '#FFD1E0');
-      A.rect(bx + 1, blanketTop, bw - 2, 3, '#FFFFFF'); A.rect(bx + 1, blanketTop + 3, bw - 2, 1, '#E06A90');
-      // il comodino e la sveglia
-      const cx = bx + bw + 13, cy = fy + 12;
-      A.rect(cx - 9, cy - 16, 18, 20, '#B07A45'); A.rect(cx - 9, cy - 16, 18, 2, '#D2A066'); A.rect(cx - 2, cy - 9, 4, 2, '#FFD23F');
+      if (!st.seduto && !st.cri) for (let i = 0; i < 3; i++) { const ph = (t * 0.45 + i / 3) % 1; A.text('z', lx + 12 + Math.round(ph * 14), fy - 8 - Math.round(ph * 22), { size: 5 + Math.round(ph * 5), color: '#C8D4FF', shadow: false }); } // «Zzz»
+      // il piumone rosso coi fiocchi di neve; dal lato di Cristina è ripiegato
+      A.rect(bx + 1, blanketTop, bw - 2, fy + 70 - blanketTop, '#C8264B');
+      for (let yy = blanketTop + 7; yy < fy + 66; yy += 9) for (let xx = bx + 5 + ((yy - blanketTop) % 18 ? 4 : 0); xx < bx + bw - 4; xx += 9) { A.rect(xx, yy - 1, 1, 3, '#FFD1DC'); A.rect(xx - 1, yy, 3, 1, '#FFD1DC'); }
+      A.rect(bx + 1, blanketTop, bw - 2, 3, '#FFFFFF'); A.rect(bx + 1, blanketTop + 3, bw - 2, 1, '#A51D3A');
+      { const hx = bx + Math.floor(bw / 2), top2 = fy + 13; // la parte ripiegata: si vede il lenzuolo, e il risvolto del piumone fa un triangolo
+        A.rect(hx, top2, bx + bw - 1 - hx, blanketTop + 18 - top2, '#FAF8FF');
+        for (let j = 0; j < 18; j++) { const w = Math.round((18 - j) * (bw / 2 - 2) / 18); A.rect(bx + bw - 1 - w, blanketTop + 18 - j, w, 1, j < 2 ? '#A51D3A' : '#E0506E'); }
+        A.rect(hx, blanketTop + 18, bx + bw - 1 - hx, 1, '#A51D3A'); }
+      A.rect(bx - 3, fy + 70, bw + 6, 6, '#8A5A2E'); A.rect(bx - 3, fy + 70, bw + 6, 1, '#B07A45');
+      // le pantofole di Marco, dal suo lato
+      [[bx - 13, fy + 50], [bx - 8, fy + 53]].forEach(([px, py]) => { A.rect(px, py, 4, 7, '#D62839'); A.rect(px, py, 4, 2, '#FFFFFF'); });
+      // il comodino di Marco con la sveglia, quello di Cristina con la lampada, il libro e gli occhiali
+      const cL = bx - 11, cR = bx + bw + 11, cy = fy + 10;
+      [cL, cR].forEach(cx => { A.rect(cx - 8, cy - 15, 16, 19, '#B07A45'); A.rect(cx - 8, cy - 15, 16, 2, '#D2A066'); A.rect(cx - 2, cy - 7, 4, 2, '#FFD23F'); });
       const sh = st.squilla ? Math.round(Math.sin(t * 50)) : 0;
-      A.emoji('⏰', cx + sh, cy - 23, 13);
-      if (st.squilla && Math.floor(t * 4) % 2) A.text('DRIIN', cx + 4, cy - 38, { size: 8, color: '#FFD23F' });
-      // Cristina sulla porta
-      if (st.cri && !st.criVia && open > 0.6) A.avatar(CRISTINA, dx + dw / 2, fy + 1, { k: 2, view: 'front' });
+      A.emoji('⏰', cL + sh, cy - 21, 12);
+      if (st.squilla && Math.floor(t * 4) % 2) A.text('DRIIN', cL + 2, cy - 36, { size: 8, color: '#FFD23F' });
+      A.rect(cR - 6, cy - 12, 7, 5, '#3E6FD8'); A.rect(cR - 6, cy - 12, 7, 1, '#5F8AE8'); A.rect(cR - 5, cy - 10, 2, 2, '#24124A'); A.rect(cR - 2, cy - 10, 2, 2, '#24124A'); A.rect(cR - 3, cy - 10, 1, 1, '#24124A'); // il libro e gli occhiali
+      A.rect(cR + 3, cy - 13, 3, 3, '#D2A066'); A.rect(cR + 1, cy - 22, 7, 9, acc > 0 ? '#FFE9A8' : '#E8D8B0'); A.rect(cR + 1, cy - 22, 7, 1, '#FFFFFF'); // la lampada
+      // la luce: all'inizio l'azzurro dell'alba, poi le lucine scaldano la stanza
+      A.ctx.fillStyle = `rgba(16,18,58,${(0.42 - 0.36 * acc).toFixed(3)})`; A.ctx.fillRect(0, 0, W, H);
+      A.ctx.globalCompositeOperation = 'lighter';
+      const alone = (x, y, r, col) => { const g = A.ctx.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); A.ctx.fillStyle = g; A.ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+      alone(mid, wy + wh, 34, 'rgba(255,170,190,.10)'); // l'alba dalla finestra
+      if (acc > 0) { alone(ax, ab - 30, 40, `rgba(255,200,120,${(0.26 * acc).toFixed(3)})`); alone(cR + 4, cy - 18, 22, `rgba(255,220,150,${(0.3 * acc).toFixed(3)})`); }
+      if (open > 0) alone(dx + dw / 2, fy - 20, 30, `rgba(255,214,140,${(0.14 * open).toFixed(3)})`);
+      A.ctx.globalCompositeOperation = 'source-over';
+      // Cristina sulla porta, già vestita, con due tazze di caffè
+      if (st.cri && !st.criVia && open > 0.6) { const qx = dx + dw / 2; A.avatar(CRISTINA, qx, fy + 1, { k: 2, view: 'front' }); tazza(A, qx - 17, fy - 20, t, 0); tazza(A, qx + 10, fy - 20, t, 0.4); }
       // Marco giù dal letto
       const sx = Math.round(W * 0.6), sy = fy + 120; // sul tappeto, sopra i dialoghi
       if (u >= 0.3 && u < 0.75) {
         const q = (u - 0.3) / 0.45;
-        const x = Math.round(bcx + (sx - bcx) * q), y = Math.round(fy + 34 + (sy - fy - 34) * q - Math.sin(q * Math.PI) * 16);
+        const x = Math.round(lx + (sx - lx) * q), y = Math.round(fy + 34 + (sy - fy - 34) * q - Math.sin(q * Math.PI) * 16);
         A.avatar(MARCO, x, y, { k: 2, view: 'side', frame: q < 0.5 ? 'up' : 'down' });
       } else if (u >= 0.75) A.avatar(MARCO, sx, sy, { k: 2, view: 'front', armsUp: u < 0.95 || Math.floor(t * 2) % 2 === 0 });
     }, (dt, sc) => { if (st.squilla && Math.floor(sc.t * 2) !== Math.floor((sc.t - dt) * 2)) K.music.sfx('squillo'); });
     await K.fade(false);
+    await K.wait(1800);
+    st.squilla = true;
     await K.wait(1400);
     await K.say(marcoAssonnato, 'Mmmh… la sveglia? Ma è prestissimo!');
-    st.squilla = false;
-    st.cri = camera.t; PT.sfx('flip'); // la porta si apre
-    await K.wait(900);
-    await K.say(cri, 'Buongiorno, dormiglione! Ti aspetto giù, sul Maggiolino celeste: oggi si va alla Rocca di Piancastagnaio!');
+    st.squilla = false; st.girato = camera.t; // si gira dall'altra parte e tira su il piumone
+    await K.wait(1300);
+    st.cri = camera.t; PT.sfx('flip'); // la porta si apre: Cristina è già in piedi
+    await K.wait(800);
+    st.luci = camera.t; K.music.sfx('pick'); // accende le lucine
+    await K.wait(1000);
+    await K.say(cri, 'Buongiorno, dormiglione! Il caffè è pronto. Ti aspetto giù, sul Maggiolino celeste: oggi si va alla Rocca di Piancastagnaio!');
+    st.seduto = camera.t;
+    await K.wait(700);
     st.criVia = camera.t;
-    await K.wait(600);
+    await K.wait(500);
     await K.say(marco, 'Alla Rocca? Arrivo!');
     st.alza = camera.t; PT.sfx('jump');
     await K.wait(2300);
@@ -4517,8 +4605,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
       theme: 'via', hero: MARCO, mode: 'uscita', map: VIA,
       tile: Math.max(16, Math.ceil(K.art().W / 10)), // con la telecamera lontana le caselle crescono quanto basta a riempire la larghezza (niente bande scure ai lati)
       npcs: [{ key: 'C', ch: CRISTINA, view: 'front', lines: [[cri, 'Eccoti! Il Maggiolino è già acceso, e gli ho messo pure il fiocco. Vieni, sali!']], again: [[cri, 'Su, che si parte! Lo sportello è lì, accanto a te.']] }],
-      goal: { key: 'X', action: 'Sali', enter: true }, under: { 'C': '=', '@': '.', 'X': '=' }, dark: 0.08,
-      camTop: 0, intro: { x: 5, y: 11.5, hold: 2.8 }, // la scena arriva fin sotto la barra; si parte da Cristina e dal Maggiolino
+      goal: { key: 'X', action: 'Sali', enter: true }, under: { 'C': '_', '@': '.', 'X': '_' }, dark: 0.08,
+      camTop: 0, intro: { x: 6, y: 9.5, hold: 2.8 }, // la scena arriva fin sotto la barra; si parte da Cristina e dal Maggiolino
       hint: 'Cristina ti aspetta al Maggiolino · levetta per camminare, A per parlare'
     });
     await K.fade(false);
@@ -4540,16 +4628,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
     'SSSSSSSSSS',
     'rrrrrrrrrr',
     'rrrrrrrrrr',
-    'hWWhhhhWWh',
-    'hWWhhDhWWh',
-    'np...@fpmn',
+    'hWBhhhhWWh',
+    'hWWhhDhVVh',
+    'np.k.@f.mn',
     '......f...',
-    'l.....f..l',
-    '__________',
-    '====X==C==',
-    '=MMMMMM===',
-    '=MMMMMM===',
-    '=MMMMMM===',
+    'l.u...f..l',
+    '_____X__C_',
+    '====MMM===',
+    '====MMM===',
     '----------',
     '==========',
     '__________',
@@ -4566,6 +4652,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     A.rect(x, y, T, T, '#A9A2B6');
     for (let j = 0; j < T; j += 3) for (let i = (j / 3) % 2 ? -1 : 0; i < T; i += 3) A.rect(x + Math.max(0, i), y + j, 2, 2, hash(r * 31 + c * 17 + i * 3 + j) < 0.5 ? '#B9B2C4' : '#9E97AC');
     if (hash(r * 5 + c) < 0.5) A.rect(x + 2 + Math.floor(hash(r + c) * (T - 4)), y + 2 + Math.floor(hash(c * 3 + r) * (T - 4)), 1, 1, '#FFFFFF');
+    if (VIA[r - 1] && 'hWBDV'.includes(VIA[r - 1][c] || '')) { A.rect(x, y, T, 2, '#FFFFFF'); for (let i = 0; i < T; i += 2) A.rect(x + i, y + 2, 2, hash(c * T + i) < 0.5 ? 1 : 2, '#E8EEFC'); }
   }
   function asphalt(A, x, y, T, r, c) { A.rect(x, y, T, T, '#4A4658'); if (hash(r * 7 + c * 3) < 0.4) A.rect(x + Math.floor(hash(r + c * 9) * T), y + Math.floor(hash(c + r * 9) * T), 1, 1, '#6A6680'); }
   PT.stanzaThemes.via = {
@@ -4583,7 +4670,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         A.rect(x, y, T, T, '#B5523A');
         for (let j = 0; j < T; j += 3) for (let i = ((j / 3) % 2) * 2; i < T; i += 4) { A.rect(x + i, y + j, 3, 1, '#D06A4E'); A.rect(x + i, y + j + 2, 3, 1, '#8E3A28'); }
         if (r === 2) { A.rect(x, y, T, 2, '#FFFFFF'); for (let i = 0; i < T; i++) if (hash(c * T + i) < 0.5) A.rect(x + i, y + 2, 1, 1, '#E8EEFC'); }
-        if (r === 2 && c === 7) { // il comignolo
+        if (r === 2 && (c === 7 || c === 2)) { // i comignoli
           A.rect(x + 3, y - 8, 6, 10, '#A08A70'); A.rect(x + 3, y - 8, 6, 1, '#FFFFFF'); A.rect(x + 2, y - 9, 8, 2, '#FFFFFF'); A.rect(x + 4, y - 5, 4, 1, '#8A7458');
           for (let i = 0; i < 3; i++) { const p = (t * 0.5 + i / 3) % 1; const px = x + 5 + Math.round(Math.sin(p * 5 + i) * 2 + p * 6), py = y - 11 - Math.round(p * 14), s = 2 + Math.round(p * 2); A.rect(px, py, s, s, 'rgba(230,230,245,' + (0.7 * (1 - p)) + ')'); }
         }
@@ -4601,7 +4688,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
         stone(A, x, y, T, r, c);
         const lit = hash(r * 3 + c * 11) < 0.6;
         A.rect(x + 2, y + 1, T - 4, T - 3, '#EFE6D2'); A.rect(x + 3, y + 2, T - 6, T - 5, lit ? '#FFD98A' : '#2A3560');
-        if (lit) A.rect(x + 3, y + 2, T - 6, 1, '#FFF3C4');
+        if (lit) { A.rect(x + 3, y + 2, T - 6, 1, '#FFF3C4'); const m = x + Math.floor(T / 2), q = y + Math.floor(T / 2);
+          if (hash(r * 7 + c * 5) < 0.5) { A.rect(m - 3, q + 1, 2, 4, '#FFFFFF'); A.rect(m - 3, q - 1 + (Math.floor(t * 6 + c) % 2), 2, 2, '#FF9A3A'); } // la candela
+          else { A.rect(m - 4, q - 3, 3, 3, '#FFE14D'); A.rect(m - 5, q - 2, 5, 1, '#FFE14D'); A.rect(m - 3, q - 4, 1, 5, '#FFE14D'); } } // la stella
         A.rect(x + Math.floor(T / 2), y + 2, 1, T - 5, '#C9A066'); A.rect(x + 3, y + Math.floor(T / 2) - 1, T - 6, 1, '#C9A066');
         [x, x + T - 2].forEach(sx => { A.rect(sx, y + 1, 2, T - 3, '#2F6B4A'); for (let j = 2; j < T - 3; j += 2) A.rect(sx, y + j, 2, 1, '#3E8E5A'); });
         A.rect(x + 1, y + T - 2, T - 2, 1, '#CDB38C'); A.rect(x + 1, y + T - 3, T - 2, 1, '#FFFFFF'); // davanzale con la neve
@@ -4632,7 +4721,56 @@ canvas.pt-sprite { image-rendering: pixelated; }
         const m = x + Math.floor(T / 2);
         A.rect(m - 3, y + T - 5, 7, 5, '#C0623E'); A.rect(m - 4, y + T - 6, 9, 2, '#D97A54');
         A.rect(m - 4, y + T - 8, 3, 2, '#2E6B3A'); A.rect(m + 2, y + T - 8, 3, 2, '#2E6B3A'); A.rect(m - 1, y + T - 9, 3, 3, '#3E8E4A');
-        [[-3, -12], [0, -13], [3, -11], [-1, -10]].forEach(([dx, dy], i) => { A.rect(m + dx, y + T + dy, 2, 3, i % 2 ? '#FF3D7F' : '#E8286A'); A.rect(m + dx, y + T + dy + 3, 1, 1, '#2E6B3A'); });
+        [[-5, -11], [2, -11], [-2, -14], [-4, -15], [1, -15], [-2, -10]].forEach(([dx, dy], i) => A.rect(m + dx, y + T + dy, 4, 3, i % 2 ? '#E8344E' : '#C8264B')); A.rect(m, y + T - 13, 2, 2, '#FFD23F'); // la stella di Natale
+      } },
+      // la finestra col balcone e il Babbo Natale che si arrampica con la scaletta di corda, come da noi
+      'B': { solid: true, tall: 20, draw: (A, x, y, T, r, c, t) => {
+        stone(A, x, y, T, r, c);
+        A.rect(x + 2, y + 1, T - 4, T - 6, '#EFE6D2'); A.rect(x + 3, y + 2, T - 6, T - 8, '#FFD98A'); A.rect(x + Math.floor(T / 2), y + 2, 1, T - 8, '#C9A066');
+        A.rect(x - 1, y + T - 5, T + 2, 2, '#CDB38C'); A.rect(x - 1, y + T - 6, T + 2, 1, '#FFFFFF'); // il balcone con la neve
+        for (let i = 0; i <= T; i += 3) A.rect(x + i - 1, y + T - 11, 1, 6, '#2A2A3A'); A.rect(x - 1, y + T - 12, T + 2, 1, '#2A2A3A'); A.rect(x - 1, y + T - 13, T + 2, 1, '#FFFFFF');
+        const sw = Math.round(Math.sin(t * 1.6) * 1.5), lx = x + 5 + sw, top = y + T - 3; // la scaletta che dondola
+        A.rect(lx, top, 1, 22, '#C8A060'); A.rect(lx + 6, top, 1, 22, '#C8A060'); for (let j = 3; j < 22; j += 4) A.rect(lx, top + j, 7, 1, '#C8A060');
+        const sy = top + 7; // Babbo Natale aggrappato: cappello, barba, giacca rossa, il sacco in spalla
+        A.rect(lx + 1, sy - 4, 5, 2, '#D62839'); A.rect(lx + 5, sy - 5, 2, 2, '#FFFFFF'); A.rect(lx + 1, sy - 2, 5, 1, '#FFFFFF');
+        A.rect(lx + 2, sy - 1, 3, 2, '#FFD9B8'); A.rect(lx + 1, sy + 1, 5, 2, '#FFFFFF');
+        A.rect(lx + 1, sy + 3, 5, 5, '#D62839'); A.rect(lx + 1, sy + 5, 5, 1, '#24124A'); A.rect(lx + 3, sy + 5, 1, 1, '#FFD23F');
+        A.rect(lx, sy + 1, 1, 3, '#D62839'); A.rect(lx + 6, sy + 1, 1, 3, '#D62839');
+        A.rect(lx + 1, sy + 8, 2, 3, '#D62839'); A.rect(lx + 4, sy + 8, 2, 3, '#D62839'); A.rect(lx + 1, sy + 11, 2, 1, '#24124A'); A.rect(lx + 4, sy + 11, 2, 1, '#24124A');
+        A.rect(lx - 4, sy, 4, 5, '#8A6A3A'); A.rect(lx - 3, sy - 1, 2, 1, '#8A6A3A');
+      } },
+      // la vetrina del negozio sotto casa (larga 2 caselle): panettoni, palline e un alberello, la luce calda
+      'V': { solid: true, draw: (A, x, y, T, r, c, t) => {
+        if (at(c - 1, r) === 'V') return; // la disegna la prima casella
+        stone(A, x, y, T, r, c); stone(A, x + T, y, T, r, c + 1);
+        const w = 2 * T - 4, x0 = x + 2;
+        A.rect(x0 - 1, y - 3, w + 2, 4, '#1F5A2E'); A.rect(x0 - 1, y - 3, w + 2, 1, '#FFFFFF'); for (let i = 1; i < w; i += 4) A.rect(x0 + i, y + 1, 2, 2, i % 8 ? '#FFFFFF' : '#D62839'); // la tenda a strisce
+        A.rect(x0, y + 3, w, T - 3, '#3A2A1E'); A.rect(x0 + 1, y + 4, w - 2, T - 6, '#FFD98A'); A.rect(x0 + 1, y + 4, w - 2, 1, '#FFF3C4');
+        for (let i = 0; i < 3; i++) { const px = x0 + 3 + i * 7, py = y + T - 4; A.rect(px, py - 5, 6, 5, '#B8742E'); A.rect(px + 1, py - 6, 4, 1, '#B8742E'); A.rect(px, py - 2, 6, 2, '#FFFFFF'); A.rect(px + 1, py - 1, 4, 1, '#D62839'); } // i panettoni
+        const tx = x0 + w - 6; A.rect(tx - 3, y + T - 9, 7, 3, '#2F6B4A'); A.rect(tx - 2, y + T - 12, 5, 3, '#2F6B4A'); A.rect(tx - 1, y + T - 14, 3, 2, '#2F6B4A'); A.rect(tx, y + T - 15, 1, 1, '#FFD23F'); A.rect(tx, y + T - 6, 1, 2, '#6B4A2E');
+        [[4, 6, '#D62839'], [10, 7, '#4DC9FF'], [16, 5, '#FFD23F'], [22, 8, '#D62839']].forEach(([dx, dy, col]) => { if (dx > w - 3) return; A.rect(x0 + dx, y + 4, 1, dy - 2, '#8A8FA0'); A.rect(x0 + dx - 1, y + 2 + dy, 3, 3, col); A.rect(x0 + dx - 1, y + 2 + dy, 1, 1, '#FFFFFF'); }); // le palline appese
+        A.rect(x0, y + T - 1, w, 1, '#FFFFFF');
+      } },
+      // il vecchio slittino di legno appoggiato al muro
+      'k': { solid: true, tall: 8, draw: (A, x, y, T, r, c) => {
+        pavers(A, x, y, T, r, c);
+        const x0 = x + 5, y0 = y - 7, h = T + 3; A.rect(x0 + 1, y0 + h, 10, 2, 'rgba(36,18,74,.25)');
+        A.rect(x0, y0, 2, h, '#B8323A'); A.rect(x0 + 8, y0, 2, h, '#B8323A'); A.rect(x0, y0 - 2, 3, 2, '#B8323A'); A.rect(x0 + 8, y0 - 2, 3, 2, '#B8323A');
+        for (let j = 2; j < h - 2; j += 4) { A.rect(x0 + 2, y0 + j, 6, 3, '#C08A50'); A.rect(x0 + 2, y0 + j, 6, 1, '#D8A870'); }
+        A.rect(x0 + 1, y0 - 3, 8, 1, '#FFFFFF');
+      } },
+      // il pupazzo di neve con la sciarpa rossa, la carota e il cappello
+      'u': { solid: true, tall: 14, draw: (A, x, y, T, r, c, t) => {
+        pavers(A, x, y, T, r, c);
+        const m = x + Math.floor(T / 2), b = y + T - 2;
+        A.rect(m - 7, b - 1, 15, 3, 'rgba(36,18,74,.18)');
+        const palla = (cy, rr) => { for (let j = -rr; j <= rr; j++) { const w = Math.round(Math.sqrt(rr * rr - j * j)); A.rect(m - w, cy + j, w * 2 + 1, 1, j > rr * 0.4 ? '#DCE4F4' : '#FFFFFF'); } };
+        palla(b - 6, 6); palla(b - 16, 4);
+        A.rect(m - 1, b - 9, 1, 1, '#24124A'); A.rect(m - 1, b - 5, 1, 1, '#24124A');
+        A.rect(m - 2, b - 18, 1, 1, '#24124A'); A.rect(m + 2, b - 18, 1, 1, '#24124A'); A.rect(m, b - 16, 3, 1, '#FF8A1F');
+        A.rect(m - 4, b - 13, 9, 2, '#D62839'); A.rect(m + 2, b - 11, 2, 4, '#D62839');
+        A.rect(m - 4, b - 21, 9, 1, '#24124A'); A.rect(m - 3, b - 25, 7, 4, '#24124A'); A.rect(m - 3, b - 22, 7, 1, '#D62839');
+        A.rect(m - 10, b - 10, 4, 1, '#6B4A2E'); A.rect(m - 11, b - 11, 1, 1, '#6B4A2E'); A.rect(m + 7, b - 11, 4, 1, '#6B4A2E'); A.rect(m + 11, b - 12, 1, 1, '#6B4A2E');
       } },
       // la cassetta delle lettere sul palo
       'm': { solid: true, tall: 9, draw: (A, x, y, T, r, c) => {
@@ -4650,15 +4788,15 @@ canvas.pt-sprite { image-rendering: pixelated; }
       '_': { draw: (A, x, y, T) => { A.rect(x, y, T, T, '#A9A2B6'); A.rect(x, y + T - 4, T, 3, '#D6D0E0'); A.rect(x, y + T - 4, T, 1, '#FFFFFF'); A.rect(x, y + T - 1, T, 1, '#6A6680'); } },
       '=': { draw: (A, x, y, T, r, c) => asphalt(A, x, y, T, r, c) },
       '-': { draw: (A, x, y, T, r, c) => { asphalt(A, x, y, T, r, c); A.rect(x + 2, y + Math.floor(T / 2), Math.floor(T / 2), 1, '#E3DEEC'); } },
-      'X': { draw: (A, x, y, T, r, c) => asphalt(A, x, y, T, r, c) },
-      // il Maggiolino celeste di profilo, grande, col fiocco rosso: si disegna una volta, sulla prima casella del blocco M
+      'X': { draw: (A, x, y, T, r, c, t) => PT.stanzaThemes.via.kinds['_'].draw(A, x, y, T, r, c, t) }, // lo sportello: sul bordo del marciapiede, accanto alla macchina
+      // il Maggiolino celeste di profilo, in proporzione coi personaggi, col fiocco rosso: si disegna una volta, sulla prima casella del blocco M
       'M': { solid: true, draw: (A, x, y, T, r, c, t) => {
         if (at(c - 1, r) === 'M' || at(c, r - 1) === 'M') return; // le altre caselle del blocco: niente, l'auto la disegna la prima
         let w = 0, h = 0; while (at(c + w, r) === 'M') w++; while (at(c, r + h) === 'M') h++;
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) asphalt(A, x + i * T, y + j * T, T, r + j, c + i);
-        const s = 1.5, q = v => Math.round(v * s);
+        const s = 1, q = v => Math.round(v * s);
         const spr = PT.vehicleSide(MAGGIOLINO.model, MAGGIOLINO.color, s);
-        const x0 = x + Math.round((w * T - spr.width) / 2), y0 = y + h * T - spr.height;
+        const x0 = x + Math.round((w * T - spr.width) / 2), y0 = y + 4 + (Math.floor(t * 14) % 2); // accostato al marciapiede; il motore acceso lo fa tremare
         A.rect(x0 + 4, y0 + spr.height - 3, spr.width - 8, 4, 'rgba(18,10,38,.35)');
         A.ctx.drawImage(spr, x0, y0);
         // il fiocco: un nastro che fa il giro della macchina e il fiocco sul tetto
@@ -4668,7 +4806,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
         A.rect(bx - q(4), y0 - q(2), q(3), q(2), '#A51D2D'); A.rect(bx + q(3), y0 - q(2), q(3), q(2), '#A51D2D');
         A.rect(bx, y0 - q(2), q(2), q(3), '#FF5A6E'); A.rect(bx - q(2), y0 + q(1), q(2), q(3), '#D62839'); A.rect(bx + q(2), y0 + q(1), q(2), q(3), '#D62839');
         // il motore acceso: il fumo dallo scappamento, dietro
-        for (let i = 0; i < 3; i++) { const p = (t * 0.9 + i / 3) % 1; A.rect(x0 - 2 - Math.round(p * 10), y0 + q(15) - Math.round(p * 6), 2 + Math.round(p * 3), 2 + Math.round(p * 3), 'rgba(235,235,245,' + (0.6 * (1 - p)) + ')'); }
+        for (let i = 0; i < 3; i++) { const p = (t * 0.9 + i / 3) % 1; A.rect(x0 - 2 - Math.round(p * 8), y0 + q(15) - Math.round(p * 5), 1 + Math.round(p * 2), 1 + Math.round(p * 2), 'rgba(235,235,245,' + (0.45 * (1 - p)) + ')'); }
+        const sb = (t % 3.2) / 1.1; if (sb < 1) for (let i = 0; i < 5; i++) { const pp = clamp(sb * 1.3 - i * 0.12, 0, 1); if (pp > 0 && pp < 1) A.rect(x0 - 3 - Math.round(pp * 14) - i, y0 + q(14) - Math.round(pp * 9) + (i % 2) * 2, 2 + Math.round(pp * 4), 2 + Math.round(pp * 4), 'rgba(225,225,238,' + (0.75 * (1 - pp)).toFixed(2) + ')'); } // lo sbuffo, ogni tanto
         A.rect(x0 + 1, y0 + q(15), 3, 2, '#5D6270');
       } },
       // il muretto in pietra con la neve, e il gatto
@@ -4679,6 +4818,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         A.rect(m - 3, y - 9, 6, 5, '#2A2433'); A.rect(m - 2, y - 13, 5, 4, '#2A2433'); A.rect(m - 2, y - 14, 1, 1, '#2A2433'); A.rect(m + 2, y - 14, 1, 1, '#2A2433');
         A.rect(m - 1, y - 12, 1, 1, '#FFD23F'); A.rect(m + 1, y - 12, 1, 1, '#FFD23F');
         A.rect(m + 3, y - 6, 2, 1, '#2A2433'); A.rect(m + 5 + tail, y - 7, 1, 2, '#2A2433');
+        A.rect(m - 2, y - 15, 5, 2, '#D62839'); A.rect(m - 1, y - 17, 3, 2, '#D62839'); A.rect(m + 2, y - 18, 2, 2, '#FFFFFF'); A.rect(m - 2, y - 14, 5, 1, '#FFFFFF'); // il cappellino
       } },
       '~': { solid: true, draw: (A, x, y, T, r, c) => { A.rect(x, y, T, T, '#EEF4FF'); A.rect(x + 1, y + 2, 4, 2, '#DCE6F7'); A.rect(x + 6, y + 7, 4, 2, '#DCE6F7'); if (hash(r * 3 + c) < 0.3) { A.rect(x + 3, y + 5, 3, 2, '#3E6B4A'); A.rect(x + 3, y + 5, 3, 1, '#FFFFFF'); } } },
       't': { solid: true, tall: 14, draw: (A, x, y, T, r, c) => {
@@ -4693,9 +4833,23 @@ canvas.pt-sprite { image-rendering: pixelated; }
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
         const ch = at(c, r), cx = c * T + T / 2;
         if (ch === 'l') { for (let k2 = 3; k2 >= 1; k2--) { A.ctx.fillStyle = 'rgba(255,214,140,.07)'; const rr = k2 * 6; A.ctx.fillRect(Math.round(cx - rr), Math.round(r * T + T - rr * 0.5), rr * 2, Math.round(rr)); A.ctx.fillRect(Math.round(cx - rr * 0.6), Math.round(r * T - 18 - rr * 0.3), Math.round(rr * 1.2), Math.round(rr * 0.6)); } }
-        if (ch === 'M' && at(c - 1, r) !== 'M' && at(c, r - 1) !== 'M') { let w = 0, h = 0; while (at(c + w, r) === 'M') w++; while (at(c, r + h) === 'M') h++; const spr = PT.vehicleSide(MAGGIOLINO.model, MAGGIOLINO.color, 1.5); const fx = c * T + Math.round((w * T + spr.width) / 2) - 2, fy = r * T + h * T - spr.height + 16; for (let i = 0; i < 24; i++) { A.ctx.fillStyle = 'rgba(255,240,190,.06)'; A.ctx.fillRect(fx + i, fy - Math.round(i * 0.25), 1, Math.round(3 + i * 0.5)); } }
+        if (ch === 'M' && at(c - 1, r) !== 'M' && at(c, r - 1) !== 'M') { let w = 0, h = 0; while (at(c + w, r) === 'M') w++; while (at(c, r + h) === 'M') h++; const spr = PT.vehicleSide(MAGGIOLINO.model, MAGGIOLINO.color, 1); const fx = c * T + Math.round((w * T + spr.width) / 2) - 2, fy = r * T + 4 + 11; for (let i = 0; i < 24; i++) { A.ctx.fillStyle = 'rgba(255,240,190,.06)'; A.ctx.fillRect(fx + i, fy - Math.round(i * 0.25), 1, Math.round(3 + i * 0.5)); } }
       }
       A.ctx.globalCompositeOperation = 'source-over';
+      // le luminarie: un filo di lucine da un lampione all'altro, con la stella in mezzo
+      const lamps = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (at(c, r) === 'l') lamps.push([c, r]);
+      for (let i = 0; i + 1 < lamps.length; i++) {
+        const [c0, r0] = lamps[i], [c1, r1] = lamps[i + 1]; if (r0 !== r1) continue;
+        const x0 = c0 * T + T / 2 + 1, x1 = c1 * T + T / 2, y0 = r0 * T - 17, sag = 12, n = Math.round(x1 - x0), t = room.t;
+        for (let k = 0; k <= n; k++) { const q = k / n, y = Math.round(y0 + Math.sin(q * Math.PI) * sag); A.rect(Math.round(x0 + k), y, 1, 1, '#2A2A3A'); if (k % 5 === 2) A.rect(Math.round(x0 + k), y + 1, 1, 2, Math.sin(t * 3 + k * 0.7) > -0.3 ? ['#FF3D7F', '#FFD23F', '#4DC9FF', '#7CF08A'][(k / 5 | 0) % 4] : '#3A3048'); }
+        const sx = Math.round((x0 + x1) / 2), sy = y0 + sag + 6, on = Math.sin(t * 2) > -0.6;
+        A.rect(sx, sy - 6, 1, 6, '#2A2A3A');
+        const col = on ? '#FFE14D' : '#E0B830'; A.rect(sx - 1, sy - 1, 3, 7, col); A.rect(sx - 3, sy + 1, 7, 3, col); A.rect(sx - 4, sy + 2, 9, 1, col); A.rect(sx - 2, sy + 4, 2, 3, col); A.rect(sx + 1, sy + 4, 2, 3, col); A.rect(sx, sy + 2, 1, 1, '#FFFFFF');
+        if (on) { A.ctx.globalCompositeOperation = 'lighter'; const g = A.ctx.createRadialGradient(sx, sy + 3, 1, sx, sy + 3, 16); g.addColorStop(0, 'rgba(255,220,120,.35)'); g.addColorStop(1, 'rgba(255,220,120,0)'); A.ctx.fillStyle = g; A.ctx.fillRect(sx - 16, sy - 13, 32, 32); A.ctx.globalCompositeOperation = 'source-over'; }
+      }
+      // la neve che cade, come in camera
+      const MW = COLS * T, MH = ROWS * T;
+      for (let i = 0; i < 70; i++) { const sp = 9 + hash(i * 1.3) * 12, x = ((hash(i * 2.7) * MW + Math.sin(room.t * 0.8 + i) * 5) % MW + MW) % MW, y = (hash(i * 5.1) * MH + room.t * sp) % MH; A.rect(Math.round(x), Math.round(y), i % 5 ? 1 : 2, i % 5 ? 1 : 2, 'rgba(255,255,255,.85)'); }
     }
   };
 
