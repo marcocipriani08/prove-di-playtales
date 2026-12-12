@@ -2498,7 +2498,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const tr = TRACKS[cur]; if (!tr) return;
     const sd = 60 / tr.bpm / 2 / velo;
     // al ritorno nella pagina (timer fermi mentre era nascosta) le note perse si saltano: si riparte da adesso
-    if (nextT < ac.currentTime - 0.2) nextT = ac.currentTime + 0.05;
+    if (PT.rifaiAudioAlRitorno && nextT < ac.currentTime - 0.2) nextT = ac.currentTime + 0.05;
     while (nextT < ac.currentTime + 0.12) {
       const i = step, n = tr.lead.length, l = tr.lead[i % n];
       if (l && l !== '.') {
@@ -2553,7 +2553,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* ---------- l'audio si riaccende da solo ----------
    * Uscendo dal browser (o cambiando app) il telefono sospende l'audio; al ritorno la musica restava muta perché si
    * provava a riaccenderla solo alla pressione del dito (pointerdown), che sul telefono non vale come gesto.
-   * Qui si riaccende quando la pagina torna visibile e a ogni tocco finito, clic o tasto, anche se lo stato è
+   * Con PT.rifaiAudioAlRitorno = true si riaccende quando la pagina torna visibile e a ogni tocco finito, clic o tasto, anche se lo stato è
    * «interrupted» (iPhone) e non solo «suspended»; la musica e gli effetti del motore insieme. */
   function riaccendi() {
     try {
@@ -2573,10 +2573,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
       } catch (e) { /* niente audio */ }
       try { if (PT.rifaiAudio) PT.rifaiAudio(); else if (PT.unlockAudio) PT.unlockAudio(); } catch (e) { /* niente */ }
     }
-    function alTocco() { if (rifare && PT.rifaiAudioAlRitorno) { rifare = false; ricrea(); } else riaccendi(); }
-    document.addEventListener('visibilitychange', () => { if (document.hidden) rifare = true; else riaccendi(); });
+    // tutto spento di base: si accende solo nei giochi che mettono PT.rifaiAudioAlRitorno = true (gli altri restano identici)
+    function alTocco() { if (!PT.rifaiAudioAlRitorno) return; if (rifare) { rifare = false; ricrea(); } else riaccendi(); }
+    document.addEventListener('visibilitychange', () => { if (!PT.rifaiAudioAlRitorno) return; if (document.hidden) rifare = true; else riaccendi(); });
     window.addEventListener('pagehide', () => { rifare = true; });
-    window.addEventListener('pageshow', riaccendi);
+    window.addEventListener('pageshow', () => { if (PT.rifaiAudioAlRitorno) riaccendi(); });
     ['touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, alTocco, { capture: true, passive: true }));
   }
 
@@ -3721,6 +3722,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *     passo: 4.6, corsa: 1.35 → velocità del passo (caselle al secondo, di base 3.4) e quanto più svelti si va con B (di base 1.6)
  *     freccia: (A, x, y, dir, t) => … → disegna lei la freccia gialla dell’arrivo (dir: 'giu' sopra l’arrivo, 'su'/'giu' sul bordo); di base quella piccola
  *     foes[].morbido: true (con effect 'lascia') → l'urto è leggero: rimbalzo, «ops!», niente lampo rosso (f.ops: la frase)
+ *     cosa: (A, x, y, t, it) => … → disegna lei le cose da prendere (items visibili; (x, y) = la casella in pixel). Di base spenta
  *     raccolta: (A, x, y, t, p) => … → disegna lei gli oggetti da raccogliere (pickups non nascosti; (x, y) = la casella in pixel);
  *              di base l'emoji che saltella
  *     solidi: ['squilla'] → i nemici di quel tipo (fermi) non si attraversano: ci sbatti contro
@@ -3729,7 +3731,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *     trappole: [{ key: 'u', kind: 'botola' | 'sacco', period: 3.2, open: 1.1, warn: 0.7 }] → caselle che ogni tanto fanno male:
  *              la botola trema e poi si apre (se ci sei sopra perdi una vita); il sacco di sabbia (sul pavimento la croce
  *              di nastro) fa prima l'ombra e poi cade (di base nessuna trappola)
- *     perdiCose: true → quando perdi una vita, le cose già raccolte (items) ti cadono intorno e vanno riprese; onDrop(n)
+ *     perdiCose: true → quando perdi una vita, le cose già raccolte (items) ti cadono intorno e vanno riprese; onDrop(n);
+ *              testoCaduta: n => '…' la scritta (di base «Ti sono cadute n cose!»)
  *     foes[].largo: 0.95 → chi porta qualcosa di largo (una scenografia) ti colpisce fino a quella distanza di lato
  *     silenzioso: true → prendendo le cose (items) niente scritta «Preso…», solo il suono (di base la scritta c'è)
  *     foes[].disegno: (A, x, y, t, f) => … → disegno in più sopra chi si muove (le borse della spesa, la scenografia in mano…)
@@ -4034,7 +4037,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
             for (let tent = 0; tent < 30; tent++) { const a = (k / prese.length) * Math.PI * 2 + tent * 0.7, d = 1.4 + (tent % 5) * 0.5, nx = P.x + Math.cos(a) * d, ny = P.y + Math.sin(a) * d; if (!blocked(nx, ny) && nx > 0.5 && ny > 0.5 && nx < COLS - 0.5 && ny < ROWS - 0.5) { it.x = nx; it.y = ny; break; } }
             it.got = false; it.hidden = false; burst(it.x, it.y, '#FF3D7F', 6);
           });
-          if (prese.length) { S.got -= prese.length; if (S.goalOn && opts.mode === 'raccogli') S.goalOn = false; K.toast(prese.length > 1 ? 'Ti sono cadute ' + prese.length + ' cose!' : 'Ti è caduta una cosa!'); opts.onDrop && opts.onDrop(prese.length, prese); }
+          if (prese.length) { S.got -= prese.length; if (S.goalOn && opts.mode === 'raccogli') S.goalOn = false; K.toast(opts.testoCaduta ? opts.testoCaduta(prese.length) : prese.length > 1 ? 'Ti sono cadute ' + prese.length + ' cose!' : 'Ti è caduta una cosa!'); opts.onDrop && opts.onDrop(prese.length, prese); }
         }
       }
       function end(ok, reason) {
@@ -4236,6 +4239,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         ents.items.forEach(it => { if (it.got) return; list.push({ y: it.y, d: () => {
           const show = !it.hidden || near(it, 2.2);
           const bob = Math.round(Math.sin(S.t * 4 + it.x) * 1.5);
+          if (show && opts.cosa) { opts.cosa(A, X(it.x), Y(it.y), S.t, it); return; }
           if (show) { A.rect(X(it.x) - 3, Y(it.y) + 3, 7, 1, 'rgba(36,18,74,.3)'); A.emoji(it.e, X(it.x), Y(it.y) - 2 + bob, 11); }
           if (!show || Math.floor(S.t * 3 + it.x) % 4 === 0) { A.rect(X(it.x) + 3, Y(it.y) - 7 + bob, 1, 3, '#fff'); A.rect(X(it.x) + 2, Y(it.y) - 6 + bob, 3, 1, '#fff'); }
         } }); });
@@ -4757,7 +4761,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *   [D1] Beatrice è la fidanzata   [D2] il disegno del tatuaggio   [D3] Daniele bagnino   [D4] la patente
  *   [D5] età di Daniele   [D6] Marco papà, Alessio e Annarita fratelli   [D7] com'è Boris   [D8] firma della lettera
  * Risposte di Cristina: Beatrice è la fidanzata, entrambi 18 anni; Alessio e Daniele sono fratelli (Annarita è la fidanzata
- * di Alessio, dal suo gioco); Boris bastardino piccolo, marroncino; Daniele fa il bagnino al centro sportivo Empire;
+ * di Alessio, dal suo gioco); Boris cagnolino nero con le orecchie dritte; Daniele fa il bagnino al centro sportivo Empire;
  * a casa lo chiamano «Danì»; la lettera è firmata «Mamma». Marco e Annarita restano comparse (si decide poi). */
 (function () {
   'use strict';
@@ -4809,7 +4813,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     mammaSorpresa: { name: 'Mamma', look: MAMMA, mood: 'wow', col: '#ffd84a' },
     mammaPulizie: { name: 'Mamma', look: MAMMA_PULIZIE, col: '#ffd84a' },
     mammaPortiere: { name: 'Mamma', look: MAMMA_PORTIERE, col: '#ffd84a' },
-    boris: { name: 'Boris', emoji: '🐶', col: '#e0b07a' },
+    boris: { name: 'Boris', emoji: '🐶', col: '#8f88a8', pic: size => ritrattoBoris(size) },
     ivo: { name: 'Ivo', look: IVO, col: '#7fd18a' },
     messaggio: { name: 'Messaggio di Ivo', emoji: '💬', col: '#7fd18a' },
     galli: { name: 'Sig. Galli', look: GALLI, col: '#c9bfe0' },
@@ -5018,7 +5022,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   function dialoghiStabili(K) {
     const root = stage.root;
     let box = null, pic = null, nome = null, testo = null, piu = null, chi = null, via = 0;
-    const ritratto = (who, size) => who.look ? PT.avatarCanvas(who.look, size, { mood: who.mood || 'happy' }) : PT.emojiCanvas(who.emoji || '💌', size * 0.75);
+    const ritratto = (who, size) => who.pic ? who.pic(size) : who.look ? PT.avatarCanvas(who.look, size, { mood: who.mood || 'happy' }) : PT.emojiCanvas(who.emoji || '💌', size * 0.75);
     function crea() {
       box = nodo('div', 'ptk-dialog'); pic = nodo('div', 'ptk-portrait');
       const corpo = nodo('div', 'ptk-dlg-body');
@@ -5328,6 +5332,41 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* ---------- Boris (assets/js/animali.js → cane_boris): in piedi, di corsa, seduto ----------
    * C.disegnaBoris(A, x, y, { posa: 'in_piedi' | 'corsa' | 'seduto', flip: true = guarda a sinistra, k: 1, t })
    *   (x, y) = in basso al centro (le zampe). La corsa alterna i due fotogrammi da sola con t. */
+  /* Boris com'è davvero: un cagnolino nero con le orecchie dritte. animali.js non si tocca: qui, solo per questo gioco,
+   * si rifà in memoria il disegno cane_boris partendo da quello di animali.js (stesse pose, zampe e coda), con la testa
+   * nuova a orecchie dritte, il pelo nero lucido, il muso appena più grigio e il collare blu. Le scene che chiamano
+   * PTAnimali.sprite('cane_boris', …) o C.disegnaBoris lo disegnano così senza cambiare niente. */
+  (function borisNero() {
+    const D = typeof PTAnimali !== 'undefined' && PTAnimali.DISEGNI && PTAnimali.DISEGNI.cane_boris; if (!D) return;
+    const TESTA = ['.b..b......', '.bI.bI.....', '.bBBBB.....', '.BBBBBB....', '.BBBBBBB...', '.BBBeBMM...', '.BBBBMMMMN.', '.bBBBMMMP..', '..RYRMM....'];
+    const nuova = (righe) => {
+      const w = righe[0].length, da = w - 11; // la testa occupa le ultime 11 colonne
+      const out = [];
+      for (let j = 0; j < righe.length + 2; j++) {
+        if (j < 2) { out.push('.'.repeat(da) + TESTA[j]); continue; }
+        let r = righe[j - 2];
+        if (j - 2 <= 6) r = r.slice(0, da) + TESTA[j];
+        else r = r.replace(/W/g, 'B').replace(/w/g, 'b');
+        if (j - 2 === 7) r = r.slice(0, da + 1).replace(/B/g, 'H') + r.slice(da + 1); // il riflesso lucido sulla schiena
+        out.push(r);
+      }
+      return out;
+    };
+    const pose = {};
+    Object.keys(D.pose).forEach(k => { const p = D.pose[k]; pose[k] = Array.isArray(p[0]) ? p.map(nuova) : nuova(p); });
+    PTAnimali.DISEGNI.cane_boris = Object.assign({}, D, { pose,
+      pal: { B: '#2e2a38', b: '#1c1924', H: '#4d4760', M: '#3e3a4a', I: '#7a4a5e', e: '#e8b04a', N: '#0d0a12', P: '#e86a7a', R: '#2f6fc0', Y: '#f2c94c' } });
+  })();
+  /* il ritratto di Boris nei dialoghi: la sua testa (dalla posa seduta), grande, su un fondo chiaro perché il nero si veda */
+  function ritrattoBoris(size) {
+    const spr = PTAnimali.sprite('cane_boris', { posa: 'seduto' });
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.fillStyle = '#d9cfe8'; g.fillRect(0, 0, size, size);
+    const sx = 7, sw = 13, sh = 12, k = Math.floor(size / sw); // colonne 7…19 (col contorno), righe 0…11: orecchie, testa, collare
+    g.drawImage(spr, sx, 0, sw, sh, Math.round((size - sw * k) / 2), size - sh * k, sw * k, sh * k);
+    return c;
+  }
   function disegnaBoris(A, x, y, o) {
     o = o || {};
     const posa = o.posa || 'in_piedi';
@@ -8729,7 +8768,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if (corri(P.x, P.y + 0.1, 5.5) < 0.7) {
           b.palla = false; b.fase = 'rientra'; D.ents.sources = ST.src || D.ents.sources; ST.src = null;
           P.carry = D.ents.sources[0]; ST.carry = true; K.music.sfx('pick');
-          K.toast('🐶 Boris ti ridà il pallone. Bagnato, ma intero.');
+          K.toast('🐾 Boris ti ridà il pallone. Bagnato, ma intero.');
         }
       } else if (b.fase === 'rientra') {
         if (corri(home.x, home.y, 5) < 0.1) { b.fase = 'seduto'; b.x = home.x; b.y = home.y; }
@@ -11541,7 +11580,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       // Boris lo disegna borisNelMercato (prima del velo della sera); qui solo il «WOF!» e la coda
       const b = M.boris;
       if (b.fiuta) {
-        if (!M.bau && gioco) { M.bau = true; K.toast('🐶 Boris fiuta qualcosa… cerca lì vicino!'); }
+        if (!M.bau && gioco) { M.bau = true; K.toast('🐾 Boris fiuta qualcosa… cerca lì vicino!'); }
         if (Math.floor(room.t * 1.6) % 2 === 0) fumetto(A, X(b.x) + (b.flip ? -4 : 4), X(b.y) - 15, 'WOF!', '#FFD84A');
         // la coda che va a destra e a sinistra
         const cx = Math.round(X(b.x)) + (b.flip ? 9 : -9), cy = Math.round(X(b.y)) - 6, w = Math.round(Math.sin(room.t * 22) * 2);
