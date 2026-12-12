@@ -4838,7 +4838,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const pixelVicino = w => Math.max(3, Math.min(8, Math.round(w / 115))); // quello di base del motore
   let vicina = false, prossimaVicina = false;
   PT.pixelFor = w => (vicina ? pixelVicino : pixelLontano)(w);
-  function inquadra(v) { if (vicina === v) return; vicina = v; if (stage) stage.resize(); }
+  function inquadra(v) {
+    if (vicina === v) return; vicina = v;
+    if (!stage) return;
+    stage.resize();
+    // le scritte (A.text) vanno sulla tela delle scritte: col cambio di inquadratura la tela del gioco cambia misura, quindi
+    // anche il passaggio da pixel del gioco a px dello schermo (il kit lo ricalcola solo quando cambia la finestra)
+    if (stage.ptkText && stage.canvas && stage.canvas.width) stage.ptkText.k = stage.w / stage.canvas.width;
+  }
 
   /* gli oggetti piccoli disegnati a pixel col bordo scuro, nitidi come in Operazione Viaggettino e in «L'avventura di
    * Alessio» (al posto delle emoji, che rimpicciolite diventavano macchie morbide e cambiavano da telefono a telefono).
@@ -6568,7 +6575,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     if (mamma && mamma.davanti) disegnaMammaCucina(A, mamma, t, st, L);
     // le scritte: lo «?!» di Mamma e il VRRRRR
     if (st.shock && t - st.shock < 2.4 && mamma) { const s = Math.round(Math.sin(t * 40)); A.text('!?', mamma.x + s, mamma.y - 56, { size: 9, color: '#FFD84A' }); }
-    if (st.acceso) { const s = Math.round(Math.sin(t * 50)); A.text('VRRRRR!', (mamma ? mamma.x - 30 : W - 50) + s, (mamma ? mamma.y - 22 : fy + 22) + Math.round(Math.sin(t * 30)), { size: 7, color: '#FF6B57' }); }
+    if (st.acceso) fumettoRumore(A, mamma ? mamma.x - 28 : W - 50, mamma ? mamma.y - 34 : fy + 18, t, st.acceso, 'VRRRRR!'); // una volta sola, grande: il rumore dell'aspirapolvere che si accende
     // l'entrata di Mamma come un boss: il buio intorno, un cerchio di luce su lei e l'aspirapolvere
     if (st.spot > 0 && mamma) C.luce(A, mamma.x - 14, mamma.y - 20, 40, st.spot);
   }
@@ -6646,89 +6653,274 @@ canvas.pt-sprite { image-rendering: pixelated; }
   let C0 = null; // il contesto del capitolo, per i disegni fuori dalla funzione
   let rifaiCasa = false; // vero solo quando il capitolo si rifà dopo le vite finite: allora la scena in cucina non si ripete
 
+  /* la riga del disegno dove comincia il riquadro delle battute (in basso): chi parla resta tutto sopra, su ogni telefono */
+  function sopraDialogo(C, A) {
+    const h = (C && C.stage && C.stage.root.getBoundingClientRect().height) || 0;
+    return h > 0 ? Math.floor(A.H - 188 * A.H / h) : Math.round(A.H * 0.76);
+  }
+  // il manuale e il cartellino della casa li usa anche la piscina (stessa grafica); e la riga sopra il riquadro delle battute
+  STORIA.kitManuale = { css: cssCasa, sopraDialogo };
+
+  /* il fumetto del rumore: una stella bianca col bordo scuro e la scritta grande, una volta sola per un secondo e mezzo
+   * (quando si accende l'aspirapolvere). x, y = il centro; t0 = quando è cominciato */
+  function fumettoRumore(A, x, y, t, t0, testo) {
+    const k = t - t0;
+    if (t0 == null || k < 0 || k > 1.5) return;
+    const pop = k < 0.12 ? 0.55 + k / 0.12 * 0.55 : k < 0.2 ? 1.1 - (k - 0.12) / 0.08 * 0.1 : 1;
+    const rx = 31 * pop, ry = 14 * pop, cx = clamp(Math.round(x), Math.ceil(rx) + 3, A.W - Math.ceil(rx) - 3), cy = Math.round(y) + Math.round(Math.sin(t * 40));
+    const g = A.ctx, punte = 14, stella = (dr, col) => {
+      g.beginPath();
+      for (let i = 0; i < punte * 2; i++) { const a = i / (punte * 2) * Math.PI * 2, r = i % 2 ? 0.78 : 1.12 + (i % 4 === 0 ? 0.1 : 0); g.lineTo(cx + Math.cos(a) * (rx * r + dr), cy + Math.sin(a) * (ry * r + dr)); }
+      g.closePath(); g.fillStyle = col; g.fill();
+    };
+    stella(2, OUT); stella(0, '#FFFFFF'); stella(-4, '#FFF3B0');
+    if (pop > 0.9) A.text(testo, cx + 0.5, cy + 0.5, { size: 8.5, color: '#E03A3A' });
+  }
+
+  /* chi passa sul marciapiede col cappotto e il berretto (una persona qualsiasi, fatta con avatar.js) */
+  const PASSANTE = PTAvatar.normalize({ v: 2, skin: '#E8AE7E', eyes: '#24124A', eyeShape: 'dots', mouth: 'smile', brows: 'thin', hairStyle: 'short', hairColor: '#5A3520', facialHair: 'beard', body: 'round', height: 'normal', top: 'jacket', outfit: '#2E7A4E', legs: 'pants', pants: '#3A3F55', shoes: '#24124A', blush: 'off', freckles: 'off', glassesColor: '#2A1A2E', accessories: { head: 'beanie', face: 'none', ears: 'none', neck: 'scarf' } });
+
   /* =====================================================================
-   * FUORI DAL PORTONE (la fine): la facciata del palazzo, la neve, il telefono che squilla; poi dalla finestra…
+   * FUORI DAL PORTONE (la fine): il palazzo di Daniele a due piani, il forno accanto, la neve; Daniele esce di corsa,
+   * riprende fiato, risponde alla videochiamata di Beatrice (e Boris salta nell'inquadratura); poi Mamma alla finestra.
+   * st: apre (il portone si apre), dx/dy/vista/passo (Daniele), fiato, squilla, finestra, vrr, corre
    * ===================================================================== */
   function disegnaPortone(A, t, st, L, C) {
-    const W = A.W, H = A.H, gy = Math.round(H * 0.6);
-    for (let j = 0; j < 40; j++) A.rect(0, j, W, 1, j < 18 ? '#9DB4E4' : j < 30 ? '#C9B8DE' : '#F2CBBE');
-    // la facciata ocra, i davanzali, le persiane verdi, le lucine sul balcone
-    A.rect(0, 26, W, gy - 26, '#E2B77A'); for (let y = 30; y < gy; y += 6) A.rect(0, y, W, 1, '#D6A968');
-    A.rect(0, 26, W, 3, '#E8EEFA');
-    const finestraP = (x, y, aperta) => {
-      A.rect(x - 2, y - 2, 22, 30, '#F2E3C6'); A.rect(x, y, 18, 26, aperta ? '#3A2B52' : '#2A3A6A');
-      if (!aperta) { A.rect(x + 1, y + 1, 7, 24, '#4E6EA8'); A.rect(x + 10, y + 1, 7, 24, '#4E6EA8'); A.rect(x + 2, y + 2, 2, 6, '#9FB8E8'); }
-      A.rect(x - 8, y - 1, 7, 28, '#2E7A4E'); A.rect(x + 19, y - 1, 7, 28, '#2E7A4E'); for (let j = 1; j < 27; j += 3) { A.rect(x - 7, y + j, 5, 1, '#1F5C3A'); A.rect(x + 20, y + j, 5, 1, '#1F5C3A'); }
-      A.rect(x - 4, y + 26, 26, 3, '#F4F1EA'); A.rect(x - 4, y + 25, 26, 1, '#FFFFFF');
+    const W = A.W, H = A.H;
+    const gy = Math.max(120, sopraDialogo(C, A) - 16); // il filo del marciapiede: Daniele ci sta sopra, tutto sopra le battute
+    st.gy = gy; st.W = W;
+    const P1 = gy - 48, P2 = gy - 82, TETTO = gy - 116; // il pianterreno, il primo piano, il secondo, il tetto
+    // il cielo del mattino d'inverno e i tetti lontani
+    for (let j = 0; j < TETTO; j++) { const u = j / Math.max(1, TETTO); A.rect(0, j, W, 1, u < 0.45 ? '#9DB4E4' : u < 0.8 ? '#C2B6E0' : '#F0CBC4'); }
+    for (let i = 0; i < W; i++) { const b = Math.floor(i / 11), h = 8 + Math.floor(hash(b * 4.7) * 14); A.rect(i, TETTO - h, 1, h, '#B3A9D6'); A.rect(i, TETTO - h, 1, 1, '#F4F7FB'); if (hash(b * 9.1) > 0.7 && i % 11 === 4) A.rect(i, TETTO - h - 4, 2, 4, '#A39AC8'); }
+    // la facciata: ocra calda, le fasce chiare fra i piani
+    A.rect(0, TETTO, W, gy - TETTO, '#E2B77A'); for (let y = TETTO + 4; y < P1; y += 6) A.rect(0, y, W, 1, '#D6A968');
+    A.rect(0, TETTO - 3, W, 4, '#F2E3C6'); A.rect(0, TETTO - 5, W, 2, '#FFFFFF'); for (let i = 0; i < W; i += 5) A.rect(i + 1, TETTO - 1, 2, 1 + (i % 3 ? 1 : 2), '#FFFFFF'); // il cornicione con la neve
+    A.rect(0, P2 - 2, W, 2, '#F2E3C6'); A.rect(0, P1 - 3, W, 3, '#F2E3C6'); A.rect(0, P1, W, 1, '#C79A5C');
+    // il camino che fuma
+    const cmx = Math.round(W * 0.72); A.rect(cmx, TETTO - 14, 8, 11, '#B5654A'); A.rect(cmx - 1, TETTO - 15, 10, 2, '#FFFFFF');
+    for (let i = 0; i < 5; i++) { const u = (t * 0.3 + i / 5) % 1; A.rect(Math.round(cmx + 3 + Math.sin(t + i * 2) * 2 + u * 6), Math.round(TETTO - 17 - u * 24), 3 + (i % 2), 2, 'rgba(255,255,255,' + (0.6 * (1 - u)).toFixed(2) + ')'); }
+    // le finestre: tutte uguali, alla stessa distanza, con le persiane aperte di fianco (mai una sopra l'altra)
+    const fin = (cx, y, buia) => {
+      const x = cx - 8;
+      A.rect(x - 2, y - 2, 20, 26, '#F2E3C6'); A.rect(x, y, 16, 22, buia ? '#3A2B52' : '#2A3A6A');
+      if (!buia) { A.rect(x + 1, y + 1, 6, 20, '#4E6EA8'); A.rect(x + 9, y + 1, 6, 20, '#4E6EA8'); A.rect(x + 2, y + 2, 2, 5, '#9FB8E8'); A.rect(x + 7, y + 1, 2, 20, '#F2E3C6'); }
+      A.rect(x - 7, y - 1, 5, 24, '#2E7A4E'); A.rect(x + 18, y - 1, 5, 24, '#2E7A4E'); for (let j = 1; j < 23; j += 3) { A.rect(x - 6, y + j, 3, 1, '#1F5C3A'); A.rect(x + 19, y + j, 3, 1, '#1F5C3A'); }
+      A.rect(x - 3, y + 22, 22, 2, '#F4F1EA'); A.rect(x - 3, y + 22, 22, 1, '#FFFFFF');
     };
-    finestraP(14, 40, false); finestraP(W - 32, 40, !!st.finestra);
-    for (let i = 0; i < W; i += 4) A.rect(i, 72 + Math.round(Math.sin(i / W * Math.PI) * 3), 1, 1, Math.sin(t * 3 + i) > 0 ? LUCI[(i / 4 | 0) % 3] : '#2F7A3E');
-    // Mamma alla finestra con il tubo dell'aspirapolvere
+    const colonne = [Math.round(W * 0.18), Math.round(W * 0.5), Math.round(W * 0.82)];
+    colonne.forEach(cx => fin(cx, TETTO + 6, false));
+    fin(colonne[0], P2 + 5, false); fin(colonne[1], P2 + 5, false); fin(colonne[2], P2 + 5, !!st.finestra);
+    // la ghirlanda alla finestra in alto in mezzo, il balcone con le lucine al primo piano
+    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; A.rect(Math.round(colonne[1] + Math.cos(a) * 4) - 1, Math.round(TETTO + 13 + Math.sin(a) * 4) - 1, 2, 2, i % 2 ? '#2F7A3E' : '#3E8E4A'); }
+    A.rect(colonne[1] - 1, TETTO + 16, 3, 2, '#D64545');
+    const bx0 = colonne[1] - 14, by0 = P1 - 9;
+    A.rect(bx0 - 1, by0 + 6, 30, 3, '#C9B48E'); A.rect(bx0, by0, 28, 1, OUT); for (let i = 0; i < 28; i += 3) A.rect(bx0 + i, by0, 1, 7, OUT);
+    for (let i = 0; i < 28; i += 2) A.rect(bx0 + i, by0 + 1 + Math.round(Math.sin(i / 28 * Math.PI) * 2), 1, 1, Math.sin(t * 3 + i) > 0 ? LUCI[(i / 2 | 0) % 3] : '#2F7A3E');
+    // Mamma alla finestra a destra del primo piano, col tubo dell'aspirapolvere
     if (st.finestra) {
-      const u = clamp((t - st.finestra) / 0.5, 0, 1), fx = W - 23, fyM = 40;
+      const u = clamp((t - st.finestra) / 0.5, 0, 1), fx = colonne[2], fyM = P2 + 5;
       const spr = PTAvatar.sprite(L.MAMMA, { view: 'front', mood: 'happy' });
-      A.ctx.save(); A.ctx.beginPath(); A.ctx.rect(W - 32, 40, 18, 26); A.ctx.clip();
-      A.ctx.drawImage(spr, 0, 0, 16, 14, fx - 8, fyM + 26 - Math.round(u * 24), 16, 14);
+      A.ctx.save(); A.ctx.beginPath(); A.ctx.rect(fx - 8, fyM, 16, 22); A.ctx.clip();
+      A.ctx.drawImage(spr, 0, 0, 16, 14, fx - 8, fyM + 22 - Math.round(u * 20), 16, 14);
       A.ctx.restore();
       if (u >= 1) {
-        const nx = W - 30 - Math.round(Math.sin(t * 6) * 2);
-        A.rect(nx - 10, fyM + 18, 12, 3, '#3A3F55'); A.rect(nx - 13, fyM + 16, 4, 7, OUT); A.rect(nx - 12, fyM + 17, 2, 5, '#55506a');
-        for (let i = 0; i < 4; i++) { const k = ((t * 1.8 + i * 0.25) % 1), d = 22 * (1 - k); A.rect(nx - 14 - d, fyM + 17 + (i % 3) * 2, Math.max(2, 5 * (1 - k)), 1, 'rgba(255,255,255,' + (0.3 + 0.5 * k).toFixed(2) + ')'); }
-        A.text('VRRR!', W - 46, fyM - 6 + Math.round(Math.sin(t * 30)), { size: 5.5, color: '#FF6B57' });
+        const s = Math.round(Math.sin(t * 40)), nx = fx - 9 + s; // il tubo che esce dalla finestra e trema
+        A.rect(nx - 9, fyM + 15, 11, 3, '#3A3F55'); A.rect(nx - 12, fyM + 13, 4, 7, OUT); A.rect(nx - 11, fyM + 14, 2, 5, '#55506a');
+        for (let i = 0; i < 5; i++) { const k = ((t * 1.8 + i * 0.2) % 1), d = 20 * (1 - k); A.rect(Math.round(nx - 13 - d), fyM + 13 + (i % 3) * 2, Math.max(2, Math.round(5 * (1 - k))), 1, 'rgba(255,255,255,' + (0.3 + 0.5 * k).toFixed(2) + ')'); }
+        for (let i = 0; i < 4; i++) { const k = ((t * 1.2 + i * 0.25) % 1); A.rect(Math.round(nx - 30 + k * 18), fyM + 10 + (i % 2) * 8 + Math.round(Math.sin(t * 6 + i) * 2), 1, 1, '#FFFFFF'); } // i fiocchi risucchiati
       }
     }
-    // il pianterreno in pietra e il portone di legno con la corona
-    A.rect(0, gy - 44, W, 44, '#B9A58A'); for (let y = gy - 44; y < gy; y += 7) { A.rect(0, y, W, 1, '#9E8A70'); for (let x = ((y / 7) % 2) * 9; x < W; x += 18) A.rect(x, y, 1, 7, '#9E8A70'); }
-    const px = Math.round(W / 2) - 18;
-    A.rect(px - 4, gy - 50, 44, 50, '#8E7A60'); A.rect(px, gy - 46, 36, 46, '#5A3520'); A.rect(px + 2, gy - 44, 15, 44, '#6E4128'); A.rect(px + 19, gy - 44, 15, 44, '#6E4128');
-    for (let j = 0; j < 3; j++) { A.rect(px + 4, gy - 40 + j * 13, 11, 10, '#5A3520'); A.rect(px + 21, gy - 40 + j * 13, 11, 10, '#5A3520'); }
-    A.rect(px + 16, gy - 22, 1, 4, '#FFD23F'); A.rect(px + 19, gy - 22, 1, 4, '#FFD23F');
-    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; A.rect(Math.round(px + 18 + Math.cos(a) * 6) - 1, Math.round(gy - 34 + Math.sin(a) * 6) - 1, 3, 3, i % 2 ? '#2F7A3E' : '#3E8E4A'); }
-    A.rect(px + 16, gy - 28, 5, 3, '#D64545');
-    A.rect(px + 42, gy - 34, 7, 11, '#C9CED6'); for (let j = 0; j < 4; j++) A.rect(px + 44, gy - 32 + j * 2, 3, 1, '#5D6270'); // i campanelli
-    // il marciapiede innevato e la strada
-    A.rect(0, gy, W, 22, '#E6EDF9'); for (let x = 0; x < W; x += 3) A.rect(x, gy - (hash(x) > 0.6 ? 1 : 0), 3, 1, '#F4F8FF');
-    // le orme di Daniele nella neve, dal portone a dove si è fermato
-    for (let i = 0; i < 6; i++) { const u = i / 6, ox = Math.round(W / 2 + (W * 0.36 - W / 2) * u) + (i % 2 ? 2 : -2), oy = Math.round(gy + 2 + u * 9); A.rect(ox, oy, 2, 1, '#B8C6E0'); A.rect(ox, oy + 1, 2, 1, '#C9D4EA'); }
-    const sotto = H - 16; // il marciapiede di fronte, in basso
-    A.rect(0, gy + 22, W, sotto - gy - 22, '#55526C'); A.rect(0, gy + 22, W, 2, '#C9D4EA'); A.rect(0, gy + 24, W, 1, '#47445E');
-    // l'asfalto bagnato: i solchi delle gomme nella neve sciolta e le strisce
-    [gy + 33, gy + 37, sotto - 22, sotto - 18].forEach(y => A.rect(0, y, W, 1, '#64617C'));
-    const ls = Math.round((gy + 22 + sotto) / 2); for (let x = 2; x < W; x += 14) A.rect(x, ls, 7, 2, '#E6EDF9');
-    // il mucchio di neve spalata sul bordo del marciapiede
-    for (let i = 0; i < 30; i++) { const hh = Math.round(Math.sin(i / 30 * Math.PI) * 6 + (i % 3 === 0 ? 1 : 0)); A.rect(i, gy + 24 - hh, 1, hh + 1, i % 4 ? '#F4F8FF' : '#DCE5F5'); }
-    A.rect(2, gy + 24, 26, 1, '#B8C6E0'); A.rect(9, gy + 19, 2, 1, '#9CA3AF');
-    // la macchina parcheggiata, coperta di neve (nessuna marca)
-    const mx = W - 58, my = gy + 44;
-    A.rect(mx + 4, my + 1, 48, 2, 'rgba(26,16,36,.3)');
-    A.rect(mx, my - 9, 52, 9, OUT); A.rect(mx + 1, my - 8, 50, 7, '#3A6FB0'); A.rect(mx + 1, my - 8, 50, 1, '#5C8CD0');
-    A.rect(mx + 10, my - 17, 30, 9, OUT); A.rect(mx + 11, my - 16, 28, 8, '#3A6FB0');
-    A.rect(mx + 13, my - 15, 11, 6, '#9FC3E8'); A.rect(mx + 26, my - 15, 11, 6, '#9FC3E8'); A.rect(mx + 14, my - 14, 3, 1, '#E8F2FA');
-    A.rect(mx + 10, my - 19, 30, 3, '#F4F8FF'); A.rect(mx + 12, my - 20, 26, 1, '#F4F8FF'); // la neve sul tetto
-    A.rect(mx + 1, my - 10, 9, 2, '#F4F8FF'); A.rect(mx + 41, my - 10, 10, 2, '#F4F8FF');      // e sul cofano
-    A.rect(mx + 48, my - 6, 3, 2, '#FFF3B0'); A.rect(mx + 1, my - 6, 2, 2, '#D64545'); A.rect(mx + 24, my - 5, 4, 1, '#2A4F8A');
-    [mx + 8, mx + 38].forEach(rx => { A.rect(rx, my - 3, 8, 6, OUT); A.rect(rx + 2, my - 1, 4, 2, '#5D6270'); });
-    // il tombino che fuma
-    const tx = 30, ty = sotto - 9;
-    A.rect(tx - 7, ty - 2, 14, 5, '#3A3850'); A.rect(tx - 6, ty - 3, 12, 7, '#3A3850'); for (let i = -5; i < 6; i += 2) A.rect(tx + i, ty - 2, 1, 5, '#2A2840');
-    for (let i = 0; i < 6; i++) { const u = (t * 0.45 + i / 6) % 1; A.rect(Math.round(tx - 2 + Math.sin(t * 1.5 + i * 2) * 3 + u * 3), Math.round(ty - 4 - u * 22), 3 + (i % 2), 2, 'rgba(255,255,255,' + (0.5 * (1 - u)).toFixed(2) + ')'); }
-    // il marciapiede di fronte, innevato, con un paletto
-    A.rect(0, sotto, W, H - sotto, '#E6EDF9'); A.rect(0, sotto, W, 2, '#C9D4EA'); for (let x = 1; x < W; x += 4) A.rect(x, sotto + 5 + (x % 3), 2, 1, '#F4F8FF');
-    A.rect(W - 20, sotto - 8, 3, 12, '#2A2E40'); A.rect(W - 21, sotto - 9, 5, 2, '#F4F8FF');
-    // il lampione
-    A.rect(8, gy - 60, 2, 62, '#2A2E40'); A.rect(5, gy - 66, 8, 6, '#2A2E40'); A.rect(6, gy - 65, 6, 4, '#FFE7A0');
-    // Daniele vestito com'è disegnato (maglione viola notte, pantaloni grigi, scarpe scure), con il telefono
-    const dx = Math.round(W * 0.36), dy = gy + 12;
-    A.avatar(L.DANIELE, dx, dy, { k: 2, view: 'front', mood: 'happy' });
-    if (st.squilla && !st.risponde) { // squilla: lo stesso smartphone della cucina, in mano, che vibra
-      const s = Math.round(Math.sin(t * 50)), px = dx + 10 + s, py = dy - 28;
-      A.rect(px, py, 9, 13, OUT); A.rect(px + 1, py + 1, 7, 11, '#2A2438'); A.rect(px + 2, py + 2, 5, 8, '#F2A3B0'); A.rect(px + 3, py + 4, 3, 3, '#FFFFFF');
-      A.rect(px - 2, py + 7, 3, 4, OUT); A.rect(px - 1, py + 8, 2, 2, L.DANIELE.skin || '#FFE0C7');
-      if (Math.floor(t * 3) % 2) { [[-4, 2], [12, 2], [12, 6]].forEach(([ox, oy]) => A.rect(px + ox, py + oy, 1, 3, '#FFFFFF')); A.text('DRIIN', dx + 18, dy - 44, { size: 5, color: '#FFD84A' }); }
+    // il pianterreno in pietra
+    A.rect(0, P1 + 1, W, gy - P1 - 1, '#B9A58A'); for (let y = P1 + 1; y < gy; y += 7) { A.rect(0, y, W, 1, '#9E8A70'); for (let x = ((((y - P1) / 7) | 0) % 2) * 9; x < W; x += 18) A.rect(x, y, 1, 7, '#9E8A70'); }
+    // il portone: poco più alto di una finestra, ad arco, con la corona e due gradini
+    const cx = colonne[1], px = cx - 11, ptop = gy - 34;
+    A.rect(px - 4, ptop - 6, 30, gy - ptop + 4, '#8E7A60'); A.rect(px - 2, ptop - 8, 26, 2, '#8E7A60'); A.rect(px, ptop - 9, 22, 1, '#8E7A60');
+    const aperto = st.apre != null ? clamp((t - st.apre) / 0.4, 0, 1) : 0;
+    A.rect(px, ptop - 5, 22, gy - ptop + 2, '#3A2418'); // dentro, l'androne
+    if (aperto > 0) { A.rect(px + 4, ptop + 2, 14, gy - ptop - 6, '#5A3A28'); A.rect(px + 6, ptop + 4, 10, 4, '#FFE2A8'); for (let j = 0; j < 4; j++) A.rect(px + 4 + j * 2, gy - 12 + j * 3, 14 - j * 4, 1, '#6E4A34'); }
+    const lw = Math.round(11 * (1 - aperto * 0.75)); // le due ante (aperte si vedono di taglio)
+    A.rect(px, ptop - 5, lw, gy - ptop + 2, '#6E4128'); A.rect(px + 22 - lw, ptop - 5, lw, gy - ptop + 2, '#6E4128');
+    A.rect(px + lw - 1, ptop - 5, 1, gy - ptop + 2, '#5A3520'); A.rect(px + 22 - lw, ptop - 5, 1, gy - ptop + 2, '#5A3520');
+    if (aperto < 0.3) {
+      for (let j = 0; j < 2; j++) { A.rect(px + 2, ptop + 2 + j * 13, 7, 10, '#5A3520'); A.rect(px + 13, ptop + 2 + j * 13, 7, 10, '#5A3520'); }
+      A.rect(px + 9, ptop + 15, 1, 3, '#FFD23F'); A.rect(px + 12, ptop + 15, 1, 3, '#FFD23F');
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; A.rect(Math.round(cx + Math.cos(a) * 5) - 1, Math.round(ptop + 6 + Math.sin(a) * 5) - 1, 3, 3, i % 2 ? '#2F7A3E' : '#3E8E4A'); }
+      A.rect(cx - 2, ptop + 10, 5, 3, '#D64545');
     }
-    if (st.risponde) { A.rect(dx + 8, dy - 41, 5, 9, OUT); A.rect(dx + 9, dy - 40, 3, 7, '#2A2438'); A.rect(dx + 9, dy - 39, 2, 5, '#F2A3B0'); } // il telefono all'orecchio
+    A.rect(px - 3, gy - 3, 28, 2, '#CFC3AE'); A.rect(px - 5, gy - 1, 32, 2, '#BBAE96'); A.rect(px - 3, gy - 3, 28, 1, '#FFFFFF'); // i gradini
+    A.rect(cx - 4, ptop - 8, 9, 4, '#2A3A6A'); A.text('12', cx + 0.5, ptop - 6, { size: 3.2, color: '#FFFFFF', shadow: false }); // il numero civico
+    A.rect(px + 27, gy - 26, 5, 9, '#C9CED6'); for (let j = 0; j < 3; j++) A.rect(px + 28, gy - 24 + j * 2, 3, 1, '#5D6270'); // il citofono
+    // il forno a sinistra: la vetrina calda, il pane, la tenda a righe
+    const fx0 = 3, fw = Math.max(24, px - 12 - fx0), fy0 = gy - 33;
+    A.rect(fx0 - 1, fy0 - 1, fw + 2, 29, '#2E5A3A'); A.rect(fx0, fy0, fw, 27, '#FFE2A8'); A.rect(fx0, fy0 + 13, fw, 1, '#C99A62'); A.rect(fx0, fy0 + 25, fw, 2, '#C99A62');
+    for (let i = 2; i < fw - 5; i += 7) { A.rect(fx0 + i, fy0 + 9, 6, 4, '#C27A3A'); A.rect(fx0 + i + 1, fy0 + 9, 4, 1, '#E0A05A'); A.rect(fx0 + i + 1, fy0 + 11, 1, 1, '#8A5226'); A.rect(fx0 + i + 3, fy0 + 11, 1, 1, '#8A5226'); }
+    for (let i = 3; i < fw - 4; i += 9) { A.rect(fx0 + i, fy0 + 20, 7, 5, '#F2C94C'); A.rect(fx0 + i, fy0 + 20, 7, 1, '#FFFFFF'); A.rect(fx0 + i + 3, fy0 + 18, 1, 2, '#D64545'); } // i panettoni
+    for (let j = 0; j < 10; j++) A.rect(fx0 + 3 + j, fy0 + 2 + j, 1, 2, 'rgba(255,255,255,.35)');
+    for (let i = 0; i < fw + 4; i += 4) { A.rect(fx0 - 2 + i, fy0 - 8, 4, 6, (i / 4) % 2 ? '#FFFFFF' : '#D64545'); A.rect(fx0 - 2 + i, fy0 - 2, 3, 1, (i / 4) % 2 ? '#FFFFFF' : '#D64545'); }
+    A.rect(fx0 - 2, fy0 - 9, fw + 4, 1, '#A8323A');
+    A.text('FORNO', fx0 + fw / 2, fy0 - 13, { size: 4.2, color: '#FFFFFF' });
+    // il vaso con l'alberello, accanto al portone
+    const ax = px + 38; if (ax + 6 < W - 26) {
+      A.rect(ax - 4, gy - 6, 9, 6, '#B5654A'); A.rect(ax - 5, gy - 7, 11, 2, '#C97A5A');
+      for (let j = 0; j < 16; j++) { const w = 2 + Math.floor((j % 8) * 0.9) + Math.floor(j / 8) * 3; A.rect(ax - Math.floor(w / 2), gy - 23 + j, w + 1, 1, j % 8 > 5 ? '#1F5A2E' : '#2F7A3E'); }
+      for (let i = 0; i < 8; i++) A.rect(ax - 3 + Math.floor(hash(i * 3.1) * 7), gy - 20 + Math.floor(hash(i * 5.3) * 13), 1, 1, Math.sin(t * 3 + i) > 0 ? LUCI[i % 3] : '#1F5A2E');
+      A.rect(ax, gy - 25, 1, 2, '#FFD84A'); A.rect(ax - 1, gy - 24, 3, 1, '#FFD84A');
+      for (let i = -4; i < 5; i += 2) A.rect(ax + i, gy - 23 + Math.abs(i), 2, 1, '#FFFFFF'); // la neve sui rami
+    }
+    // il marciapiede innevato
+    A.rect(0, gy, W, 22, '#E6EDF9'); for (let x = 0; x < W; x += 3) A.rect(x, gy - (hash(x) > 0.6 ? 1 : 0), 3, 1, '#F4F8FF');
+    A.ctx.globalCompositeOperation = 'lighter'; // la luce calda del forno sulla neve
+    for (let j = 0; j < 8; j++) A.rect(fx0 + 2 - j, gy + j, fw - 4 + j * 2, 1, 'rgba(255,180,90,' + (0.12 - j * 0.013).toFixed(3) + ')');
+    A.ctx.globalCompositeOperation = 'source-over';
+    // la rastrelliera con la bici coperta di neve
+    const rx = W - 26;
+    A.rect(rx - 2, gy + 9, 26, 1, '#5D6270'); for (let i = 0; i < 26; i += 6) A.rect(rx - 2 + i, gy + 4, 1, 6, '#5D6270');
+    [[rx + 3, gy + 5], [rx + 17, gy + 5]].forEach(([wx, wy]) => { for (let a = 0; a < 16; a++) { const an = a / 16 * 6.283; A.rect(Math.round(wx + Math.cos(an) * 4), Math.round(wy + Math.sin(an) * 4), 1, 1, OUT); } A.rect(wx, wy, 1, 1, '#9CA3AF'); });
+    A.rect(rx + 3, gy + 4, 8, 1, '#D64545'); A.rect(rx + 10, gy - 1, 1, 6, '#D64545'); A.rect(rx + 10, gy + 1, 7, 1, '#D64545'); A.rect(rx + 16, gy - 2, 1, 7, '#D64545');
+    A.rect(rx + 8, gy - 2, 5, 1, OUT); A.rect(rx + 8, gy - 3, 5, 1, '#FFFFFF'); A.rect(rx + 15, gy - 3, 4, 1, OUT); A.rect(rx + 15, gy - 4, 4, 1, '#FFFFFF');
+    // le orme di Daniele nella neve, dal portone a dove è arrivato
+    if (st.dx != null && aperto >= 1) for (let i = 0; i < 6; i++) { const u = i / 6, ox = Math.round(cx + (st.dx - cx) * u) + (i % 2 ? 2 : -2), oy = Math.round(gy + 2 + u * 10); if ((st.dx - cx) * (ox - cx) >= 0) { A.rect(ox, oy, 2, 1, '#B8C6E0'); A.rect(ox, oy + 1, 2, 1, '#C9D4EA'); } }
+    // chi passa col cappotto, dietro a Daniele
+    const pxs = Math.round(W * 0.56 + t * 30); // passa una volta sola, all'inizio, verso destra (Daniele poi corre a sinistra)
+    if (pxs < W + 16) A.avatar(PASSANTE, pxs, gy + 7, { view: 'side', k: 2, frame: Math.floor(t * 6) % 2 ? 'a' : 'b' });
+    // la strada bagnata e le macchine parcheggiate con la neve sul tetto
+    const sotto = Math.max(gy + 50, H - 10);
+    A.rect(0, gy + 22, W, sotto - gy - 22, '#55526C'); A.rect(0, gy + 22, W, 2, '#C9D4EA'); A.rect(0, gy + 24, W, 1, '#47445E');
+    [gy + 33, gy + 37].forEach(y => A.rect(0, y, W, 1, '#64617C'));
+    for (let i = 0; i < 30; i++) { const hh = Math.round(Math.sin(i / 30 * Math.PI) * 6 + (i % 3 === 0 ? 1 : 0)); A.rect(i, gy + 24 - hh, 1, hh + 1, i % 4 ? '#F4F8FF' : '#DCE5F5'); }
+    const macchina = (mx, my, col, chiaro) => {
+      A.rect(mx + 4, my + 1, 48, 2, 'rgba(26,16,36,.3)');
+      A.rect(mx, my - 9, 52, 9, OUT); A.rect(mx + 1, my - 8, 50, 7, col); A.rect(mx + 1, my - 8, 50, 1, chiaro);
+      A.rect(mx + 10, my - 17, 30, 9, OUT); A.rect(mx + 11, my - 16, 28, 8, col);
+      A.rect(mx + 13, my - 15, 11, 6, '#9FC3E8'); A.rect(mx + 26, my - 15, 11, 6, '#9FC3E8'); A.rect(mx + 14, my - 14, 3, 1, '#E8F2FA');
+      A.rect(mx + 10, my - 19, 30, 3, '#F4F8FF'); A.rect(mx + 12, my - 20, 26, 1, '#F4F8FF'); A.rect(mx + 1, my - 10, 9, 2, '#F4F8FF'); A.rect(mx + 41, my - 10, 10, 2, '#F4F8FF');
+      A.rect(mx + 48, my - 6, 3, 2, '#FFF3B0'); A.rect(mx + 1, my - 6, 2, 2, '#D64545');
+      [mx + 8, mx + 38].forEach(wx => { A.rect(wx, my - 3, 8, 6, OUT); A.rect(wx + 2, my - 1, 4, 2, '#5D6270'); });
+    };
+    macchina(W - 58, gy + 44, '#3A6FB0', '#5C8CD0'); macchina(-30, gy + 44, '#C8264B', '#E0506E');
+    A.rect(0, sotto, W, H - sotto, '#E6EDF9'); A.rect(0, sotto, W, 2, '#C9D4EA');
+    // il lampione
+    A.rect(W - 6, gy - 60, 2, 62, '#2A2E40'); A.rect(W - 9, gy - 66, 8, 6, '#2A2E40'); A.rect(W - 8, gy - 65, 6, 4, '#FFE7A0');
+    // Daniele, vestito com'è disegnato (maglione viola notte, pantaloni grigi, scarpe scure)
+    if (st.dx != null) {
+      const dx = Math.round(st.dx), dy = Math.round(st.dy != null ? st.dy : gy + 14);
+      const vista = st.vista || 'front', fr = st.passo ? (Math.floor(t * 10) % 2 ? 'a' : 'b') : 'stand';
+      if (dy < gy + 2) { A.ctx.save(); A.ctx.beginPath(); A.ctx.rect(0, 0, W, gy + 1); A.ctx.clip(); } // ancora sulla soglia: i piedi dietro il gradino
+      A.avatar(L.DANIELE, dx, dy, { k: 2, view: vista, flip: !!st.flip, frame: fr, mood: st.fiato && t - st.fiato < 2 ? 'wow' : 'happy' });
+      if (dy < gy + 2) A.ctx.restore();
+      if (st.fiato && t - st.fiato < 2.2) for (let i = 0; i < 3; i++) { const k = ((t - st.fiato) * 1.4 + i / 3) % 1; A.rect(Math.round(dx + 9 + k * 8), Math.round(dy - 32 - k * 6), 3 + Math.round(k * 3), 2, 'rgba(255,255,255,' + (0.85 * (1 - k)).toFixed(2) + ')'); } // il fiatone nel freddo
+      if (st.squilla && !st.risponde) { // squilla: il telefono in mano vibra
+        const s = Math.round(Math.sin(t * 50)), qx = dx + 10 + s, qy = dy - 28;
+        A.rect(qx, qy, 9, 13, OUT); A.rect(qx + 1, qy + 1, 7, 11, '#2A2438'); A.rect(qx + 2, qy + 2, 5, 8, '#F2A3B0'); A.rect(qx + 3, qy + 4, 3, 3, '#FFFFFF');
+        A.rect(qx - 2, qy + 7, 3, 4, OUT); A.rect(qx - 1, qy + 8, 2, 2, L.DANIELE.skin || '#FFE0C7');
+        if (Math.floor(t * 3) % 2) { [[-4, 2], [12, 2], [12, 6]].forEach(([ox, oy]) => A.rect(qx + ox, qy + oy, 1, 3, '#FFFFFF')); }
+      }
+      if (st.risponde) { const qx = dx + 7, qy = dy - 38; A.rect(qx, qy, 9, 13, OUT); A.rect(qx + 1, qy + 1, 7, 11, '#2A2438'); A.rect(qx + 2, qy + 2, 5, 8, '#F2A3B0'); A.rect(qx - 2, qy + 8, 3, 4, OUT); A.rect(qx - 1, qy + 9, 2, 2, L.DANIELE.skin || '#FFE0C7'); } // il telefono davanti alla faccia (videochiamata)
+    }
+    if (st.finestra) fumettoRumore(A, colonne[2] - 30, P1 - 40, t, st.finestra + 0.5, 'VRRRRR!');
     // la neve
-    for (let i = 0; i < 40; i++) A.rect((hash(i) * W + Math.sin(t + i) * 4 + W) % W, (hash(i + 40) * H + t * (10 + (i % 5) * 3)) % H, i % 7 ? 1 : 2, i % 7 ? 1 : 2, 'rgba(255,255,255,.85)');
+    for (let i = 0; i < 46; i++) A.rect((hash(i) * W + Math.sin(t + i) * 4 + W) % W, (hash(i + 40) * H + t * (10 + (i % 5) * 3)) % H, i % 7 ? 1 : 2, i % 7 ? 1 : 2, 'rgba(255,255,255,.85)');
+  }
+
+  /* ---------- la videochiamata di Beatrice, in primo piano sopra la scena (le battute restano sotto, leggibili) ---------- */
+  function cssVideo() {
+    if (document.getElementById('css-video-daniele')) return;
+    const s = document.createElement('style'); s.id = 'css-video-daniele';
+    s.textContent = `
+.vc-velo { position: absolute; inset: 0; z-index: 7; background: rgba(20,12,40,.45); animation: ptk-in .25s both; pointer-events: none; }
+.vc-velo.via, .vc-zona.via { opacity: 0; transition: opacity .35s; }
+.vc-zona { position: absolute; left: 0; right: 0; top: 54px; bottom: calc(196px + env(safe-area-inset-bottom, 0px) * .5); z-index: 9; display: grid; place-items: center; pointer-events: none; }
+.vc-corpo { height: min(100%, 470px); aspect-ratio: 9 / 17; max-width: 86vw; background: #1f1a2e; border: 3px solid #0c0816; border-radius: 26px; padding: 10px 8px 12px; box-sizing: border-box; box-shadow: 0 10px 0 rgba(0,0,0,.35); display: flex; flex-direction: column; animation: tel-su .45s cubic-bezier(.2,.9,.3,1.1) both; pointer-events: auto; }
+@keyframes tel-su { from { transform: translateY(70%) rotate(-6deg); } }
+.vc-cam { width: 40px; height: 6px; margin: 0 auto 6px; border-radius: 6px; background: #0c0816; flex: none; }
+.vc-schermo { position: relative; flex: 1; border-radius: 16px; overflow: hidden; background: #2a1f3d; font-family: "Pixelify Sans", "Courier New", monospace; color: #fff; }
+.vc-schermo canvas.vc-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.vc-arriva { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18% 0 12%; background: linear-gradient(#FF8FB1, #9B6BFF); }
+.vc-arriva canvas { width: 46%; aspect-ratio: 1; border-radius: 50%; background: #FFE3EC; border: 3px solid #fff; image-rendering: pixelated; animation: vc-pulsa 1s ease-in-out infinite; }
+@keyframes vc-pulsa { 50% { transform: scale(1.06); } }
+.vc-nome { text-align: center; } .vc-nome b { display: block; font-size: 22px; } .vc-nome small { font-size: 13px; opacity: .9; }
+.vc-tasti { display: flex; gap: 34px; }
+.vc-tasto { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; border: 3px solid #0c0816; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+.vc-tasto.no { background: #E03A3A; } .vc-tasto.si { background: #2EB860; animation: vc-salta .7s ease-in-out infinite; }
+@keyframes vc-salta { 50% { transform: translateY(-5px); } }
+.vc-tocca { font-size: 13px; text-align: center; }
+.vc-barra { position: absolute; left: 0; right: 0; top: 0; padding: 7px 10px; display: flex; justify-content: space-between; font-size: 13px; background: linear-gradient(rgba(0,0,0,.55), transparent); }
+.vc-giu { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; }
+.vc-giu .vc-tasto { width: 40px; height: 40px; font-size: 18px; }
+.vc-fine { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,12,40,.75); font-size: 18px; }`;
+    document.head.append(s);
+  }
+  /* apre la videochiamata: { risposta (Promise: quando risponde), boris() (Boris salta nell'inquadratura), chiudi() (Promise) } */
+  function videochiamata(C) {
+    const { K, stage, LOOK } = C;
+    cssVideo();
+    const lento = /lento=1/.test(location.search);
+    const velo = PT.el('div', 'vc-velo'), zona = PT.el('div', 'vc-zona'), corpo = PT.el('div', 'vc-corpo'), schermo = PT.el('div', 'vc-schermo');
+    const arriva = PT.el('div', 'vc-arriva'), nome = PT.el('div', 'vc-nome'), tasti = PT.el('div', 'vc-tasti');
+    try { arriva.append(PT.avatarCanvas(LOOK.BEATRICE, 96, { mood: 'happy' })); } catch (e) { /* niente */ }
+    nome.append(PT.el('b', '', 'Beatrice ❤'), PT.el('small', '', 'Videochiamata in arrivo…'));
+    tasti.append(PT.el('div', 'vc-tasto no', '✕'), PT.el('div', 'vc-tasto si', '📞'));
+    arriva.append(nome, tasti, PT.el('div', 'vc-tocca', 'Tocca il tasto verde'));
+    schermo.append(arriva);
+    corpo.append(PT.el('div', 'vc-cam'), schermo);
+    zona.append(corpo);
+    stage.root.append(velo, zona);
+    // il video: un piccolo disegno a pixel che si ingrandisce (Beatrice a casa sua, l'albero, la finestra con la neve)
+    const VW = 54, VH = 102, cv = PT.el('canvas', 'vc-video'); cv.width = VW; cv.height = VH;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    const sprB = PTAvatar.sprite(LOOK.BEATRICE, { view: 'front', mood: 'happy' }), sprD = PTAvatar.sprite(LOOK.DANIELE, { view: 'front', mood: 'happy' });
+    const r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+    let t0 = performance.now(), borisDa = null, vivo = true, secondi = 0;
+    const cron = PT.el('span', '', '0:00');
+    function disegna() {
+      if (!vivo) return;
+      const t = (performance.now() - t0) / 1000;
+      secondi = Math.floor(t); cron.textContent = '0:' + String(secondi % 60).padStart(2, '0');
+      r(0, 0, VW, VH, '#F3D9C4'); for (let j = 0; j < VH; j += 6) r(0, j, VW, 1, '#EBCDB6'); // la parete di casa sua
+      r(4, 10, 22, 28, '#FFFFFF'); r(5, 11, 20, 26, '#9DB4E4'); r(15, 11, 1, 26, '#FFFFFF'); r(5, 24, 20, 1, '#FFFFFF'); // la finestra con la neve
+      for (let i = 0; i < 6; i++) r(5 + ((i * 7 + t * 4) % 19), 11 + ((i * 11 + t * 9) % 25), 1, 1, '#FFFFFF');
+      for (let j = 0; j < 34; j++) { const w = 3 + Math.floor((j % 11) * 1.1) + Math.floor(j / 11) * 3; r(VW - 8 - w / 2, 18 + j, w, 1, j % 11 > 8 ? '#1F5A2E' : '#2F7A3E'); } // l'albero
+      for (let i = 0; i < 10; i++) r(VW - 12 + ((i * 5) % 9), 21 + ((i * 7) % 30), 1, 1, Math.sin(t * 3 + i) > 0 ? LUCI[i % 3] : '#1F5A2E');
+      r(VW - 9, 15, 2, 3, '#FFD84A');
+      for (let i = 0; i < VW; i += 3) r(i, 6 + Math.round(Math.sin(i / VW * Math.PI) * 3), 1, 1, Math.sin(t * 4 + i) > 0 ? LUCI[(i / 3 | 0) % 3] : '#2F7A3E'); // le lucine in alto
+      // Beatrice, grande, dalla testa alle spalle (si muove un po', come in una videochiamata vera)
+      const bob = Math.round(Math.sin(t * 2.2) * 1.2), bx = Math.round(VW / 2 - 24 + Math.sin(t * 0.9) * 1.5);
+      g.drawImage(sprB, 0, 0, 16, 20, bx, 34 + bob, 48, 60);
+      r(0, 94, VW, 8, '#D9A98A');
+      // Boris che salta dentro l'inquadratura, scodinzola e lecca lo schermo
+      if (borisDa != null) {
+        const k = t - borisDa, sal = k < 0.5 ? k / 0.5 : 1, y = VH + 18 - sal * 22 - Math.sin(Math.min(1, k / 0.5) * Math.PI) * 10 - (k > 0.5 ? Math.abs(Math.sin(k * 7)) * 2 : 0); // salta su da sotto e resta con le zampe sul bordo
+        try { const sb = PTAnimali.sprite('cane_boris', { posa: 'in_piedi', fotogramma: 0, specchio: true }), kb = Math.min(1.4, 22 / sb.width); g.drawImage(sb, 0, 0, sb.width, sb.height, Math.round(VW - 1 - sb.width * kb), Math.round(y - sb.height * kb), Math.round(sb.width * kb), Math.round(sb.height * kb)); } catch (e) { /* niente */ }
+        if (k > 0.6) for (let i = 0; i < 2; i++) { const u = ((k - 0.6) * 0.8 + i * 0.5) % 1; r(VW - 16 + i * 7, 76 - u * 16, 3, 2, '#FF3D7F'); r(VW - 17 + i * 7, 75 - u * 16, 1, 1, '#FF3D7F'); r(VW - 14 + i * 7, 75 - u * 16, 1, 1, '#FF3D7F'); }
+      }
+      // il riquadro piccolo con Daniele sotto la neve
+      r(VW - 17, 12, 15, 21, '#FFFFFF'); r(VW - 16, 13, 13, 19, '#9DB4E4'); g.drawImage(sprD, 0, 0, 16, 14, VW - 17, 17, 15, 13); r(VW - 16, 30, 13, 2, '#E6EDF9');
+      requestAnimationFrame(disegna);
+    }
+    let rispondi;
+    const risposta = new Promise(res => { rispondi = res; });
+    let fase = 0;
+    const avanti = () => {
+      if (fase !== 0) return; fase = 1; PT.sfx && PT.sfx('pick');
+      arriva.remove(); schermo.append(cv);
+      const barra = PT.el('div', 'vc-barra'); barra.append(PT.el('span', '', 'Beatrice ❤'), cron); schermo.append(barra);
+      const giu = PT.el('div', 'vc-giu'); giu.append(PT.el('div', 'vc-tasto no', '✕')); schermo.append(giu);
+      corpo.style.pointerEvents = 'none'; // durante la chiamata si tocca lo schermo per le battute
+      t0 = performance.now(); disegna(); rispondi();
+    };
+    corpo.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); avanti(); });
+    if (C.PROVA) setTimeout(avanti, lento ? 2200 : 300);
+    return {
+      risposta,
+      boris() { borisDa = (performance.now() - t0) / 1000; PT.sfx && PT.sfx('bounce'); },
+      chiudi() {
+        return new Promise(res => {
+          schermo.append(PT.el('div', 'vc-fine', 'Chiamata terminata'));
+          setTimeout(() => { velo.classList.add('via'); zona.classList.add('via'); setTimeout(() => { vivo = false; velo.remove(); zona.remove(); res(); }, 350); }, C.PROVA && !lento ? 150 : 700);
+        });
+      }
+    };
   }
 
   /* =====================================================================
@@ -6974,32 +7166,62 @@ canvas.pt-sprite { image-rendering: pixelated; }
       return false;
     }
 
-    /* ---------- 3. fuori dal portone: telefona Beatrice ---------- */
+    /* ---------- 3. fuori dal portone: esce di corsa, riprende fiato, la videochiamata di Beatrice ---------- */
     await K.fade(true);
     K.music.play('natale');
-    const sf = {};
-    const sc2 = C.scena((A, t) => disegnaPortone(A, t, sf, LOOK, C));
+    stage.root.querySelectorAll('.ptk-toast, .ptk-comment').forEach(e => e.remove()); // niente avvisi della stanza sopra la scena
+    const sf = { dx: null };
+    const cammina = (x1, y1, dur, vista, flip) => { sf.vista = vista; sf.flip = !!flip; sf.passo = true; sf.va = { x0: sf.dx, y0: sf.dy, x1, y1, k: 0, dur }; };
+    const sc2 = C.scena((A, t) => disegnaPortone(A, t, sf, LOOK, C), (dt, sc) => {
+      if (sc && sc.t < 4) stage.root.querySelectorAll('.ptk-toast').forEach(e => e.remove()); // gli avvisi rimasti in coda dalla casa non arrivano sopra il portone
+      const v = sf.va; if (!v) return;
+      v.k = Math.min(1, v.k + dt / v.dur); sf.dx = v.x0 + (v.x1 - v.x0) * v.k; sf.dy = v.y0 + (v.y1 - v.y0) * v.k;
+      if (v.k >= 1) { sf.va = null; sf.passo = false; }
+    });
     K.hud.show(false);
     await K.fade(false);
-    await K.wait(600);
-    await K.say(PG.daniele, 'Fuori. Vestito, con le chiavi e il portafoglio. Daniele uno, aspirapolvere zero.');
+    await K.wait(500);
+    sf.apre = sc2.t; PT.sfx('flip'); // il portone si apre
+    await K.wait(450);
+    sf.dx = sf.W / 2; sf.dy = sf.gy - 1;
+    cammina(sf.W / 2, sf.gy + 14, 0.45, 'front'); // giù dai gradini
+    await K.wait(500);
+    cammina(Math.round(sf.W * 0.3), sf.gy + 14, 0.8, 'side', true); // di corsa sul marciapiede
+    await K.wait(850);
+    sf.vista = 'front'; sf.fiato = sc2.t; // si ferma col fiatone
+    await K.wait(1200);
+    sf.vista = 'back'; // si guarda indietro, verso le finestre di casa
+    await K.wait(800);
+    sf.vista = 'front';
+    await K.say(PG.daniele, 'Fuori! Vestito, con le chiavi e il portafoglio. Daniele uno, aspirapolvere zero.');
     sf.squilla = sc2.t; K.music.sfx('squillo');
-    await K.wait(1300);
+    await K.wait(1100);
+    const vc = videochiamata(C);
+    await vc.risposta;
     sf.risponde = sc2.t;
     await K.talk([
-      [PG.telefono, 'Buongiorno! Hai il turno in piscina alle dieci, ricordi?'],
-      [PG.daniele, 'Il turno… Certo che me lo ricordo. Adesso.'],
-      [PG.telefono, 'Così ti paghi il tatuaggio. E Ivo che dice del disegno?'],
-      [PG.daniele, 'Vuole qualcosa di mio, il disegno lo facciamo insieme. Qualcosa troverò.'],
-      [PG.boris, 'Wof! Wof!'],
-      [PG.telefono, 'Boris dice che ce la fai. Corri, che è tardi!']
+      [PG.telefono, 'Buongiorno! Già fuori? Alle dieci hai il turno in piscina.'],
+      [PG.daniele, 'Fuori per miracolo: Mamma voleva aspirarmi i vestiti.'],
+      [PG.telefono, 'Tipico. E Ivo? Avete deciso il disegno?'],
+      [PG.daniele, 'Vuole qualcosa di mio: il disegno lo facciamo insieme. Qualcosa troverò.']
     ]);
+    vc.boris(); // Boris ha sentito la voce di Daniele: salta dentro l'inquadratura
+    await K.wait(C.PROVA ? 700 : 900);
+    await K.talk([
+      [PG.beatriceSorpresa, 'Boris! Ha sentito la tua voce…'],
+      [PG.boris, 'Wof! Wof!'],
+      [PG.telefono, 'Dice che ce la fai. Corri, che è tardi!']
+    ]);
+    await vc.chiudi();
     sf.risponde = 0; sf.squilla = 0;
-    sf.finestra = sc2.t; K.music.sfx('sipario');
-    await K.wait(900);
+    sf.finestra = sc2.t; K.music.sfx('sipario'); // Mamma alla finestra, con l'aspirapolvere
+    await K.wait(1700);
+    sf.vista = 'back';
     await K.say(PG.mamma, 'Corri, corri! Il pigiama ti stava meglio!');
+    sf.vista = 'front';
     await K.say(PG.daniele, 'Ciao, mamma! Il tatuaggio mi starà ancora meglio. Via, di corsa!');
-    await K.wait(300);
+    cammina(sf.W + 24, sf.gy + 14, 1.1, 'side', false); // e via, verso la piscina
+    await K.wait(1000);
     await K.fade(true);
     K.hud.show(true);
   });
@@ -7010,27 +7232,27 @@ canvas.pt-sprite { image-rendering: pixelated; }
 /* 02-piscina.js */
 /* Capitolo 2 · La piscina — «Appuntamento alle 18» (ordine mpC0SoIeCRrN)
  * Ore 10:00. Daniele esce di casa con i vestiti buoni e arriva alla piscina coperta del centro sportivo Empire per il turno da bagnino
- * (la paga del turno serve per il tatuaggio). Fuori, Franco il capo bagnino lo accoglie; dentro, Daniele in divisa.
+ * (la paga del turno serve per il tatuaggio). Fuori, Franco il capo bagnino lo accoglie; dentro, Daniele in divisa e Franco sulla torretta.
  * Gioco (PT.stanza, modo «consegna» senza bersaglio fisso): i nuotatori in difficoltà chiamano aiuto uno alla volta 🆘;
- * Daniele prende il salvagente 🛟 dalla rastrelliera, corre sul bordo più vicino e preme A «Salva!» prima che scada
- * il tempo di quel nuotatore (se scade: −1 🍝 e la chiamata torna). La corda riporta il salvagente; i bambini che
- * corrono lo fanno cadere; le pozze fanno scivolare. Dopo il primo salvataggio esce dal ripostiglio Mamma travestita
- * da addetta alle pulizie, con l'aspirapolvere «da piscina» col tubo lungo, e lo insegue lungo il bordo (e aspira):
- * la strada la trova da sola (una mappa delle distanze da Daniele, ricalcolata quando lui cambia casella), lenta e buffa.
+ * Daniele prende un salvagente 🛟 da una delle due rastrelliere (col cartello giallo), va sul bordo vicino a chi chiama e preme A:
+ * compare il mirino sopra il nuotatore, che si allarga e si stringe; premendo A quando è piccolo e verde il salvagente vola ad arco
+ * (con la sua ombra) e cade intorno al nuotatore, che ci si aggrappa, nuota fino al bordo, esce e dice «Grazie!». Se il mirino è
+ * giallo il salvagente cade in acqua lì vicino: serve un altro salvagente, e il tempo di chi chiama corre (se scade: −1 🍝).
+ * Ogni salvataggio vuole un salvagente nuovo. Le pozze fanno sempre scivolare e costano un 🍝; i bambini che corrono fanno cadere
+ * il salvagente. Dopo il primo salvataggio esce dal ripostiglio Mamma travestita da addetta alle pulizie, con l'aspirapolvere
+ * «da piscina»: se lo prende anche una volta sola, il turno ricomincia (senza rivedere le scene). Dopo il secondo salvataggio
+ * Beatrice e Boris si affacciano al finestrone in primo piano: Boris annusa il vetro sopra il cartello giallo (🎮).
  * Sei salvataggi e il turno è finito: alla reception Franco paga, la vasca torna calma e Daniele fotografa l'onda di
- * luce sul fondo: 🌊 l'onda, primo pezzo del disegno. 4 🍕 + 🎮 (accanto al cartello giallo sotto i finestroni, lo
- * fiuta Boris dalla vetrata) = 5. Le scarpe 👟 si disegnano a mano (l'emoji sul telefono non si riconosce).
- *
- * Il salvagente «si lancia» così: in `after`, a ogni fotogramma, se Daniele ha il salvagente ed è abbastanza vicino al
- * nuotatore che chiama, ents.target diventa un punto proprio sotto i suoi piedi: il tasto A del modulo dice «Salva!».
+ * luce sul fondo: 🌊 l'onda, primo pezzo del disegno. 4 🍕 + 🎮 = 5. Prima di giocare: il manuale delle istruzioni (come in casa);
+ * in alto il cartellino «Salvataggi» (1/6, 2/6…), che riapre il manuale.
  * I nuotatori si disegnano nel passaggio dei pavimenti (nel muro dell'ultima colonna), così stanno sotto trampolino e
- * personaggi; il 🆘, il tempo e le frecce stanno sopra a tutto. */
+ * personaggi; il 🆘, il mirino, il tempo e le frecce stanno sopra a tutto. */
 (function () {
   'use strict';
   const { hash, clamp } = PT.util;
   const INK = '#24124A';
   const NEED = 6;        // i salvataggi del turno
-  const LANCIO = 3.0;    // fin dove arriva il salvagente lanciato dal bordo (in caselle)
+  const LANCIO = 3.2;    // fin dove arriva il salvagente lanciato dal bordo (in caselle)
 
   /* ---------- le persone di questo capitolo (fatte con avatar.js) ---------- */
   const NO_ACC = { head: 'none', face: 'none', ears: 'none', neck: 'none' };
@@ -7076,79 +7298,67 @@ canvas.pt-sprite { image-rendering: pixelated; }
     return top;
   }
 
-  /* ---------- la mappa: la piscina coperta comunale (20 × 28) ----------
+  /* ---------- la mappa: la piscina coperta comunale (24 × 31), con i bordi larghi due caselle tutto intorno ----------
    * H muro alto (in cima)   W finestrone sulla città   C orologio   G ghirlanda   S docce   Z ripostiglio delle pulizie
-   * # muro di piastrelle    O muro col salvagente      E porta d'ingresso a vetri
-   * . bordo vasca           w pavimento delle docce    p pozza (si scivola)       d porta aperta     = atrio
-   * ~ vasca grande          , vasca piccola            T torretta del bagnino     P trampolino       K scivolo dei bimbi
-   * L armadietti            n panca                    v pianta                   g cartello «bagnato»   q tribuna
+   * Y muro con lo striscione EMPIRE (sopra la vasca)    # muro di piastrelle    O muro col salvagente    E porta a vetri
+   * . bordo vasca           w pavimento delle docce    p pozza (si scivola: −1 🍝)    d porta aperta     = atrio
+   * ~ vasca grande          , vasca piccola            T torretta del bagnino (Franco ci sta sopra)    P trampolino
+   * K scivolo dei bimbi     L armadietti   n panca   v pianta   g cartello «bagnato»   q tribuna
    * B bancone della reception   m distributori         A albero di Natale         _ ringhiera a vetri    s blocchi di partenza
    * k attaccapanni coi cappotti   i cavalletto con gli orari   u portaombrelli   o cassetta del pronto soccorso
-   * @ Daniele   R Franco   e la signora della reception   r rastrelliera del salvagente 🛟   X la reception (fine turno)
-   * f/F 🍕   x 🎮   + 🍝   (👟: SCARPE)   M Mamma   j y i bambini che corrono   h lo spruzzo (il nuotatore che ce la fa da solo) */
+   * @ Daniele   R Franco (alla fine, alla reception)   e la signora della reception   r rastrelliera dei salvagenti 🛟
+   * X la reception (fine turno)   f/F 🍕   x 🎮   + 🍝   M Mamma   j y i bambini che corrono   h lo spruzzo (quando si perde) */
   const MAPPA = [
-    'HSSHHHHWWWCWWWGWWWWH', // 0
-    '#wwLLL#v........x.v#', // 1
-    '#ww...#....P...pg..#', // 2
-    '#.....dR~~~~~~.....#', // 3
-    '#.nn..#r~~~~~~...qq#', // 4
-    '#f...@#.~~~~~~...qq#', // 5
-    '#LL...#.~~~~~~.p.qq#', // 6
-    '#.....#.~~~~~~.o.qq#', // 7
-    '###d###.~~~~~~.o.qq#', // 8
-    '#v......~~~~~~.T.qq#', // 9
-    'ZM....p.~~~~~~..r..#', // 10
-    '#..K....~~~~~~...qq#', // 11
-    '#.,,,.j.~~~~~~...qq#', // 12
-    '#.,,,...~~~~~~...qq#', // 13 (in 16,13 le scarpe 👟: SCARPE)
-    '#.,,,.p.~~~~~~...qq#', // 14
-    '#.,,,...~~~~~~.p.qq#', // 15
-    '#.,,,...~~~~~~...qq#', // 16
-    '#.,,,...~~~~~~...f.#', // 17
-    '#....n..~~~~~~....v#', // 18
-    '#.f.....~~~~~~.....#', // 19
-    '#..+....s.s.s.r....#', // 20
-    '#.......y.........h#', // 21
-    '#__==___v____==____#', // 22
-    '#=e===k====i====mm=#', // 23
-    '#BBB============F==#', // 24
-    '#==X====nn=====A===#', // 25
-    '#v==u========k====v#', // 26
-    '#####O###EE###O#####'  // 27
+    'HSSHHHHHHGYYYYYYCWWWWWWH', // 0
+    '#wwLLLL#v............xv#', // 1
+    '#ww....#....P.....p..g.#', // 2
+    '#......d..~~~~~~.......#', // 3
+    '#.nn...#r.~~~~~~.....qq#', // 4
+    '#f....@#..~~~~~~.....qq#', // 5
+    '#LL....#..~~~~~~.....qq#', // 6
+    '#......#.p~~~~~~..o..qq#', // 7
+    '###d####..~~~~~~..o..qq#', // 8
+    '#v........~~~~~~..T..qq#', // 9
+    '#.........~~~~~~.p...qq#', // 10
+    'ZM........~~~~~~.....qq#', // 11
+    '#..K......~~~~~~..v..qq#', // 12
+    '#.,,,,....~~~~~~.....qq#', // 13
+    '#.,,,,j..p~~~~~~.....qq#', // 14
+    '#.,,,,....~~~~~~...f.qq#', // 15
+    '#.,,,,p...~~~~~~p....qq#', // 16
+    '#.,,,,....~~~~~~.r...qq#', // 17
+    '#.,,,,....~~~~~~..v..qq#', // 18
+    '#.,,,,....~~~~~~.....qq#', // 19
+    '#.....n...~~~~~~.....qq#', // 20
+    '#.f.....p.~~~~~~.....qq#', // 21
+    '#..+......~~~~~~..v....#', // 22
+    '#.........s.s.s........#', // 23
+    '#.....y...............h#', // 24
+    '#___.._____..______..__#', // 25
+    '#=e===k======i======mm=#', // 26
+    '#BBB===============F===#', // 27
+    '#=RX=====nn========A===#', // 28
+    '#v==u===========k=====v#', // 29
+    '#####O#####EE####O######'  // 30
   ];
   const COLS = MAPPA[0].length, ROWS = MAPPA.length;
-  const SOTTO = { '@': '.', R: '.', r: '.', f: '.', F: '=', x: '.', '+': '.', '*': '.', M: '.', j: '.', y: '.', h: '.', e: '=' };
-  const ATRIO = 23; // dalla riga 23 in giù è l'atrio (pavimento di pietra)
-  const SCARPE = { x: 16.5, y: 13.5, secs: 7 }; // le scarpe da ginnastica 👟 (lo scudo), accanto alla tribuna
+  const SOTTO = { '@': '.', R: '=', r: 'Q', f: '.', F: '=', x: '.', '+': '.', '*': '.', M: '.', j: '.', y: '.', h: '.', e: '=' };
+  const ATRIO = 26; // dalla riga 26 in giù è l'atrio (pavimento di pietra)
+  const VASCA = { c0: 10, c1: 15, r0: 3, r1: 22 }; // la vasca grande: colonne e righe
 
-  /* le scarpe da ginnastica bianche coi lacci, disegnate a pixel (cx, cy = in basso al centro) */
-  function disegnaScarpe(A, cx, cy, t) {
-    const b = Math.round(Math.sin(t * 4) * 1.5);
-    A.rect(cx - 9, cy + 1, 19, 2, 'rgba(36,18,74,.3)');
-    [[-10, 0], [1, 1]].forEach(([dx, dy]) => { // due scarpe, la punta verso destra
-      const x = cx + dx, y = cy - 8 + b + dy;
-      A.rect(x + 1, y, 4, 1, INK); A.rect(x, y + 1, 1, 6, INK); A.rect(x + 5, y + 1, 1, 2, INK); A.rect(x + 6, y + 2, 2, 1, INK); A.rect(x + 8, y + 3, 1, 3, INK); A.rect(x + 1, y + 7, 8, 1, INK);
-      A.rect(x + 1, y + 1, 4, 5, '#FFFFFF'); A.rect(x + 5, y + 3, 3, 3, '#FFFFFF'); A.rect(x + 5, y + 2, 1, 1, '#FFFFFF');
-      A.rect(x + 1, y + 6, 7, 1, '#C8CCD8'); // la suola
-      A.rect(x + 3, y + 2, 1, 1, '#FF3D7F'); A.rect(x + 4, y + 3, 1, 1, '#FF3D7F'); A.rect(x + 5, y + 4, 1, 1, '#FF3D7F'); // i lacci
-      A.rect(x + 1, y + 4, 2, 1, '#7CC6E8'); // la striscia sul fianco
-    });
-    if (Math.floor(t * 3) % 3 === 0) { A.rect(cx + 8, cy - 14 + b, 1, 3, '#FFFFFF'); A.rect(cx + 7, cy - 13 + b, 3, 1, '#FFFFFF'); } // luccicano
-  }
-
-  /* le chiamate del turno, una alla volta, sempre raggiungibili dal bordo (lanci di 3 caselle al massimo) */
+  /* le chiamate del turno, una alla volta, sempre raggiungibili da un bordo (b = il punto del bordo da cui si lancia) */
   const CHIAMATE = [
-    { x: 8.5, y: 6.5, grida: 'Aiuto! Un crampo!', grazie: 'Grazie, bagnino! Era solo un crampo… e tanta paura.' },
-    { x: 3.5, y: 15.5, bimbo: true, grida: 'Ho perso la ciambella!', grazie: 'Grazie! Senza ciambella non tocco!' },
-    { x: 13.5, y: 16.5, grida: 'Ho bevuto un litro di cloro!', grazie: 'Grazie! Basta acqua fino a Capodanno.' },
-    { x: 10.5, y: 3.6, grida: 'Il trampolino era più alto del previsto!', grazie: 'Grazie! La prossima volta mi tuffo dal bordo.' },
-    { x: 13.5, y: 8.5, grida: 'Mi si sono appannati gli occhialini!', grazie: 'Grazie! Adesso ti vedo: sei il bagnino!' },
-    { x: 2.5, y: 16.5, bimbo: true, grida: 'Mi è scappato un bracciolo!', grazie: 'Grazie, bagnino! Buon Natale!' }
+    { x: 11.0, y: 6.5, b: [9.5, 6.5], grida: 'Aiuto! Un crampo!', grazie: 'Grazie, bagnino! Era solo un crampo… e tanta paura.' },
+    { x: 3.5, y: 16.5, b: [1.5, 16.5], bimbo: true, grida: 'Ho perso la ciambella!', grazie: 'Grazie! Senza ciambella non tocco!' },
+    { x: 14.8, y: 17.5, b: [16.5, 17.5], grida: 'Ho bevuto un litro di cloro!', grazie: 'Grazie! Basta acqua fino a Capodanno.' },
+    { x: 12.5, y: 4.2, b: [11.5, 2.5], grida: 'Il trampolino era più alto del previsto!', grazie: 'Grazie! La prossima volta mi tuffo dal bordo.' },
+    { x: 14.8, y: 9.5, b: [16.5, 9.5], grida: 'Mi si sono appannati gli occhialini!', grazie: 'Grazie! Adesso ti vedo: sei il bagnino!' },
+    { x: 2.8, y: 18.3, b: [1.5, 18.5], bimbo: true, grida: 'Mi è scappato un bracciolo!', grazie: 'Grazie, bagnino! Buon Natale!' }
   ];
-  // chi nuota a vasche nelle corsie libere (corsia, velocità, fase)
-  const VASCHE = [{ c: 9, v: 0.055, f: 0.1, s: 3 }, { c: 11, v: 0.042, f: 0.55, s: 7 }, { c: 12, v: 0.05, f: 0.8, s: 11 }, { c: 10, v: 0.048, f: 0.3, s: 15 }, { c: 13, v: 0.058, f: 1.3, s: 19 }];
+  // chi nuota a vasche nelle corsie (corsia, velocità, fase, seme)
+  const VASCHE = [{ c: 11, v: 0.05, f: 0.1, s: 3 }, { c: 13, v: 0.038, f: 0.55, s: 7 }, { c: 14, v: 0.046, f: 0.8, s: 11 }, { c: 12, v: 0.044, f: 0.3, s: 15 }, { c: 15, v: 0.052, f: 1.3, s: 19 }];
   // i bimbi che giocano nella vasca piccola, con la ciambella
-  const BIMBI_VASCA = [{ x: 2.6, y: 12.9, s: 21, col: '#FF6FA0' }, { x: 4.1, y: 14.2, s: 23, col: '#FFD23F' }];
+  const BIMBI_VASCA = [{ x: 2.8, y: 14.2, s: 21, col: '#FF6FA0' }, { x: 4.6, y: 15.4, s: 23, col: '#FFD23F' }];
 
   /* ---------- aiutanti per disegnare ---------- */
   const bagliore = (ctx, x, y, r, rgb, a) => { const g = ctx.createRadialGradient(x, y, 0.5, x, y, r); g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); };
@@ -7184,13 +7394,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
     A.rect(x, y + T - 1, T, 1, '#C4B497'); A.rect(x + T - 1, y, 1, T, '#C4B497');
     A.rect(x + 1, y + 1, 3, 1, '#EEE6D6');
     if (hash(r * 9.1 + c * 4.3) < 0.25) A.rect(x + 2 + Math.floor(hash(r + c * 3) * (T - 6)), y + 3 + Math.floor(hash(c + r * 5) * (T - 6)), 2, 1, '#CDBFA6');
-    if ((r === 24 || r === 25) && c >= 10 && c <= 13) { // il tappeto blu con le onde
-      A.rect(x, y + (r === 24 ? 2 : 0), T, T - (r === 24 ? 2 : 1), '#2F5FB8');
-      if (r === 24) A.rect(x, y + 2, T, 1, '#FFFFFF'); else A.rect(x, y + T - 2, T, 1, '#FFFFFF');
+    if ((r === 27 || r === 28) && c >= 10 && c <= 13) { // il tappeto blu con le onde
+      A.rect(x, y + (r === 27 ? 2 : 0), T, T - (r === 27 ? 2 : 1), '#2F5FB8');
+      if (r === 27) A.rect(x, y + 2, T, 1, '#FFFFFF'); else A.rect(x, y + T - 2, T, 1, '#FFFFFF');
       if (c === 10) A.rect(x, y, 1, T, '#FFFFFF'); if (c === 13) A.rect(x + T - 1, y, 1, T, '#FFFFFF');
-      for (let i = 0; i < T; i++) A.rect(x + i, y + (r === 24 ? T - 3 : 3) + Math.round(Math.sin((c * T + i) * 0.45) * 1.5), 1, 1, '#7CC6E8');
+      for (let i = 0; i < T; i++) A.rect(x + i, y + (r === 27 ? T - 3 : 3) + Math.round(Math.sin((c * T + i) * 0.45) * 1.5), 1, 1, '#7CC6E8');
     }
-    if (r === 26 && (c === 9 || c === 10)) { A.rect(x, y + 1, T, T - 2, '#4A4F66'); for (let i = 1; i < T; i += 2) A.rect(x + i, y + 2, 1, T - 4, '#5A6078'); } // lo zerbino davanti alla porta
+    if (r === 29 && (c === 11 || c === 12)) { A.rect(x, y + 1, T, T - 2, '#4A4F66'); for (let i = 1; i < T; i += 2) A.rect(x + i, y + 2, 1, T - 4, '#5A6078'); } // lo zerbino davanti alla porta
   }
   const sotto = (A, x, y, T, r, c, t, room) => (r >= ATRIO ? pietra(A, x, y, T, r, c) : piastrelle(A, x, y, T, r, c, t, room));
   // il muro di piastrelle azzurre, con la fascia scura in alto e lo zoccolo
@@ -7253,7 +7463,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         A.rect(x + 2, y - 8 + Math.floor((T + 4) / 2), T - 4, 1, '#E3EBF0'); // la traversa
         for (let j = 0; j < 6; j++) A.rect(x + 3 + j, y - 6 + j * 2, 1, 2, 'rgba(255,255,255,.22)'); // il riflesso sul vetro
         telaio(A, x, y, T);
-        if (c === 17) fuoriDallaFinestra(A, T, t, room);
+        if (c === 22) fuoriDallaFinestra(A, T, t, room);
       } },
       'C': { solid: true, tall: 10, draw: (A, x, y, T, r, c, t) => { // l'orologio della piscina: sono le dieci passate
         muro(A, x, y, T, 10);
@@ -7265,6 +7475,31 @@ canvas.pt-sprite { image-rendering: pixelated; }
         const s = t * 1.05 - Math.PI / 2; for (let i = 1; i < 4; i++) A.rect(cx + Math.round(Math.cos(s) * i), cy + Math.round(Math.sin(s) * i), 1, 1, '#D64545');
       } },
       'G': { solid: true, tall: 10, draw: (A, x, y, T, r, c, t) => { muro(A, x, y, T, 10); ghirlanda(A, x + Math.floor(T / 2), y - 2, 5, t, c); } },
+      // il muro in fondo alla vasca con lo striscione del centro sportivo (ogni casella ne disegna il suo pezzo)
+      'Y': { solid: true, tall: 10, draw: (A, x, y, T, r, c, t) => {
+        muro(A, x, y, T, 10);
+        const g = A.ctx, ox = x - (c - 10) * T, w = 6 * T, top = y - 8, h = 15;
+        g.save(); g.beginPath(); g.rect(x, y - 10, T, T + 10); g.clip();
+        A.rect(ox + 3, top - 1, w - 6, h + 2, INK); A.rect(ox + 4, top, w - 8, h, '#1E4E86'); A.rect(ox + 4, top, w - 8, 1, '#3D7BD9'); A.rect(ox + 4, top + h - 2, w - 8, 2, '#163C69');
+        for (let i = ox + 6; i < ox + w - 6; i += 4) A.rect(i, top + h + 1, 2, 1 + ((i >> 2) % 2), '#1E4E86'); // la frangia
+        A.rect(ox + 6, top - 4, 1, 4, '#C8CCD8'); A.rect(ox + w - 7, top - 4, 1, 4, '#C8CCD8'); // i cordini
+        for (let i = ox + 8; i < ox + w - 8; i += 5) A.rect(i, top + 2, 1, 1, Math.sin(t * 3 + i) > 0 ? LUCINE[(i >> 2) % 4] : '#163C69'); // le lucine sul bordo
+        g.restore();
+        if (c === 12) { // la scritta una volta sola, al centro dello striscione
+          A.text('EMPIRE', ox + w / 2 + 0.5, top + 6.5, { size: 7, color: '#FFD84A' });
+          A.text('CENTRO SPORTIVO', ox + w / 2 + 0.5, top + 12.5, { size: 2.6, color: '#FFFFFF', shadow: false });
+        }
+      } },
+      // la rastrelliera dei salvagenti: due pali bianchi e rossi, la sbarra e il cartello giallo col salvagente
+      'Q': { draw: (A, x, y, T, r, c, t, room) => {
+        piastrelle(A, x, y, T, r, c, t, room);
+        const m = x + Math.floor(T / 2);
+        A.rect(m - 8, y + T - 4, 17, 3, 'rgba(36,18,74,.22)');
+        [m - 8, m + 7].forEach(px => { A.rect(px - 1, y - 14, 3, T + 11, INK); A.rect(px, y - 13, 1, T + 9, '#F4F7FA'); for (let j = -12; j < T - 4; j += 4) A.rect(px, y + j, 1, 2, '#D64545'); });
+        A.rect(m - 8, y - 9, 16, 2, '#C8CCD8'); A.rect(m - 8, y - 9, 16, 1, '#F4F7FA');
+        A.rect(m - 6, y - 26, 13, 12, INK); A.rect(m - 5, y - 25, 11, 10, '#FFD23F'); A.rect(m, y - 14, 1, 5, INK);
+        for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; A.rect(Math.round(m + Math.cos(a) * 3.4), Math.round(y - 20 + Math.sin(a) * 3.4), 1, 1, i % 5 < 3 ? '#E8344E' : '#FFFFFF'); }
+      } },
       // le docce: il tubo cromato, i soffioni e l'acqua che scende quando sono aperte
       'S': { solid: true, tall: 10, draw: (A, x, y, T, r, c, t) => {
         muro(A, x, y, T, 10);
@@ -7311,6 +7546,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
         for (let i = -7; i <= 7; i++) { const yy = y - 22 + Math.round(Math.abs(i) * 0.25); A.rect(m + i, yy - 1, 1, 2, i % 2 ? '#2F7A3E' : '#3E8E4A'); if (i % 3 === 0) A.rect(m + i, yy, 1, 1, Math.sin(t * 3 + i) > 0 ? LUCINE[(i + 9) % 4] : '#1F5A2E'); }
         A.rect(m - 1, y - 23, 3, 2, '#D64545'); A.rect(m, y - 21, 1, 2, '#B3123A'); // il fiocco
         A.rect(m + 6, y - 14, 1, 5, '#FFD23F'); A.rect(m + 5, y - 10, 3, 1, '#FFD23F'); // il fischietto appeso
+        if (francoTorre) { // Franco seduto lassù, che guarda la vasca (così il bordo sotto resta libero)
+          A.avatar(FRANCO, m, y - 7, { view: 'front', k: 1, mood: Math.sin(t * 0.7) > 0.6 ? 'happy' : '' });
+          A.rect(m - 6, y - 13, 13, 2, '#D64545'); A.rect(m - 6, y - 13, 13, 1, '#F07070'); // il bordo del sedile davanti alle gambe
+        }
       } },
       // il trampolino: la scaletta, il piedistallo e la tavola che si allunga sopra l'acqua (e molleggia)
       'P': { solid: true, tall: 12, draw: (A, x, y, T, r, c, t) => {
@@ -7440,7 +7679,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         A.rect(m - 4, y + T - 4, 10, 2, 'rgba(36,18,74,.2)');
         A.rect(m - 4, y - 3, 9, T - 2, '#2F5FB8'); A.rect(m - 4, y - 3, 9, 3, '#F4F8FA'); A.rect(m - 4, y - 3, 9, 1, '#FFFFFF');
         A.rect(m - 3, y - 5, 1, 2, '#C8CCD8'); A.rect(m + 3, y - 5, 1, 2, '#C8CCD8'); A.rect(m - 3, y - 5, 7, 1, '#C8CCD8');
-        A.text(String(c - 7), m + 0.5, y + 4, { size: 4, color: '#FFFFFF', shadow: false });
+        A.text(String(c - 9), m + 0.5, y + 4, { size: 4, color: '#FFFFFF', shadow: false });
       } },
       // l'attaccapanni dell'atrio, coi cappotti, le sciarpe e un berretto (fuori nevica)
       'k': { solid: true, tall: 14, draw: (A, x, y, T, r, c) => {
@@ -7509,20 +7748,20 @@ canvas.pt-sprite { image-rendering: pixelated; }
       // la luce bianca d'inverno che entra dai finestroni
       for (let c = 7; c < COLS - 1; c++) if (MAPPA[0][c] === 'W') { ctx.fillStyle = 'rgba(210,228,255,.07)'; ctx.beginPath(); ctx.moveTo(c * T + 2, T - 2); ctx.lineTo(c * T + T - 2, T - 2); ctx.lineTo(c * T + T * 0.4, T * 4.5); ctx.lineTo(c * T - T * 1.2, T * 4.5); ctx.closePath(); ctx.fill(); }
       // le plafoniere sopra le vasche
-      for (let r = 4; r < 21; r += 5) { bagliore(ctx, 11 * T, r * T, T * 3.2, '230,245,255', 0.08); bagliore(ctx, 3 * T, (r + 3) * T, T * 2.4, '230,245,255', 0.06); }
+      for (let r = 4; r < 23; r += 5) { bagliore(ctx, 13 * T, r * T, T * 3.4, '230,245,255', 0.08); if (r < 18) bagliore(ctx, 3.5 * T, (r + 9) * T, T * 2.4, '230,245,255', 0.06); }
       // i riflessi dell'acqua che ballano sul bordo e sulle pareti accanto alle vasche
       for (let i = 0; i < 26; i++) {
-        const fx = i < 13 ? (7.2 + (i % 2) * 7.6) * T : (1.4 + (i % 2) * 3.8) * T, base = i < 13 ? 3 + (i * 1.3) % 16 : 11.5 + (i * 0.7) % 6.5;
+        const fx = i < 13 ? (9.2 + (i % 2) * 7.6) * T : (1.4 + (i % 2) * 4.8) * T, base = i < 13 ? 3 + (i * 1.3) % 19 : 12.5 + (i * 0.7) % 7;
         const fy = (base + Math.sin(t * 0.6 + i * 1.7) * 0.5) * T, a = 0.10 + Math.sin(t * 1.7 + i * 2.3) * 0.06;
         if (a > 0.05) { ctx.fillStyle = 'rgba(170,230,255,' + a.toFixed(3) + ')'; ctx.fillRect(Math.round(fx + Math.sin(t * 1.1 + i) * 2), Math.round(fy), 3, 1); ctx.fillRect(Math.round(fx + 2 + Math.sin(t * 1.1 + i) * 2), Math.round(fy + 1), 2, 1); }
       }
       // le lucine: albero, distributori, uscita, ghirlande
-      bagliore(ctx, 15.5 * T, 24 * T, T * 2.2, '255,220,150', 0.16 + Math.sin(t * 3) * 0.03);
-      bagliore(ctx, 16.5 * T, 23 * T, T * 1.6, '160,200,255', 0.12); bagliore(ctx, 17.5 * T, 23 * T, T * 1.6, '255,150,170', 0.10);
-      bagliore(ctx, 10 * T, 27.2 * T, T * 1.2, '60,230,130', 0.16);
-      bagliore(ctx, 15.5 * T, 8.3 * T, T * 1.3, '255,230,160', 0.12);
-      bagliore(ctx, 14.5 * T, 0, T * 1.2, '255,230,160', 0.12);
-      bagliore(ctx, 2 * T, 23.5 * T, T * 1.6, '255,230,180', 0.10);
+      bagliore(ctx, 19.5 * T, 28 * T, T * 2.2, '255,220,150', 0.16 + Math.sin(t * 3) * 0.03);
+      bagliore(ctx, 20.5 * T, 26 * T, T * 1.6, '160,200,255', 0.12); bagliore(ctx, 21.5 * T, 26 * T, T * 1.6, '255,150,170', 0.10);
+      bagliore(ctx, 12 * T, 30.2 * T, T * 1.2, '60,230,130', 0.16);
+      bagliore(ctx, 18.5 * T, 8.3 * T, T * 1.3, '255,230,160', 0.12);
+      bagliore(ctx, 16.5 * T, 0, T * 1.2, '255,230,160', 0.12);
+      bagliore(ctx, 2 * T, 26.5 * T, T * 1.6, '255,230,180', 0.10);
       ctx.globalCompositeOperation = 'source-over';
       // il vapore delle docce
       for (let i = 0; i < 6; i++) { const k = (t * 0.25 + i / 6) % 1; ctx.fillStyle = 'rgba(255,255,255,' + (0.18 * (1 - k)).toFixed(3) + ')'; ctx.fillRect(Math.round((1.4 + (i % 2) * 0.9) * T + Math.sin(t + i) * 3), Math.round((1.6 - k * 1.8) * T), 4, 2); }
@@ -7553,15 +7792,22 @@ canvas.pt-sprite { image-rendering: pixelated; }
       A.rect(px, py, 3, 1, 'rgba(200,240,255,' + a.toFixed(2) + ')'); A.rect(px + 2, py + 1, 2, 1, 'rgba(200,240,255,' + (a * 0.7).toFixed(2) + ')');
     }
     if (Math.sin(t * 3.3 + r * 1.9 + c * 2.7) > 0.93) A.rect(x + Math.floor(hash(r + c * 3) * (T - 2)), y + Math.floor(hash(c + r * 5) * (T - 2)), 1, 1, '#FFFFFF');
-    // il logo del centro sportivo dipinto sul fondo della vasca grande (righe 12-15): ogni casella ne disegna il suo pezzo
-    if (!piccola && r >= 12 && r <= 15 && c >= 8 && c <= 13) {
-      const g = A.ctx, ox = x - (c - 8) * T, oy = y - (r - 12) * T, cx = ox + 3 * T, cy = oy + 2 * T;
-      const ond = Math.sin(t * 1.3) * 0.6;
-      g.save(); g.beginPath(); g.rect(x, y, T, T); g.clip();
-      g.globalAlpha = 0.55;
-      A.rect(ox + 6, cy - 13, 6 * T - 12, 1, '#FFD84A'); A.rect(ox + 6, cy + 12, 6 * T - 12, 1, '#FFD84A');
-      A.text('EMPIRE', cx + ond, cy - 2, { size: 8.5, color: '#FFD84A', shadow: false });
-      A.text('CENTRO SPORTIVO', cx - ond, cy + 7, { size: 3.6, color: '#E8F6FF', shadow: false });
+    // il logo a mosaico sul fondo della vasca grande (righe 11-14, colonne 11-14): il sole che sorge sulle onde, senza scritte
+    // (sott'acqua si vede appena, come un disegno di tesserine)
+    if (!piccola && r >= 11 && r <= 14 && c >= 11 && c <= 14) {
+      const cx = 13 * T, cy = 13 * T, R = 2 * T - 3, g = A.ctx;
+      g.save(); g.globalAlpha = 0.78;
+      for (let py = Math.ceil(y / 3) * 3; py < y + T; py += 3) for (let px = Math.ceil(x / 3) * 3; px < x + T; px += 3) {
+        const dx = px + 1 - cx, dy = py + 1 - cy, d = Math.hypot(dx, dy);
+        if (d > R) continue;
+        let col;
+        if (d > R - 4) col = Math.floor((Math.atan2(dy, dx) + Math.PI) * 4) % 2 ? '#F4D27A' : '#E8B84A';
+        else if (Math.abs(dy - 3 - Math.sin(dx * 0.2) * 4) < 2.3) col = '#EAF7FF';
+        else if (Math.abs(dy - 10 - Math.sin(dx * 0.2 + 1.2) * 3) < 1.9) col = '#9FE0F4';
+        else if (dy < 1 && Math.hypot(dx, dy + 1) < R * 0.42) col = (Math.floor(px / 3) + Math.floor(py / 3)) % 2 ? '#FFD84A' : '#F2B93B';
+        else col = dy < 0 ? '#2E86D1' : '#1C66AE';
+        A.rect(px, py, Math.min(2, x + T - px), Math.min(2, y + T - py), col);
+      }
       g.restore();
     }
     // i galleggianti delle corsie (sul bordo sinistro della casella, così stanno sopra la casella accanto)
@@ -7576,8 +7822,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     if (at(c, r - 1) !== me) { A.rect(x, y, T, 2, B); A.rect(x, y + 2, T, 2, OM); }
     if (at(c, r + 1) !== me) { A.rect(x, y + T - 2, T, 2, B); A.rect(x, y + T - 3, T, 1, 'rgba(8,40,90,.18)'); }
     // le scalette per uscire
-    if ((c === 8 && r === 5) || (c === 13 && r === 18) || (c === 4 && r === 16)) {
-      const lx = c === 8 ? x + 2 : x + T - 7;
+    if ((c === 10 && r === 5) || (c === 15 && r === 19) || (c === 5 && r === 18)) {
+      const lx = c === 10 ? x + 2 : x + T - 7;
       A.rect(lx, y + 1, 1, T - 2, '#E8ECF2'); A.rect(lx + 4, y + 1, 1, T - 2, '#E8ECF2'); for (let j = 3; j < T; j += 3) A.rect(lx, y + j, 5, 1, '#C8CCD8');
     }
   }
@@ -7585,9 +7831,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* ---------- lo stato del turno (lo leggono i disegni) ---------- */
   let turno = null;
   let mammaFuori = false;
+  let francoTorre = true; // Franco seduto sulla torretta (a fine turno scende e va alla reception)
   function nuovoTurno() {
-    return { idx: 0, cur: null, attesa: 2.0, salvati: 0, lancio: null, riprendi: 0, salvagente: null, lastT: null, slide: 0, sx: 0, sy: 0, px: null, py: null,
-      mamma: false, mammaDetto: 0, vite: 5, scivolate: 0, urti: 0, borisDetto: false, avvisoRastrelliera: 0, finito: false, grazie: [], vasche: VASCHE.map(v => Object.assign({}, v)) };
+    return { idx: 0, cur: null, attesa: 3.4, salvati: 0, lancio: null, riprendi: 0, salvagente: null, lastT: null, slide: 0, sx: 0, sy: 0, px: null, py: null,
+      mamma: false, vite: 5, scivolate: 0, urti: 0, avvisoRastrelliera: 0, finito: false, grazie: [], spruzzi: [], mancati: 0, perso: null, mira: null, vetrataDa: 0, vetrata: null, presa: false, frecciaBonus: 0, vasche: VASCHE.map(v => Object.assign({}, v)) };
   }
 
   /* i nuotatori, nel passaggio dei pavimenti: quelli che fanno le vasche, i bimbi con la ciambella e chi chiama aiuto */
@@ -7621,46 +7868,40 @@ canvas.pt-sprite { image-rendering: pixelated; }
       acquaSopra(A, cx, cy + 2, 16, t, 'rgba(86,194,230,.8)');
     });
     const cur = turno.cur;
-    if (cur && Math.floor(cur.y) + 1 === rigaMuro) {
-      const p = persona(cur.seme, { kid: !!cur.bimbo, costume: true });
-      let cx = X(cur.x), cy = X(cur.y) + 2;
-      if (cur.salvo) { const k = clamp((t - cur.salvo) / 1.0, 0, 1); cx += (X(cur.vx) - cx) * k * 0.7; cy += (X(cur.vy) - cy) * k * 0.7; }
-      const agita = !cur.salvo, sh = agita ? Math.round(Math.sin(t * 22)) : 0;
-      if (agita) for (let i = 0; i < 5; i++) { const a = t * 5 + i * 1.26, rr = 8 + Math.sin(t * 9 + i) * 2; A.rect(Math.round(cx + Math.cos(a) * rr), Math.round(cy - 2 + Math.sin(a) * 3), 2, 1, '#FFFFFF'); } // gli spruzzi
-      testa(A, agita ? p.wow : p.front, cx + sh, cy + (agita ? Math.round(Math.sin(t * 7) * 1.5) : 0), cur.bimbo ? null : '#FF7A59');
-      if (agita) { const up = Math.floor(t * 8) % 2; A.rect(Math.round(cx - 9), Math.round(cy - 13 - up * 2), 2, 7, p.ch.skin); A.rect(Math.round(cx + 8), Math.round(cy - 11 - (1 - up) * 2), 2, 7, p.ch.skin); }
-      else { A.rect(Math.round(cx - 7), Math.round(cy - 2), 14, 4, '#FF7A59'); A.rect(Math.round(cx - 6), Math.round(cy - 3), 12, 1, '#FF7A59'); for (let i = -6; i < 7; i += 4) A.rect(Math.round(cx + i), Math.round(cy - 2), 2, 4, '#FFFFFF'); } // aggrappato al salvagente
-      acquaSopra(A, cx, cy, 16, t, cur.bimbo ? 'rgba(86,194,230,.85)' : 'rgba(42,142,212,.9)');
-    }
+    if (cur && Math.floor(cur.fase === 'fuori' ? cur.esce.by : cur.py) + 1 === rigaMuro) disegnaChiama(A, T, cur, t);
   }
 
   /* Beatrice e Boris dietro i finestroni in alto a destra (si disegnano nel finestrone dell'ultima colonna del gruppo) */
   function fuoriDallaFinestra(A, T, t, room) {
     if (!turno) return;
     const ctx = A.ctx, y = 0, top = y - 8, bot = y + T - 4;
-    ctx.save(); ctx.beginPath(); ctx.rect(15 * T + 2, top, 3 * T - 4, bot - top); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.rect(20 * T + 2, top, 3 * T - 4, bot - top); ctx.clip();
     // il marciapiede innevato su cui camminano (così si capisce che sono in strada, al livello della vasca)
-    const x0 = 15 * T + 2, w0 = 3 * T - 4;
+    const x0 = 20 * T + 2, w0 = 3 * T - 4;
     A.rect(x0, bot - 10, w0, 1, '#5D6478'); for (let i = 1; i < w0; i += 6) A.rect(x0 + i, bot - 10, 1, 6, '#5D6478'); // la ringhiera bassa
     A.rect(x0, bot - 11, w0, 1, '#F4F7FB');
     A.rect(x0, bot - 4, w0, 4, '#B9C3CF'); A.rect(x0, bot - 5, w0, 1, '#F4F7FB'); for (let i = 3; i < w0; i += 7) A.rect(x0 + i, bot - 4, 1, 4, '#A3AEBB');
     for (let i = 0; i < w0; i += 5) A.rect(x0 + i + 1, bot - 4, 2, 1, '#FFFFFF'); // la neve calpestata
     const sb = PTAvatar.sprite(STORIA.LOOK.BEATRICE, { view: 'front', mood: 'happy' });
-    ctx.drawImage(sb, 0, 0, 16, 18, Math.round(15.5 * T - 8), bot - 17, 16, 18);
-    if (Math.floor(t * 3) % 2) A.rect(Math.round(15.5 * T + 6), bot - 13, 2, 4, '#F6C9A2'); else A.rect(Math.round(15.5 * T + 7), bot - 15, 2, 4, '#F6C9A2'); // saluta
+    ctx.drawImage(sb, 0, 0, 16, 18, Math.round(20.5 * T - 8), bot - 17, 16, 18);
+    if (Math.floor(t * 3) % 2) A.rect(Math.round(20.5 * T + 6), bot - 13, 2, 4, '#F6C9A2'); else A.rect(Math.round(20.5 * T + 7), bot - 15, 2, 4, '#F6C9A2'); // saluta
     const gioco = turno.bonus === false;
     const vicino = turno.dBoris != null && turno.dBoris < 7 && gioco;
-    STORIA_C.disegnaBoris(A, Math.round(16.9 * T), bot + 1, { posa: vicino ? 'in_piedi' : 'seduto', flip: true, t });
-    if (vicino && Math.floor(t * 4) % 2) { A.rect(Math.round(16.9 * T) - 13, bot - 12, 2, 3, '#B07A45'); }
+    STORIA_C.disegnaBoris(A, Math.round(21.9 * T), bot + 1, { posa: vicino ? 'in_piedi' : 'seduto', flip: true, t });
+    if (vicino && Math.floor(t * 4) % 2) { A.rect(Math.round(21.9 * T) - 13, bot - 12, 2, 3, '#B07A45'); }
     ctx.restore();
-    for (let c = 15; c <= 17; c++) telaio(A, c * T, y, T);
-    if (vicino) { const b = Math.round(Math.sin(t * 10)); A.text('BAU!', Math.round(16.9 * T) - 1, y + T + 3 + b, { size: 4.6, color: '#FFD84A' }); }
+    for (let c = 20; c <= 22; c++) telaio(A, c * T, y, T);
+    if (vicino) { const b = Math.round(Math.sin(t * 10)); A.text('BAU!', Math.round(21.9 * T) - 1, y + T + 3 + b, { size: 4.6, color: '#FFD84A' }); }
   }
   let STORIA_C = null; // il contesto del capitolo (per C.disegnaBoris dentro i disegni del tema)
 
   /* ---------- la scena d'apertura: davanti alla piscina comunale, sotto la neve ---------- */
   function disegnaFacciata(A, t, st) {
     const W = A.W, H = A.H, FY = 199;
+    // chi parla resta tutto sopra il riquadro delle battute, su ogni telefono: la scena sale quanto serve (il cielo continua sopra)
+    const su = STORIA.kitManuale && STORIA_C ? Math.min(0, STORIA.kitManuale.sopraDialogo(STORIA_C, A) - 3 - FY) : 0, Hs = H - su;
+    A.rect(0, 0, W, H, '#8EA4C7');
+    const g0 = A.ctx; g0.save(); g0.translate(0, su);
     for (let y = 0; y < 120; y += 2) A.rect(0, y, W, 2, y < 36 ? '#8EA4C7' : y < 70 ? '#A2B5D4' : '#B6C7E0');
     for (let i = 0; i < W; i++) { const b = Math.floor(i / 9), bh = 34 + Math.floor(hash(b * 5.3) * 30); A.rect(i, 104 - bh, 1, bh, '#7C8BAA'); A.rect(i, 104 - bh, 1, 2, '#F4F7FB'); if (i % 3 === 1 && hash(i * 1.7) < 0.5) for (let j = 104 - bh + 5; j < 100; j += 6) if (hash(i * 3 + j) < 0.4) A.rect(i, j, 1, 2, '#FFE7A0'); }
     // l'edificio della piscina
@@ -7694,22 +7935,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
     });
     // il marciapiede e la strada
     A.rect(0, FY, W, 12, '#CDD5DE'); for (let i = 0; i < W; i += 9) A.rect(i, FY, 6, 2, '#FFFFFF');
-    A.rect(0, FY + 12, W, H - FY - 12, '#5D6478'); for (let i = 4; i < W; i += 20) A.rect(i, FY + 30, 10, 2, '#C8CCD8');
+    A.rect(0, FY + 12, W, Hs - FY - 12, '#5D6478'); for (let i = 4; i < W; i += 20) A.rect(i, FY + 30, 10, 2, '#C8CCD8');
     A.rect(0, FY + 11, W, 3, '#F4F7FB'); for (let i = 0; i < W; i += 11) A.rect(i, FY + 10, 7, 2, '#FFFFFF');
-    // Franco sulla porta e Daniele che arriva, con lo zaino verde acqua del cap. 1 (stessi colori e stesso disegno)
+    // Franco sulla porta e Daniele che arriva
     A.avatar(FRANCO, dx + 40, FY + 1, { view: 'front', k: 2, mood: st.francoParla ? 'happy' : '' });
     const cam = st.walk, fr = cam ? (Math.floor(t * 12 / 1.5) % 2 ? 'a' : 'b') : 'stand'; // il passo a due pose
-    const dview = cam ? 'side' : 'front', ddx = Math.round(st.dx), dy0 = FY + 1, bob = cam && fr === 'a' ? -1 : 0;
-    if (cam) { // di lato: lo zaino dietro la schiena
-      A.rect(ddx - 15, dy0 - 32 + bob, 8, 15, INK); A.rect(ddx - 14, dy0 - 31 + bob, 6, 13, '#2FA39A'); A.rect(ddx - 14, dy0 - 31 + bob, 6, 2, '#5FD0C6');
-      A.rect(ddx - 13, dy0 - 24 + bob, 4, 4, '#258A82'); A.rect(ddx - 13, dy0 - 24 + bob, 4, 1, '#FFD23F');
-    }
-    A.avatar(STORIA.LOOK.DANIELE, ddx, dy0, { view: dview, k: 2, frame: fr, mood: 'happy' });
-    if (cam) A.rect(ddx - 7, dy0 - 28 + bob, 2, 10, '#2FA39A'); // la bretella sulla spalla
-    else { // di fronte: le bretelle e lo zaino che spunta di lato, come davanti al portone di casa
-      A.rect(ddx - 9, dy0 - 32, 2, 14, '#2FA39A'); A.rect(ddx + 7, dy0 - 32, 2, 14, '#2FA39A');
-      A.rect(ddx - 15, dy0 - 30, 5, 13, '#2FA39A'); A.rect(ddx - 15, dy0 - 30, 5, 2, '#5FD0C6');
-    }
+    A.avatar(STORIA.LOOK.DANIELE, Math.round(st.dx), FY + 1, { view: cam ? 'side' : 'front', k: 2, frame: fr, mood: 'happy' });
+    g0.restore();
     // la neve che cade davanti
     for (let i = 0; i < 46; i++) { const sx = ((hash(i * 3.3) * W + Math.sin(t * 0.9 + i) * 4) % W + W) % W, sy = (hash(i * 7.7) * H + t * (9 + hash(i) * 12)) % H; A.rect(Math.round(sx), Math.round(sy), i % 5 ? 1 : 2, i % 5 ? 1 : 2, '#FFFFFF'); }
   }
@@ -7774,7 +8006,174 @@ canvas.pt-sprite { image-rendering: pixelated; }
     }
   }
 
+  /* ---------- il manuale delle istruzioni e il cartellino dei salvataggi (lo stesso stile della casa) ---------- */
+  function cssPiscina() {
+    if (STORIA.kitManuale) STORIA.kitManuale.css();
+    if (document.getElementById('css-piscina-daniele')) return;
+    const s = document.createElement('style'); s.id = 'css-piscina-daniele';
+    s.textContent = `
+.cartellino-casa.piccolo .cc-c { width: 25px; height: 25px; border-radius: 6px; }
+.cartellino-casa.piccolo .cc-c canvas { max-width: 21px; max-height: 21px; }
+.cartellino-casa.piccolo .cc-cose { gap: 3px; }
+.manuale-casa .mc-num { position: absolute; left: -6px; top: -7px; width: 16px; height: 16px; border-radius: 50%; background: #2a1a2e; color: #fff; display: grid; place-items: center; font: 700 11px/1 "Pixelify Sans", monospace; }
+.manuale-casa .mc-ic { position: relative; }`;
+    document.head.append(s);
+  }
+  // una tela piccola disegnata a pixel (per il manuale e il cartellino, fatti in HTML)
+  function tela(w, h, fn) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    fn({ rect: (x, y, ww, hh, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), ww, hh); }, g });
+    return c;
+  }
+  const iconaSalvagente = () => tela(24, 24, a => { const e = PT.emoji('🛟', 20); a.g.drawImage(e, 0, 0, e.width, e.height, 0, 0, 24, 24); });
+  const iconaBusta = () => tela(22, 16, a => busta(a, 2, 1, 0));
+  const iconaMirino = verde => tela(22, 22, a => {
+    const col = verde ? '#3FAF6A' : '#E0A800', r = verde ? 4 : 8;
+    for (let i = 0; i < 32; i++) { const an = i / 32 * Math.PI * 2; a.rect(11 + Math.cos(an) * r - 1, 11 + Math.sin(an) * r - 1, 2, 2, col); }
+    a.rect(10, 0, 2, 4, col); a.rect(10, 18, 2, 4, col); a.rect(0, 10, 4, 2, col); a.rect(18, 10, 4, 2, col);
+    if (verde) a.rect(10, 10, 2, 2, col);
+  });
+  const iconaSos = () => tela(22, 18, a => { a.rect(0, 0, 22, 14, INK); a.rect(1, 1, 20, 12, '#FFFFFF'); a.rect(9, 14, 4, 2, INK); a.g.fillStyle = '#E03A3A'; a.g.font = '700 9px monospace'; a.g.textAlign = 'center'; a.g.fillText('SOS', 11, 10.5); });
+
+  function cartellinoPiscina(stage, apri) {
+    cssPiscina();
+    const el = PT.el('div', 'cartellino-casa piccolo'), testa = PT.el('div', 'cc-testa'), conto = PT.el('i', '', '0/' + NEED);
+    testa.append(PT.el('b', '', 'Salvataggi'), conto);
+    const riga = PT.el('div', 'cc-cose'), caselle = [];
+    for (let i = 0; i < NEED; i++) { const c = PT.el('div', 'cc-c'); c.title = 'Salvataggio ' + (i + 1); c.append(iconaSalvagente()); riga.append(c); caselle.push(c); }
+    riga.append(PT.el('span', 'cc-sep'));
+    const fine = PT.el('div', 'cc-c'); fine.title = 'La paga da Franco'; fine.append(iconaBusta()); riga.append(fine);
+    el.append(testa, riga);
+    el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); apri(); });
+    stage.root.append(el);
+    return {
+      segna(n) {
+        caselle.forEach((c, i) => { if (i < n && !c.classList.contains('presa')) { c.classList.add('presa', 'nuova'); setTimeout(() => c.classList.remove('nuova'), 900); } });
+        conto.textContent = n >= NEED ? 'Ora da Franco!' : n + '/' + NEED;
+        fine.classList.toggle('ora', n >= NEED);
+      },
+      via() { el.remove(); }
+    };
+  }
+  /* il manuale della piscina: si apre prima di giocare, dal cartellino e dal menu di pausa. Ferma il gioco. */
+  function manualePiscina(stage, prova) {
+    cssPiscina();
+    if (stage.root.querySelector('.manuale-casa')) return Promise.resolve();
+    const lento = /lento=1/.test(location.search);
+    return new Promise(resolve => {
+      const eraPausa = stage.paused; stage.paused = true;
+      const w = PT.el('div', 'manuale-casa'), f = PT.el('div', 'mc-foglio');
+      f.append(PT.el('h2', '', 'Come si gioca'), PT.el('div', 'mc-sotto', 'Tappa 2 · La piscina'));
+      f.append(PT.el('h3', '', 'Lo scopo'));
+      f.append(PT.el('p', '', 'Sei il bagnino di turno: salva 6 nuotatori, poi vai da Franco alla reception a prendere la paga.'));
+      f.append(PT.el('h3', '', 'Come si salva'));
+      const passi = PT.el('div', 'mc-cose');
+      [[iconaSalvagente(), 'Prendi un salvagente', 'alle due rastrelliere col cartello giallo'], [iconaSos(), 'Vai sul bordo', 'vicino a chi chiama aiuto'],
+        [iconaMirino(false), 'Premi A', 'compare il mirino'], [iconaMirino(true), 'Premi ancora A', 'quando il mirino è piccolo e verde']].forEach(([ic0, b, sm], i) => {
+        const r = PT.el('div', 'mc-cosa'), ic = PT.el('div', 'mc-ic'), tx = PT.el('div');
+        ic.append(ic0, PT.el('span', 'mc-num', String(i + 1)));
+        tx.append(PT.el('b', '', b), PT.el('small', '', sm));
+        r.append(ic, tx); passi.append(r);
+      });
+      f.append(passi);
+      f.append(PT.el('p', 'mc-nota', 'Se sbagli, il salvagente cade in acqua: prendine un altro. Ogni salvataggio vuole un salvagente nuovo.'));
+      f.append(PT.el('h3', '', 'I comandi'));
+      const tasti = PT.el('div', 'mc-tasti');
+      [['Levetta', '', 'cammina'], ['B', 'b', 'corri'], ['A', 'a', 'lancia il salvagente']].forEach(([t, c, d]) => { const k = PT.el('span', 'mc-k'); k.append(PT.el('span', 'mc-tasto ' + c, t), document.createTextNode(' ' + d)); tasti.append(k); });
+      f.append(tasti);
+      f.append(PT.el('h3', '', 'Attenzione'));
+      f.append(PT.el('p', '', 'Mamma: se ti prende anche una volta sola, il turno ricomincia. Le pozze d’acqua: ci scivoli e perdi un 🍝. I bimbi che corrono ti fanno cadere il salvagente. Se chi chiama aspetta troppo, perdi un 🍝.'));
+      f.append(PT.el('h3', '', 'Gli aiuti'));
+      f.append(PT.el('p', '', 'Il cartellino in alto conta i salvataggi: toccalo per rileggere queste istruzioni. Se chi chiama è fuori dallo schermo, l’SOS sul bordo ti dice dove andare.'));
+      const b = PT.el('button', '', 'Ho capito, al lavoro!'); b.type = 'button';
+      const chiudi = () => { if (!w.isConnected) return; w.remove(); stage.paused = eraPausa; resolve(); };
+      b.addEventListener('click', e => { e.stopPropagation(); chiudi(); });
+      w.addEventListener('pointerdown', e => e.stopPropagation());
+      f.append(b); w.append(f); stage.root.append(w);
+      if (prova) setTimeout(chiudi, lento ? 2600 : 300);
+    });
+  }
+
+  /* ---------- Beatrice e Boris alla vetrata, in primo piano (il gioco è fermo e si parla) ----------
+   * ox, oy = l'angolo dello schermo nella stanza; k = quanto è entrata la scena (0 → 1) */
+  function disegnaVetrata(A, ox, oy, W, H, t, k, basso) {
+    const g = A.ctx, X0 = ox, Y0 = oy + Math.round((1 - k) * H * 0.15);
+    g.save(); g.globalAlpha = k;
+    A.rect(ox, oy, W, H, '#4FA8D2'); for (let j = 3; j < H; j += 4) A.rect(ox, oy + j, W, 1, '#3F95C0');
+    const fondo = Y0 + Math.min(H, basso || H) - 4, fx = X0 + 8, fy = Y0 + 40, fw = W - 16, fh = Math.max(60, fondo - 46 - fy), suolo = fy + fh - 12;
+    // fuori: il cielo, la città sotto la neve, il marciapiede
+    g.save(); g.beginPath(); g.rect(fx, fy, fw, fh); g.clip();
+    for (let j = 0; j < fh; j++) A.rect(fx, fy + j, fw, 1, j < fh * 0.35 ? '#93A9CC' : j < fh * 0.6 ? '#AFC1DD' : '#CBD8EA');
+    for (let i = 0; i < fw; i++) { const b = Math.floor(i / 13), bh = 30 + Math.floor(hash(b * 3.1) * 40); A.rect(fx + i, suolo - 10 - bh, 1, bh, hash(b * 1.7) < 0.5 ? '#7E8DAC' : '#8796B3'); A.rect(fx + i, suolo - 10 - bh, 1, 2, '#F4F7FB'); if (i % 4 === 1 && hash(i * 2.3) < 0.5) for (let j = suolo - 6 - bh; j < suolo - 14; j += 7) A.rect(fx + i, j, 2, 3, '#FFE7A0'); }
+    A.rect(fx, suolo - 10, fw, 22, '#E6EDF9'); A.rect(fx, suolo - 10, fw, 2, '#FFFFFF');
+    A.rect(fx, suolo - 14, fw, 1, '#5D6478'); for (let i = 2; i < fw; i += 9) A.rect(fx + i, suolo - 14, 1, 5, '#5D6478'); // la ringhiera bassa del marciapiede
+    // Beatrice che saluta e Boris col naso contro il vetro
+    const bx = fx + Math.round(fw * 0.33), dx = fx + Math.round(fw * 0.7);
+    A.avatar(STORIA.LOOK.BEATRICE, bx, suolo + 4, { view: 'front', k: 3, mood: 'happy' });
+    const su = Math.floor(t * 3) % 2; A.rect(bx + 21, suolo - 52 - su * 4, 5, 13, '#F6C9A2'); A.rect(bx + 20, suolo - 55 - su * 4, 7, 4, '#F6C9A2'); // la mano che saluta
+    let sb = null; try { sb = PTAnimali.sprite('cane_boris', { posa: 'in_piedi', fotogramma: 0, specchio: true }); } catch (e) { sb = null; }
+    if (sb) { const kb = 3, bob = Math.round(Math.abs(Math.sin(t * 4)) * 2); g.drawImage(sb, 0, 0, sb.width, sb.height, dx - Math.round(sb.width * kb / 2), suolo + 4 - sb.height * kb - bob, sb.width * kb, sb.height * kb); }
+    for (let i = 0; i < 50; i++) A.rect(fx + ((hash(i) * fw + Math.sin(t + i) * 3) % fw + fw) % fw, fy + (hash(i + 50) * fh + t * (12 + (i % 4) * 4)) % fh, i % 6 ? 1 : 2, i % 6 ? 1 : 2, '#FFFFFF');
+    g.restore();
+    // il vetro appannato dove Boris annusa, e le righe del fiuto che vanno giù, verso il cartello giallo
+    const nx = dx - 22, ny = suolo - 26, fiato = 0.5 + 0.5 * Math.sin(t * 5);
+    g.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.25 * fiato).toFixed(2) + ')'; g.beginPath(); g.ellipse(nx, ny, 9 + fiato * 3, 6 + fiato * 2, 0, 0, Math.PI * 2); g.fill();
+    // il telaio bianco del finestrone, coi montanti e il riflesso
+    A.rect(fx - 4, fy - 4, fw + 8, 4, '#F2F6F8'); A.rect(fx - 4, fy + fh, fw + 8, 6, '#F2F6F8'); A.rect(fx - 4, fy, 4, fh, '#F2F6F8'); A.rect(fx + fw, fy, 4, fh, '#F2F6F8');
+    A.rect(fx + Math.round(fw / 2) - 1, fy, 3, fh, '#E3EBF0'); A.rect(fx, fy + Math.round(fh * 0.34), fw, 3, '#E3EBF0');
+    for (let j = 0; j < 30; j++) A.rect(fx + 10 + j, fy + 8 + j * 2, 1, 3, 'rgba(255,255,255,.22)');
+    A.rect(fx - 4, fy + fh + 4, fw + 8, 2, '#2B5F80');
+    // dentro, sotto il finestrone: il pavimento, il cartello giallo e qualcosa che luccica accanto
+    const py0 = fy + fh + 6;
+    for (let j = py0; j < oy + H; j += 8) for (let i = ox; i < ox + W; i += 8) { A.rect(i, j, 8, 8, ((i + j) / 8) % 2 ? '#E7EFF3' : '#DCE6EB'); A.rect(i, j, 8, 1, '#C7D7DF'); }
+    const cx = fx + Math.round(fw * 0.3), cy = Math.max(py0 + 30, fondo);
+    for (let j = 0; j < 26; j++) { const w = 6 + Math.floor(j * 0.8); A.rect(cx - Math.floor(w / 2), cy - 26 + j, w, 1, '#FFD23F'); }
+    A.rect(cx - 13, cy, 27, 2, '#C9A12A');
+    A.rect(cx, cy - 18, 2, 2, INK); A.rect(cx - 2, cy - 16, 4, 2, INK); A.rect(cx, cy - 14, 2, 4, INK); A.rect(cx - 4, cy - 10, 4, 2, INK); A.rect(cx + 2, cy - 10, 2, 2, INK); A.rect(cx - 4, cy - 6, 10, 2, '#4D7CFE'); // l'omino che scivola
+    const lx = cx + 24, ly = cy - 4, on = Math.floor(t * 4) % 2;
+    A.rect(lx - 1, ly - 5, 3, 11, on ? '#FFFFFF' : '#FFE88A'); A.rect(lx - 5, ly - 1, 11, 3, on ? '#FFFFFF' : '#FFE88A'); // il luccichio
+    for (let i = 0; i < 9; i++) { const u = ((t * 0.6 + i / 9) % 1), qx = nx + (lx - nx) * (i / 9), qy = ny + (ly - 8 - ny) * (i / 9); if (u > 0.3) A.rect(Math.round(qx), Math.round(qy + Math.sin(i + t * 4) * 2), 2, 1, 'rgba(255,255,255,.9)'); } // il fiuto di Boris
+    g.restore();
+  }
+
+  /* ---------- il salvagente intorno a chi è stato salvato: un anello rosso e bianco visto un po' dall'alto ---------- */
+  function anello(A, cx, cy, parte) {
+    const punti = [];
+    for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, s = Math.sin(a); if ((parte === 'dietro') !== (s < 0)) continue; punti.push([Math.round(cx + Math.cos(a) * 9), Math.round(cy + s * 4), Math.floor(i / 6) % 2]); }
+    punti.forEach(([x, y]) => A.rect(x - 2, y - 2, 4, 4, INK));
+    punti.forEach(([x, y, b]) => A.rect(x - 1, y - 1, 2, 2, b ? '#FFFFFF' : '#E8344E'));
+  }
+  /* chi chiama aiuto (si disegna nel passaggio dei pavimenti, come gli altri nuotatori) */
+  function disegnaChiama(A, T, cur, t) {
+    const X = v => v * T, p = persona(cur.seme, { kid: !!cur.bimbo, costume: true });
+    const acqua = cur.bimbo ? 'rgba(86,194,230,.85)' : 'rgba(42,142,212,.9)';
+    if (cur.fase === 'fuori') { // uscito sul bordo: in piedi, gocciolante, contento
+      const k = t - cur.fuoriDa, cx = Math.round(X(cur.esce.bx)), cy = Math.round(X(cur.esce.by)) + 3;
+      A.avatar(p.ch, cx, cy - (k < 0.4 ? Math.round(Math.sin(k / 0.4 * Math.PI) * 5) : 0), { view: 'front', mood: 'happy' });
+      for (let i = 0; i < 3; i++) { const u = (k * 1.5 + i / 3) % 1; A.rect(cx - 4 + i * 4, Math.round(cy - 12 + u * 10), 1, 2, 'rgba(160,220,255,.9)'); }
+      return;
+    }
+    const cx = X(cur.px), cy = X(cur.py) + 2;
+    if (!cur.salvo) { // chiede aiuto: si agita, schizza, alza le braccia
+      const sh = Math.round(Math.sin(t * 22));
+      for (let i = 0; i < 5; i++) { const a = t * 5 + i * 1.26, rr = 8 + Math.sin(t * 9 + i) * 2; A.rect(Math.round(cx + Math.cos(a) * rr), Math.round(cy - 2 + Math.sin(a) * 3), 2, 1, '#FFFFFF'); }
+      testa(A, p.wow, cx + sh, cy + Math.round(Math.sin(t * 7) * 1.5), cur.bimbo ? null : '#FF7A59');
+      const up = Math.floor(t * 8) % 2; A.rect(Math.round(cx - 9), Math.round(cy - 13 - up * 2), 2, 7, p.ch.skin); A.rect(Math.round(cx + 8), Math.round(cy - 11 - (1 - up) * 2), 2, 7, p.ch.skin);
+      acquaSopra(A, cx, cy, 16, t, acqua);
+      return;
+    }
+    // col salvagente intorno: il dietro dell'anello, la testa, l'acqua, il davanti dell'anello e le mani appoggiate
+    const b = Math.round(Math.sin(t * 4) * 0.8);
+    anello(A, cx, cy - 1 + b, 'dietro');
+    testa(A, p.front, cx, cy - 1 + b, cur.bimbo ? null : '#FF7A59');
+    acquaSopra(A, cx, cy + 1, 22, t, acqua);
+    anello(A, cx, cy - 1 + b, 'davanti');
+    A.rect(Math.round(cx - 8), Math.round(cy + 1 + b), 3, 2, p.ch.skin); A.rect(Math.round(cx + 6), Math.round(cy + 1 + b), 3, 2, p.ch.skin);
+  }
+
   /* ---------- il capitolo ---------- */
+  let rifaiPiscina = false; // vero solo quando il turno si rifà dopo una sconfitta: allora le scene di prima non si ripetono
   STORIA.capitolo('piscina', async C => {
     const { K, stage, PG, LOOK } = C;
     STORIA_C = C;
@@ -7782,39 +8181,42 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const danB = PG.danieleBagnino;
     const danW = { name: 'Daniele', look: LOOK.DANIELE_BAGNINO, mood: 'wow', col: '#7cc6e8' };
     const mamma = PG.mammaPulizie;
-    const mammaW = { name: 'Mamma', look: LOOK.MAMMA_PULIZIE, mood: 'wow', col: '#ffd84a' };
     K.music.add('piscinaAcqua', { bpm: 116, lv: 0.042,
       lead: 'E5 . G5 . C6 . G5 .  A5 . G5 E5 . . D5 .  E5 . G5 . A5 . C6 .  D6 . C6 . A5 . . .  F5 . A5 . C6 . A5 .  G5 . E5 . C5 . E5 .  D5 . E5 . F5 . G5 .  C5 . . . . . . .',
       bass: 'C3 . G3 . C3 . G3 .  A2 . E3 . A2 . E3 .  F2 . C3 . F2 . C3 .  G2 . D3 . G2 . D3 .  F2 . C3 . F2 . C3 .  C3 . G3 . A2 . E3 .  D3 . A3 . G2 . D3 .  C3 . G2 . C3 . . .',
       drum: 'k . h . s . h h' });
-    mammaFuori = false;
+    mammaFuori = false; francoTorre = true;
+    const ripeti = rifaiPiscina; rifaiPiscina = false;
 
-    /* 1 · davanti alla piscina, sotto la neve */
-    await C.ora('10:00', 'Il centro sportivo Empire, il turno del mattino');
-    K.music.play('piscinaAcqua');
-    const st0 = { dx: -14, walk: true, francoParla: false };
-    C.scena((A, t) => disegnaFacciata(A, t, st0), dt => { if (st0.walk) { st0.dx = Math.min(st0.dx + dt * 24, 44); if (st0.dx >= 44) st0.walk = false; } });
-    await K.fade(false);
-    await K.wait(C.PROVA ? 1500 : 2400);
-    st0.walk = false; st0.dx = 44;
-    await K.talk([
-      [PG.daniele, 'Dieci in punto. Turno da bagnino: oggi si lavora per una buona causa… il mio braccio.']
-    ]);
-    st0.francoParla = true;
-    await K.talk([
-      [franco, 'Daniele! Puntuale anche alla vigilia. Dentro c\'è il pienone: sono tutti in vacanza.'],
-      [franco, 'Corri a cambiarti, che la vasca non aspetta.']
-    ]);
+    /* 1 · davanti alla piscina, sotto la neve (si salta quando il turno si rifà) */
+    if (!ripeti) {
+      await C.ora('10:00', 'Il centro sportivo Empire, il turno del mattino');
+      K.music.play('piscinaAcqua');
+      const st0 = { dx: -14, walk: true, francoParla: false };
+      C.scena((A, t) => disegnaFacciata(A, t, st0), dt => { if (st0.walk) { st0.dx = Math.min(st0.dx + dt * 24, 44); if (st0.dx >= 44) st0.walk = false; } });
+      await K.fade(false);
+      await K.wait(C.PROVA ? 1500 : 2400);
+      st0.walk = false; st0.dx = 44;
+      await K.talk([
+        [PG.daniele, 'Dieci in punto. Turno da bagnino: oggi si lavora per una buona causa… il mio braccio.']
+      ]);
+      st0.francoParla = true;
+      await K.talk([
+        [franco, 'Daniele! Puntuale anche alla vigilia. Dentro c\'è il pienone: sono tutti in vacanza.'],
+        [franco, 'Corri a cambiarti, che la vasca non aspetta.']
+      ]);
+    } else K.music.play('piscinaAcqua');
     await K.fade(true);
 
     /* 2 · il turno: i salvataggi */
     turno = nuovoTurno();
     const T0 = turno;
     T0.bonus = false;
-    let D = null;
+    let D = null, cart = null;
+    const aiuti = []; // gli aiuti sui tasti ancora a schermo (si tolgono a fine turno)
 
     /* le battute piccole: quando Daniele è in alto (la telecamera è ferma sui finestroni) il fumetto va in basso,
-     * così non copre Beatrice, Boris e i vetri */
+     * così non copre i vetri */
     function dici(who, text, ms) {
       if (D && D.S && D.S.done) return; // il turno è già finito: niente battute in ritardo sopra la scena dopo
       K.comment(who, text, ms);
@@ -7822,7 +8224,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const tutti = stage.root.querySelectorAll('.ptk-comment'), b = tutti[tutti.length - 1];
       if (b) { b.style.top = 'auto'; b.style.bottom = 'calc(262px + env(safe-area-inset-bottom, 0px) * .5)'; }
     }
-    /* gli avvisi in basso, in fila: due insieme (🆘 e «Risucchiato!») si coprirebbero e non si leggerebbero */
+    /* gli avvisi in basso, in fila: due insieme si coprirebbero e non si leggerebbero */
     const toastKit = K.toast;
     let toastLibero = 0;
     const inCoda = new Set();
@@ -7836,8 +8238,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     function svuotaCoda() { inCoda.forEach(id => clearTimeout(id)); inCoda.clear(); K.toast = toastKit; } // a fine turno non resta niente in sospeso
 
     /* la strada di Mamma: quante caselle mancano per arrivare a Daniele, da ogni casella del bordo (ricalcolata quando
-     * Daniele cambia casella). Lei va sempre verso la casella vicina più corta: gira intorno alle vasche invece di
-     * restare incastrata contro l'acqua. */
+     * Daniele cambia casella). Lei va sempre verso la casella vicina più corta: gira intorno alle vasche. */
     let campo = null, campoDi = '';
     function distanze(px, py) {
       const c0 = Math.floor(px), r0 = Math.floor(py), k = c0 + ',' + r0;
@@ -7876,41 +8277,104 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const opz = {
       theme: 'piscinaComunale', hero: LOOK.DANIELE_BAGNINO, mode: 'consegna', map: MAPPA, tile: C.TILE(),
       sources: [{ key: 'r', e: '🛟', name: 'il salvagente', action: 'Prendi' }],
-      target: { key: '§', need: NEED, action: 'Salva!', draw: () => {} }, // il bersaglio lo sceglie la chiamata a ogni fotogramma
+      // il bersaglio lo sceglie la chiamata a ogni fotogramma (sotto i piedi di Daniele, sul bordo); il conto lo tiene il capitolo
+      target: { key: '§', need: 99, action: 'Mira', draw: () => {} },
       pickups: [
         { key: 'f', e: '🍕', kind: 'cuore' }, { key: 'F', e: '🍕', kind: 'cuore' },
         { key: 'x', e: '🎮', kind: 'bonus', hidden: true },
         { key: '+', e: '🍝', kind: 'vita' }
-        // le scarpe 👟 (lo scudo) le disegna e le fa raccogliere il capitolo, in sopra()
       ],
       foes: [
-        { key: 'M', ch: LOOK.MAMMA_PULIZIE, kind: 'insegue', speed: 1.5, sight: 0.01 },       // Mamma con l'aspirapolvere da piscina: −1 🍝 (la strada gliela dà sopra())
+        { key: 'M', ch: LOOK.MAMMA_PULIZIE, kind: 'insegue', speed: 1.5, sight: 0.01 },       // Mamma con l'aspirapolvere da piscina (la strada gliela dà sopra())
         { key: 'j', ch: BIMBO, kind: 'ronda', axis: 'y', speed: 2.0, effect: 'lascia', morbido: true, ops: 'Ops! Piano, campione!' },       // il bimbo che corre su e giù
         { key: 'y', ch: BIMBA, kind: 'ronda', speed: 2.3, effect: 'lascia', morbido: true, ops: 'Ops! Scusa, piccola!' },                  // la bimba che corre in fondo
-        { key: 'h', e: '💦', kind: 'insegue', speed: 0.01, sight: 0 }                          // lo spruzzo: quando un nuotatore ce la fa da solo
+        { key: 'h', e: '💦', kind: 'insegue', speed: 0.01, sight: 0 }                          // il colpo che chiude il turno quando si perde
       ],
       npcs: [
-        { key: 'R', ch: FRANCO, view: 'front', }, // (le spiegazioni le ha già date all'inizio)
+        { key: 'R', ch: FRANCO, view: 'front' }, // alla reception solo a fine turno (prima è sulla torretta)
         { key: 'e', ch: RECEPTION, view: 'front' }
       ],
       goal: { key: 'X', label: 'Turno finito! Torna da Franco alla reception ⬇', action: 'Fine turno' },
       under: SOTTO,
-      intro: { x: 7, y: 5.5, hold: 1e9 },
+      intro: { x: 13, y: 7, hold: 1e9 },
       hint: null,
       onHeart: () => { C.fette(1); K.toast('🍕 Una fetta di pizza!'); },
       onBonus: () => { C.bonus(1); T0.bonus = true; setTimeout(() => dici(danB, 'Un 🎮 accanto al cartello giallo! Bravo Boris, avevi fiutato giusto.', 3200), 600); },
-      onDeliver: (lv, need) => salvato(lv, need),
+      onDeliver: () => tastoA(),
       after: (A, room, T) => sopra(A, room, T)
     };
 
-    /* un salvataggio: il salvagente vola, il nuotatore si aggrappa e la corda lo porta al bordo */
-    function salvato(lv) {
+    const solida = (x, y) => { const c = Math.floor(x), r = Math.floor(y); if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return true; const ch = MAPPA[r][c]; const k = TEMA.kinds[SOTTO[ch] || ch] || TEMA.kinds['.']; return !!k.solid; };
+    const HB = 0.28, bloccato = (x, y) => solida(x - HB, y - HB * 0.6) || solida(x + HB, y - HB * 0.6) || solida(x - HB, y + HB * 0.4) || solida(x + HB, y + HB * 0.4);
+    const tileDi = (x, y) => { const ch = (MAPPA[Math.floor(y)] || '')[Math.floor(x)]; return SOTTO[ch] || ch; };
+    const inAcqua = (x, y) => { const k = tileDi(x, y); return k === '~' || k === ','; };
+
+    /* il mirino: si allarga e si stringe sopra chi chiama; è verde (lancio buono) quando è piccolo */
+    const raggioMira = k => 3 + 9 * Math.abs(Math.sin(k * 2.6 + 1.3));
+    const MIRA_OK = 6;
+
+    /* il tasto A sul bordo: la prima volta compare il mirino, la seconda si lancia il salvagente */
+    function tastoA() {
+      const S = D.S, P = D.P, cur = T0.cur;
+      S.level = 0; // il modulo conta le consegne: qui il conto dei salvataggi lo tiene il capitolo
+      if (!cur || cur.salvo || T0.lancio) { P.carry = T0.salvagente; return; }
+      if (!T0.mira) { // compare il mirino (la prima volta, anche l'aiuto sul tasto)
+        P.carry = T0.salvagente; T0.mira = { t0: S.t }; PT.sfx('flip');
+        if (!T0.aiutoVerde) { T0.aiutoVerde = true; const u = K.tapHint('A quando è verde: lancia!'); aiuti.push(u); setTimeout(u, 3400); }
+        return;
+      }
+      const buono = raggioMira(S.t - T0.mira.t0) < MIRA_OK;
+      T0.mira = null;
+      let x1 = cur.px, y1 = cur.py;
+      if (!buono) { // il salvagente cade vicino, ma non abbastanza: sempre in acqua, mai sul nuotatore
+        const a = Math.atan2(cur.py - P.y, cur.px - P.x), s = Math.random() < 0.5 ? 1 : -1;
+        const prove = [[a + s * Math.PI / 2, 1.4], [a - s * Math.PI / 2, 1.4], [a, 1.4], [a + s * 0.8, 1.2], [a - s * 0.8, 1.2], [a + Math.PI, 1.1]];
+        const p = prove.map(([b, d]) => [cur.px + Math.cos(b) * d, cur.py + Math.sin(b) * d]).find(([x, y]) => inAcqua(x, y));
+        if (p) { x1 = p[0]; y1 = p[1]; } else { x1 = cur.px + 1.2; y1 = cur.py; }
+      }
+      T0.lancio = { t: S.t, dur: 0.75, x0: P.x, y0: P.y, x1, y1, ok: buono };
+      P.carry = null; PT.sfx('bounce');
+    }
+
+    /* da dove esce chi è stato salvato: la casella del bordo più vicina, non addosso a Daniele */
+    function uscita(cur, P) {
+      let best = null, bd = 1e9;
+      for (let r = 1; r < ATRIO; r++) for (let c = 1; c < COLS - 1; c++) {
+        const x = c + 0.5, y = r + 0.5, k = tileDi(x, y);
+        if ((k !== '.' && k !== 'p') || solida(x, y) || Math.hypot(x - P.x, y - P.y) < 1.4) continue;
+        const v = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dc, dr]) => inAcqua(x + dc, y + dr));
+        if (!v) continue;
+        const d = Math.hypot(x - cur.px, y - cur.py);
+        if (d < bd) { bd = d; best = { bx: x, by: y, ax: x + v[0] * 0.95, ay: y + v[1] * 0.95 }; }
+      }
+      return best || { bx: P.x, by: P.y, ax: cur.px, ay: cur.py };
+    }
+
+    /* un 🍝 in meno; se era l'ultimo, il turno finisce (lo spruzzo colpisce davvero e la stanza si chiude) */
+    function colpoFinale() {
+      const P = D.P, h = D.ents.foes.find(f => f.key === 'h');
+      K.hud.set({ lives: 1 }); T0.vite = 1; P.inv = 0; P.shield = 0;
+      if (h) { h.x = P.x; h.y = P.y; h.vx = h.vy = 0; T0.spruzzo = D.S.t + 0.4; }
+    }
+    function perdiVita(testo) {
+      const P = D.P, vite = K.hud.state.lives;
+      if (vite > 1) { K.hud.set({ lives: vite - 1 }); T0.vite = vite - 1; P.inv = 1.2; if (stage.hit) stage.hit(); if (testo) K.toast(testo); }
+      else colpoFinale();
+    }
+
+    /* il salvagente è arrivato addosso a chi chiamava: si aggrappa, nuota fino al bordo, esce e ringrazia */
+    function salvato() {
       const cur = T0.cur, P = D.P;
-      if (cur) { cur.salvo = D.S.t; cur.vx = P.x; cur.vy = P.y; T0.lancio = { t: D.S.t, x0: P.x, y0: P.y, x1: cur.x, y1: cur.y }; }
-      T0.salvati = lv; T0.riprendi = D.S.t + 1.1; T0.attesa = 2.6;
-      if (cur) T0.grazie.push({ x: cur.x, y: cur.y, t: D.S.t + 0.5, testo: 'Grazie!' });
-      K.toast(`🛟 Salvato! ${lv}/${NEED}  ${cur ? cur.grazie : ''}`);
-      if (lv === 1) setTimeout(entraMamma, 1600);
+      cur.salvo = D.S.t; cur.fase = 'nuota'; cur.attesaNuoto = 0.6; cur.esce = uscita(cur, P);
+      T0.salvati++;
+      K.music.sfx('heart'); PT.sfx('match');
+      if (cart) cart.segna(T0.salvati);
+      K.toast(`🛟 Preso al volo! ${T0.salvati}/${NEED}`);
+    }
+    /* quando chi è stato salvato è uscito dalla vasca */
+    function dopoSalvataggio(lv) {
+      if (lv === 1) setTimeout(entraMamma, 700);
+      if (lv === 2) T0.vetrataDa = D.S.t + 1.0; // Beatrice e Boris alla vetrata
       if (lv === NEED - 1) dici(franco, 'Ancora un salvataggio e il turno è finito!', 2600);
       if (lv >= NEED) fineTurno();
     }
@@ -7918,44 +8382,78 @@ canvas.pt-sprite { image-rendering: pixelated; }
     /* Mamma esce dal ripostiglio: la telecamera va da lei, poi le battute */
     let mammaInScena = false;
     async function entraMamma() {
-      if (mammaInScena || T0.finito) return;
+      if (mammaInScena || T0.finito || D.S.done) return;
       mammaInScena = true;
+      T0.mira = null;
       const m = D.ents.foes.find(f => f.key === 'M');
       mammaFuori = true;
       stage.root.querySelectorAll('.ptk-comment').forEach(e => e.remove()); // nessun fumetto vecchio sopra la sua entrata
-      m.x = 2.4; m.y = 10.5; m.vx = m.vy = 0; m.pause = 1e9; // appena fuori dalla porta: l'aspirapolvere resta sul pavimento
+      m.x = 2.4; m.y = 11.5; m.vx = m.vy = 0; m.pause = 1e9; // appena fuori dalla porta: l'aspirapolvere resta sul pavimento
       PT.sfx('hit');
-      opz.intro.x = 4; opz.intro.y = 10.5; opz.intro.hold = D.S.t + 1.3;
+      opz.intro.x = 4.5; opz.intro.y = 11.5; opz.intro.hold = D.S.t + 1.3;
       await K.wait(1300);
       await K.talk([
         [mamma, 'Permesso, permesso! Pulizie straordinarie del bordo vasca!'],
-        [danW, 'Mamma?! Quella salopette azzurra è tua! E la bandana pure!'],
+        [danW, 'Mamma?! Ma quei vestiti sono tuoi? E la bandana?'],
         [mamma, 'Mai vista prima. Sono la signora… Pulita. Nuova assunta.'],
         [mamma, 'E se il bagnino non finisce il turno, niente paga. Niente paga, niente tatuaggio!'],
         [danB, 'Hai portato l\'aspirapolvere in piscina?!'],
-        [mamma, 'Quello da piscina, col tubo lungo. Arriva dappertutto!']
+        [mamma, 'Quello da piscina, col tubo lungo. Se ti prendo, il turno ricomincia da capo!'],
+        [danB, 'Allora non mi prendi. Lontano da Mamma, e avanti coi salvataggi!']
       ]);
       opz.intro.hold = D.S.t;
-      m.pause = 0.6; T0.mamma = true; T0.vite = K.hud.state.lives;
+      m.pause = 0.8; T0.mamma = true; T0.vite = K.hud.state.lives;
       C.mammaMusica();
     }
 
-    /* sei salvataggi: il turno è finito, Mamma si ferma e Franco aspetta alla reception */
+    /* Beatrice e Boris al finestrone, in primo piano: il gioco si ferma e si parla */
+    async function vetrata() {
+      T0.mira = null;
+      stage.root.querySelectorAll('.ptk-comment').forEach(e => e.remove());
+      K.busy = true;
+      T0.vetrata = { t0: D.S.t, esce: 0 };
+      PT.sfx('flip');
+      await K.wait(650);
+      K.busy = false;
+      await K.talk([
+        [PG.beatrice, 'Ehi, bagnino! Siamo qui fuori, al finestrone!'],
+        [PG.boris, 'Wof! Wof!'],
+        [PG.beatrice, 'Boris non può entrare, ma guarda come annusa il vetro: sotto il cartello giallo c\'è qualcosa che luccica!'],
+        [danB, 'Lo vedo! Appena posso ci passo. Bravo, Boris!']
+      ]);
+      K.busy = true;
+      T0.vetrata.esce = D.S.t;
+      await K.wait(450);
+      T0.vetrata = null; K.busy = false;
+      T0.frecciaBonus = D.S.t + 16;
+    }
+
+    /* sei salvataggi: il turno è finito, Mamma si ferma e Franco scende dalla torretta e va alla reception */
     function fineTurno() {
-      T0.finito = true;
+      T0.finito = true; T0.mira = null;
       const m = D.ents.foes.find(f => f.key === 'M');
       if (m && T0.mamma) { m.pause = 1e9; m.vx = m.vy = 0; setTimeout(() => dici(mamma, 'Turno finito?! Ma se avevo appena cominciato a pulire!', 3000), 1500); }
+      francoTorre = false;
       const fr = D.ents.npcs.find(n => n.key === 'R');
-      if (fr) { fr.x = 2.5; fr.y = 25.5; fr.talked = true; fr.again = [[franco, 'Eccoti! Vieni qui, sullo zerbino: c\'è la tua paga.']]; }
+      if (fr) { fr.x = 2.5; fr.y = 28.5; fr.talked = true; fr.again = [[franco, 'Eccoti! Vieni qui, sullo zerbino: c\'è la tua paga.']]; }
+      D.S.goalOn = true; PT.sfx('match'); K.toast(opz.goal.label);
+      if (cart) cart.segna(NEED);
       K.music.play('piscinaAcqua');
     }
 
-    /* la logica del turno a ogni fotogramma (chiamate, lancio, scivolate, risucchio) e i disegni sopra la piscina */
-    const MAMMA_DICE = ['Fermo lì, che ti spolvero!', 'Signora Pulita non molla mai!', 'Ti aspiro il tatuaggio prima che te lo facciano!', 'Prima il bordo, poi il bagnino!', 'Ti aspiro i progetti, tesoro!'];
-    const solida = (x, y) => { const c = Math.floor(x), r = Math.floor(y); if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return true; const ch = MAPPA[r][c]; const k = TEMA.kinds[SOTTO[ch] || ch] || TEMA.kinds['.']; return !!k.solid; };
-    const HB = 0.28, bloccato = (x, y) => solida(x - HB, y - HB * 0.6) || solida(x + HB, y - HB * 0.6) || solida(x - HB, y + HB * 0.4) || solida(x + HB, y + HB * 0.4);
-    const tileDi = (x, y) => { const ch = (MAPPA[Math.floor(y)] || '')[Math.floor(x)]; return SOTTO[ch] || ch; };
+    /* una freccia sul bordo dello schermo verso (wx, wy) del mondo, se è fuori; icona = emoji da disegnare dentro */
+    function frecciaBordo(A, room, wx, wy, t, icona, col) {
+      const cam = room.cam, vx0 = cam.x, vx1 = cam.x + A.W, vy0 = cam.y + 38, vy1 = cam.y + A.H - K.pad.bottom();
+      if (wx > vx0 + 4 && wx < vx1 - 4 && wy > vy0 && wy < vy1 - 8) return false;
+      const ex = clamp(wx, vx0 + 10, vx1 - 10), ey = clamp(wy, vy0 + 9, vy1 - 13), on = Math.floor(t * 4) % 2;
+      A.rect(ex - 8, ey - 7, 16, 14, on ? col : INK); A.rect(ex - 7, ey - 6, 14, 12, '#FFFFFF');
+      A.emoji(icona, ex, ey - 1, 9);
+      const ax = wx < ex - 1 ? -1 : wx > ex + 1 ? 1 : 0, ay = wy < ey - 1 ? -1 : wy > ey + 1 ? 1 : 0, tx = ex + ax * 10, ty = ey + ay * 10;
+      A.rect(tx - 1, ty - 1, 3, 3, col); A.rect(tx + ax * 2, ty + ay * 2, 1, 1, col);
+      return true;
+    }
 
+    /* la logica del turno a ogni fotogramma (chiamate, mira, lancio, scivolate, Mamma) e i disegni sopra la piscina */
     function sopra(A, room, T) {
       if (!D || !D.ents) return;
       const P = D.P, X = v => v * T, t = room.t;
@@ -7963,23 +8461,23 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const gioco = !K.busy && !room.done && t >= opz.intro.hold;
       if (P.carry) T0.salvagente = P.carry;
       // chi fa le vasche (anche durante le battute: l'acqua non si ferma)
-      T0.vasche.forEach(v => { v.k = (v.k == null ? v.f : v.k) + dt * v.v; const u = v.k % 2; v.y = 3.7 + (u < 1 ? u : 2 - u) * 15.6; v.dir = u < 1 ? 1 : -1; });
+      T0.vasche.forEach(v => { v.k = (v.k == null ? v.f : v.k) + dt * v.v; const u = v.k % 2; v.y = 3.7 + (u < 1 ? u : 2 - u) * 18.6; v.dir = u < 1 ? 1 : -1; });
       const gx = D.ents.pickups.find(p => p.key === 'x');
-      T0.dBoris = Math.hypot(P.x - 16.5, P.y - 1.5);
+      T0.dBoris = Math.hypot(P.x - 21.5, P.y - 1.5);
       if (gx && gx.got) T0.bonus = true;
+      const m = D.ents.foes.find(f => f.key === 'M');
       if (gioco) {
         // le chiamate: una alla volta, ognuna col suo tempo
         if (!T0.cur && !T0.finito && T0.idx < CHIAMATE.length) {
           T0.attesa -= dt;
           if (T0.attesa <= 0) {
             const ch = CHIAMATE[T0.idx];
-            T0.cur = Object.assign({ seme: 40 + T0.idx * 7 + (T0.rifatte || 0), tempo: T0.idx === 0 ? 20 : 17, da: t }, ch); T0.cur.max = T0.cur.tempo;
+            T0.cur = Object.assign({ seme: 40 + T0.idx * 7 + (T0.rifatte || 0), tempo: T0.idx === 0 ? 24 : 20, da: t, px: ch.x, py: ch.y, fase: 'chiama' }, ch); T0.cur.max = T0.cur.tempo;
             K.music.sfx('squillo'); PT.sfx('flip');
             K.toast('🆘 «' + ch.grida + '»');
-            if (T0.idx === 0) { // la battuta si decide adesso: se il salvagente ce l'ha già, non serve dirgli di prenderlo
-              // la battuta guarda come stanno le cose quando esce: niente se è già salvo, e il salvagente solo se non ce l'ha
+            if (T0.idx === 0) {
               const prima = T0.cur;
-              setTimeout(() => { if (T0.cur === prima && !prima.salvo && !mammaInScena) dici(danB, D.P.carry ? 'Qualcuno chiama! Corro sul bordo e premo A.' : 'Qualcuno chiama! Prima il salvagente 🛟 dalla rastrelliera.', 3000); }, 700);
+              setTimeout(() => { if (T0.cur === prima && !prima.salvo && !mammaInScena) dici(danB, D.P.carry ? 'Qualcuno chiama! Sul bordo, vicino a lui, e premo A.' : 'Qualcuno chiama! Prima il salvagente 🛟 dalla rastrelliera.', 3000); }, 700);
             }
           }
         }
@@ -7987,164 +8485,196 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if (cur && !cur.salvo) {
           cur.tempo -= dt;
           if (cur.tempo <= 0) { // ce l'ha fatta da solo, aggrappato alla corsia: però è stato un brutto spavento (−1 🍝)
-            const vite = K.hud.state.lives;
-            if (vite > 1) { K.hud.set({ lives: vite - 1 }); T0.vite = vite - 1; PT.sfx('bounce'); }
-            else { // l'ultima vita: lo spruzzo colpisce davvero, così la stanza finisce e il turno ricomincia
-              const h = D.ents.foes.find(f => f.key === 'h');
-              P.inv = 0; P.shield = 0;
-              if (h) { h.x = P.x; h.y = P.y; T0.spruzzo = t + 0.25; }
-            }
-            K.toast('😮‍💨 Si è aggrappato alla corsia da solo… per un pelo! −1 🍝');
+            T0.mira = null;
+            perdiVita('😮‍💨 Si è aggrappato alla corsia da solo… per un pelo! −1 🍝');
             T0.cur = null; T0.attesa = 2.2; T0.rifatte = (T0.rifatte || 0) + 1;
           }
         }
-        // «Salva!»: il bersaglio è sotto i piedi di Daniele quando il salvagente ci arriva
-        const vicino = T0.cur && !T0.cur.salvo && Math.hypot(P.x - T0.cur.x, P.y - T0.cur.y) < LANCIO;
-        D.ents.target = vicino && P.carry ? [{ x: P.x, y: P.y, r: Math.floor(P.y), c: Math.floor(P.x) }] : [];
-        if (vicino && !P.carry && t > T0.avvisoRastrelliera) { T0.avvisoRastrelliera = t + 4; K.toast('Serve il salvagente 🛟: prendilo da una rastrelliera!'); }
-        // la corda riporta il salvagente
-        if (T0.riprendi && t >= T0.riprendi) { T0.riprendi = 0; if (!P.carry && T0.salvagente) P.carry = T0.salvagente; if (T0.cur && T0.cur.salvo) T0.cur = null; T0.idx = Math.min(CHIAMATE.length, T0.salvati); }
-        // il salvagente che cade quando un bimbo ti urta
-        if (T0.aveva && !P.carry && !T0.riprendi && !(T0.lancio && t - T0.lancio.t < 0.2)) { T0.urti++; if (T0.urti === 1) setTimeout(() => dici(danB, 'Ehi, a bordo vasca non si corre! Lo dico io, che sono il bagnino.', 3000), 300); else K.toast('Prendi un altro 🛟 dalla rastrelliera!'); }
-        T0.aveva = !!P.carry;
-        // le pozze: chi ci passa sopra di corsa scivola (con le scarpe 👟 no)
-        if (T0.px != null) {
-          const vx = (P.x - T0.px) / Math.max(dt, 0.001), vy = (P.y - T0.py) / Math.max(dt, 0.001), v = Math.hypot(vx, vy);
-          if (T0.slide <= 0 && tileDi(P.x, P.y) === 'p' && v > 1.5 && P.shield <= 0 && !T0.inPozza) {
-            T0.slide = 0.5; T0.sx = vx / v; T0.sy = vy / v; T0.scivolate++; PT.sfx('bounce');
-            if (T0.scivolate === 1) dici(danB, 'Uaaah! Chi ha lasciato tutta quest\'acqua per terra?', 2600); else K.toast('💦 Scivolone!');
+        // il nuotatore salvato: aggrappato al salvagente nuota fino al bordo, esce e ringrazia
+        if (cur && cur.fase === 'nuota') {
+          if (cur.attesaNuoto > 0) cur.attesaNuoto -= dt;
+          else {
+            const d = Math.hypot(cur.esce.ax - cur.px, cur.esce.ay - cur.py), st = 1.9 * dt;
+            if (d <= st) { cur.fase = 'fuori'; cur.fuoriDa = t; T0.grazie.push({ x: cur.esce.bx, y: cur.esce.by, t: t + 0.25, testo: 'Grazie!' }); K.toast('💬 «' + cur.grazie + '»'); PT.sfx('pick'); }
+            else { cur.px += (cur.esce.ax - cur.px) / d * st; cur.py += (cur.esce.ay - cur.py) / d * st; }
           }
-          T0.inPozza = tileDi(P.x, P.y) === 'p';
         }
+        if (cur && cur.fase === 'fuori' && t - cur.fuoriDa > 1.7) { T0.cur = null; T0.idx = Math.min(CHIAMATE.length, T0.salvati); T0.attesa = 2.4; dopoSalvataggio(T0.salvati); }
+        // sul bordo, abbastanza vicino a chi chiama e col salvagente in mano: il tasto A dice «Mira», poi «Lancia!»
+        const c2 = T0.cur;
+        const vicino = c2 && !c2.salvo && !T0.lancio && Math.hypot(P.x - c2.px, P.y - c2.py) < LANCIO;
+        D.ents.target = vicino && P.carry ? [{ x: P.x, y: P.y, r: Math.floor(P.y), c: Math.floor(P.x) }] : [];
+        if (T0.mira && (!vicino || !P.carry)) T0.mira = null;
+        if (T0.mira) {
+          const s = K.stick(); if (Math.hypot(s.x, s.y) > 0.6 && t - T0.mira.t0 > 0.3) T0.mira = null; // muovendo la levetta si lascia perdere la mira
+        }
+        if (T0.mira) { // fermo a prendere la mira, girato verso chi chiama
+          P.stun = Math.max(P.stun || 0, 0.12);
+          const ddx = c2.px - P.x, ddy = c2.py - P.y;
+          if (Math.abs(ddx) > Math.abs(ddy) * 0.8) { P.face = 'side'; P.flip = ddx < 0; } else P.face = ddy < 0 ? 'back' : 'front';
+        }
+        opz.target.action = T0.mira ? 'Lancia!' : 'Mira';
+        if (vicino && !P.carry && t > T0.avvisoRastrelliera) { T0.avvisoRastrelliera = t + 4; K.toast('Serve il salvagente 🛟: prendilo da una rastrelliera!'); }
+        // il salvagente che cade quando un bimbo ti urta
+        if (T0.aveva && !P.carry && !(T0.lancio && t - T0.lancio.t < 0.3)) { T0.mira = null; T0.urti++; if (T0.urti === 1) setTimeout(() => dici(danB, 'Ehi, a bordo vasca non si corre! Lo dico io, che sono il bagnino.', 3000), 300); else K.toast('Prendi un altro 🛟 dalla rastrelliera!'); }
+        T0.aveva = !!P.carry;
+        // il lancio arriva: addosso a chi chiama (salvato) o in acqua lì vicino (mancato: serve un altro salvagente)
+        const L = T0.lancio;
+        if (L && !L.fatto && t - L.t >= L.dur) {
+          L.fatto = true; T0.spruzzi.push({ x: L.x1, y: L.y1, t });
+          if (L.ok && T0.cur && !T0.cur.salvo) salvato();
+          else { T0.perso = { x: L.x1, y: L.y1, t }; T0.mancati++; PT.sfx('hit'); K.toast(T0.mancati === 1 ? '💦 Mancato! Premi A quando il mirino è piccolo e verde. Prendi un altro 🛟!' : '💦 Mancato! Prendi un altro 🛟 alla rastrelliera.'); }
+        }
+        if (L && L.fatto && t - L.t > L.dur + 0.15) T0.lancio = null;
+        // le pozze: ci si scivola sempre (anche camminando) e si perde un 🍝
+        const inP = tileDi(P.x, P.y) === 'p';
+        if (inP && !T0.inPozza && T0.slide <= 0 && P.inv <= 0 && T0.px != null) {
+          const vx = P.x - T0.px, vy = P.y - T0.py, v = Math.hypot(vx, vy);
+          T0.sx = v > 0.001 ? vx / v : (P.face === 'side' ? (P.flip ? -1 : 1) : 0); T0.sy = v > 0.001 ? vy / v : (P.face === 'back' ? -1 : P.face === 'front' ? 1 : 0);
+          T0.slide = 0.55; T0.scivolate++; T0.mira = null; PT.sfx('bounce');
+          perdiVita(T0.scivolate === 1 ? '' : '💦 Scivolone! −1 🍝');
+          if (T0.scivolate === 1) dici(danB, 'Uaaah! Che scivolone! Le pozze costano un 🍝: meglio girarci intorno.', 3000);
+        }
+        T0.inPozza = inP;
         if (T0.slide > 0) {
-          T0.slide -= dt; const sp = 4.6 * Math.max(0.2, T0.slide / 0.5) * dt;
+          T0.slide -= dt; P.stun = Math.max(P.stun || 0, 0.06); const sp = 4.8 * Math.max(0.2, T0.slide / 0.55) * dt;
           if (!bloccato(P.x + T0.sx * sp, P.y)) P.x += T0.sx * sp; else T0.sx = 0;
           if (!bloccato(P.x, P.y + T0.sy * sp)) P.y += T0.sy * sp; else T0.sy = 0;
         }
-        // Mamma: lo insegue lungo il bordo, girando intorno alle vasche
-        const m = D.ents.foes.find(f => f.key === 'M');
+        // Mamma: lo insegue lungo il bordo, girando intorno alle vasche; se lo prende anche una volta, il turno ricomincia
         if (T0.mamma && m && !(m.pause > 0) && !T0.finito) guidaMamma(m, P);
-        // le scarpe da ginnastica 👟: per qualche secondo niente lo ferma
-        if (!T0.scarpe && Math.hypot(P.x - SCARPE.x, P.y - SCARPE.y) < 0.7) {
-          T0.scarpe = true; P.shield = SCARPE.secs; K.music.sfx('bonus');
-          K.toast('👟 Scarpe da ginnastica! Per qualche secondo niente ti ferma.');
-        }
-        // Mamma: il risucchio dell'aspirapolvere quando sei davanti a lei
-        if (T0.mamma && m && !(m.pause > 0) && P.shield <= 0 && P.inv <= 0) {
+        if (T0.mamma && m && !(m.pause > 0) && P.inv <= 0) {
           const d = Math.hypot(m.x - P.x, m.y - P.y);
-          if (d < 2.6 && d > 0.3) {
-            const k = (1.1 * (1 - d / 2.6) + 0.35) * dt, ax = (m.x - P.x) / d * k, ay = (m.y - P.y) / d * k;
+          if (d < 2.4 && d > 0.3) { // il risucchio dell'aspirapolvere quando sei davanti a lei
+            const k = (0.8 * (1 - d / 2.4) + 0.25) * dt, ax = (m.x - P.x) / d * k, ay = (m.y - P.y) / d * k;
             if (!bloccato(P.x + ax, P.y)) P.x += ax; if (!bloccato(P.x, P.y + ay)) P.y += ay;
           }
         }
-        // quando Mamma ti prende: −1 🍝, una battuta, e lei si ferma un attimo a «pulire»
-        const vite = K.hud.state.lives;
-        if (T0.mamma && m && vite < T0.vite && Math.hypot(m.x - P.x, m.y - P.y) < 1.4) {
-          m.pause = 1.8; m.vx = m.vy = 0;
-          K.toast('🌀 Risucchiato! −1 🍝');
-          if (T0.mammaDetto < 2) dici(mamma, MAMMA_DICE[T0.mammaDetto++], 2400);
+        const vite = K.hud.state.lives, dm = m ? Math.hypot(m.x - P.x, m.y - P.y) : 99;
+        if (T0.mamma && !T0.finito && !T0.presa && m && !(m.pause > 0) && ((dm < 0.62 && P.inv <= 0) || (vite < T0.vite && dm < 1.4))) {
+          T0.presa = true; T0.mira = null; m.pause = 1e9; m.vx = m.vy = 0;
+          K.toast('🌀 Risucchiato da Mamma! Il turno ricomincia…');
+          colpoFinale();
         }
-        T0.vite = vite;
-        // Beatrice e Boris alla vetrata (il fumetto va in basso: i vetri restano scoperti)
-        if (!T0.borisDetto && P.y < 4.5 && P.x > 12.5) { T0.borisDetto = true; dici(PG.beatrice, 'Ciao, bagnino! Giro del mattino con Boris. Lui non può entrare, ma guarda come annusa lì!', 3600); }
+        T0.vite = K.hud.state.lives;
+        // Beatrice e Boris al finestrone, dopo il secondo salvataggio (quando nessuno sta volando)
+        if (T0.vetrataDa && t >= T0.vetrataDa && !T0.mira && !T0.lancio && !T0.vetrata) { T0.vetrataDa = 0; vetrata(); }
       } else if (!K.busy) D.ents.target = [];
       if (T0.spruzzo && t > T0.spruzzo) { const h = D.ents.foes.find(f => f.key === 'h'); if (h) { h.x = -5; h.y = -5; } T0.spruzzo = 0; }
       T0.px = P.x; T0.py = P.y;
+      D.mira = T0.mira && T0.cur ? { buono: raggioMira(t - T0.mira.t0) < MIRA_OK } : null; // per le prove automatiche
 
       // ---- i disegni sopra a tutto ----
       // l'aspirapolvere di Mamma, col tubo lungo da piscina
-      const m = D.ents.foes.find(f => f.key === 'M');
       if (mammaFuori && m && m.x > 0) {
         const dir = P.x >= m.x ? 1 : -1, mx = X(m.x), my = X(m.y) + 3;
-        // il corpo dell'aspirapolvere sta dietro di lei: mai dentro i muri di fianco (vicino al muro le passa dietro);
-        // si disegna nel passaggio dei pavimenti (vedi '#'), così Mamma e le cose alte gli stanno davanti
         const vx = clamp(mx - dir * 12, T + 9, (COLS - 1) * T - 9);
         T0.vac = { x: vx, y: my, riga: Math.floor(m.y) + 1, flip: dir < 0 };
-        const aspira = T0.mamma && !(m.pause > 0) && Math.hypot(m.x - P.x, m.y - P.y) < 2.6;
-        const hx = vx + dir * 13, hy = my - 4; // il tubo lungo: dall'aspirapolvere alle mani di Mamma e avanti fino alla spazzola
+        const aspira = T0.mamma && !(m.pause > 0) && Math.hypot(m.x - P.x, m.y - P.y) < 2.4;
+        const hx = vx + dir * 13, hy = my - 4;
         for (let i = 0; i <= 10; i++) { const px = hx + dir * i * 1.6, py = hy - Math.round(Math.sin(i / 10 * Math.PI) * 5); A.rect(Math.round(px), Math.round(py), 2, 2, '#1a1024'); A.rect(Math.round(px), Math.round(py), 1, 1, '#3A3F55'); }
         const sx = mx + dir * 9, sy = my - 9;
         for (let i = 0; i < 7; i++) A.rect(Math.round(sx + dir * i), Math.round(sy + i * 1.3), 2, 1, '#3A3F55');
-        const bx = sx + dir * 8, by = sy + 9; A.rect(Math.round(bx - 1), Math.round(by - 3), 3, 7, '#1a1024'); A.rect(Math.round(bx), Math.round(by - 2), 1, 5, '#D64545'); // la spazzola larga
+        const bx = sx + dir * 8, by = sy + 9; A.rect(Math.round(bx - 1), Math.round(by - 3), 3, 7, '#1a1024'); A.rect(Math.round(bx), Math.round(by - 2), 1, 5, '#D64545');
         if (aspira) for (let i = 0; i < 4; i++) { const k = (t * 1.8 + i * 0.25) % 1, d = 18 * (1 - k); A.rect(Math.round(bx + dir * (3 + d)), Math.round(by - 3 + (i % 3) * 3), Math.max(2, Math.round(5 * (1 - k))), 1, 'rgba(255,255,255,' + (0.3 + 0.5 * k).toFixed(2) + ')'); }
       }
-      // le scarpe da ginnastica, finché non le prende
-      if (!T0.scarpe) {
-        const ctx = A.ctx; ctx.globalCompositeOperation = 'lighter'; bagliore(ctx, X(SCARPE.x), X(SCARPE.y) - 4, T * 0.9, '160,240,255', 0.18 + Math.sin(t * 4) * 0.06); ctx.globalCompositeOperation = 'source-over';
-        disegnaScarpe(A, Math.round(X(SCARPE.x)), Math.round(X(SCARPE.y)) + 3, t);
-      }
-      // il salvagente che vola
-      const L = T0.lancio;
-      if (L && t - L.t < 0.5) {
-        const k = (t - L.t) / 0.5, lx = L.x0 + (L.x1 - L.x0) * k, ly = L.y0 + (L.y1 - L.y0) * k - Math.sin(k * Math.PI) * 1.2;
-        A.rect(Math.round(X(L.x0)), Math.round(X(L.y0) - 12), 1, 1, '#FFFFFF');
-        for (let i = 0; i < 8; i++) { const q = i / 8 * k, qx = L.x0 + (L.x1 - L.x0) * q, qy = L.y0 + (L.y1 - L.y0) * q - Math.sin(q * Math.PI) * 1.2; A.rect(Math.round(X(qx)), Math.round(X(qy) - 10), 1, 1, '#F2E9D8'); }
-        A.emoji('🛟', X(lx), X(ly) - 10, 10);
-      } else if (T0.cur && T0.cur.salvo) { // la corda tesa dal bordo al nuotatore
-        const c0 = T0.cur, k = clamp((t - c0.salvo) / 1.0, 0, 1), nx = X(c0.x) + (X(c0.vx) - X(c0.x)) * k * 0.7, ny = X(c0.y) + (X(c0.vy) - X(c0.y)) * k * 0.7;
-        for (let i = 0; i <= 10; i++) A.rect(Math.round(X(P.x) + (nx - X(P.x)) * i / 10), Math.round(X(P.y) - 10 + (ny - X(P.y) + 10) * i / 10), 1, 1, '#F2E9D8');
-      }
-      // il 🆘 e il tempo di chi chiama
+      // le rastrelliere brillano quando serve un salvagente
       const cur = T0.cur;
+      if (cur && !cur.salvo && !P.carry) {
+        const ctx = A.ctx; ctx.globalCompositeOperation = 'lighter';
+        D.ents.sources.forEach(s => bagliore(ctx, X(s.x), X(s.y) - 4, T * 1.1, '255,220,120', 0.2 + Math.sin(t * 5) * 0.08));
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      // gli schizzi dove cade il salvagente
+      T0.spruzzi = T0.spruzzi.filter(s => t - s.t < 0.7);
+      T0.spruzzi.forEach(s => { const k = (t - s.t) / 0.7, rr = 3 + k * 10, a = (1 - k).toFixed(2); for (let i = 0; i < 14; i++) { const an = i / 14 * Math.PI * 2; A.rect(Math.round(X(s.x) + Math.cos(an) * rr), Math.round(X(s.y) + Math.sin(an) * rr * 0.5), 2, 1, 'rgba(255,255,255,' + a + ')'); } if (k < 0.4) for (let i = 0; i < 5; i++) A.rect(Math.round(X(s.x) - 6 + i * 3), Math.round(X(s.y) - 4 - Math.sin(k / 0.4 * Math.PI) * (5 + i % 2 * 4)), 1, 2, '#DFF4FF'); });
+      // il salvagente mancato galleggia un po' e se ne va
+      if (T0.perso) {
+        const k = t - T0.perso.t;
+        if (k > 2.8) T0.perso = null;
+        else { const g = A.ctx; g.save(); g.globalAlpha = k < 2 ? 1 : 1 - (k - 2) / 0.8; const px = X(T0.perso.x) + k * 3, py = X(T0.perso.y) + Math.sin(k * 3) * 1; anello(A, px, py, 'dietro'); anello(A, px, py, 'davanti'); g.restore(); }
+      }
+      // il salvagente che vola: l'arco, la sua ombra sull'acqua
+      const L = T0.lancio;
+      if (L && !L.fatto) {
+        const k = clamp((t - L.t) / L.dur, 0, 1), sx = L.x0 + (L.x1 - L.x0) * k, sy = L.y0 + (L.y1 - L.y0) * k, h = Math.sin(k * Math.PI) * 24;
+        A.rect(Math.round(X(sx)) - 4, Math.round(X(sy)) - 1, 9, 3, 'rgba(10,30,70,.35)');
+        A.emoji('🛟', X(sx), X(sy) - 8 - h, 10 + Math.round(Math.sin(k * Math.PI) * 3));
+      }
+      // il 🆘 e il tempo di chi chiama, e il mirino
       if (cur && !cur.salvo) {
-        // quando Daniele è lì accanto la nuvoletta si sposta di lato (dalla parte opposta a lui), così non gli copre la faccia
-        const lato = P.x <= cur.x ? 1 : -1, accanto = Math.hypot(P.x - cur.x, P.y - cur.y) < 1.9;
-        const bx = Math.round(X(cur.x) + (accanto ? lato * 20 : 0)), by = Math.round(X(cur.y) - (accanto ? 14 : 24) + Math.sin(t * 6) * 1.5), on = Math.floor(t * 4) % 2;
-        if (accanto) for (let i = 1; i < 4; i++) A.rect(Math.round(X(cur.x) + lato * (6 + i * 2.5)), Math.round(X(cur.y) - 8 - i), 1, 1, on ? '#FFD23F' : '#FFFFFF'); // la codina verso chi chiama
+        const lato = P.x <= cur.px ? 1 : -1, accanto = Math.hypot(P.x - cur.px, P.y - cur.py) < 1.9;
+        const bx = Math.round(X(cur.px) + (accanto ? lato * 20 : 0)), by = Math.round(X(cur.py) - (accanto ? 14 : 24) + Math.sin(t * 6) * 1.5), on = Math.floor(t * 4) % 2;
         const kk = clamp(cur.tempo / cur.max, 0, 1), barra = kk > 0.35 ? '#7FD18A' : (on ? '#FF6B57' : '#FFD23F');
-        const cam = room.cam, vx0 = cam.x, vx1 = cam.x + A.W, vy0 = cam.y + 36, vy1 = cam.y + A.H - K.pad.bottom();
-        const fuori = bx < vx0 + 4 || bx > vx1 - 4 || by < vy0 || by > vy1 - 8;
-        if (!fuori) { // la nuvoletta sopra chi chiama, col tempo che resta
+        if (!T0.mira && !frecciaBordo(A, room, bx, by, t, '🆘', '#FF6B57')) {
+          if (accanto) for (let i = 1; i < 4; i++) A.rect(Math.round(X(cur.px) + lato * (6 + i * 2.5)), Math.round(X(cur.py) - 8 - i), 1, 1, on ? '#FFD23F' : '#FFFFFF');
           A.rect(bx - 9, by - 7, 18, 13, on ? '#FFD23F' : INK); A.rect(bx - 8, by - 6, 16, 11, '#FFFFFF'); A.rect(bx - 1, by + 5, 3, 2, '#FFFFFF'); A.rect(bx - 1, by + 7, 1, 1, INK);
           A.text('SOS', bx + 0.5, by - 0.5, { size: 5.6, color: '#E03A3A', shadow: false });
           A.rect(bx - 9, by + 9, 18, 3, 'rgba(18,14,36,.8)'); A.rect(bx - 8, by + 10, Math.max(1, Math.round(16 * kk)), 1, barra);
-        } else { // fuori dallo schermo: una freccia sul bordo che indica dove andare
-          const ex = clamp(bx, vx0 + 10, vx1 - 10), ey = clamp(by, vy0 + 9, vy1 - 13);
-          A.rect(ex - 8, ey - 7, 16, 14, on ? '#FF6B57' : INK); A.rect(ex - 7, ey - 6, 14, 12, '#FFFFFF'); A.text('SOS', ex + 0.5, ey - 1, { size: 4.6, color: '#E03A3A', shadow: false });
-          A.rect(ex - 6, ey + 3, 12, 2, 'rgba(18,14,36,.8)'); A.rect(ex - 6, ey + 3, Math.max(1, Math.round(12 * kk)), 2, barra);
-          const ax = bx < ex - 1 ? -1 : bx > ex + 1 ? 1 : 0, ay = by < ey - 1 ? -1 : by > ey + 1 ? 1 : 0, tx = ex + ax * 10, ty = ey + ay * 10;
-          A.rect(tx - 1, ty - 1, 3, 3, '#FFD23F'); A.rect(tx + ax * 2, ty + ay * 2, 1, 1, '#FFD23F');
         }
-        if (P.carry && Math.hypot(P.x - cur.x, P.y - cur.y) < LANCIO) { // sotto i finestroni (in alto) la scritta va di fianco, non sopra l'orologio
-          const alto = P.y < 4.5;
-          const sx = alto ? (accanto ? bx : X(P.x) - lato * 21) : X(P.x), sy = alto ? (accanto ? by + 19 : X(P.y) - 12) : X(P.y) - 37; // accanto: sotto la nuvoletta; di solito sopra il salvagente che tiene in mano
-          A.text('Salva!', sx, sy + Math.round(Math.sin(t * 8)), { size: 4.4, color: '#FFD84A' });
+        if (T0.mira) { // il mirino sopra chi chiama: si allarga e si stringe; verde = lancia!
+          const r = raggioMira(t - T0.mira.t0), ok = r < MIRA_OK, cx = Math.round(X(cur.px)), cy = Math.round(X(cur.py)) - 3, col = ok ? '#3FE07A' : '#FFD23F';
+          for (let i = 0; i < 40; i++) { const an = i / 40 * Math.PI * 2; A.rect(Math.round(cx + Math.cos(an) * r) - 1, Math.round(cy + Math.sin(an) * r * 0.75) - 1, 3, 3, INK); }
+          for (let i = 0; i < 40; i++) { const an = i / 40 * Math.PI * 2; A.rect(Math.round(cx + Math.cos(an) * r), Math.round(cy + Math.sin(an) * r * 0.75), 1, 1, col); }
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([ux, uy]) => { const a0 = r * (uy ? 0.75 : 1) + 2; A.rect(Math.round(cx + ux * a0) - (ux ? 0 : 1), Math.round(cy + uy * a0) - (uy ? 0 : 1), ux ? 4 * ux || 4 : 3, uy ? 4 : 3, INK); A.rect(Math.round(cx + ux * (a0 + 1)), Math.round(cy + uy * (a0 + 1)), ux ? 2 * ux || 2 : 1, uy ? 2 : 1, col); });
+          A.rect(Math.round(X(cur.px)) - 9, Math.round(X(cur.py)) + 9, 18, 3, 'rgba(18,14,36,.8)'); A.rect(Math.round(X(cur.px)) - 8, Math.round(X(cur.py)) + 10, Math.max(1, Math.round(16 * kk)), 1, barra);
+          A.text(ok ? 'ORA! A' : 'aspetta il verde…', cx, cy - 18 + (ok ? Math.round(Math.sin(t * 16)) : 0), { size: ok ? 5.2 : 3.8, color: ok ? '#3FE07A' : '#FFFFFF' });
+        } else if (P.carry && Math.hypot(P.x - cur.px, P.y - cur.py) < LANCIO && !T0.lancio) {
+          A.text('A: mira!', X(P.x), X(P.y) - 37 + Math.round(Math.sin(t * 8)), { size: 4.4, color: '#FFD84A' });
         }
+        if (!P.carry && !T0.lancio) { // senza salvagente: dove sono le rastrelliere
+          const near = D.ents.sources.slice().sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
+          if (near) frecciaBordo(A, room, X(near.x), X(near.y) - 6, t, '🛟', '#FFD23F');
+        }
+      }
+      // la freccia verso il 🎮 che ha fiutato Boris
+      if (T0.frecciaBonus && t < T0.frecciaBonus && gx && !gx.got) {
+        if (!frecciaBordo(A, room, X(gx.x), X(gx.y), t, '🎮', '#9C92F0')) { const b = Math.round(Math.sin(t * 6) * 2), ax = Math.round(X(gx.x)), ay = Math.round(X(gx.y)) - 16 + b; A.rect(ax - 1, ay - 6, 3, 6, INK); A.rect(ax - 3, ay, 7, 2, INK); A.rect(ax - 2, ay + 2, 5, 1, INK); A.rect(ax, ay - 5, 1, 5, '#FFD23F'); A.rect(ax - 2, ay, 5, 1, '#FFD23F'); A.rect(ax - 1, ay + 1, 3, 1, '#FFD23F'); }
       }
       // i «Grazie!» che salgono
       T0.grazie = T0.grazie.filter(g => t - g.t < 1.6);
-      T0.grazie.forEach(g => { const k = t - g.t; if (k < 0) return; A.text(g.testo, X(g.x), X(g.y) - 20 - k * 10, { size: 4.4, color: k > 1.2 && Math.floor(k * 10) % 2 ? '#FFB3C7' : '#FFFFFF' }); });
-      // il contatore dei salvataggi, sotto la barra
-      if (t >= opz.intro.hold) {
-        const cam = room.cam, px = Math.round(cam.x) + 3, py = Math.round(cam.y) + 15;
-        A.rect(px, py, 33, 11, 'rgba(18,14,36,.75)'); A.rect(px, py, 33, 1, '#4A3D78'); A.rect(px, py + 10, 33, 1, '#4A3D78');
-        A.emoji('🛟', px + 6, py + 5, 7);
-        A.text(Math.min(T0.salvati, NEED) + '/' + NEED, px + 22, py + 5.5, { size: 4.6, color: T0.salvati >= NEED ? '#7fd18a' : '#fff6e0', shadow: false });
+      T0.grazie.forEach(g => { const k = t - g.t; if (k < 0) return; A.text(g.testo, X(g.x), X(g.y) - 22 - k * 10, { size: 5, color: k > 1.2 && Math.floor(k * 10) % 2 ? '#FFB3C7' : '#FFFFFF' }); });
+      // Beatrice e Boris in primo piano, sopra a tutto
+      if (T0.vetrata) {
+        const v = T0.vetrata, k = v.esce ? 1 - clamp((t - v.esce) / 0.45, 0, 1) : clamp((t - v.t0) / 0.5, 0, 1);
+        const basso = STORIA.kitManuale ? STORIA.kitManuale.sopraDialogo(C, A) : Math.round(A.H * 0.76);
+        disegnaVetrata(A, Math.round(room.cam.x), Math.round(room.cam.y), A.W, A.H, t, k, basso);
       }
     }
 
     K.toast = toastInFila; // durante il turno gli avvisi vanno in fila (si rimette quello del kit appena finisce)
     const p = PT.stanza(stage, K, opz);
     D = stage.debug;
+    D.turno = T0; // per le prove automatiche (le foto del salvataggio)
     D.ents.foes.forEach(f => { if (f.key === 'M' || f.key === 'h') { f.x = -5; f.y = -5; f.vx = f.vy = 0; f.pause = f.key === 'M' ? 1e9 : 0; } }); // Mamma è ancora nel ripostiglio
+    const fr0 = D.ents.npcs.find(n => n.key === 'R'); if (fr0) { fr0.x = -5; fr0.y = -5; } // Franco è sulla torretta
     await K.fade(false);
     K.banner('Tappa 2', 'La piscina');
     await K.wait(900);
-    await K.talk([
-      [franco, 'Divisa perfetta! Quando qualcuno chiama aiuto 🆘, corri sul bordo più vicino.'],
-      [franco, 'Prendi il salvagente 🛟 dalla rastrelliera e premi A: «Salva!». Lo lanci, e la corda te lo riporta.'],
-      [franco, 'Occhio alle pozze, che scivolano, e ai bimbi che corrono: se ti urtano, il salvagente vola via.'],
-      [franco, 'Sei salvataggi e il turno è finito. Poi passa da me alla reception, per la paga.'],
-      [danB, 'Sei salvataggi, una paga. Ricevuto, capo!']
-    ]);
+    const apriManuale = () => manualePiscina(stage, C.PROVA);
+    if (!ripeti) {
+      await K.talk([
+        [franco, 'Divisa perfetta! Io sto sulla torretta: tu salvi chi chiama aiuto 🆘.'],
+        [franco, 'Prendi il salvagente alla rastrelliera, vai sul bordo e premi A. Premi di nuovo quando il mirino è verde.'],
+        [danB, 'Sei salvataggi, una paga. Ricevuto, capo!']
+      ]);
+      await apriManuale();
+    } else {
+      await K.talk([[franco, 'Si ricomincia, bagnino: sei salvataggi! E occhio alla signora delle pulizie.']]);
+    }
+    cart = cartellinoPiscina(stage, apriManuale);
+    C.manuale(apriManuale); // anche dal menu di pausa: «Come si gioca»
     opz.intro.hold = D.S.t;
-    const un = K.tapHint('A salva · B corri'); setTimeout(un, 4200);
+    const un1 = K.tapHint('A sul bordo: mira'); aiuti.push(un1);
+    setTimeout(un1, 3000);
     let r;
-    try { r = await p; } finally { svuotaCoda(); }
-    const spaventi = T0.rifatte || 0; // le chiamate scadute (il nuotatore si è aggrappato da solo)
+    try { r = await p; } finally { svuotaCoda(); aiuti.forEach(u => u()); if (cart) cart.via(); C.manuale(null); }
+    const spaventi = (T0.rifatte || 0) + T0.mancati; // le chiamate scadute e i lanci sbagliati
     if (!r.ok) {
-      turno = null; mammaFuori = false;
-      await K.caption('', 'Troppi spaventi a bordo vasca… Il turno ricomincia!', 0);
+      const presa = T0.presa;
+      turno = null; mammaFuori = false; francoTorre = true;
+      rifaiPiscina = true;
+      await K.caption('', presa ? 'Mamma ti ha risucchiato con l\'aspirapolvere… Il turno ricomincia!' : 'Troppi scivoloni e spaventi a bordo vasca… Il turno ricomincia!', 0);
       return false;
     }
 
