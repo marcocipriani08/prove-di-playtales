@@ -4815,7 +4815,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     mammaPortiere: { name: 'Mamma', look: MAMMA_PORTIERE, col: '#ffd84a' },
     boris: { name: 'Boris', emoji: '🐶', col: '#8f88a8', pic: size => ritrattoBoris(size) },
     ivo: { name: 'Ivo', look: IVO, col: '#7fd18a' },
-    messaggio: { name: 'Messaggio di Ivo', emoji: '💬', col: '#7fd18a' },
+    messaggio: { name: 'Messaggio di Ivo', look: IVO, col: '#7fd18a' }, // (la cucina ora mostra la chat sul telefono in primo piano)
     galli: { name: 'Sig. Galli', look: GALLI, col: '#c9bfe0' },
     marco: { name: 'Marco', look: MARCO, col: '#7cc6e8' },
     alessio: { name: 'Alessio', look: ALESSIO, col: '#e0a060' },
@@ -5123,7 +5123,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   function titoloGioco() {
     if (PROVA) return K.wait(30);
     const c = nodo('div', 'titolo-gioco'), dentro = nodo('div');
-    dentro.append(nodo('span', 'stella', '⭐'), nodo('small', '', 'Buon Natale, Daniele'), nodo('h1', '', 'L’avventura di Daniele'));
+    dentro.append(nodo('small', '', 'Daniele e Beatrice'), nodo('h1', '', 'L’avventura di Daniele'));
     c.append(dentro);
     PT.sfx('win');
     return sulNero(K, c, 4200, 900);
@@ -5132,6 +5132,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* il menu di pausa: il bottone ☰ in alto a destra (al posto dell'audio) ferma il gioco e apre
    * Riprendi · Audio · Ricomincia il capitolo · Torna al titolo. Il salvataggio è quello automatico a inizio capitolo. */
   let capCorrente = 0;
+  let manualeCorrente = null; // le istruzioni del pezzo giocato in corso (C.manuale(fn)): nel menu compare «Come si gioca»
   function menuPausa() {
     if (!stage || stage.root.querySelector('.menu-pausa')) return;
     const eraPausa = stage.paused;
@@ -5143,6 +5144,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const bottone = (testo, cls, fn) => { const x = PT.el('button', cls || '', testo); x.type = 'button'; x.onclick = e => { e.stopPropagation(); fn(x); }; b.append(x); return x; };
     const chiudi = () => { m.remove(); stage.paused = eraPausa; };
     bottone('Riprendi', 'primary', chiudi);
+    if (manualeCorrente) { const apri = manualeCorrente; bottone('Come si gioca', '', () => { m.remove(); stage.paused = eraPausa; apri(); }); }
     const audio = () => PT.muted ? 'Audio: spento' : 'Audio: acceso';
     bottone(audio(), '', x => {
       PT.muted = !PT.muted; K.music.mute(PT.muted);
@@ -5419,7 +5421,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     return pr;
   }
   function contesto() {
-    return { stage, K, G, LOOK, PG, OBIETTIVO, PEZZI, freccia, allaPorta, ciSonoTutti, fette, bonus, pezzo, foglio, titolo: titoloGioco, luce, entrataCattivo, disegnaAspirapolvere, disegnaBoris, mammaMusica, scena, TILE, ora, INK, hash, clamp, PROVA };
+    return { stage, K, G, LOOK, PG, OBIETTIVO, PEZZI, freccia, allaPorta, ciSonoTutti, fette, bonus, pezzo, foglio, titolo: titoloGioco, manuale: fn => { manualeCorrente = fn || null; }, luce, entrataCattivo, disegnaAspirapolvere, disegnaBoris, mammaMusica, scena, TILE, ora, INK, hash, clamp, PROVA };
   }
 
   /* ---------- la partita: capitolo dopo capitolo, si riparte dall'ultimo raggiunto ---------- */
@@ -5447,7 +5449,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     K.hud.set({ lives: 5, maxLives: 5, lifeIcon: '🍝', goal: da > 0 ? { n: G.fette, icon: '🍕' } : null });
     for (let i = da; i < ORDINE.length; i++) {
       K.save({ ch: i, fette: G.fette, pezzi: G.pezzi });
-      capCorrente = i;
+      capCorrente = i; manualeCorrente = null;
       const f0 = G.fette, p0 = G.pezzi.slice();
       for (;;) {
         K.hud.set({ lives: 5 });
@@ -5471,7 +5473,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const s = PT.el('div', 'titolo');
     const cv = PT.el('canvas', 'sfondo');
     const o = PT.el('div', 'sopra');
-    o.append(PT.el('small', '', 'Buon Natale, Daniele'));
+    o.append(PT.el('small', '', 'Daniele e Beatrice'));
     o.append(PT.el('h1', '', 'L’avventura di Daniele'));
     o.append(PT.el('div'));
     const b = PT.el('div', 'bottoni');
@@ -5526,8 +5528,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
  * Ore 8:00 della vigilia. In cucina, in pigiama, Daniele riceve il messaggio di Ivo (il tatuaggio è confermato alle 18);
  * Mamma legge da sopra la spalla, «UN TATUAGGIO?!», tira fuori l'aspirapolvere dallo sgabuzzino: «Tu da questa casa
  * non esci». Poi la casa giocabile (camera, ingresso, corridoio, cucina, soggiorno: la stanza dove si imparano i
- * comandi): Mamma insegue piano e risucchia; prima le scarpe da ginnastica 👟 (lo scudo), poi i tre vestiti buoni da
- * mettere in salvo nello zaino in camera (consegna), Daniele si veste, chiavi e portafoglio, e fuori dalla porta.
+ * comandi): prima il manuale delle istruzioni, poi Mamma insegue piano e risucchia; Daniele prende passandoci sopra
+ * maglione, pantaloni e scarpe (li indossa subito: torna il Daniele del disegno originale), chiavi e portafoglio, e esce
+ * dalla porta. In alto il cartellino «Da prendere».
  * 3 🍕 per terra, niente 🎮. Fuori dal portone telefona Beatrice: il turno in piscina alle dieci.
  * Questo file fa anche la schermata del titolo (STORIA.sfondoTitolo): la via del centro la sera della vigilia.
  *
@@ -5640,11 +5643,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
         prev = [px, pyy];
       }
     }
-    function stella(x, y, t) { // la stella cometa appesa al filo più vicino
-      const c = Math.sin(t * 2) > 0 ? '#fff1b8' : '#ffd84a';
-      R(x - 1, y - 4, 3, 9, c); R(x - 4, y - 1, 9, 3, c); R(x - 2, y - 2, 5, 5, c); R(x, y, 1, 1, '#ffffff');
-      for (let i = 0; i < 6; i++) R(x + 4 + i, y + 2 + i, 1, 1, 'rgba(255,216,74,' + (0.6 - i * 0.09).toFixed(2) + ')');
-    }
     function borisPosa(t) { // Boris arriva di corsa, poi scodinzola in piedi e ogni tanto si siede
       if (t < 2.2) return { posa: 'corsa', x: W + 12 - t * 18, fot: Math.floor(t * 8) % 2 };
       const u = (t - 2.2) % 7;
@@ -5666,7 +5664,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
       lato(-1, VPx, VPy, H, t); lato(1, VPx, VPy, H, t);
       strada(VPx, VPy, H, t, shop);
       lucine(VPx, VPy, t, 2.6, 2.5, 2); lucine(VPx, VPy, t, 1.85, 2.45, 1); lucine(VPx, VPy, t, 1.25, 2.4, 0);
-      stella(VPx, VPy - (2.05 - EYE) * F / 1.25 + 3, t);
       // la neve sul marciapiede davanti, dove stanno i ragazzi
       R(0, ground - 3, W, H - ground + 3, '#e6edf9'); for (let x = 0; x < W; x += 2) R(x, ground - 3 - (rnd(x, 5) > 0.6 ? 1 : 0), 2, 1, '#f4f8ff');
       for (let i = 0; i < 14; i++) R(rnd(i, 11) * W, ground + 2 + rnd(i, 12) * (H - ground - 4), 2, 1, '#cfd9ee');
@@ -5693,33 +5690,34 @@ canvas.pt-sprite { image-rendering: pixelated; }
    *   muri: # (con la faccia se sotto c'è il pavimento), W finestra, P poster, Q quadro, O orologio, D porta di casa,
    *         J specchio, G ghirlanda    pavimenti: . (cambia stanza per stanza), - passatoia, _ tappeto lungo,
    *         r tappeto della camera, R tappeto del soggiorno, d soglia, X lo zerbino davanti alla porta (l'uscita)
-   *   camera: L letto, l comodino, S scrivania, h sedia, A armadio, k scaffale, c pouf, Z lo sgabello dello zaino;
+   *   camera: L letto, l comodino, S scrivania, h sedia, A armadio, k scaffale, c pouf;
    *           per terra (si calpestano): b pallone, j joypad, f pila di fumetti
    *   ingresso: y attaccapanni, u scarpiera, C consolle, U portaombrelli, B panca, n stella di Natale, g regali, p pianta
    *   corridoio: e cesta degli addobbi (nella nicchia: le due file della passatoia restano libere), m mobiletto   cucina: F frigo, K bancone, I lavello, V fornelli, Y sgabuzzino,
    *   T tavolo, x sedia   soggiorno: a albero, t mobile della TV, o tavolino, q poltrona, s divano, i lampada
-   *   cose: @ Daniele, M Mamma, 1 maglione, 2 pantaloni, 3 giubbotto, * 🍕, + 🍝, ^ e % 👟
+   *   cose: @ Daniele, M Mamma, 1 maglione (sul divano), 2 pantaloni (sulla sedia), 3 scarpe, 4 chiavi (sul mobile
+   *         dell'ingresso), 5 portafoglio (sulla scrivania), * 🍕, + 🍝
    * ===================================================================== */
   const CASA = [
     '###WP#W####J#D#Q##',
     '#LLl..SSA#yu.X.CC#',
-    '#LL...h.A#..._...#',
-    '#LLrrrr..#.3._..U#',
+    '#LL...h5A#..._.4.#',
+    '#LLrrrr..#..._..U#',
     '#..rrrr.k#B.._...#',
     '#..rrrr..#B.._..n#',
-    '#Z....j.c#..._.g.#',
+    '#.....j.c#..._.g.#',
     '#.b..f.*.#p.._..p#',
     '##Q#dGG#Q#O#dd#Q##',
     '#pu------------em#',
-    '#+.^-----------*.#',
+    '#+.3-----------*.#',
     '###d#W####WQ#dW#Q#',
     '#FK.IKVK#ag....tt#',
     '#..@...Y#..RRRRR.#',
-    '#..TT...#..RooRR%#',
+    '#..TT...#..RooRR.#',
     '#.xTTx..#q.RRRRR.#',
-    '#.......d..sss...#',
-    '#....M..#......*.#',
-    '#2.....n#p....1.i#',
+    '#.2.....d..sss...#',
+    '#....M..#...1..*.#',
+    '#......n#p......i#',
     '##################'
   ];
   const RIGHE = CASA.length, COLONNE = CASA[0].length;
@@ -5935,7 +5933,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       ombra(A, x + 1, y + T - 2, T - 1, 2);
       A.rect(x + 2, y - 2, T - 4, T, '#FF7A59'); A.rect(x + 1, y, T - 2, T - 4, '#FF7A59'); A.rect(x + 3, y - 2, T - 7, 2, '#FFA088'); A.rect(x + 1, y + T - 5, T - 2, 2, '#D8583E');
     }),
-    Z: mobile('Z', 0, (A, x, y, T) => { // lo sgabello dove sta lo zaino (lo zaino lo disegna il bersaglio)
+    Z: mobile('Z', 0, (A, x, y, T) => { // lo sgabello (non più sulla mappa: lo zaino non c'è più)
       ombra(A, x + 2, y + T - 2, T - 3, 2);
       A.rect(x + 2, y + 3, T - 4, 3, '#B07A45'); A.rect(x + 2, y + 3, T - 4, 1, '#D2A066');
       A.rect(x + 2, y + 6, 1, T - 7, '#8A5A2E'); A.rect(x + T - 3, y + 6, 1, T - 7, '#8A5A2E');
@@ -6260,88 +6258,212 @@ canvas.pt-sprite { image-rendering: pixelated; }
   // il giro di Mamma quando Daniele è lontano: cucina, soggiorno, corridoio, ingresso, corridoio, camera, corridoio
   const GIRO = [[4.5, 16.5], [8.5, 16.5], [12.5, 17.5], [13.5, 12.5], [13.5, 10.5], [13.5, 4.5], [12.5, 9.5], [4.5, 9.5], [4.5, 5.5], [5.5, 9.5], [3.5, 12.5]];
 
-  /* ---------- lo zaino sullo sgabello: si gonfia a ogni vestito messo in salvo ---------- */
-  let ST = null; // lo stato della partita in corso (per il disegno dello zaino)
-  function disegnaZaino(A, box, level, need, t) {
-    if (ST && ST.fase !== 'vestiti') { // lo zaino ormai è in spalla: sullo sgabello resta solo un po' di polvere
-      [[3, 4], [6, 3], [9, 5], [5, 5]].forEach(([dx, dy]) => A.rect(box.x + dx, box.y + dy, 1, 1, '#E0C8A0'));
-      return;
-    }
-    const n = ST ? ST.salvati.length : 0, cx = box.x + Math.floor(box.w / 2), base = box.y + 4;
-    const w = 9 + Math.min(3, n), h = 9 + Math.min(3, n), x0 = cx - Math.floor(w / 2), y0 = base - h + 2;
-    A.rect(x0 - 1, y0 - 1, w + 2, h + 2, OUT); A.rect(x0, y0, w, h, '#2FA39A'); A.rect(x0, y0, w, 1, '#5FD0C6');
-    A.rect(x0, y0, w, 4, '#258A82'); A.rect(x0 + 1, y0 + 4, w - 2, 1, '#1C6E67');
-    A.rect(x0 + 2, y0 + 6, w - 4, h - 8, '#258A82'); A.rect(x0 + 2, y0 + 6, w - 4, 1, '#FFD23F');
-    A.rect(cx, y0 + 2, 1, 2, '#FFD23F');
-    const cols = { maglione: '#24124A', pantaloni: '#8E929E', giubbotto: '#3A6FB0' };
-    (ST ? ST.salvati : []).forEach((e, i) => A.rect(x0 + 1 + i * 3, y0 - 2, 3, 2, cols[e] || '#FFFFFF'));
-    const D = window.__storia && window.__storia.stage && window.__storia.stage.debug;
-    if (D && D.P && D.P.carry && !(D.S && D.S.done)) { // con un vestito in mano: la freccia che dice «qui!»
-      const C0 = window.__storia.C, by = y0 - 4;
-      C0.freccia(A, cx, by, 'giu', t);
-      A.text('Qui!', cx, by - 16 + Math.round(Math.sin(t * 6) * 2), { size: 4, color: '#FFD84A' });
-    }
-  }
-
-  /* il portafoglio di Daniele: marrone, piegato, con la cucitura e una tessera che spunta ((x, y) = il centro) */
-  function disegnaPortafoglio(A, x, y) {
-    x = Math.round(x); y = Math.round(y);
-    A.rect(x - 3, y - 5, 4, 3, OUT); A.rect(x - 2, y - 4, 2, 2, '#7CC6E8'); A.rect(x - 2, y - 4, 2, 1, '#E8F2FA'); // la tessera che spunta
-    A.rect(x - 6, y - 2, 12, 6, OUT); A.rect(x - 5, y - 1, 10, 4, '#7A4A2A'); A.rect(x - 5, y - 1, 10, 1, '#9A6A42');
-    A.rect(x, y - 1, 5, 3, '#5A3520'); A.rect(x, y - 1, 1, 3, OUT);                                                 // la patta
-    A.rect(x + 2, y, 2, 1, '#FFD23F');                                                                              // il bottone
-    for (let i = -4; i < 5; i += 2) A.rect(x + i, y + 2, 1, 1, '#C8925A');                                         // la cucitura
-  }
-
-  /* i vestiti buoni di Daniele, in pixel e nei colori dell'ordine ((x, y) = il centro; 11×9 o 9×10 pixel):
-   * il maglione viola notte, i pantaloni grigi, il giubbotto blu imbottito con la zip */
-  const NOMI_VESTITI = { maglione: 'il maglione', pantaloni: 'i pantaloni', giubbotto: 'il giubbotto' };
-  function disegnaVestito(A, v, x, y) {
-    x = Math.round(x); y = Math.round(y);
-    const R = (dx, dy, w, h, c) => A.rect(x + dx, y + dy, w, h, c);
-    if (v === 'pantaloni') {
-      const G = '#8E929E', L = '#B4B8C2', D = '#6E7280';
-      R(-4, -5, 9, 4, OUT); R(-4, -1, 4, 6, OUT); R(1, -1, 4, 6, OUT);           // il contorno: la vita e le due gambe
-      R(-3, -4, 7, 3, G); R(-3, -1, 2, 5, G); R(2, -1, 2, 5, G);
-      R(-3, -4, 7, 1, D); R(0, -4, 1, 1, '#D8DCE4'); R(0, -3, 1, 2, D);           // la cintura, il bottone, la patta
-      R(-3, -1, 1, 4, L); R(2, -1, 1, 4, L); R(-3, 3, 2, 1, D); R(2, 3, 2, 1, D);  // la luce sulle pieghe, gli orli
-      return;
-    }
-    const giubbotto = v === 'giubbotto';
-    const M = giubbotto ? '#3A6FB0' : '#24124A', L = giubbotto ? '#5C8CD0' : '#4A3590', D = giubbotto ? '#2A4F8A' : '#5B46A8';
-    R(-5, -4, 11, 5, OUT); R(-5, 1, 3, 3, OUT); R(3, 1, 3, 3, OUT); R(-3, 1, 7, 4, OUT); // spalle, maniche, corpo
-    R(-4, -3, 9, 3, M); R(-4, 0, 1, 2, M); R(4, 0, 1, 2, M); R(-2, 0, 5, 3, M);
-    R(-4, 2, 1, 1, D); R(4, 2, 1, 1, D); R(-2, 3, 5, 1, D);                               // i polsini e l'orlo a costine
-    R(-4, -3, 2, 1, L);                                                                     // la luce sulla spalla
-    if (giubbotto) {
-      R(-2, -3, 5, 1, '#E8D5B5');                                                           // il collo imbottito
-      R(-4, -1, 9, 1, D); R(-2, 1, 5, 1, D);                                                // le cuciture del piumino
-      R(0, -2, 1, 5, '#C9D4EA');                                                            // la zip
-    } else {
-      R(-1, -3, 3, 1, L); R(0, -2, 1, 1, L);                                                // lo scollo a V
-      R(-1, 1, 1, 1, '#FFD84A'); R(1, 0, 1, 1, '#7CE0FF');                                  // due puntini, il maglione della festa
-    }
-  }
-  /* un'icona piccola: un'emoji, il portafoglio o un vestito ('v:maglione') */
-  function icona(A, e, x, y) {
-    if (e === 'portafoglio') disegnaPortafoglio(A, x, y);
-    else if (e.slice(0, 2) === 'v:') disegnaVestito(A, e.slice(2), x, y);
-    else A.emoji(e, x, y, 8);
-  }
-  /* il vestito ancora per terra nella casella (c, r), se c'è (il modulo stanza toglie la fonte quando Daniele la prende) */
-  function vestitoATerra(c, r) {
-    const D = window.__storia && window.__storia.stage && window.__storia.stage.debug;
-    if (!D || !D.ents) return null;
-    return D.ents.sources.find(s => s.c === c && s.r === r) || null;
-  }
-  // le caselle dei vestiti: il pavimento e, finché c'è, il vestito disegnato sotto le persone (trema se passa il bocchettone)
-  const casellaVestito = (A, x, y, T, r, c, t) => {
-    pavimento(A, x, y, T, r, c);
-    const s = vestitoATerra(c, r); if (!s) return;
-    const k = s.trema ? Math.round(Math.sin(t * 40)) : 0;
-    disegnaVestito(A, s.v, x + Math.floor(T / 2) + k, y + Math.floor(T / 2) - 3);
+  let TCASA = 0; // la misura delle caselle della casa (la mette il capitolo)
+  /* ---------- le cose da prendere in casa: tutte nello stesso stile a pixel, in proporzione a Daniele ----------
+   * Ogni disegno è una griglia di lettere (una lettera = un colore, '.' = vuoto); il contorno scuro lo aggiunge pixIcona,
+   * così le cose si staccano da qualsiasi pavimento. I vestiti sono quelli del disegno originale di Daniele (maglione viola
+   * notte, pantaloni grigi, scarpe scure): indossati tutti e tre, Daniele torna identico a com'è in tutti gli altri capitoli. */
+  let ST = null; // lo stato della partita in corso
+  const COSE = {
+    maglione: { nome: 'Maglione', dove: 'sul divano', pal: { M: '#24124A', H: '#3A2470', L: '#5B46A8', D: '#4A3590', Y: '#FFD84A', C: '#7CE0FF' }, righe: [
+      '..MMMLLLMMM..',
+      '.MMMMMLMMMMM.',
+      'MHHMMMMMMMMMM',
+      'MHM.MMMMM.MMM',
+      'MMM.MYMMM.MMM',
+      'MMM.MMMCM.MMM',
+      'DDD.MMMMM.DDD',
+      '....DDDDD....'] },
+    pantaloni: { nome: 'Pantaloni', dove: 'sulla sedia in cucina', pal: { G: '#8E929E', L: '#B4B8C2', D: '#6E7280', B: '#E8ECF2' }, righe: [
+      'DDDDBDDDD',
+      'LGGGDGGGG',
+      'LGGG.GGGG',
+      'LGG...LGG',
+      'LGG...LGG',
+      'LGG...LGG',
+      'LGG...LGG',
+      'DDD...DDD'] },
+    scarpe: { nome: 'Scarpe', dove: 'in corridoio', pal: { S: '#3A2A2A', H: '#6A5252', W: '#E8E3D8', w: '#FFFFFF' }, righe: [
+      'SS.............',
+      'SHSw....SS.....',
+      'SSSSwS..SHSw...',
+      'SSSSSSS.SSSSwS.',
+      'WWWWWWW.SSSSSSS',
+      '........WWWWWWW'] },
+    chiavi: { nome: 'Chiavi', dove: 'sul mobile dell’ingresso', pal: { R: '#C9CED6', G: '#F2C94C', g: '#C9962A', S: '#D9DEE8', O: '#E08A2E', Y: '#FFD84A', P: '#D63C3C' }, righe: [
+      '.RRR........',
+      'R...RGGG....',
+      'R...RG.GGGGG',
+      'R...RGGGgG.G',
+      '.RRR........',
+      '.SSS.OOO....',
+      '.S.S.YPY....',
+      '.SSS..Y.....',
+      '..S.........',
+      '..SS........'] },
+    portafoglio: { nome: 'Portafoglio', dove: 'sulla scrivania', pal: { B: '#7A4A2A', b: '#5A3520', l: '#A87448', N: '#7BC47F', n: '#4E9A5A', C: '#7CC6E8', c: '#E8F2FA', Y: '#FFD23F', s: '#C8925A' }, righe: [
+      '.NNNN..CC...',
+      '.NnnN..Cc...',
+      'llllllllllll',
+      'BBBBBBBbbbbb',
+      'BBBBBBBbbYbb',
+      'BBBBBBBbbbbb',
+      'BBBBBBBBBBBB',
+      'BsBsBsBsBsBB'] },
+    porta: { nome: 'Porta', pal: { D: '#5A3A28', W: '#8A5A2E', w: '#B07A45', Y: '#FFD23F' }, righe: [
+      'DDDDDDDD',
+      'DwwwwwwD',
+      'DwWWWWwD',
+      'DwWwwWwD',
+      'DwWWWWwD',
+      'DwwwwwwD',
+      'DwwwwYwD',
+      'DwWWWWwD',
+      'DwWwwWwD',
+      'DwWWWWwD',
+      'DwwwwwwD'] }
   };
-  Object.assign(TEMA.kinds, { '1': { draw: casellaVestito }, '2': { draw: casellaVestito }, '3': { draw: casellaVestito } });
+  const VESTITI = ['maglione', 'pantaloni', 'scarpe'];
+  const ORDINE_COSE = ['maglione', 'pantaloni', 'scarpe', 'chiavi', 'portafoglio'];
+  /* disegna la griglia centrata in (cx, cy), con il contorno scuro di un pixel tutto intorno */
+  function pixIcona(A, v, cx, cy, k) {
+    const d = COSE[v]; if (!d) return;
+    k = k || 1;
+    const w = d.righe[0].length, h = d.righe.length, x0 = Math.round(cx - w * k / 2), y0 = Math.round(cy - h * k / 2);
+    d.righe.forEach((r, j) => { for (let i = 0; i < w; i++) if (r[i] !== '.') A.rect(x0 + i * k - 1, y0 + j * k - 1, k + 2, k + 2, OUT); });
+    d.righe.forEach((r, j) => { for (let i = 0; i < w; i++) if (r[i] !== '.') A.rect(x0 + i * k, y0 + j * k, k, k, d.pal[r[i]] || '#FF00FF'); });
+  }
+  /* la stessa icona su una tela piccola (per il cartellino e il manuale, che sono fatti in HTML) */
+  function telaIcona(v, k) {
+    const d = COSE[v], c = document.createElement('canvas');
+    k = k || 2;
+    c.width = d.righe[0].length * k + 2; c.height = d.righe.length * k + 2;
+    const g = c.getContext('2d');
+    pixIcona({ rect: (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); } }, v, c.width / 2, c.height / 2, k);
+    c.className = 'icona-px ' + v;
+    return c;
+  }
+  /* una cosa da prendere nella stanza: l'alone che pulsa, la cosa (appoggiata sul mobile o per terra), lo scintillio e,
+   * quando Daniele è vicino, il nome sopra. (x, y) = la casella in pixel che dà il modulo stanza */
+  function disegnaCosaInCasa(A, x, y, t, it) {
+    const T = TCASA || 16;
+    const d = COSE[it.v]; if (!d) return;
+    const sulMobile = !!it.alza, k = it.trema ? Math.round(Math.sin(t * 40)) : 0;
+    const cx = x + k, cy = sulMobile ? Math.round(y - T * 0.5) : y - 2;
+    const w = d.righe[0].length, h = d.righe.length, p = 0.5 + 0.5 * Math.sin(t * 4 + it.x);
+    if (!sulMobile) A.rect(cx - Math.ceil(w / 2), cy + Math.ceil(h / 2) + 1, w, 1, 'rgba(36,18,74,.3)'); // l'ombra per terra
+    A.rect(cx - Math.ceil(w / 2) - 3, cy - Math.ceil(h / 2) - 2, w + 6, h + 4, 'rgba(255,246,200,' + (0.18 + 0.22 * p).toFixed(2) + ')'); // l'alone
+    A.rect(cx - Math.ceil(w / 2) - 2, cy - Math.ceil(h / 2) - 3, w + 4, h + 6, 'rgba(255,246,200,' + (0.12 + 0.16 * p).toFixed(2) + ')');
+    pixIcona(A, it.v, cx, cy);
+    if (Math.floor(t * 2.5 + it.x * 3) % 4 === 0) { const sx = cx + Math.ceil(w / 2) + 1, sy = cy - Math.ceil(h / 2) - 1; A.rect(sx, sy - 1, 1, 3, '#FFFFFF'); A.rect(sx - 1, sy, 3, 1, '#FFFFFF'); }
+    const D = window.__storia && window.__storia.stage && window.__storia.stage.debug, P = D && D.P;
+    if (P && Math.hypot(P.x - it.x, P.y - it.y) < 2.4) A.text(d.nome, cx, cy - Math.ceil(h / 2) - 7, { size: 5, color: '#FFF6E0' });
+  }
+  /* per le frecce sul bordo dello schermo: la cosa più vicina che manca */
+  function icona(A, v, x, y) { pixIcona(A, v, x, y); }
+
+  /* il cartellino in alto a sinistra (HTML): «Da prendere», le cinque cose e la porta, il conto; toccandolo si riapre il manuale */
+  function cssCasa() {
+    if (document.getElementById('css-casa-daniele')) return;
+    const s = document.createElement('style'); s.id = 'css-casa-daniele';
+    s.textContent = `
+.cartellino-casa { position: absolute; left: 10px; top: calc(max(8px, env(safe-area-inset-top)) + 46px); z-index: 3; background: #FFF8EC; border: 3px solid #2a1a2e; border-radius: 10px; box-shadow: 0 3px 0 rgba(0,0,0,.35); padding: 5px 7px 6px; font-family: "Pixelify Sans", "Courier New", monospace; color: #2a1a2e; cursor: pointer; animation: ptk-in .3s both; }
+.cartellino-casa .cc-testa { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; line-height: 1; margin: 0 1px 4px; }
+.cartellino-casa .cc-testa b { font-size: 14px; }
+.cartellino-casa .cc-testa i { font-style: normal; font: 700 12px/1 "Atkinson Hyperlegible", system-ui, sans-serif; color: #6b5a7a; }
+.cartellino-casa .cc-cose { display: flex; gap: 4px; align-items: center; }
+.cartellino-casa .cc-sep { width: 2px; align-self: stretch; background: #d9cdb8; margin: 0 2px; }
+.cartellino-casa .cc-c { position: relative; width: 32px; height: 32px; display: grid; place-items: center; border: 2px dashed #b7aa94; border-radius: 7px; background: #f3ead8; }
+.cartellino-casa .cc-c canvas { width: auto; height: auto; max-width: 28px; max-height: 26px; image-rendering: pixelated; filter: grayscale(1) brightness(1.25) opacity(.45); }
+.cartellino-casa .cc-c.presa { border: 2px solid #2a1a2e; background: #fff2b8; }
+.cartellino-casa .cc-c.presa canvas { filter: none; }
+.cartellino-casa .cc-c.presa::after { content: ""; position: absolute; right: -4px; bottom: -1px; width: 6px; height: 12px; border: solid #2e9e4f; border-width: 0 4px 4px 0; transform: rotate(40deg); filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff); }
+.cartellino-casa .cc-c.nuova { animation: cc-nuova .8s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes cc-nuova { 0% { transform: scale(.4); background: #ffd84a; } 60% { transform: scale(1.18); } 100% { transform: none; } }
+.cartellino-casa .cc-c.ora { border: 2px solid #2a1a2e; background: #ffd84a; animation: cc-ora 1s ease-in-out infinite; }
+.cartellino-casa .cc-c.ora canvas { filter: none; }
+@keyframes cc-ora { 50% { transform: scale(1.12); } }
+.manuale-casa { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 12px; background: rgba(20,12,40,.62); animation: ptk-in .25s both; }
+.manuale-casa .mc-foglio { width: min(100%, 420px); max-height: 100%; overflow-y: auto; box-sizing: border-box; background: #FFF8EC; border: 3px solid #2a1a2e; border-radius: 14px; box-shadow: 0 6px 0 rgba(0,0,0,.35); padding: 14px 16px 16px; color: #2a1a2e; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-size: 14px; line-height: 1.22; }
+.manuale-casa h2 { margin: 0; font: 700 24px/1 "Pixelify Sans", "Courier New", monospace; text-align: center; }
+.manuale-casa .mc-sotto { margin: 4px 0 10px; text-align: center; font: 700 12px/1 "Pixelify Sans", monospace; letter-spacing: .14em; text-transform: uppercase; color: #8a5a2e; }
+.manuale-casa h3 { margin: 10px 0 4px; font: 700 15px/1 "Pixelify Sans", "Courier New", monospace; color: #6b3fa0; }
+.manuale-casa p { margin: 0; }
+.manuale-casa .mc-cose { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-top: 2px; }
+.manuale-casa .mc-cosa { display: flex; gap: 7px; align-items: center; min-width: 0; }
+.manuale-casa .mc-cosa > div:last-child { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+.manuale-casa .mc-nota { margin-top: 7px; }
+.manuale-casa .mc-ic { flex: none; width: 38px; height: 32px; display: grid; place-items: center; background: #f3ead8; border: 2px solid #2a1a2e; border-radius: 7px; }
+.manuale-casa .mc-ic canvas { max-width: 32px; max-height: 26px; image-rendering: pixelated; }
+.manuale-casa .mc-cose b { font-weight: 700; }
+.manuale-casa .mc-cose small { color: #6b5a7a; font-size: 12px; }
+.manuale-casa .mc-tasti { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.manuale-casa .mc-k { white-space: nowrap; }
+.manuale-casa .mc-tasto { min-width: 30px; padding: 3px 7px; text-align: center; border: 2px solid #2a1a2e; border-radius: 999px; font: 700 13px/1.1 "Pixelify Sans", monospace; background: #fff; }
+.manuale-casa .mc-tasto.a { background: #7BE07B; } .manuale-casa .mc-tasto.b { background: #FF8A7A; }
+.manuale-casa button { display: block; margin: 14px auto 0; padding: 12px 22px; border: 3px solid #2a1a2e; border-radius: 12px; background: #ffd84a; color: #2a1a2e; font: 700 18px "Pixelify Sans", monospace; box-shadow: 0 4px 0 #2a1a2e; cursor: pointer; }
+.manuale-casa button:active { transform: translateY(3px); box-shadow: 0 1px 0 #2a1a2e; }`;
+    document.head.append(s);
+  }
+  function cartellino(stage, apriManuale) {
+    cssCasa();
+    const el = PT.el('div', 'cartellino-casa'), testa = PT.el('div', 'cc-testa'), conto = PT.el('i', '', '0/5');
+    testa.append(PT.el('b', '', 'Da prendere'), conto);
+    const riga = PT.el('div', 'cc-cose'), caselle = {};
+    ORDINE_COSE.concat(['porta']).forEach(v => {
+      if (v === 'porta') riga.append(PT.el('span', 'cc-sep'));
+      const c = PT.el('div', 'cc-c'); c.title = COSE[v].nome; c.append(telaIcona(v, 2)); riga.append(c); caselle[v] = c;
+    });
+    el.append(testa, riga);
+    el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); apriManuale(); });
+    stage.root.append(el);
+    return {
+      segna(presi) {
+        ORDINE_COSE.forEach(v => { const c = caselle[v], ok = presi.indexOf(v) >= 0; if (ok && !c.classList.contains('presa')) { c.classList.add('presa', 'nuova'); setTimeout(() => c.classList.remove('nuova'), 900); } });
+        conto.textContent = presi.length + '/5';
+        caselle.porta.classList.toggle('ora', presi.length >= 5);
+        if (presi.length >= 5) conto.textContent = 'Ora la porta!';
+      },
+      via() { el.remove(); }
+    };
+  }
+  /* il manuale delle istruzioni della casa: si apre prima di giocare e dal cartellino o dal menu di pausa. Ferma il gioco. */
+  function manualeCasa(stage, prova) {
+    cssCasa();
+    if (stage.root.querySelector('.manuale-casa')) return Promise.resolve();
+    const lento = /lento=1/.test(location.search);
+    return new Promise(resolve => {
+      const eraPausa = stage.paused; stage.paused = true;
+      const w = PT.el('div', 'manuale-casa'), f = PT.el('div', 'mc-foglio');
+      f.append(PT.el('h2', '', 'Come si gioca'), PT.el('div', 'mc-sotto', 'Tappa 1 · Fuga da casa'));
+      f.append(PT.el('h3', '', 'Lo scopo'));
+      f.append(PT.el('p', '', 'Mamma vuole tenerti in casa con l’aspirapolvere. Vestiti, prendi chiavi e portafoglio ed esci dalla porta prima che ti prenda!'));
+      f.append(PT.el('h3', '', 'Cosa devi prendere'));
+      const cose = PT.el('div', 'mc-cose');
+      ORDINE_COSE.concat(['porta']).forEach(v => {
+        const r = PT.el('div', 'mc-cosa'), ic = PT.el('div', 'mc-ic'), tx = PT.el('div');
+        ic.append(telaIcona(v, 2));
+        tx.append(PT.el('b', '', v === 'porta' ? 'Poi la porta' : COSE[v].nome), PT.el('small', '', v === 'porta' ? 'in alto, nell’ingresso' : COSE[v].dove));
+        r.append(ic, tx); cose.append(r);
+      });
+      f.append(cose);
+      f.append(PT.el('p', 'mc-nota', 'Passaci sopra per prenderle. I vestiti li indossi subito: il pigiama sparisce un pezzo alla volta.'));
+      f.append(PT.el('h3', '', 'I comandi'));
+      const tasti = PT.el('div', 'mc-tasti');
+      [['Levetta', '', 'cammina'], ['B', 'b', 'corri'], ['A', 'a', 'esci dalla porta']].forEach(([t, c, d]) => { const k = PT.el('span', 'mc-k'); k.append(PT.el('span', 'mc-tasto ' + c, t), document.createTextNode(' ' + d)); tasti.append(k); });
+      f.append(tasti);
+      f.append(PT.el('h3', '', 'Attenzione a Mamma'));
+      f.append(PT.el('p', '', 'Se ti raggiunge con l’aspirapolvere perdi un 🍝 (finiti i 🍝 si ricomincia). Le 🍕 sono punti: prendile se puoi.'));
+      f.append(PT.el('h3', '', 'Gli aiuti'));
+      f.append(PT.el('p', '', 'La freccia gialla ti porta alla prossima cosa. Il cartellino in alto dice cosa manca: toccalo per rileggere queste istruzioni.'));
+      const b = PT.el('button', '', 'Ho capito, si parte!'); b.type = 'button';
+      const chiudi = () => { if (!w.isConnected) return; w.remove(); stage.paused = eraPausa; resolve(); };
+      b.addEventListener('click', e => { e.stopPropagation(); chiudi(); });
+      w.addEventListener('pointerdown', e => e.stopPropagation());
+      f.append(b); w.append(f); stage.root.append(w);
+      if (prova) setTimeout(chiudi, lento ? 2600 : 300);
+    });
+  }
 
   /* =====================================================================
    * LA CUCINA (cutscene): Daniele in pigiama col telefono, il messaggio di Ivo, Mamma alle spalle con la tazza,
@@ -6401,7 +6523,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       for (let x = rx + 9; x < rx + rw - 8; x += 12) { const cy = ry + rh / 2; A.rect(x, cy - 2, 2, 4, '#F2C94C'); A.rect(x - 2, cy - 1, 6, 2, '#F2C94C'); A.rect(x, cy - 1, 2, 2, '#B8323A'); }
       for (let x = rx + 6; x < rx + rw - 4; x += 4) { A.rect(x, ry + 6, 2, 1, '#57A877'); A.rect(x + 2, ry + rh - 7, 2, 1, '#57A877'); }
       for (let x = rx + 1; x < rx + rw; x += 3) { A.rect(x, ry - 2, 1, 2, '#EFE5CF'); A.rect(x, ry + rh, 1, 2, '#EFE5CF'); } }
-    // davanti, sul pavimento: la cesta dei mandarini, le pantofole e lo zaino di Daniele, pronto per stasera
+    // davanti, sul pavimento: la cesta dei mandarini e le pantofole
     { const by = Math.min(H - 8, fy + 112);
       // la cesta dei mandarini, con la foglia
       const cx = 10; A.rect(cx + 1, by + 1, 24, 2, 'rgba(60,30,20,.25)');
@@ -6409,13 +6531,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [[3, -13], [9, -14], [15, -13], [6, -17], [12, -18], [18, -11]].forEach(([dx, dy], i) => { A.rect(cx + dx, by + dy, 6, 5, '#F08A24'); A.rect(cx + dx + 1, by + dy - 1, 4, 1, '#F08A24'); A.rect(cx + dx + 1, by + dy, 2, 1, '#FFC27A'); if (i === 4) { A.rect(cx + dx + 2, by + dy - 3, 3, 2, '#3E9E4F'); } });
       // le pantofole rosse col pon pon
       const px = Math.round(W / 2) - 8; [0, 9].forEach(o => { A.rect(px + o, by - 3, 7, 4, '#D64545'); A.rect(px + o, by - 4, 4, 1, '#B8323A'); A.rect(px + o + 1, by - 6, 3, 2, '#FFFFFF'); A.rect(px + o, by + 1, 7, 1, 'rgba(60,30,20,.25)'); });
-      // lo zaino viola con la tasca e il portachiavi a forma di fetta di pizza
-      const zx = W - 28; A.rect(zx + 1, by + 1, 18, 2, 'rgba(60,30,20,.25)');
-      A.rect(zx + 2, by - 20, 14, 21, '#3B2470'); A.rect(zx, by - 16, 18, 17, '#4B2E8C'); A.rect(zx + 1, by - 17, 16, 1, '#4B2E8C');
-      A.rect(zx + 4, by - 23, 10, 3, '#2A1A52'); A.rect(zx + 5, by - 22, 8, 1, '#4B2E8C');
-      A.rect(zx + 3, by - 8, 12, 8, '#5E3CA8'); A.rect(zx + 3, by - 8, 12, 1, '#7A56C8'); A.rect(zx + 8, by - 7, 2, 1, '#F2C94C');
-      A.rect(zx + 2, by - 16, 1, 15, '#2A1A52'); A.rect(zx + 15, by - 16, 1, 15, '#2A1A52');
-      A.rect(zx + 17, by - 12, 1, 3, '#C9CED6'); A.rect(zx + 16, by - 9, 4, 1, '#F2C94C'); A.rect(zx + 17, by - 8, 2, 1, '#F2C94C'); A.rect(zx + 17, by - 9, 1, 1, '#D63C3C'); }
+    }
     // chi c'è: Mamma (dietro), Daniele al tavolo, poi il tavolo davanti, poi Mamma davanti con l'aspirapolvere acceso
     const DX = 54, dFeet = fy + 34;
     const mamma = posMamma(t, st, W, fy, DX, sx);
@@ -6425,17 +6541,27 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const dMood = (st.shock && !st.tazza) || (st.acceso && t - st.acceso < 2.5) ? 'wow' : 'happy'; // sorpreso solo davanti alle sorprese vere, poi torna a sorridere
     if (scappa > 0) A.avatar(L.DANIELE_PIGIAMA, dx, dFeet - up, { k: 2, view: 'side', flip: true, frame: Math.floor(t * 10) % 2 ? 'a' : 'b' });
     else A.avatar(L.DANIELE_PIGIAMA, dx, dFeet - up, { k: 2, view: 'front', mood: dMood, armsUp: !!st.evviva && !st.shock && Math.floor(t * 3) % 2 === 0 });
-    if (!scappa) { // il telefono in mano, acceso; quando arriva il messaggio vibra e compare il fumetto
-      const vib = st.msg && t - st.msg < 1.2 ? Math.round(Math.sin(t * 60)) : 0, px = dx + 9 + vib, py = dFeet - 30 - up;
-      A.rect(px, py, 6, 9, OUT); A.rect(px + 1, py + 1, 4, 7, st.msg ? '#7FD18A' : '#5B8CFF'); A.rect(px + 1, py + 1, 4, 1, '#DDE6FF');
-      if (st.msg && !st.letto) { const by = py - 14 + Math.round(Math.sin(t * 5)); A.rect(px - 4, by, 14, 10, '#FFFFFF'); A.rect(px - 4, by + 10, 14, 1, INK); A.rect(px, by + 10, 3, 2, '#FFFFFF'); A.emoji('💬', px + 3, by + 5, 8); }
+    if (!scappa) { // lo smartphone tenuto con due mani davanti al petto; quando arriva il messaggio vibra (le lineette ai lati)
+      const vib = st.msg && !st.letto && Math.floor(t * 3) % 2 === 0 ? Math.round(Math.sin(t * 60)) : 0, px = dx - 4 + vib, py = dFeet - 25 - up;
+      A.rect(px, py, 9, 13, OUT); A.rect(px + 1, py + 1, 7, 11, '#2A2438');                                   // la cornice nera
+      A.rect(px + 2, py + 2, 5, 8, st.msg && !st.letto ? '#E8F7EA' : '#5B8CFF'); A.rect(px + 2, py + 2, 5, 1, st.msg && !st.letto ? '#2E9A55' : '#8FB0FF'); // lo schermo acceso
+      if (st.msg && !st.letto) { A.rect(px + 3, py + 5, 3, 1, '#7FD18A'); A.rect(px + 3, py + 7, 2, 1, '#7FD18A'); } // il messaggio sullo schermo
+      A.rect(px + 4, py + 1, 1, 1, '#55506A'); A.rect(px + 3, py + 11, 3, 1, '#55506A');                        // la fotocamera e la barretta
+      const pelle = L.DANIELE_PIGIAMA.skin || '#FFE0C7';
+      A.rect(px - 2, py + 7, 3, 4, OUT); A.rect(px - 1, py + 8, 2, 2, pelle); A.rect(px + 8, py + 7, 3, 4, OUT); A.rect(px + 8, py + 8, 2, 2, pelle); // le due mani
+      if (vib || (st.msg && !st.letto && Math.floor(t * 3) % 2 === 0)) [[-4, 2], [-4, 6], [12, 2], [12, 6]].forEach(([ox, oy]) => A.rect(px + ox, py + oy, 1, 3, '#FFFFFF')); // brr brr
     }
     // il tavolo, con la tovaglia a quadri; sopra la ciotola, il succo e (poi) la tazza di Mamma
     const tx = 8, tw = 80, ty = fy + 22;
     A.rect(tx + 4, ty + 26, 4, 26, '#6E4A35'); A.rect(tx + tw - 8, ty + 26, 4, 26, '#6E4A35');
-    A.rect(tx, ty, tw, 8, '#FFFFFF'); for (let i = 0; i < tw; i += 6) for (let j = 0; j < 8; j += 4) A.rect(tx + i + (j % 8 ? 3 : 0), ty + j, 3, 4, '#E85A6A');
-    A.rect(tx, ty + 8, tw, 18, '#FFFFFF'); for (let i = 0; i < tw; i += 6) for (let j = 0; j < 18; j += 6) A.rect(tx + i + (j % 12 ? 3 : 0), ty + 8 + j, 3, 3, '#E85A6A');
-    A.rect(tx, ty + 25, tw, 1, '#D8D2E8'); for (let i = 1; i < tw; i += 6) A.rect(tx + i, ty + 26, 3, 1, '#FFFFFF');
+    // la tovaglia a quadri tutti uguali (4×4), allineati ai bordi: il piano chiaro, il davanti che scende un po' più in ombra,
+    // l'orlo bianco e il contorno, così si vede dove finisce; con l'aspirapolvere acceso l'angolo destro sventola verso il tubo
+    A.rect(tx - 1, ty - 1, tw + 2, 28, '#9E2F3E');
+    for (let i = 0; i < tw; i += 4) for (let j = 0; j < 8; j += 4) A.rect(tx + i, ty + j, 4, 4, ((i + j) / 4) % 2 ? '#E85A6A' : '#FFFFFF');
+    A.rect(tx, ty + 7, tw, 1, 'rgba(158,47,62,.35)');                                                   // lo spigolo del tavolo
+    for (let i = 0; i < tw; i += 4) for (let j = 0; j < 16; j += 4) A.rect(tx + i, ty + 8 + j, 4, 4, ((i + j) / 4) % 2 ? '#CF4A5A' : '#EEE8F2');
+    A.rect(tx, ty + 24, tw, 2, '#FFFFFF'); A.rect(tx, ty + 25, tw, 1, '#D8D2E8');                       // l'orlo
+    if (st.acceso) { const k = Math.round(1 + Math.sin(t * 22)); A.rect(tx + tw, ty + 18 - k, 2 + k, 8, '#9E2F3E'); A.rect(tx + tw, ty + 19 - k, 1 + k, 6, '#EEE8F2'); A.rect(tx + tw, ty + 24 - k, 1 + k, 1, '#FFFFFF'); }
     A.rect(tx + 40, ty - 5, 14, 6, '#FFFFFF'); A.rect(tx + 41, ty - 4, 12, 2, '#F2C94C'); A.rect(tx + 40, ty - 5, 14, 1, '#C9CED6');
     A.rect(tx + 64, ty - 10, 6, 11, 'rgba(255,255,255,.7)'); A.rect(tx + 65, ty - 7, 4, 7, '#FF9E3D');
     if (st.tazza) { const cx = tx + 8; A.rect(cx, ty - 7, 8, 8, '#FFFFFF'); A.rect(cx + 1, ty - 6, 6, 2, '#6B3E1F'); A.rect(cx + 8, ty - 5, 2, 4, '#FFFFFF'); A.rect(cx, ty - 7, 8, 1, '#C9CED6'); if (st.shock && t - st.tazza < 0.6) for (let i = 0; i < 3; i++) A.rect(cx - 3 + i * 6, ty - 12 - i % 2, 1, 2, '#6B3E1F'); }
@@ -6452,7 +6578,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     if (!st.entra) return null;
     const fra = (k, d) => st[k] ? clamp((t - st[k]) / d, 0, 1) : 0;
     const back = fy + 28, x1 = DX - 26;
-    if (st.avanti) { const u = fra('avanti', 1.0); return { x: Math.round(sx + 8 + (W - 18 - sx - 8) * u), y: Math.round(back + (fy + 62 - back) * u), cam: u < 1, view: u < 1 ? 'front' : 'side', flip: true, davanti: u > 0.3 }; }
+    if (st.avanti) { const u = fra('avanti', 1.0), xf = Math.max(W - 16, 8 + 80 + 22); return { x: Math.round(sx + 8 + (xf - sx - 8) * u), y: Math.round(back + (fy + 62 - back) * u), cam: u < 1, view: u < 1 ? 'front' : 'side', flip: true, davanti: true }; }
     if (st.va) { const u = fra('va', 1.3); return { x: Math.round(x1 + (sx + 8 - x1) * u), y: back, cam: u < 1, view: u < 1 ? 'side' : 'back', flip: false }; }
     const u = fra('entra', 1.6);
     return { x: Math.round(-20 + (x1 + 20) * u), y: back, cam: u < 1, view: u < 1 ? 'side' : 'front', flip: false, tazza: !st.tazza };
@@ -6461,7 +6587,61 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const mood = st.acceso ? 'happy' : st.shock && !st.tazza ? 'wow' : '';
     A.avatar(L.MAMMA, m.x, m.y, { k: 2, view: m.view, flip: m.view === 'side' && m.flip, frame: m.cam ? (Math.floor(t * 8) % 2 ? 'a' : 'b') : 'stand', mood });
     if (m.tazza) A.emoji('☕', m.x + 13, m.y - 24 + (st.shock ? Math.round(Math.sin(t * 50)) : 0), 9);
-    if (st.fuori && m.davanti) C0.disegnaAspirapolvere(A, m.x - 30, m.y, { scala: 2, flip: true, aspira: !!st.acceso, t });
+    // l'aspirapolvere davanti ai piedi di Mamma, grande quanto un aspirapolvere vero (al ginocchio), col bocchettone verso
+    // Daniele che si ferma prima del tavolo: non ci passa mai sopra
+    if (st.fuori && m.davanti) { const s = 1.25, bc = Math.max(m.x - 2, 8 + 80 + 3 + Math.ceil(17 * s)); C0.disegnaAspirapolvere(A, bc, m.y + 3, { scala: s, flip: true, aspira: !!st.acceso, t }); }
+  }
+  /* il telefono in primo piano: la chat con Ivo, come la si vede davvero sullo schermo. Arriva il messaggio di Ivo; al tocco
+   * Daniele risponde (il fumetto azzurro a destra) e il telefono si abbassa. In prova si chiude da solo. */
+  function cssTelefono() {
+    if (document.getElementById('css-telefono-daniele')) return;
+    const s = document.createElement('style'); s.id = 'css-telefono-daniele';
+    s.textContent = `
+.tel-primo { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(20,12,40,.45); animation: ptk-in .25s both; }
+.tel-primo.via { opacity: 0; transition: opacity .35s; }
+.tel-corpo { width: min(78%, 300px); aspect-ratio: 9 / 17; background: #1f1a2e; border: 3px solid #0c0816; border-radius: 30px; padding: 12px 10px 16px; box-sizing: border-box; box-shadow: 0 10px 0 rgba(0,0,0,.35); display: flex; flex-direction: column; animation: tel-su .45s cubic-bezier(.2,.9,.3,1.1) both; }
+@keyframes tel-su { from { transform: translateY(70%) rotate(-6deg); } }
+.tel-cam { width: 46px; height: 7px; margin: 0 auto 8px; border-radius: 6px; background: #0c0816; }
+.tel-schermo { flex: 1; border-radius: 18px; background: #ECE5DA; overflow: hidden; display: flex; flex-direction: column; font-family: "Pixelify Sans", "Courier New", monospace; }
+.tel-testa { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #2E9A55; color: #fff; }
+.tel-testa canvas { width: 34px; height: 34px; border-radius: 50%; background: #d8f0dc; image-rendering: pixelated; }
+.tel-testa b { display: block; font-size: 15px; line-height: 1; }
+.tel-testa small { font-size: 11px; opacity: .85; }
+.tel-chat { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 12px 10px; justify-content: flex-end; }
+.tel-msg { max-width: 82%; padding: 8px 10px 6px; border-radius: 12px; font-size: 16px; line-height: 1.1; color: #1f1a2e; box-shadow: 0 1px 0 rgba(0,0,0,.15); animation: tel-msg .35s cubic-bezier(.2,1.4,.4,1) both; }
+.tel-msg i { display: block; text-align: right; font-style: normal; font-size: 10px; opacity: .55; margin-top: 3px; }
+.tel-msg.lui { align-self: flex-start; background: #fff; border-top-left-radius: 3px; }
+.tel-msg.io { align-self: flex-end; background: #CDEFD2; border-top-right-radius: 3px; }
+@keyframes tel-msg { from { transform: scale(.6); opacity: 0; } }
+.tel-tocca { margin-top: 10px; text-align: center; color: #fff6e0; font: 700 14px "Pixelify Sans", monospace; opacity: .8; }`;
+    document.head.append(s);
+  }
+  function telefonoChat(C, testo, risposta) {
+    const { K, stage, LOOK } = C;
+    cssTelefono();
+    const lento = /lento=1/.test(location.search);
+    return new Promise(resolve => {
+      const w = PT.el('div', 'tel-primo'), corpo = PT.el('div', 'tel-corpo'), schermo = PT.el('div', 'tel-schermo');
+      const testa = PT.el('div', 'tel-testa'), chat = PT.el('div', 'tel-chat'), chi = PT.el('div');
+      try { testa.append(PT.avatarCanvas(LOOK.IVO, 34, { mood: 'happy' })); } catch (e) { /* niente */ }
+      chi.append(PT.el('b', '', 'Ivo · Inchiostro'), PT.el('small', '', 'tatuatore'));
+      testa.append(chi);
+      const msg = (cls, txt, ora) => { const m = PT.el('div', 'tel-msg ' + cls, txt); m.append(PT.el('i', '', ora)); chat.append(m); };
+      msg('lui', testo, '8:01');
+      schermo.append(testa, chat);
+      corpo.append(PT.el('div', 'tel-cam'), schermo);
+      const tocca = PT.el('div', 'tel-tocca', 'Tocca per rispondere');
+      const box = PT.el('div'); box.append(corpo, tocca);
+      w.append(box); stage.root.append(w);
+      K.busy = true;
+      let fase = 0;
+      const avanti = () => {
+        if (fase === 0) { fase = 1; msg('io', risposta, '8:02'); PT.sfx && PT.sfx('pick'); tocca.textContent = ''; setTimeout(chiudi, C.PROVA && !lento ? 200 : 1300); }
+      };
+      const chiudi = () => { if (fase === 2) return; fase = 2; w.classList.add('via'); setTimeout(() => { w.remove(); K.busy = false; resolve(); }, 350); };
+      w.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); avanti(); });
+      if (C.PROVA) setTimeout(avanti, lento ? 2200 : 300);
+    });
   }
   let C0 = null; // il contesto del capitolo, per i disegni fuori dalla funzione
   let rifaiCasa = false; // vero solo quando il capitolo si rifà dopo le vite finite: allora la scena in cucina non si ripete
@@ -6537,15 +6717,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
     A.rect(W - 20, sotto - 8, 3, 12, '#2A2E40'); A.rect(W - 21, sotto - 9, 5, 2, '#F4F8FF');
     // il lampione
     A.rect(8, gy - 60, 2, 62, '#2A2E40'); A.rect(5, gy - 66, 8, 6, '#2A2E40'); A.rect(6, gy - 65, 6, 4, '#FFE7A0');
-    // Daniele vestito, con lo zaino, il telefono
+    // Daniele vestito com'è disegnato (maglione viola notte, pantaloni grigi, scarpe scure), con il telefono
     const dx = Math.round(W * 0.36), dy = gy + 12;
-    const dPose = st.risponde ? { view: 'front', mood: 'happy' } : { view: 'front', mood: 'happy' };
-    A.avatar(L.DANIELE, dx, dy, { k: 2, view: dPose.view, mood: dPose.mood });
-    A.rect(dx - 9, dy - 32, 2, 14, '#2FA39A'); A.rect(dx + 7, dy - 32, 2, 14, '#2FA39A'); // le bretelle dello zaino
-    A.rect(dx - 15, dy - 30, 5, 13, '#2FA39A'); A.rect(dx - 15, dy - 30, 5, 2, '#5FD0C6'); // lo zaino che spunta di lato
-    A.rect(dx - 17, dy - 35, 8, 6, '#1A1A2E'); A.rect(dx - 16, dy - 34, 6, 4, '#3A6FB0'); A.rect(dx - 16, dy - 34, 6, 1, '#5C8CD0'); A.rect(dx - 13, dy - 33, 1, 3, '#D9DEE8'); // il giubbotto arrotolato in cima allo zaino
-    if (st.squilla && !st.risponde) { const s = Math.round(Math.sin(t * 50)); A.emoji('📱', dx + 14 + s, dy - 30, 10); if (Math.floor(t * 3) % 2) A.text('DRIIN', dx + 16, dy - 44, { size: 5, color: '#FFD84A' }); }
-    if (st.risponde) { A.rect(dx + 8, dy - 40, 4, 7, OUT); A.rect(dx + 9, dy - 39, 2, 5, '#7FD18A'); }
+    A.avatar(L.DANIELE, dx, dy, { k: 2, view: 'front', mood: 'happy' });
+    if (st.squilla && !st.risponde) { // squilla: lo stesso smartphone della cucina, in mano, che vibra
+      const s = Math.round(Math.sin(t * 50)), px = dx + 10 + s, py = dy - 28;
+      A.rect(px, py, 9, 13, OUT); A.rect(px + 1, py + 1, 7, 11, '#2A2438'); A.rect(px + 2, py + 2, 5, 8, '#F2A3B0'); A.rect(px + 3, py + 4, 3, 3, '#FFFFFF');
+      A.rect(px - 2, py + 7, 3, 4, OUT); A.rect(px - 1, py + 8, 2, 2, L.DANIELE.skin || '#FFE0C7');
+      if (Math.floor(t * 3) % 2) { [[-4, 2], [12, 2], [12, 6]].forEach(([ox, oy]) => A.rect(px + ox, py + oy, 1, 3, '#FFFFFF')); A.text('DRIIN', dx + 18, dy - 44, { size: 5, color: '#FFD84A' }); }
+    }
+    if (st.risponde) { A.rect(dx + 8, dy - 41, 5, 9, OUT); A.rect(dx + 9, dy - 40, 3, 7, '#2A2438'); A.rect(dx + 9, dy - 39, 2, 5, '#F2A3B0'); } // il telefono all'orecchio
     // la neve
     for (let i = 0; i < 40; i++) A.rect((hash(i) * W + Math.sin(t + i) * 4 + W) % W, (hash(i + 40) * H + t * (10 + (i % 5) * 3)) % H, i % 7 ? 1 : 2, i % 7 ? 1 : 2, 'rgba(255,255,255,.85)');
   }
@@ -6572,10 +6753,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
     st.evviva = now();
     await K.say(danieleP, 'Vigilia di Natale, colazione in pigiama e stasera il tatuaggio. Giornata perfetta.');
     st.evviva = 0; st.msg = now(); K.music.sfx('squillo');
-    await K.wait(900);
-    await K.say(PG.messaggio, 'Confermato! Oggi alle 18 da Inchiostro. Portami qualcosa di tuo: il disegno lo facciamo insieme.');
+    await K.wait(1100);
+    await telefonoChat(C, 'Confermato! Oggi alle 18 da Inchiostro. Portami qualcosa di tuo: il disegno lo facciamo insieme.', 'Ci sarò! 🤘');
     st.letto = true; st.entra = now(); // intanto, alle spalle, entra Mamma con la tazza
-    await K.say(danieleP, 'Al disegno ci penso dopo. Intanto rispondo: confermato!');
+    await K.say(danieleP, 'Il disegno? Ci penso dopo. Stasera mi tatuo!');
     await K.wait(1300);
     st.shock = now(); PT.sfx('wrong');
     await K.say(PG.mammaSorpresa, 'UN TATUAGGIO?!');
@@ -6601,10 +6782,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.wait(700);
     await boss.spegni();
     await K.talk([
-      [PG.mamma, 'Questo almeno obbedisce.'],
-      [danielePS, 'L\'aspirapolvere no! Mamma, sono in pigiama!'],
-      [PG.mamma, 'Appunto. E i vestiti buoni che lasci in giro per casa? Li aspiro uno per uno. In pigiama non si esce!'],
-      [danieleP, 'I miei vestiti buoni! Prima le scarpe, poi tutto in salvo nello zaino. Via!']
+      [PG.mamma, 'Sei grande? Allora vediamo se sei anche veloce.'],
+      [danielePS, 'Mamma, metti giù l\'aspirapolvere! Che vuoi fare?'],
+      [PG.mamma, 'Ti aspiro tutti i vestiti che hai lasciato in giro. Senza vestiti, da questa casa non esci!'],
+      [danieleP, 'Alle dieci ho il turno in piscina! Devo vestirmi prima che li aspiri tutti!']
     ]);
     st.scappa = now(); PT.sfx('jump');
     await K.wait(800);
@@ -6615,11 +6796,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
       C.mammaMusica(); // la musica di Mamma, come la prima volta
     }
 
-    /* ---------- 2. la casa: si gioca ---------- */
-    const eroe = Object.assign({}, LOOK.DANIELE_PIGIAMA);                                         // cambia vestiti a metà
-    const eroeScatto = Object.assign({}, LOOK.DANIELE_PIGIAMA, { shoes: '#FFFFFF' });              // con le scarpe da ginnastica bianche
-    const gioco = ST = { salvati: [], fase: 'vestiti', mano: null, vite: 5, colpi: 0, ultimaBattuta: -20, dirM: 1, vestitoT: -9, chiaviMesse: false, primaScarpa: false };
-    const VESTITI = NOMI_VESTITI;
+    /* ---------- 2. la casa: si gioca ----------
+     * Cinque cose da prendere passandoci sopra (i tre vestiti si indossano subito, chiavi e portafoglio in tasca), poi la
+     * porta di casa. Prima di giocare il manuale delle istruzioni; in alto a sinistra il cartellino con cosa manca. */
+    const eroe = Object.assign({}, LOOK.DANIELE_PIGIAMA); // si veste un pezzo alla volta, fino al Daniele originale
+    const gioco = ST = { presi: [], vite: 5, colpi: 0, ultimaBattuta: -20, dirM: 1, vestitoT: -9 };
     const ancora = fn => () => { if (ST === gioco) fn(); }; // le battute ritardate valgono solo per questa partita (non dopo un «riproviamo»)
     const CALZINI = ['un calzino', 'un altro calzino', 'l\'elastico dei pantaloni', 'un bottone del pigiama', 'mezzo ciuffo', 'la pazienza'];
     const MAMMA_DICE = [
@@ -6628,100 +6809,66 @@ canvas.pt-sprite { image-rendering: pixelated; }
       'La vigilia si sta a casa, in famiglia!',
       'Vieni qui che ti do un bacio… e un\'aspirata!'
     ];
+    // indossare un vestito: cambia solo il suo pezzo, con i colori del disegno originale di Daniele
+    const PEZZO = { maglione: ['top', 'outfit'], pantaloni: ['legs', 'pants'], scarpe: ['shoes'] };
+    const vestitiAddosso = () => gioco.presi.filter(v => VESTITI.indexOf(v) >= 0).length;
     K.hud.show(true);
     K.hud.set({ lives: 5, goal: { n: C.G.fette, icon: '🍕' } });
+    TCASA = C.TILE();
 
     const opz = {
-      theme: 'casaDaniele', map: CASA, hero: eroe, shieldLook: eroeScatto, mode: 'consegna', tile: C.TILE(),
-      sources: [
-        { key: '1', e: ' ', v: 'maglione', name: 'il maglione', action: 'Prendi' },   // e vuota: i vestiti li disegna il capitolo
-        { key: '2', e: ' ', v: 'pantaloni', name: 'i pantaloni', action: 'Prendi' },  // (in pixel, nei colori dell'ordine)
-        { key: '3', e: ' ', v: 'giubbotto', name: 'il giubbotto', action: 'Prendi' }
+      theme: 'casaDaniele', map: CASA, hero: eroe, mode: 'raccogli', tile: TCASA, silenzioso: true,
+      items: [
+        { key: '1', e: '👕', v: 'maglione', name: 'il maglione', alza: true },
+        { key: '2', e: '👖', v: 'pantaloni', name: 'i pantaloni', alza: true },
+        { key: '3', e: '👟', v: 'scarpe', name: 'le scarpe' },
+        { key: '4', e: '🔑', v: 'chiavi', name: 'le chiavi', alza: true },
+        { key: '5', e: '👛', v: 'portafoglio', name: 'il portafoglio', alza: true }
       ],
-      target: { key: 'Z', need: 99, action: 'Metti', draw: disegnaZaino }, // need alto: la porta la apre il capitolo (dopo chiavi e portafoglio)
-      pickups: [
-        { key: '^', e: '👟', kind: 'scudo', secs: 6 }, { key: '%', e: '👟', kind: 'scudo', secs: 6 },
-        { key: '*', e: '🍕', kind: 'cuore' }, { key: '+', e: '🍝', kind: 'vita' }
-      ],
+      cosa: disegnaCosaInCasa,
+      pickups: [{ key: '*', e: '🍕', kind: 'cuore' }, { key: '+', e: '🍝', kind: 'vita' }],
       foes: [{ key: 'M', ch: LOOK.MAMMA, kind: 'insegue', speed: 1.6, sight: 0.01 }],
       goal: { key: 'X', label: 'Tutto preso! Ora fuori, dalla porta di casa ⬆', action: 'Esci', enter: true },
-      under: { '@': '.', M: '.', '1': '1', '2': '2', '3': '3', '*': '.', '+': '.', '^': '-', '%': '.' },
+      under: { '@': '.', M: '.', '1': '.', '2': '.', '3': '-', '4': '.', '5': '.', '*': '.', '+': '.' },
       intro: { x: 3.5, y: 12.5, hold: 1e9 },
       onHeart: () => C.fette(1),
-      onPickup: p => {
-        if (p.kind !== 'scudo') return;
-        if (!gioco.primaScarpa) { gioco.primaScarpa = true; K.toast('👟 Scarpe ai piedi! Per qualche secondo scatti e niente ti ferma.'); setTimeout(ancora(() => K.comment(gioco.fase === 'vestiti' ? danieleP : PG.daniele, 'Ora i vestiti: maglione, pantaloni, giubbotto. Lo zaino è in camera mia.')), 2300); }
-        else K.toast('👟 Di nuovo le scarpe: scatto!');
+      onItem: it => {
+        gioco.presi.push(it.v);
+        const resta = 5 - gioco.presi.length;
+        if (PEZZO[it.v]) { // un vestito: Daniele se lo mette subito, con la nuvoletta di stelline
+          PEZZO[it.v].forEach(k => { eroe[k] = LOOK.DANIELE[k]; });
+          gioco.vestitoT = stage.debug.S.t; PT.sfx('win');
+        }
+        const fatto = PEZZO[it.v] ? (it.v === 'maglione' ? 'Maglione addosso!' : it.v === 'pantaloni' ? 'Pantaloni addosso!' : 'Scarpe ai piedi!') : (it.v === 'chiavi' ? 'Chiavi in tasca!' : 'Portafoglio in tasca!');
+        const manca = opz.items.find(d => gioco.presi.indexOf(d.v) < 0);
+        if (resta > 0) K.toast(`${fatto} ${resta === 1 ? 'Manca solo ' + manca.name + '!' : 'Ne mancano ' + resta}`);
+        else { C.ciSonoTutti(); }
+        if (PEZZO[it.v] && vestitiAddosso() === 3) setTimeout(ancora(() => K.comment(PG.mammaSorpresa, 'Ti sei vestito?! Non vale!')), 900);
+        if (cart) cart.segna(gioco.presi);
       },
-      onDeliver: lv => {
-        const v = gioco.mano ? gioco.mano.v : 'maglione';
-        gioco.salvati.push(v);
-        const manca = Object.keys(VESTITI).filter(k => gioco.salvati.indexOf(k) < 0);
-        K.toast(manca.length === 1 ? `🎒 In salvo: ${VESTITI[v]}! Manca solo ${VESTITI[manca[0]]}!` : `🎒 In salvo: ${VESTITI[v]}! ${gioco.salvati.length}/3`);
-        if (gioco.salvati.length >= 3) { C.ciSonoTutti(); vestiti(); }
-      },
-      onItem: () => {},
       after: (A, room, T) => sopra(A, room, T)
     };
 
-    /* Daniele si veste: tre vestiti nello zaino, poi chiavi e portafoglio */
-    async function vestiti() {
-      gioco.fase = 'vestirsi';
-      Object.assign(eroe, LOOK.DANIELE); Object.assign(eroeScatto, LOOK.DANIELE_SCATTO);
-      gioco.vestitoT = stage.debug.S.t; PT.sfx('win');
-      await K.wait(450);
-      await K.talk([
-        [PG.daniele, 'Maglione e pantaloni addosso: più al sicuro di così non si può. Addio pigiama!'],
-        [PG.daniele, 'Il giubbotto resta nello zaino: con Mamma alle calcagna, di freddo non ne sento. Ora chiavi e portafoglio.']
-      ]);
-      gioco.fase = 'chiavi';
-      const D = stage.debug;
-      D.ents.items.push({ key: 'k', e: '🔑', name: 'il mazzo di chiavi', x: 15.5, y: 2.5, got: false }, { key: 'w', get e() { return this.got ? '💳' : ' '; }, name: 'il portafoglio', x: 11.5, y: 14.5, got: false, portafoglio: true }); // per terra il portafoglio marrone lo disegna sopra(); l'emoji serve solo al messaggio «Preso»
-      setTimeout(ancora(() => K.comment(PG.mammaSorpresa, 'Ti sei vestito?! Non vale!')), 600);
-    }
-
-    /* quello che il modulo stanza non fa: Mamma che gira la casa e insegue, il risucchio, i vestiti che tremano vicino al
-     * bocchettone, le frecce verso la prossima cosa da prendere, la lista in alto */
-    /* lo zaino in spalla (dopo che si è vestito): di spalle si vede tutto, di lato spunta dietro, di fronte le bretelle */
-    function zainoInSpalla(A, P, room, T) {
-      if (gioco.fase === 'vestiti' || P.gone) return;
-      if (P.inv > 0 && !P.stun && Math.floor(P.inv * 12) % 2 === 0) return; // lampeggia insieme a Daniele
-      const x = Math.round(P.x * T), fy = Math.round(P.y * T) + 3, bob = P.moving && Math.sin(P.phase) > 0.3 ? -1 : 0;
-      if (P.face === 'back') {
-        A.rect(x - 5, fy - 14 + bob, 9, 9, OUT); A.rect(x - 4, fy - 13 + bob, 7, 7, '#2FA39A'); A.rect(x - 4, fy - 13 + bob, 7, 1, '#5FD0C6');
-        A.rect(x - 3, fy - 9 + bob, 5, 3, '#258A82'); A.rect(x - 3, fy - 9 + bob, 5, 1, '#FFD23F');
-        A.rect(x - 6, fy - 17 + bob, 11, 4, OUT); A.rect(x - 5, fy - 16 + bob, 9, 2, '#3A6FB0'); A.rect(x - 5, fy - 16 + bob, 9, 1, '#5C8CD0'); A.rect(x - 1, fy - 16 + bob, 1, 2, '#D9DEE8'); // il giubbotto arrotolato in cima allo zaino
-      } else if (P.face === 'side') {
-        const sx = P.flip ? x + 3 : x - 6;
-        A.rect(sx - 1, fy - 14 + bob, 5, 9, OUT); A.rect(sx, fy - 13 + bob, 3, 7, '#2FA39A'); A.rect(sx, fy - 13 + bob, 3, 1, '#5FD0C6');
-        A.rect(sx, fy - 16 + bob, 3, 2, OUT); A.rect(sx + 1, fy - 15 + bob, 1, 1, '#3A6FB0'); // il giubbotto in cima
-      } else { A.rect(x - 4, fy - 13 + bob, 1, 6, '#2FA39A'); A.rect(x + 3, fy - 13 + bob, 1, 6, '#2FA39A'); }
-    }
+    /* quello che il modulo stanza non fa: Mamma che gira la casa e insegue, il risucchio, le cose che tremano vicino al
+     * bocchettone, le frecce verso la prossima cosa da prendere */
     /* Daniele ridisegnato sopra l'aspirapolvere quando ci sta davanti (lo stesso disegno del modulo stanza) */
     function ridisegnaDaniele(A, P, room, T) {
       if (P.inv > 0 && !P.stun && Math.floor(P.inv * 12) % 2 === 0) return;
       const frame = P.moving ? (Math.floor(P.phase / 1.5) % 2 ? 'a' : 'b') : 'stand'; // il passo a due pose
-      const look = P.shield > 0 ? eroeScatto : eroe;
-      A.avatar(look, P.x * T, P.y * T + 3, { view: P.face, flip: P.face === 'side' && P.flip, frame, mood: P.stun > 0 ? 'wow' : '' });
-      zainoInSpalla(A, P, room, T);
+      A.avatar(eroe, P.x * T, P.y * T + 3, { view: P.face, flip: P.face === 'side' && P.flip, frame, mood: P.stun > 0 ? 'wow' : '' });
     }
     function sopra(A, room, T) {
       const D = stage.debug; if (!D || !D.ents) return;
       const P = D.P, mam = D.ents.foes[0], X = v => v * T;
-      zainoInSpalla(A, P, room, T);
-      // il portafoglio per terra (al posto dell'emoji: marrone, da ragazzo)
-      D.ents.items.forEach(it => { if (it.portafoglio && !it.got) disegnaPortafoglio(A, X(it.x), X(it.y) - 2 + Math.round(Math.sin(room.t * 4 + it.x) * 1.5)); });
       const dt = gioco.lastT == null ? 0 : clamp(room.t - gioco.lastT, 0, 0.1); gioco.lastT = room.t;
       const attivo = !K.busy && !room.done && room.t >= opz.intro.hold;
-      // il vestito in mano non sta più per terra
-      if (P.carry) { gioco.mano = P.carry; if (D.ents.sources.indexOf(P.carry) >= 0) { D.ents.sources = D.ents.sources.filter(s => s !== P.carry); const pl = P.carry.v === 'pantaloni'; K.toast(`Pres${pl ? 'i' : 'o'} ${VESTITI[P.carry.v]}: portal${pl ? 'i' : 'o'} nello zaino 🎒`); } }
       // Mamma
       if (mam) {
         if (attivo && !(mam.pause > 0)) {
           const mc = Math.floor(mam.x), mr = Math.floor(mam.y), pc = Math.floor(P.x), pr = Math.floor(P.y);
           const verso = passo(mc, mr, pc, pr);
           let meta = null, sp = 1.0;
-          if (verso && verso.dist <= 8 && !(P.shield > 0)) { meta = verso; sp = 1.6; gioco.insegue = true; }
+          if (verso && verso.dist <= 8) { meta = verso; sp = 1.6; gioco.insegue = true; }
           else {
             gioco.insegue = false;
             gioco.giro = gioco.giro || 0;
@@ -6737,12 +6884,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
             const dx = tx - mam.x, dy = ty - mam.y, d = Math.hypot(dx, dy);
             if (d > 0.02) { mam.vx = dx / d * sp; mam.vy = dy / d * sp; } else { mam.vx = mam.vy = 0; }
           } else { mam.vx = mam.vy = 0; }
-          if (gioco.insegue && room.t - gioco.ultimaBattuta > 20 && (gioco.battuteMamma || 0) < 2) { gioco.ultimaBattuta = room.t; gioco.battuteMamma = (gioco.battuteMamma || 0) + 1; K.comment(PG.mamma, gioco.fase === 'vestiti' && Math.random() < 0.3 ? 'Il pigiama ti sta benissimo! Resta così!' : MAMMA_DICE[(gioco.nb = (gioco.nb || 0) + 1) % MAMMA_DICE.length], 2600); }
+          if (gioco.insegue && room.t - gioco.ultimaBattuta > 20 && (gioco.battuteMamma || 0) < 2) { gioco.ultimaBattuta = room.t; gioco.battuteMamma = (gioco.battuteMamma || 0) + 1; K.comment(PG.mamma, vestitiAddosso() < 3 && Math.random() < 0.3 ? 'Il pigiama ti sta benissimo! Resta così!' : MAMMA_DICE[(gioco.nb = (gioco.nb || 0) + 1) % MAMMA_DICE.length], 2600); }
         }
         if (Math.abs(mam.vx) > 0.05) gioco.dirM = mam.vx > 0 ? 1 : -1;
         const dir = gioco.dirM;
         // il risucchio: davanti al bocchettone, Daniele scivola verso Mamma
-        if (attivo && !(mam.pause > 0) && !(P.shield > 0) && !(P.inv > 0)) {
+        if (attivo && !(mam.pause > 0) && !(P.inv > 0)) {
           const ax = (P.x - mam.x) * dir, ay = Math.abs(P.y - mam.y);
           if (ax > 0.3 && ax < 3.2 && ay < 0.9) {
             const f = 2.0 * (1 - ax / 3.6), nx = P.x - dir * f * dt, ny = P.y + (mam.y - P.y) * 0.8 * dt;
@@ -6755,7 +6902,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if (lv < gioco.vite) {
           mam.pause = 1.7; mam.vx = mam.vy = 0; gioco.svuota = true; // il «pfff» del sacchetto solo dopo una presa
           K.toast(`Fluuup! Mamma ti ha risucchiato ${CALZINI[Math.min(gioco.colpi, CALZINI.length - 1)]}! −1 🍝`);
-          if (!gioco.colpi) setTimeout(ancora(() => K.comment(gioco.fase === 'vestiti' ? danieleP : PG.daniele, 'Il mio calzino! Niente abbracci con l\'aspirapolvere, grazie.')), 1200);
+          if (!gioco.colpi) setTimeout(ancora(() => K.comment(vestitiAddosso() < 3 ? danieleP : PG.daniele, 'Il mio calzino! Niente abbracci con l\'aspirapolvere, grazie.')), 1200);
           gioco.colpi++;
         }
         gioco.vite = lv;
@@ -6771,86 +6918,55 @@ canvas.pt-sprite { image-rendering: pixelated; }
           for (let i = 0; i < 4; i++) { const u = (k * 1.2 + i * 0.25) % 1; A.rect(Math.round(ax0 + dir * (u * 8 - 2) + (i % 2) * 2), Math.round(ay0 - 14 - u * 4), 2, 2, 'rgba(200,200,214,' + (0.8 * (1 - u)).toFixed(2) + ')'); }
         }
         if (gioco.tira && room.t - gioco.tira < 0.15) for (let i = 0; i < 3; i++) A.rect(X(P.x) - dir * (4 + i * 3), X(P.y) - 6 - i * 4, 2, 1, 'rgba(255,255,255,.8)');
-        // i vestiti per terra tremano quando il bocchettone passa vicino
-        D.ents.sources.forEach(s => {
-          const nxp = mam.x + dir * 2, d = Math.hypot(s.x - nxp, s.y - mam.y);
-          s.trema = d < 1.8 && !ferma; // il vestito stesso trema nella sua casella (casellaVestito)
-          if (s.trema) { const k = Math.round(Math.sin(room.t * 40)); A.rect(X(s.x) - 7 + k, X(s.y) - 9, 1, 2, '#FFFFFF'); A.rect(X(s.x) + 7 + k, X(s.y) - 9, 1, 2, '#FFFFFF'); }
-        });
+        // le cose ancora da prendere tremano quando il bocchettone passa vicino (Mamma prova ad aspirarle)
+        D.ents.items.forEach(s => { const nxp = mam.x + dir * 2; s.trema = !s.got && Math.hypot(s.x - nxp, s.y - mam.y) < 1.8 && !ferma; });
       }
-      // il vestito in mano, sopra la testa (in pixel, come per terra)
-      if (P.carry && P.carry.v && !P.gone) disegnaVestito(A, P.carry.v, X(P.x), X(P.y) - 25 + Math.round(Math.sin(P.phase) * (P.moving ? 1 : 0)));
       // il cambio d'abito: una nuvoletta di stelline intorno a Daniele
       const age = room.t - gioco.vestitoT;
       if (age >= 0 && age < 1.4) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + age * 4, rr = 6 + age * 10; A.rect(Math.round(X(P.x) + Math.cos(a) * rr), Math.round(X(P.y) - 10 + Math.sin(a) * rr * 0.8), 2, 2, i % 2 ? '#FFD84A' : '#FFFFFF'); }
 
-      // la lista in alto a sinistra e le frecce verso la prossima cosa (solo quando si gioca)
+      // la freccia sul bordo dello schermo verso la cosa più vicina che manca (solo quando si gioca)
       if (room.t < opz.intro.hold) return;
-      // la lista sta sotto la fascia dei fumetti di K.comment (che scendono fino a ~48 pixel dall'alto): così resta sempre visibile
       const cam = room.cam, vx0 = cam.x, vx1 = cam.x + A.W, vy0 = cam.y + 72, vy1 = cam.y + A.H - K.pad.bottom() - 4;
-      const px0 = Math.round(cam.x) + 3, py0 = Math.round(cam.y) + 56;
-      const lista = gioco.fase === 'vestiti' || gioco.fase === 'vestirsi'
-        ? [['👟', P.shield > 0 || gioco.primaScarpa], ['v:maglione', gioco.salvati.indexOf('maglione') >= 0], ['v:pantaloni', gioco.salvati.indexOf('pantaloni') >= 0], ['v:giubbotto', gioco.salvati.indexOf('giubbotto') >= 0]]
-        : [['🔑', D.ents.items.some(i => i.e === '🔑' && i.got)], ['portafoglio', D.ents.items.some(i => i.portafoglio && i.got)], ['🚪', false]];
-      const lw = lista.length * 13 + 3;
-      // un cartellino chiaro (il maglione viola notte su uno sfondo scuro non si vedrebbe)
-      A.rect(px0 - 1, py0 - 1, lw + 2, 16, INK); A.rect(px0, py0, lw, 14, '#FFF8EC'); A.rect(px0, py0 + 12, lw, 2, '#E6DCC8');
-      gioco.okT = gioco.okT || {};
-      lista.forEach(([e, ok], i) => {
-        const ix = px0 + 8 + i * 13, iy = py0 + 7;
-        if (ok && gioco.okT[e] == null) gioco.okT[e] = room.t;
-        const age = ok ? room.t - gioco.okT[e] : 99;
-        if (age < 1.4) A.rect(ix - 6, py0 + 1, 12, 11, 'rgba(255,216,74,' + (0.9 * (1 - age / 1.4)).toFixed(2) + ')'); // la casella che si illumina
-        const giu = age < 0.5 ? -Math.round((1 - age / 0.5) * 12) : 0; // entra dall'alto con un salto
-        A.ctx.globalAlpha = ok ? 1 : 0.4; icona(A, e, ix, iy + giu); A.ctx.globalAlpha = 1;
-        if (ok && age >= 0.55) { const G = '#2E9A55', k = age < 0.8 ? 2 : 1; [[2, 2], [3, 3], [4, 1], [4, 2], [5, 0]].forEach(([dx, dy]) => A.rect(ix + 3 + (dx - 3) * k, iy + 1 + (dy - 1) * k, k, k, G)); } // la spunta a timbro
-      });
-      if (gioco.fase === 'chiavi') { // chiavi e portafoglio: «Manca solo …!» e, quando ci sono tutti e due, la festa
-        const presi = D.ents.items.filter(i => i.got);
-        if (presi.length !== (gioco.chiaviPrese || 0)) {
-          gioco.chiaviPrese = presi.length;
-          if (presi.length >= 2) C.ciSonoTutti(); // («Ne manca 1» lo dice già l'avviso del gioco)
-        }
-      }
-      // dove andare: lo zaino se hai un vestito in mano, altrimenti la cosa più vicina che manca
       let tgt = null;
-      if (P.carry) tgt = { x: 1.5, y: 6.5, e: '🎒' };
-      else if (gioco.fase === 'vestiti' && !gioco.primaScarpa) tgt = { x: 3.5, y: 10.5, e: '👟' }; // prima le scarpe, come dice Daniele
-      else {
-        const cand = gioco.fase === 'vestiti' ? D.ents.sources.map(s => ({ x: s.x, y: s.y, e: 'v:' + s.v }))
-          : gioco.fase === 'chiavi' ? D.ents.items.filter(i => !i.got).map(i => ({ x: i.x, y: i.y, e: i.portafoglio ? 'portafoglio' : i.e })) : [];
-        cand.forEach(o => { const d = Math.hypot(o.x - P.x, o.y - P.y); if (!tgt || d < tgt.d) tgt = Object.assign(o, { d }); });
-      }
+      D.ents.items.filter(i => !i.got).forEach(o => { const d = Math.hypot(o.x - P.x, o.y - P.y); if (!tgt || d < tgt.d) tgt = { x: o.x, y: o.alza ? o.y - 0.5 : o.y, v: o.v, d }; });
       if (tgt && !room.goalOn) {
         const bx = X(tgt.x), by = X(tgt.y);
         if (bx < vx0 + 4 || bx > vx1 - 4 || by < vy0 || by > vy1) {
-          const ex = clamp(bx, vx0 + 10, vx1 - 10), ey = clamp(by, vy0 + 10, vy1 - 10), bob = Math.round(Math.sin(room.t * 6));
-          A.rect(ex - 7, ey - 7 + bob, 14, 13, INK); A.rect(ex - 6, ey - 6 + bob, 12, 11, '#FFFFFF');
-          icona(A, tgt.e, ex, ey - 1 + bob);
+          const ex = clamp(bx, vx0 + 12, vx1 - 12), ey = clamp(by, vy0 + 10, vy1 - 10), bob = Math.round(Math.sin(room.t * 6));
+          A.rect(ex - 10, ey - 8 + bob, 20, 16, INK); A.rect(ex - 9, ey - 7 + bob, 18, 14, '#FFF8EC');
+          icona(A, tgt.v, ex, ey + bob);
           const ax = bx < ex - 1 ? -1 : bx > ex + 1 ? 1 : 0, ay = by < ey - 1 ? -1 : by > ey + 1 ? 1 : 0;
-          const tx = ex + ax * 9, ty = ey + ay * 9 - 1 + bob;
+          const tx = ex + ax * 13, ty = ey + ay * 11 + bob;
           A.rect(tx - 1, ty - 1, 3, 3, '#FFD23F'); A.rect(tx + ax * 2, ty + ay * 2, 1, 1, '#FFD23F');
         }
       }
     }
 
+    let cart = null;
     const p = PT.stanza(stage, K, opz);
     const D = stage.debug;
+    D.ents.items.forEach(it => { if (it.alza) it.y -= 0.45; }); // le cose sui mobili: si prendono dal pavimento davanti al mobile
     await K.fade(false);
     K.banner('Tappa 1', 'Casa');
     await K.wait(900);
     await K.talk([
-      [danieleP, 'Le scarpe da ginnastica sono qui fuori, in corridoio. Con quelle ai piedi non mi prende nessuno.'],
-      [PG.mamma, 'Vai, vai. Tanto io sono più lenta, ma non mi stanco mai!']
+      [danieleP, 'I vestiti, le chiavi e il portafoglio sono sparsi per casa. Prendo tutto ed esco!'],
+      [PG.mamma, 'Corri, corri… tanto adesso ti prendo!']
     ]);
+    const apriManuale = () => manualeCasa(stage, C.PROVA);
+    await apriManuale();
+    cart = cartellino(stage, apriManuale);
+    C.manuale(apriManuale); // anche dal menu di pausa: «Come si gioca»
     opz.intro.hold = D.S.t; // la telecamera è già su Daniele: si gioca
     if (D.ents.foes[0]) D.ents.foes[0].pause = 1.4; // Mamma prende la rincorsa
     // i comandi in due frasi corte, una dopo l'altra (una riga sola lunga non entra nei 390 px del telefono)
     const un1 = K.tapHint('Levetta per camminare');
     let un2 = null;
-    setTimeout(() => { un1(); if (ST !== gioco || D.S.done) return; un2 = K.tapHint('A prendi e metti · B corri'); setTimeout(() => un2 && un2(), 3600); }, 2600);
+    setTimeout(() => { un1(); if (ST !== gioco || D.S.done) return; un2 = K.tapHint('Passa sopra le cose · B corri'); setTimeout(() => un2 && un2(), 3600); }, 2600);
     const r = await p;
     un1(); if (un2) un2(); // finita la stanza (anche persa), gli aiuti sui comandi spariscono
+    if (cart) cart.via(); C.manuale(null);
     ST = null;
     if (!r.ok) {
       rifaiCasa = true;
