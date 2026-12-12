@@ -4128,7 +4128,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
         return function () {
           const vx = S.cam.x, vy = S.cam.y;
           S.cam.x = asse('x', Math.round(P.x * T), vx); S.cam.y = asse('y', Math.round(P.y * T), vy);
-          try { d(); } finally { S.cam.x = vx; S.cam.y = vy; }
+          const gx = S.cam.x, gy = S.cam.y; // se durante il disegno qualcuno sposta la telecamera (una scena), vince lui
+          try { d(); } finally { if (S.cam.x === gx) S.cam.x = vx; if (S.cam.y === gy) S.cam.y = vy; }
         };
       }
       stage.loop(update, opts.fluida ? fluida(draw) : draw);
@@ -4144,10 +4145,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
  * Cartella privata (ordini/ non va su git). Usa i moduli pubblici: games/kit.js, strada.js, stanza.js.
  * Trama approvata: «Il viaggio del Maggiolino celeste». 31 cuori, uno per ogni Natale insieme.
  *
- * DA CONFERMARE con Cristina (finché non risponde, scelte ragionevoli; cerca «[D1]»…«[D8]»):
- *   [D1] 31 Natali insieme (Cristina ha chiesto 31 al posto di 30)   [D2] a teatro recita, suona o canta?   [D3] la piscina è vera?
- *   [D4] perché la Rocca, cosa succede all'arrivo   [D5] il villaggio è un posto preciso?
- *   [D6] il Maggiolino ha un nome?   [D7] cattivo finale o arrivo tranquillo   [D8] firma della lettera
+ * Risposte di Cristina: 31 Natali; compagnia amatoriale, canto e tastiera; piscina fuori terra montata a Cerenova
+ *   (l'acqua che cambia colore è successa davvero); Piancastagnaio, il paese della mamma; i villaggi in miniatura ma
+ *   niente shopping affollato; il Maggiolino si rompe sempre e non ha nome; nessun cattivo; firma «Cri».
  *
  * Tutto il gioco: prologo, primo tratto, Tappa 1 (Teatro e applausi), secondo tratto in città, Tappa 2 (Giardino e tuffo), terzo tratto sulla neve, Tappa 3 (Villaggio di Natale), salita alla Rocca e finale (albero, brindisi, lettera). */
 (function () {
@@ -4160,8 +4160,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const CRISTINA = PTAvatar.normalize({ v: 2, name: 'Cristina', skin: '#FFE0C7', eyes: '#6B3E1F', eyeShape: 'dots', mouth: 'closed', brows: 'thick', blush: 'off', freckles: 'off', hairStyle: 'bob', hairColor: '#A0652F', facialHair: 'none', body: 'soft', height: 'normal', top: 'plain', outfit: '#24124A', legs: 'pants', pants: '#3A3F55', shoes: '#24124A', accessories: { head: 'none', face: 'none', ears: 'none', neck: 'none' }, glassesColor: '#2A1A2E' });
   const marco = { name: 'Marco', look: MARCO, col: '#7cc6e8' }, marcoAssonnato = marco; // appena sveglio: sorride lo stesso, come nell'editor
   const cri = { name: 'Cristina', look: CRISTINA, col: '#f2a3b0' };
-  const OBIETTIVO = 31;                                         // [D1] un cuore per ogni Natale insieme
-  const MAGGIOLINO = { model: 'maggiolino', color: '#5FA8EC' }; // [D6] celeste, un po' più blu (richiesta di Marco); nome o dettagli quando risponde
+  const OBIETTIVO = 31;                                         // un cuore per ogni Natale insieme
+  const MAGGIOLINO = { model: 'maggiolino', color: '#5FA8EC' }; // celeste, un po' più blu (richiesta di Marco); nome o dettagli quando risponde
   const ID = 'jyu-Q78cpK8z';
 
   const app = document.getElementById('app');
@@ -4182,7 +4182,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const BORDO = '#24124A';
   const cachePixel = new Map();
   function pixel(def, alt) {
-    const key = def.rows.join('/') + '|' + (alt ? JSON.stringify(alt) : '');
+    const key = def.rows.join('/') + '|' + JSON.stringify(def.pal) + '|' + (alt ? JSON.stringify(alt) : ''); // stessa forma, colori diversi (i flaconi)
     if (cachePixel.has(key)) return cachePixel.get(key);
     const pal = Object.assign({}, def.pal, alt || {}), h = def.rows.length, w = Math.max(...def.rows.map(r => r.length));
     const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2;
@@ -4212,6 +4212,19 @@ canvas.pt-sprite { image-rendering: pixelated; }
       'rrrrrlrrrrr', 'RRRRRlRRRRR', 'lllllllllll', 'rrlrrrrrlrr', 'RRlRRRRRlRR', 'lllllllllll', 'rrrrrlrrrrr', 'RRRRRlRRRRR'] },
     '🪣': { pal: { k: '#5A5A70', b: '#7CA0E0', B: '#4F6FB8', w: '#DCEAFF' }, rows: [
       '..kkkkk..', '.k.....k.', 'bbbbbbbbb', 'bwbbbbbbB', '.bwbbbbB.', '.bbbbbbB.', '.bbbbbbB.', '..bbbbB..', '..BBBBB..'] },
+    // la piscina fuori terra di Cerenova: la scatola col telo, i pali della struttura, il tubo e i tre flaconi per l'acqua
+    '📦': { pal: { c: '#D2A066', C: '#9A6A38', w: '#FFFFFF', b: '#4FA8E8', B: '#2F7FC8' }, rows: [
+      'ccccCcccccc', 'CCCCCCCCCCC', 'cwwwwwwwwwc', 'cwbbbbbbbwc', 'cwbwbbbwbwc', 'cwBBBBBBBwc', 'cwwwwwwwwwc', 'CCCCCCCCCCC'] },
+    '🔩': { pal: { w: '#F4F6FF', g: '#C8CCD8', G: '#8A8FA0', r: '#E8344E' }, rows: [
+      'wwwwrwwwwww', 'ggggrgggggG', 'GGGGrGGGGGG', 'wwwwrwwwwww', 'ggggrgggggG', 'GGGGrGGGGGG'] },
+    '🚿': { pal: { g: '#2E9E4A', G: '#1F7A36', l: '#7FE09A', y: '#FFD23F' }, rows: [
+      '...gggg....', '.gglllggg..', 'gl.gggg.lg.', 'g.gl..lg.g.', 'g.g....g.g.', 'g.gl..lg.gy', 'gl.gggg.lgy', '.gglllggg..', '...GGGG....'] },
+    '🧴': { pal: { x: '#3F7FE8', X: '#2A5AB8', b: '#8FC0FF', w: '#F4F6FF', G: '#B8BCD0' }, rows: [
+      '..xxx..', '..XXX..', '.wwwww.', 'wwwwwww', 'wbbbbbw', 'wbwbbbw', 'wbbbbbw', 'wwwwwww', 'wwwwwwG', '.GGGGG.'] },
+    '🧪': { pal: { x: '#E8344E', X: '#A81E3A', b: '#FF9FB0', w: '#F4F6FF', G: '#B8BCD0' }, rows: [
+      '..xxx..', '..XXX..', '.wwwww.', 'wwwwwww', 'wbbbbbw', 'wbwbbbw', 'wbbbbbw', 'wwwwwww', 'wwwwwwG', '.GGGGG.'] },
+    '🫙': { pal: { x: '#FFC21F', X: '#C08A10', b: '#FFE88A', w: '#F4F6FF', G: '#B8BCD0' }, rows: [
+      '..xxx..', '..XXX..', '.wwwww.', 'wwwwwww', 'wbbbbbw', 'wbwbbbw', 'wbbbbbw', 'wwwwwww', 'wwwwwwG', '.GGGGG.'] },
     '🥐': { pal: { y: '#EDA84A', Y: '#B8702A', h: '#FFD88A' }, rows: [
       '...yyyyy...', '.yyhyyyhyy.', 'yyYyyyyyYyy', 'yYyyyyyyyYy', '.yy.....yy.', '..Y.....Y..'] },
     '🦟': { pal: { w: '#DDF2FF', k: '#3A3450', r: '#E8344E' }, rows: [
@@ -4383,7 +4396,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
    *   Tappa 2 · strada 3 + Giardino 4                                 = 7
    *   Tappa 3 · strada 3 + Villaggio 4                                = 7
    *   Finale  · strada 3 + Rocca 5                                    = 8   → 31
-   * Alla Rocca, se ne manca qualcuno, li aggiunge Cristina: l'albero si accende sempre. [D4] */
+   * Alla Rocca, se ne manca qualcuno, li aggiunge Cristina: l'albero si accende sempre. */
   function cuori(n) {
     G.hearts = Math.min(OBIETTIVO, G.hearts + (n || 1));
     K.hud.set({ goal: { n: G.hearts, of: OBIETTIVO, icon: '❤️' } });
@@ -4503,7 +4516,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const via = PT.stanza(stage, K, {
       theme: 'via', hero: MARCO, mode: 'uscita', map: VIA,
       tile: Math.max(16, Math.ceil(K.art().W / 10)), // con la telecamera lontana le caselle crescono quanto basta a riempire la larghezza (niente bande scure ai lati)
-      npcs: [{ key: 'C', ch: CRISTINA, view: 'front', lines: [[cri, 'Eccoti! Il Maggiolino è già acceso, e gli ho messo pure il fiocco. Vieni, sali!']], again: [[cri, 'Su, che si parte! Lo sportello è lì, accanto a te.']] }], // [D6]
+      npcs: [{ key: 'C', ch: CRISTINA, view: 'front', lines: [[cri, 'Eccoti! Il Maggiolino è già acceso, e gli ho messo pure il fiocco. Vieni, sali!']], again: [[cri, 'Su, che si parte! Lo sportello è lì, accanto a te.']] }],
       goal: { key: 'X', action: 'Sali', enter: true }, under: { 'C': '=', '@': '.', 'X': '=' }, dark: 0.08,
       camTop: 0, intro: { x: 5, y: 11.5, hold: 2.8 }, // la scena arriva fin sotto la barra; si parte da Cristina e dal Maggiolino
       hint: 'Cristina ti aspetta al Maggiolino · levetta per camminare, A per parlare'
@@ -4511,7 +4524,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.fade(false);
     await via;
     await K.talk([
-      [cri, 'Alla Rocca di Piancastagnaio c\'è il nostro albero di Natale. Ma si accende solo con 31 cuori: uno per ogni Natale insieme.'], // [D1] [D4]
+      [cri, 'Alla Rocca di Piancastagnaio c\'è il nostro albero di Natale. Ma si accende solo con 31 cuori: uno per ogni Natale insieme.'],
       [cri, 'Li raccogliamo lungo la strada: al teatro, in giardino e al villaggio di Natale.'],
       [marco, 'Trentuno cuori. Allora si parte!'],
       [cri, 'Guidi tu, io faccio da navigatrice.']
@@ -4521,7 +4534,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await titoloGioco(); // il titolo del gioco sul nero: si parte
   }
 
-  /* la via di casa all'alba della vigilia, vista dall'alto (un paesino qualsiasi finché Cristina non dice dove) [D4] */
+  /* la via di casa all'alba della vigilia, vista dall'alto (un paesino qualsiasi finché Cristina non dice dove) */
   const VIA = [
     'SSSSSSSSSS',
     'SSSSSSSSSS',
@@ -4706,7 +4719,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.fade(false);
     K.banner('Primo tratto', 'Verso il Teatro');
     const r = await p;
-    if (!r.ok) { await K.caption('', 'Il Maggiolino si è fermato a riprendere fiato. Riproviamo questo tratto!', 0); return false; }
+    if (!r.ok) { await K.caption('', 'Il Maggiolino si è rotto di nuovo… come sempre! Riproviamo questo tratto.', 0); return false; }
     await K.fade(true);
   }
 
@@ -4870,7 +4883,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     K.hud.set({ lives: 5 });
     const p = PT.stanza(stage, K, {
       theme: 'teatroMarco', hero: MARCO, mode: 'raccogli', map: TEATRO,
-      items: [{ key: 'm', e: '🎤', name: 'il microfono' }, { key: 't', e: '🎹', name: 'la tastiera' }], // [D2]
+      items: [{ key: 'm', e: '🎤', name: 'il microfono' }, { key: 't', e: '🎹', name: 'la tastiera' }],
       pickups: [{ key: 'g', e: '🎮', kind: 'bonus', hidden: true }],
       rings: { keys: 'z', e: '📱', action: 'Shh!', every: [2.5, 4.5], lasts: 8, near: 6.5, max: 1, onSilence: () => cuori(1) },
       npcs: [{ key: 'C', ch: CRISTINA, view: 'front', lines: [[cri, 'Sono qui, in prima fila! Quando un telefono squilla, vacci vicino e premi A.']], again: [[cri, 'Vai, che il sipario non aspetta!']] }],
@@ -4884,7 +4897,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     K.banner('Tappa 1', 'Il Teatro');
     await K.wait(900);
     await K.talk([
-      [cri, 'Stasera vai in scena tu! Il teatro è già pieno.'],                                                                   // [D2]
+      [cri, 'Stasera va in scena la tua compagnia! Il teatro è già pieno.'],
       [cri, 'Però il microfono e la tastiera sono finiti tra le quinte, dietro il sipario. Trovali prima che si apra!'],
       [cri, 'E in sala c\'è chi ha lasciato il telefono acceso. Quando squilla, avvicinati e premi A: ogni telefono spento è un cuore!']
     ]);
@@ -4908,7 +4921,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const APRE = 1.6; // il sipario si apre
     const KX = 0.76; // dov'è la tastiera
     stage.debug = { palco: S }; // per le prove automatiche
-    // [D2] Marco recita (dall'ordine) col microfono; per il gran finale suona la tastiera (le cose che gli piacciono)
+    // Marco recita (dall'ordine) col microfono; per il gran finale suona la tastiera (le cose che gli piacciono)
     const BATTUTE = [
       ['Signore e signori,', 'buonasera!'], ['Stanotte è la vigilia:', 'tutto può succedere!'], ['Un Maggiolino celeste…', 'e una Rocca lassù!'],
       ['Le luci, il pubblico…', 'che emozione!'], ['Atto secondo:', 'comincia a nevicare.'], ['E vissero felici…', 'no, non è ancora finita!']
@@ -5130,7 +5143,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     K.input(null);
     await K.wait(400);
     await K.talk([
-      [cri, S.got >= MAXC * PER ? 'Bravissimo! Hai recitato come un attore vero… e quel finale alla tastiera! Tutto il teatro in piedi.' : 'Bravissimo! Che recita… e che finale alla tastiera!'],
+      [cri, S.got >= MAXC * PER ? 'Bravissimo! Hai recitato, cantato… e quel finale alla tastiera! Tutto il teatro in piedi.' : 'Bravissimo! Hai recitato, cantato… e che finale alla tastiera!'],
       [marco, 'Grazie! Adesso però si riparte: il prossimo tratto ha più traffico.']
     ]);
     await K.fade(true);
@@ -5151,34 +5164,35 @@ canvas.pt-sprite { image-rendering: pixelated; }
         { at: 0.3, who: cri, text: 'Metti una canzone e suona il clacson: il resto lo sistemiamo insieme.' },
         { at: 0.48, who: cri, text: 'Il semaforo è verde: passa pure! Quelli sulla traversa aspettano noi.' },
         { at: 0.68, who: cri, text: 'Che traffico! Tutti a fare gli ultimi regali.' },
-        { at: 0.84, who: cri, text: 'Eccolo, il cancello del giardino. Tappa 2!' }
+        { at: 0.84, who: cri, text: 'Ecco Cerenova: il cancello del giardino. Tappa 2!' }
       ],
       onHeart: () => cuori(1), onBonus: () => bonus(1)
     });
     await K.fade(false);
     K.banner('Secondo tratto', 'In città');
     const r = await p;
-    if (!r.ok) { await K.caption('', 'Il Maggiolino si è fermato a riprendere fiato. Riproviamo questo tratto!', 0); return false; }
+    if (!r.ok) { await K.caption('', 'Il Maggiolino si è rotto di nuovo… come sempre! Riproviamo questo tratto.', 0); return false; }
     await K.fade(true);
   }
 
   /* =====================================================================
-   * TAPPA 2: il giardino. C'è solo la buca: mattoni per il bordo, secchi d'acqua dal rubinetto, poi Cristina si tuffa [D3]
+   * TAPPA 2: il giardino di Cerenova. Si monta la piscina fuori terra (telo, pali, tubo), l'acqua impazzisce finché non si
+   * versa il flacone giusto, poi Cristina si tuffa
    * ===================================================================== */
   const GIARDINO = [
     'hhWhhWhDhWhhWh',
     'vppppppCpppppv',
-    'pLpUppppppkppp',
-    '#..,,,,,,,,..#',
-    '#..,BBBBBB,.z#',
-    'f..,BBBBBB,..f',
-    '#..,BBBBBB,..#',
-    '#z.,BBBBBB,..#',
-    '#..,,,,,,,,..#',
+    'pLpU123pppkppp',
+    '#............#',
+    '#...BBBBBB..z#',
+    'f...BBBBBB...f',
+    '#...BBBBBB...#',
+    '#z..BBBBBB...#',
+    '#............#',
     '#.T....q...T.#',
     'f......q.o...f',
     '#...s..q.....#',
-    '#.T....q.....#',
+    '#.T....q..j..#',
     'f......q...x.f',
     '#......@.....#',
     '######GG######'
@@ -5295,49 +5309,98 @@ canvas.pt-sprite { image-rendering: pixelated; }
         A.rect(m - 5, y - 4, 11, 6, '#3E8E4A'); A.rect(m - 3, y - 5, 7, 2, '#4FA65A');
         [[-3, -4], [1, -5], [3, -2], [-1, -1], [-4, 0]].forEach(([dx, dy], i) => { A.rect(m + dx, y + dy, 2, 2, i % 2 ? '#FF3D57' : '#E8284A'); A.rect(m + dx, y + dy, 1, 1, '#FF8FA0'); });
       } },
-      // la buca della piscina: la disegna il bersaglio (target.draw), qui solo il prato sotto
+      // la piscina: la disegna il bersaglio (target.draw), qui solo il prato sotto
       'B': { solid: true, draw: prato }
     }
   };
-  /** la piscina: prima una buca di terra; i mattoni fanno il bordo di pietra e le piastrelle, i secchi la riempiono */
+  /* ---------- la piscina fuori terra (Cerenova): si monta pezzo per pezzo, si riempie col tubo, e l'acqua impazzisce ----------
+   * 0 = lo spazio livellato coi picchetti · 1 = il telo steso · 2…4 = i pali: le pareti salgono · 5 = il tubo: l'acqua sale
+   * quando è piena diventa di strani colori (è successo davvero) e continua a cambiare finché non si versa il flacone giusto */
+  const FLACONI = ['🧴', '🧪', '🫙'], FLACONE_GIUSTO = '🧴'; // il tappo blu
+  const ACQUA_PULITA = '#3BB4F2', ACQUA_STRANA = ['#7FD13B', '#B06AE0', '#FF7FB8', '#FFA53B', '#3FD1B0'];
+  const RIEMPI = 7; // secondi per riempirla col tubo
+  const vasca = { fill0: 0, strana: 0, giusta: 0, boost: -9, sbagli: 0, ultimo: null, detto: false };
+  const mix = (a, b, q) => { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A1 = p(a), B1 = p(b); return '#' + A1.map((v, i) => Math.round(v + (B1[i] - v) * q).toString(16).padStart(2, '0')).join(''); };
+  /** il colore dell'acqua in questo istante */
+  function coloreAcqua(t) {
+    if (!vasca.strana || vasca.giusta) {
+      if (vasca.giusta && t - vasca.giusta < 1) return mix(strano(vasca.giusta), ACQUA_PULITA, (t - vasca.giusta)); // torna azzurra piano piano
+      return ACQUA_PULITA;
+    }
+    if (t - vasca.strana < 1.2) return mix(ACQUA_PULITA, ACQUA_STRANA[0], (t - vasca.strana) / 1.2);
+    return strano(t);
+  }
+  function strano(t) {
+    const sp = t - vasca.boost < 3 ? 2.4 : 0.45, u = (t - vasca.strana - 1.2) * sp + vasca.sbagli * 1.7, i = Math.floor(u), q = clamp((u - i) * 3 - 2, 0, 1); // resta su un colore, poi sfuma nel prossimo
+    return mix(ACQUA_STRANA[((i % 5) + 5) % 5], ACQUA_STRANA[(((i + 1) % 5) + 5) % 5], q);
+  }
+  function linea(A, x0, y0, x1, y1, col, s) {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (let i = 0; i <= n; i++) A.rect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), s || 2, s || 2, col);
+  }
   function disegnaPiscina(A, box, level, need, t) {
-    const { x, y, w, h } = box, bricks = Math.min(level, 2), water = Math.max(0, level - 2), full = level >= need;
-    const C = 3, ix = x + C, iy = y + C, iw = w - C * 2, ih = h - C * 2;
-    if (bricks < 2) { // la buca: terra smossa, le pareti in ombra, i sassi sul fondo
-      A.rect(x, y, w, h, '#9A7752'); for (let i = 0; i < w; i += 4) A.rect(x + i, y + (i % 8 ? 0 : 1), 2, 1, '#B08A60');
-      A.rect(x + 2, y + 2, w - 4, h - 4, '#7A5636');
-      A.rect(x + 2, y + 2, w - 4, 6, '#4E3422'); A.rect(x + 2, y + 8, w - 4, 2, '#5E4029'); A.rect(x + 2, y + 2, 3, h - 4, '#5A3E28');
-      for (let i = 0; i < 9; i++) { const px = x + 6 + Math.floor(hash(i * 7) * (w - 12)), py = y + 11 + Math.floor(hash(i * 3 + 1) * (h - 15)); A.rect(px, py, 2, 1, '#9A7A58'); A.rect(px, py + 1, 2, 1, '#5A3E28'); }
+    const { x, y, w, h } = box, T = w / 6;
+    const Hm = Math.round(h * 0.3), x0 = x + 3, x1 = x + w - 3, yb = y + h - 3, yt = y + Hm + 2;
+    const k = clamp((level - 1) / 3, 0, 1), hw = Math.round(Hm * k), pw = x1 - x0;
+    A.rect(x0 + 4, yb - 1, pw, 4, 'rgba(36,18,74,.16)'); // l'ombra sul prato
+    if (level === 0) { // lo spazio livellato, coi picchetti e lo spago
+      A.rect(x0, yt, pw, yb - yt, '#E3CF9E'); for (let i = 0; i < 18; i++) A.rect(x0 + 2 + Math.floor(hash(i * 7) * (pw - 4)), yt + 2 + Math.floor(hash(i * 3 + 1) * (yb - yt - 4)), 2, 1, '#CDB582');
+      A.rect(x0, yt, pw, 1, '#FFFFFF'); A.rect(x0, yb - 1, pw, 1, '#FFFFFF'); A.rect(x0, yt, 1, yb - yt, '#FFFFFF'); A.rect(x1 - 1, yt, 1, yb - yt, '#FFFFFF');
+      [[x0, yt], [x1 - 2, yt], [x0, yb - 3], [x1 - 2, yb - 3]].forEach(([px, py]) => { A.rect(px, py - 2, 2, 4, '#A0703E'); A.rect(px, py - 2, 2, 1, '#E8344E'); });
+      return;
     }
-    const pietra = (cx, cy, cw, ch) => { A.rect(cx, cy, cw, ch, '#EFE8DA'); A.rect(cx, cy, cw, 1, '#FBF7EF'); for (let i = cw > ch ? 6 : 0; cw > ch && i < cw; i += 7) A.rect(cx + i, cy, 1, ch, '#D6CCB8'); for (let j = ch > cw ? 6 : 0; ch > cw && j < ch; j += 7) A.rect(cx, cy + j, cw, 1, '#D6CCB8'); };
-    if (bricks >= 2) { // le piastrelle: il fondo, e le pareti in alto e a sinistra che danno la profondità
-      A.rect(ix, iy, iw, ih, '#86D0F2');
-      for (let i = ix + 4; i < ix + iw; i += 5) A.rect(i, iy, 1, ih, '#72C0E6'); for (let j = iy + 4; j < iy + ih; j += 5) A.rect(ix, j, iw, 1, '#72C0E6');
-      A.rect(ix, iy, iw, 6, '#4FA3D3'); for (let i = ix + 2; i < ix + iw; i += 5) A.rect(i, iy, 1, 6, '#3F8FC0'); A.rect(ix, iy + 3, iw, 1, '#3F8FC0');
-      A.rect(ix, iy, 3, ih, '#5FAEDB');
-      A.rect(ix + 6, iy + Math.floor(ih * 0.62), iw - 12, 2, '#2D6FA8'); // la riga sul fondo
+    if (hw === 0) { // il telo steso per terra, con le pieghe
+      A.rect(x0, yt, pw, yb - yt, '#3B8FD8'); A.rect(x0, yt, pw, 2, '#5FAAE8');
+      for (let i = 0; i < 6; i++) { const py = yt + 4 + Math.floor(hash(i * 5 + 2) * (yb - yt - 8)), px = x0 + 3 + Math.floor(hash(i * 9) * (pw - 16)); A.rect(px, py, 10, 1, '#6FB8F0'); A.rect(px + 2, py + 1, 7, 1, '#2C78C0'); }
+      return;
     }
-    if (water > 0) {
-      const wh = Math.round(ih * water / (need - 2)), wy = iy + ih - wh;
-      A.rect(ix, wy, iw, wh, 'rgba(24,140,220,.55)'); A.rect(ix, wy + Math.round(wh * 0.45), iw, wh - Math.round(wh * 0.45), 'rgba(16,90,190,.22)');
-      for (let k = 0; k < 14; k++) { // la luce che balla sul fondo
-        const cx = ix + ((hash(k * 7) * iw + t * (k % 2 ? 5 : -4)) % iw + iw) % iw, cy = wy + 2 + Math.floor(hash(k * 3 + 2) * Math.max(1, wh - 4)), ph = Math.sin(t * 2 + k);
-        if (cx < ix + iw - 4) { A.rect(cx, cy, 3, 1, 'rgba(225,250,255,' + (0.35 + ph * 0.15).toFixed(2) + ')'); A.rect(cx + 3, cy + 1, 2, 1, 'rgba(225,250,255,.3)'); }
-      }
-      A.rect(ix, wy, iw, 1, '#C4F2FF'); for (let i = 0; i < iw - 2; i += 6) A.rect(ix + 1 + i + Math.round(Math.sin(t * 2 + i) * 1.5), wy + 2, 3, 1, 'rgba(200,245,255,.7)');
+    const top = yt - hw, bot = yb - hw; // l'apertura in alto, vista un po' dall'alto
+    // dentro: la parete di fondo, il fondo col telo, poi l'acqua che sale
+    A.rect(x0, top, pw, bot - top, '#2C78C0');
+    A.rect(x0, top, pw, Math.round(hw * 0.8), '#5B93CF'); for (let i = x0 + 6; i < x1; i += 8) A.rect(i, top, 1, Math.round(hw * 0.8), '#4A80BE');
+    let f = 0;
+    if (level >= 5) f = vasca.fill0 ? clamp((t - vasca.fill0) / RIEMPI, 0, 1) : 1;
+    if (f > 0) {
+      const back = Math.round(hw * 0.8 * (1 - f)), wy = top + back, col = coloreAcqua(t);
+      A.rect(x0, wy, pw, bot - wy, col); A.rect(x0, wy + Math.round((bot - wy) * 0.5), pw, bot - wy - Math.round((bot - wy) * 0.5), 'rgba(16,40,110,.18)');
+      A.rect(x0, wy, pw, 1, 'rgba(255,255,255,.7)');
+      for (let i = 0; i < 10; i++) { const cx = x0 + Math.floor(((hash(i * 7) * pw + t * (i % 2 ? 5 : -4)) % pw + pw) % pw), cy = wy + 3 + Math.floor(hash(i * 3 + 2) * Math.max(1, bot - wy - 6)); if (cx < x1 - 4) A.rect(cx, cy, 3, 1, 'rgba(255,255,255,.35)'); }
+      if (vasca.strana && !vasca.giusta && t - vasca.boost < 3) for (let i = 0; i < 8; i++) { const bx = x0 + 4 + Math.floor(hash(i * 11 + Math.floor(t * 6)) * (pw - 8)), by = wy + 2 + Math.floor(hash(i * 5 + Math.floor(t * 6)) * (bot - wy - 4)); A.rect(bx, by, 2, 2, 'rgba(255,255,255,.8)'); } // le bolle
+      if (vasca.giusta && f >= 1 && Math.floor(t * 4) % 2) { A.rect(x0 + 6, wy + 4, 1, 1, '#FFFFFF'); A.rect(x1 - 12, bot - 6, 1, 1, '#FFFFFF'); }
     }
-    if (bricks >= 1) { // il bordo di pietra: prima in alto e a sinistra, poi tutto intorno
-      pietra(x, y, w, C); pietra(x, y, C, h);
-      if (bricks >= 2) { pietra(x + w - C, y, C, h); pietra(x, y + h - C, w, C); A.rect(ix, iy, iw, 1, 'rgba(20,60,120,.3)'); A.rect(ix, iy, 1, ih, 'rgba(20,60,120,.25)'); }
+    // il bordo in alto, le pareti di fuori, i pali e i piedi della struttura
+    A.rect(x0 - 1, top - 2, pw + 2, 2, '#E6E9F2'); A.rect(x0 - 1, bot, pw + 2, 2, '#E6E9F2'); A.rect(x0 - 2, top - 2, 2, bot - top + 4, '#C8CCD8'); A.rect(x1, top - 2, 2, bot - top + 4, '#C8CCD8');
+    A.rect(x0 - 1, bot + 2, pw + 2, hw - 2, '#4A86C8'); A.rect(x0 - 1, bot + 2, pw + 2, 1, '#7FB0E0'); A.rect(x0 - 1, yb - 2, pw + 2, 2, '#2F6AAE');
+    for (let px = x0; px <= x1; px += Math.max(8, Math.floor(pw / 7))) { A.rect(px - 1, top - 2, 2, 3, '#8A8FA0'); A.rect(px - 1, bot + 1, 2, hw - 1, '#C8CCD8'); A.rect(px - 1, bot + 1, 1, hw - 1, '#F4F6FF'); A.rect(px - 2, yb - 1, 4, 2, '#8A8FA0'); }
+    if (level >= 4) { // la scaletta, appoggiata a sinistra
+      const lx = x0 - 6; A.rect(lx, top - 4, 1, yb - top + 3, '#C8CCD8'); A.rect(lx + 4, top - 4, 1, yb - top + 3, '#C8CCD8'); for (let j = top - 1; j < yb; j += 4) A.rect(lx, j, 5, 1, '#F4F6FF');
     }
-    if (full) { // la scaletta, la ciambella che galleggia e i riflessi
-      A.rect(x + w - 9, y + 1, 1, 8, '#C8CCD8'); A.rect(x + w - 5, y + 1, 1, 8, '#C8CCD8'); A.rect(x + w - 9, y + 4, 5, 1, '#C8CCD8'); A.rect(x + w - 9, y + 7, 5, 1, '#C8CCD8'); A.rect(x + w - 9, y + 1, 1, 1, '#FFFFFF'); A.rect(x + w - 5, y + 1, 1, 1, '#FFFFFF');
-      const rx = Math.round(ix + 6 + (iw - 22) * (0.5 + Math.sin(t * 0.4) * 0.5)), ry = Math.round(iy + ih * 0.45 + Math.sin(t * 0.7) * 2) + Math.round(Math.sin(t * 2.5));
-      A.rect(rx + 1, ry + 8, 9, 2, 'rgba(16,70,150,.3)');
-      [[2, 0, 7], [1, 1, 9], [0, 2, 11], [0, 3, 11], [0, 4, 11], [0, 5, 11], [0, 6, 11], [1, 7, 9], [2, 8, 7]].forEach(([dx, dy, ww], j) => A.rect(rx + dx, ry + dy, ww, 1, '#FF6FA0'));
-      A.rect(rx + 3, ry + 3, 5, 3, 'rgba(24,140,220,.8)'); A.rect(rx + 4, ry + 2, 3, 5, 'rgba(24,140,220,.8)');
-      A.rect(rx, ry + 4, 2, 2, '#FFFFFF'); A.rect(rx + 9, ry + 4, 2, 2, '#FFFFFF'); A.rect(rx + 4, ry, 2, 2, '#FFFFFF'); A.rect(rx + 4, ry + 7, 2, 2, '#FFFFFF'); A.rect(rx + 2, ry + 1, 2, 1, '#FFB3CC');
-      if (Math.floor(t * 4) % 2) { A.rect(ix + 5, iy + 9, 1, 1, '#FFFFFF'); A.rect(ix + iw - 10, iy + ih - 6, 1, 1, '#FFFFFF'); } else A.rect(ix + Math.floor(iw / 2), iy + 12, 1, 1, '#FFFFFF');
+    if (level >= 5) { // il tubo verde: dal rubinetto, sul prato, su per la parete e dentro
+      const tx = x + T - 6, ty = y + 7 * T + 3, ex = x0 + 10, ey = top + 2;
+      const P0 = [[tx, ty], [tx, yb + 5], [ex - 3, yb + 5], [ex - 3, bot + 3], [ex, top - 1], [ex + 2, ey + 2]];
+      for (let i = 0; i < P0.length - 1; i++) linea(A, P0[i][0] + 1, P0[i][1] + 1, P0[i + 1][0] + 1, P0[i + 1][1] + 1, '#1F7A36');
+      for (let i = 0; i < P0.length - 1; i++) linea(A, P0[i][0], P0[i][1], P0[i + 1][0], P0[i + 1][1], '#2E9E4A');
+      if (f < 1) for (let i = 0; i < 4; i++) { const ph = (t * 3 + i / 4) % 1; A.rect(ex + 3 + Math.round(ph * 6), ey + 2 + Math.round(ph * ph * 8), 1, 2, '#DFF6FF'); } // lo spruzzo
+    }
+    if (vasca.giusta && f >= 1) { // la ciambella che galleggia
+      const rx = Math.round(x0 + 8 + (pw - 26) * (0.5 + Math.sin(t * 0.4) * 0.5)), ry = Math.round(top + (bot - top) * 0.4 + Math.sin(t * 0.7) * 2);
+      [[2, 0, 7], [1, 1, 9], [0, 2, 11], [0, 3, 11], [0, 4, 11], [1, 5, 9], [2, 6, 7]].forEach(([dx, dy, ww]) => A.rect(rx + dx, ry + dy, ww, 1, '#FF6FA0'));
+      A.rect(rx + 3, ry + 2, 5, 3, coloreAcqua(t)); A.rect(rx, ry + 3, 2, 1, '#FFFFFF'); A.rect(rx + 9, ry + 3, 2, 1, '#FFFFFF');
+    }
+  }
+  /** ogni fotogramma nel giardino: chi porta quale flacone, l'acqua che si riempie e poi impazzisce */
+  function vascaTick(target) {
+    const D = stage.debug; if (!D || !D.P) return;
+    const P = D.P, S = D.S;
+    if (P.carry) vasca.ultimo = P.carry.e;
+    // il flacone: si accetta quello che porti (o quello a cui sei vicino), così si può sbagliare
+    if (S.level === 5) {
+      const vicino = FLACONI.map(e => D.ents.sources.filter(s => s.e === e)).flat().find(s => Math.hypot(P.x - s.x, P.y - s.y) < 1.15);
+      target.order[5] = P.carry && FLACONI.includes(P.carry.e) ? P.carry.e : vicino ? vicino.e : FLACONE_GIUSTO;
+    }
+    if (vasca.fill0 && !vasca.strana && S.t - vasca.fill0 >= RIEMPI && !S.done) {
+      vasca.strana = S.t; PT.sfx('flip');
+      K.comment(cri, 'Ma che colore è?! Di nuovo! Serve il flacone giusto… quello col tappo blu, credo.', 4200);
     }
   }
 
@@ -5360,88 +5423,131 @@ canvas.pt-sprite { image-rendering: pixelated; }
   }
 
   async function giardino() {
+    Object.assign(vasca, { fill0: 0, strana: 0, giusta: 0, boost: -9, sbagli: 0, ultimo: null });
+    const bersaglio = { key: 'B', need: 6, order: ['📦', '🔩', '🔩', '🔩', '🚿', FLACONE_GIUSTO], action: 'Metti', draw: disegnaPiscina };
+    const consegnato = lv => {
+      const S = stage.debug.S;
+      if (lv === 1) K.toast('Telo steso!');
+      else if (lv <= 4) { K.toast('Struttura ' + (lv - 1) + '/3'); if (lv === 4) K.comment(cri, 'Che peripezie… ma sta in piedi!', 2600); }
+      else if (lv === 5) { vasca.fill0 = S.t; K.toast('Acqua aperta! Si riempie…'); }
+      else if (!vasca.strana) { S.level--; K.toast('Aspetta che si riempia!'); }
+      else if (vasca.ultimo !== FLACONE_GIUSTO) { // il flacone sbagliato: l'acqua cambia colore ancora più in fretta
+        S.level--; vasca.sbagli++; vasca.boost = S.t; PT.sfx('flip');
+        K.comment(cri, ['Di nuovo?! Adesso è ancora peggio!', 'No, quello no! Guarda che colori…', 'Sembra una caramella… prova un altro flacone!'][(vasca.sbagli - 1) % 3], 2600);
+      } else { vasca.giusta = S.t; K.music.sfx('bonus'); K.comment(cri, 'Azzurra! Finalmente.', 2200); }
+    };
     K.music.play('giardino');
     K.hud.set({ lives: 5 });
     const p = PT.stanza(stage, K, {
       theme: 'giardino', hero: MARCO, mode: 'consegna', map: GIARDINO,
-      sources: [{ key: 'k', e: '🧱', name: 'il mattone' }, { key: 's', e: '🪣', name: 'il secchio', action: 'Riempi' }],
-      target: { key: 'B', need: 6, order: ['🧱', '🧱', '🪣', '🪣', '🪣', '🪣'], action: 'Metti', draw: disegnaPiscina },
+      sources: [{ key: 'k', e: '📦', name: 'il telo' }, { key: 'j', e: '🔩', name: 'il palo' }, { key: 's', e: '🚿', name: 'il tubo' },
+        { key: '1', e: '🧴', name: 'il flacone col tappo blu' }, { key: '2', e: '🧪', name: 'il flacone col tappo rosso' }, { key: '3', e: '🫙', name: 'il flacone col tappo giallo' }],
+      target: bersaglio,
       pickups: [{ key: 'o', e: '🥐', kind: 'energia' }, { key: 'x', e: '🎮', kind: 'bonus', hidden: true }],
       foes: [{ key: 'z', e: '🦟', kind: 'gira', speed: 1.1, effect: 'lascia' }],
-      npcs: [{ key: 'C', ch: CRISTINA, view: 'front', lines: [[cri, 'Prima i due carichi di mattoni per il bordo, poi quattro secchi d\'acqua. Dai!']], again: [[cri, 'Manca poco! E il primo tuffo è mio.']] }],
-      under: { C: 'p', k: 'p', s: 'r', z: '.', o: '.', x: '.', '@': 'q' },
-      energy: true, timer: 120, timerLabel: '☀️', after: luceGiardino, tile: TILE(),
-      onDeliver: (lv, need) => K.toast(lv <= 2 ? '🧱 Bordo ' + lv + '/2' : '💧 Acqua ' + (lv - 2) + '/' + (need - 2)),
+      npcs: [{ key: 'C', ch: CRISTINA, view: 'front', lines: [[cri, 'Prima il telo, poi i tre pali della struttura, poi il tubo dal rubinetto. Dai!']], again: [[cri, 'Manca poco! E il primo tuffo è mio.']] }],
+      under: { C: 'p', k: 'p', '1': 'p', '2': 'p', '3': 'p', j: '.', s: 'r', z: '.', o: '.', x: '.', '@': 'q' },
+      energy: true, timer: 120, timerLabel: '☀️', after: (A, room, T) => { luceGiardino(A, room, T); vascaTick(bersaglio); }, tile: TILE(),
+      onDeliver: consegnato,
       onBonus: () => bonus(1)
     });
     await K.fade(false);
-    K.banner('Tappa 2', 'Il Giardino');
+    K.banner('Tappa 2', 'Il Giardino di Cerenova');
     await K.wait(900);
     await K.talk([
-      [cri, 'Eccoci in giardino! Qui manca solo una cosa: la piscina. Per ora c\'è una buca.'],                    // [D3]
-      [cri, 'Prima porta i mattoni 🧱 per il bordo, poi i secchi d\'acqua 🪣 dal rubinetto. Col tasto A li prendi e li metti.'],
+      [cri, 'Eccoci a Cerenova! C\'è da montare la piscina… speriamo con meno peripezie dell\'altra volta.'],
+      [cri, 'Prima stendi il telo 📦, poi monta i tre pali 🔩, poi porta il tubo dal rubinetto. Col tasto A li prendi e li metti.'],
       [cri, 'Occhio alle zanzare 🦟: se ti pungono ti cade tutto. Il cornetto 🥐 ti ridà energia.']
     ]);
     const r = await p;
     if (!r.ok) { await K.caption('', 'Il sole è andato via prima che la piscina fosse pronta… Riproviamo!', 0); return false; }
+    await K.wait(1600); // un attimo per vedere l'acqua tornata azzurra
     await K.fade(true);
     await tuffo();
   }
 
-  /** il tuffo di Cristina nella piscina nuova: dagli spruzzi escono i 4 cuori della tappa */
+  /** il tuffo di Cristina nella piscina fuori terra di Cerenova: sale la scaletta, conta fino a tre e… splash.
+   *  L'acqua trabocca e bagna Marco; dagli spruzzi escono i 4 cuori della tappa */
   async function tuffo() {
-    const st = { jump: 0, splash: 0, hearts: [], n: 0, drops: [] };
+    const st = { go: 0, splash: 0, hearts: [], n: 0, drops: [], wet: 0 };
+    const lay = (W, H) => {
+      const hy = Math.round(H * 0.33), gy = hy + 30, by = Math.round(H * 0.7), ph = 50;
+      const px0 = Math.round(W * 0.4), px1 = W - 8, wt = by - ph - 10;
+      return { hy, gy, by, ph, px0, px1, wt, ex: Math.round((px0 + px1) / 2) + 6, mx: Math.round(W * 0.16), lx: px0 - 16 };
+    };
+    const bubble = (A, txt, x, y) => { const w = txt.length * 5 + 10; A.rect(x - w / 2 - 1, y - 9, w + 2, 14, INK); A.rect(x - w / 2, y - 8, w, 12, '#FFFFFF'); A.rect(x - 2, y + 5, 4, 2, INK); A.rect(x - 1, y + 5, 2, 1, '#FFFFFF'); A.text(txt, x, y + 1, { size: 8, color: INK, shadow: false }); };
     const sc = scena((A, t) => {
-      const W = A.W, H = A.H, gy = Math.round(H * 0.4), py = gy + 14, pd = Math.round(H * 0.34), px0 = Math.round(W * 0.34), px1 = W - 4;
-      // il cielo d'inverno, col sole basso, e la siepe con le lucine
-      for (let y = 0; y < gy; y += 2) A.rect(0, y, W, 2, y < gy * 0.5 ? '#8FD3F4' : '#B9E6FA');
-      A.rect(W - 30, 22, 12, 12, '#FFE27A'); A.rect(W - 32, 25, 16, 6, '#FFE27A');
-      [[18, 30, 22], [62, 48, 16]].forEach(([cx, cy, cw]) => { const x = Math.round((cx + t * 2) % (W + 30)) - 15; A.rect(x, cy, cw, 4, '#FFFFFF'); A.rect(x + 4, cy - 3, cw - 9, 3, '#FFFFFF'); });
-      // la casa dietro la siepe, con la finestra e la ghirlanda
-      A.rect(4, gy - 46, 52, 30, '#F2E3C6'); A.rect(0, gy - 52, 60, 6, '#B5523A'); A.rect(12, gy - 38, 12, 12, '#FFFFFF'); A.rect(13, gy - 37, 10, 10, '#8FD3F4'); A.rect(34, gy - 38, 12, 12, '#FFFFFF'); A.rect(35, gy - 37, 10, 10, '#8FD3F4'); A.rect(26, gy - 40, 6, 6, '#1F5A2E'); A.rect(28, gy - 38, 2, 2, '#D64545');
-      A.rect(0, gy - 20, W, 20, '#2F7A3E'); for (let i = 0; i < W; i += 3) A.rect(i, gy - 20 + (i % 2), 2, 1, '#3E8E4A');
-      for (let i = 2; i < W; i += 6) A.rect(i, gy - 19 + (i % 3), 1, 1, Math.sin(t * 3 + i) > 0 ? ['#FF3D7F', '#FFD23F', '#4DC9FF'][i % 3] : '#2F7A3E');
-      // il prato e la piscina vista di lato
-      A.rect(0, gy, W, H - gy, '#7DC36B'); for (let i = 0; i < W; i += 5) A.rect(i, gy + 2 + (i % 3) * 3, 1, 2, '#5FA650');
-      A.rect(px0 - 3, py - 3, px1 - px0 + 6, 3, '#FFFFFF');
-      A.rect(px0, py, px1 - px0, pd, '#8FD3F4'); for (let i = px0; i < px1; i += 6) A.rect(i, py, 1, pd, '#7AC4E8');
-      const surf = py + 5;
-      A.rect(px0, surf, px1 - px0, pd - 5, '#3BB4F2'); A.rect(px0, surf + Math.round(pd * 0.45), px1 - px0, pd - 5 - Math.round(pd * 0.45), '#2A9AD8');
-      for (let i = px0; i < px1; i += 5) A.rect(i + Math.round(Math.sin(t * 3 + i) * 1), surf, 3, 1, '#9BE3FF');
-      A.rect(px1 - 10, py - 12, 1, 18, '#C8CCD8'); A.rect(px1 - 6, py - 12, 1, 18, '#C8CCD8'); A.rect(px1 - 10, py - 8, 5, 1, '#C8CCD8'); A.rect(px1 - 10, py - 3, 5, 1, '#C8CCD8');
-      // Marco sul prato che fa il tifo
-      A.avatar(MARCO, Math.round(W * 0.15), py - 2, { k: 2, view: 'front', armsUp: st.jump ? Math.floor(t * 3) % 2 === 0 : false });
-      // Cristina: sul bordo, in volo, poi in acqua con la testa fuori
-      const sx = px0 + 12, ex = Math.round((px0 + px1) / 2), u = st.jump ? (t - st.jump) : -1;
-      if (u < 0.35) A.avatar(CRISTINA, sx, py - 2, { k: 2, view: 'front', armsUp: u >= 0 });
-      else if (u < 1.15) {
-        const q = (u - 0.35) / 0.8, x = Math.round(sx + (ex - sx) * q), y = Math.round(py - 2 - Math.sin(q * Math.PI) * 34 + q * 30);
-        A.avatar(CRISTINA, x, y, { k: 2, view: 'front', frame: 'air', armsUp: true, noShadow: true });
-      } else {
-        const spr = PTAvatar.sprite(CRISTINA, { view: 'front', frame: 'stand' }), bob = Math.round(Math.sin(t * 3) * 1.5);
-        A.ctx.drawImage(spr, 0, 0, 16, 12, ex - 16, surf - 22 + bob, 32, 24);
-        A.rect(ex - 18, surf + 1 + bob, 36, 1, '#9BE3FF');
+      const W = A.W, H = A.H, L = lay(W, H), u = st.go ? t - st.go : -1;
+      // il cielo d'inverno, il sole basso e il mare di Cerenova in fondo
+      for (let y = 0; y < L.hy; y += 2) A.rect(0, y, W, 2, y < L.hy * 0.55 ? '#8FD3F4' : '#BFE8FA');
+      A.rect(W - 34, L.hy - 26, 12, 12, '#FFE27A'); A.rect(W - 36, L.hy - 23, 16, 6, '#FFE27A');
+      [[20, 24, 22], [70, 40, 16]].forEach(([cx, cy, cw]) => { const x = Math.round((cx + t * 2) % (W + 30)) - 15; A.rect(x, cy, cw, 4, '#FFFFFF'); A.rect(x + 4, cy - 3, cw - 9, 3, '#FFFFFF'); });
+      A.rect(0, L.hy, W, 16, '#2F8FD0'); A.rect(0, L.hy, W, 1, '#BFE8FA');
+      for (let i = 0; i < 14; i++) { const sx = Math.round((hash(i * 3) * W + t * (3 + i % 3)) % W), sy = L.hy + 2 + Math.floor(hash(i * 7) * 12); if (Math.sin(t * 2 + i) > 0.2) A.rect(sx, sy, 3, 1, '#9FDCFF'); }
+      // i pini di mare sulla riga del mare
+      [[Math.round(W * 0.7), 1], [Math.round(W * 0.86), 0.8]].forEach(([x, s]) => { const y = L.hy + 14; A.rect(x - 1, y - Math.round(22 * s), 3, Math.round(22 * s), '#6B4A2E'); A.rect(x - Math.round(15 * s), y - Math.round(28 * s), Math.round(30 * s), Math.round(6 * s), '#2F6B3A'); A.rect(x - Math.round(11 * s), y - Math.round(31 * s), Math.round(22 * s), Math.round(4 * s), '#3E8E4A'); });
+      // la casa a sinistra e la siepe con le lucine
+      const hb = L.gy - 12; A.rect(4, hb - 40, 54, 40, '#F2E3C6'); A.rect(0, hb - 46, 62, 6, '#B5523A'); A.rect(12, hb - 32, 12, 12, '#FFFFFF'); A.rect(13, hb - 31, 10, 10, '#8FD3F4'); A.rect(36, hb - 32, 12, 12, '#FFFFFF'); A.rect(37, hb - 31, 10, 10, '#8FD3F4'); A.rect(28, hb - 34, 6, 6, '#1F5A2E'); A.rect(30, hb - 32, 2, 2, '#D64545');
+      A.rect(0, L.gy - 14, W, 14, '#2F7A3E'); for (let i = 0; i < W; i += 3) A.rect(i, L.gy - 14 + (i % 2), 2, 1, '#3E8E4A');
+      for (let i = 2; i < W; i += 6) A.rect(i, L.gy - 13 + (i % 3), 1, 1, Math.sin(t * 3 + i) > 0 ? ['#FF3D7F', '#FFD23F', '#4DC9FF'][i % 3] : '#2F7A3E');
+      // il prato
+      A.rect(0, L.gy, W, H - L.gy, '#7DC36B'); for (let i = 0; i < W; i += 5) A.rect(i, L.gy + 2 + (i % 3) * 3, 1, 2, '#5FA650');
+      for (let i = 0; i < 30; i++) A.rect(Math.floor(hash(i * 5) * W), L.gy + 8 + Math.floor(hash(i * 9) * (H - L.gy - 10)), 1, 2, '#5FA650');
+      for (let i = 0; i < 14; i++) { const fx = Math.floor(hash(i * 13 + 1) * W), fy = L.gy + 6 + Math.floor(hash(i * 17 + 2) * (H - L.gy - 12)); if (fy > L.by - L.ph - 4 && fy < L.by + 6 && fx > L.lx - 4) continue; A.rect(fx, fy - 1, 1, 1, '#FFFFFF'); A.rect(fx - 1, fy, 3, 1, '#FFFFFF'); A.rect(fx, fy + 1, 1, 1, '#FFFFFF'); A.rect(fx, fy, 1, 1, '#FFD23F'); } // le margherite
+      // il tubo arrotolato e i tre flaconi, lasciati sul prato
+      A.emoji('🚿', L.px1 - 14, L.by + 16, 12); A.emoji('🧴', L.px0 + 8, L.by + 14, 9); A.emoji('🧪', L.px0 + 18, L.by + 15, 9); A.emoji('🫙', L.px0 + 28, L.by + 14, 9);
+      // la piscina fuori terra, di lato: l'acqua in alto, la parete blu coi pali
+      const wave = st.splash && t - st.splash < 1.2 ? Math.round(Math.sin((t - st.splash) * 9) * 2 * (1.2 - (t - st.splash))) : 0;
+      A.rect(L.px0 + 4, L.by - 1, L.px1 - L.px0, 4, 'rgba(36,18,74,.18)');
+      A.rect(L.px0, L.wt - wave, L.px1 - L.px0, L.by - L.ph - L.wt + wave, ACQUA_PULITA);
+      for (let i = L.px0 + 2; i < L.px1 - 3; i += 6) A.rect(i + Math.round(Math.sin(t * 3 + i) * 1), L.wt - wave + 1 + (i % 2), 3, 1, '#9BE3FF');
+      // la testa di Cristina che spunta dall'acqua
+      if (u >= 4.6) { const spr = PTAvatar.sprite(CRISTINA, { view: 'front', frame: 'stand' }), bob = Math.round(Math.sin(t * 3) * 1.5); A.ctx.drawImage(spr, 0, 0, 16, 11, L.ex - 16, L.wt - 18 + bob, 32, 22); A.rect(L.ex - 18, L.wt + 3 + bob, 36, 1, '#9BE3FF'); }
+      A.rect(L.px0 - 1, L.by - L.ph - 1, L.px1 - L.px0 + 2, 2, '#E6E9F2');
+      A.rect(L.px0 - 1, L.by - L.ph + 1, L.px1 - L.px0 + 2, L.ph - 1, '#4A86C8'); A.rect(L.px0 - 1, L.by - L.ph + 1, L.px1 - L.px0 + 2, 2, '#7FB0E0'); A.rect(L.px0 - 1, L.by - 3, L.px1 - L.px0 + 2, 3, '#2F6AAE');
+      for (let x = L.px0; x <= L.px1; x += 16) { A.rect(x - 1, L.by - L.ph - 1, 3, L.ph + 1, '#C8CCD8'); A.rect(x - 1, L.by - L.ph - 1, 1, L.ph + 1, '#F4F6FF'); A.rect(x - 3, L.by - 1, 7, 2, '#8A8FA0'); }
+      // l'acqua che trabocca dal bordo e fa una pozza sul prato
+      if (st.splash) {
+        const q = t - st.splash;
+        if (q < 1.6) [L.px0 + 10, L.px0 + 34, L.px1 - 20].forEach((x, i) => { const len = Math.min(L.ph, Math.round(q * 70)); if (q < 1.2 + i * 0.1) A.rect(x, L.by - L.ph, 2, len, 'rgba(160,225,255,.85)'); });
+        const pw = Math.round(Math.min(1, q / 1.2) * 46); A.rect(L.px0 - pw + 6, L.by + 1, pw, 3, 'rgba(120,200,240,.55)'); A.rect(L.px0 - pw + 10, L.by + 4, Math.max(0, pw - 12), 1, 'rgba(120,200,240,.4)');
       }
+      // la scaletta appoggiata a sinistra
+      const ltop = L.by - L.ph - 4; A.rect(L.lx, ltop, 2, L.by - ltop, '#C8CCD8'); A.rect(L.lx + 10, ltop, 2, L.by - ltop, '#C8CCD8');
+      for (let y = ltop + 3; y < L.by; y += 6) A.rect(L.lx, y, 12, 1, '#F4F6FF');
+      A.rect(L.lx - 1, ltop - 1, 14, 2, '#8A8FA0');
+      // Marco sul prato: fa il tifo, poi ride tutto bagnato
+      const wet = st.wet && t >= st.wet;
+      A.avatar(MARCO, L.mx - 4, L.by + 4, { k: 2, view: 'front', armsUp: st.go ? Math.floor(t * (wet ? 5 : 3)) % 2 === 0 : false });
+      if (wet) { for (let i = 0; i < 5; i++) { const ph = (t * 1.4 + i / 5) % 1; A.rect(L.mx - 12 + i * 6, L.by - 40 + Math.round(ph * 40), 1, 2, '#BDEEFF'); } A.rect(L.mx - 14, L.by + 4, 28, 2, 'rgba(120,200,240,.5)'); }
+      // Cristina: sale la scaletta, conta, salta, sparisce nell'acqua
+      if (u < 0) A.avatar(CRISTINA, L.lx - 6, L.by + 4, { k: 2, view: 'front' });
+      else if (u < 1.4) { const q = u / 1.4; A.avatar(CRISTINA, Math.round(L.lx - 6 + q * 12), Math.round(L.by + 4 - q * (L.ph + 4)), { k: 2, view: 'back', frame: Math.floor(u * 6) % 2 ? 'a' : 'b' }); }
+      else if (u < 3.3) A.avatar(CRISTINA, L.lx + 6, L.by - L.ph, { k: 2, view: 'front', armsUp: u > 2.8 });
+      else if (u < 4.0) { const q = (u - 3.3) / 0.7, x = Math.round(L.lx + 6 + (L.ex - L.lx - 6) * q), y = Math.round(L.by - L.ph - Math.sin(q * Math.PI) * 30 + q * 14); A.avatar(CRISTINA, x, y, { k: 2, view: 'front', frame: 'air', armsUp: true, noShadow: true }); }
+      // «Uno… due… tre!»
+      if (u >= 1.5 && u < 3.3) bubble(A, u < 2.1 ? 'Uno…' : u < 2.7 ? 'Due…' : 'Tre!', L.lx + 6, L.by - L.ph - 46);
       // gli spruzzi e i cuori
       st.drops.forEach(d => A.rect(Math.round(d.x), Math.round(d.y), 2, 2, '#BDEEFF'));
       st.hearts.forEach(hh => { if (hh.life > 0) A.emoji('❤️', hh.x, hh.y, 11); });
     }, (dt, sc) => {
-      const W = K.art().W, H = K.art().H, surf = Math.round(H * 0.4) + 19, ex = Math.round((Math.round(W * 0.34) + W - 4) / 2);
-      if (st.jump && !st.splash && sc.t - st.jump >= 1.15) {
-        st.splash = sc.t; K.music.sfx('sipario'); PT.sfx('bounce');
-        for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, s = 40 + Math.random() * 60; st.drops.push({ x: ex, y: surf, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.2 }); }
+      const L = lay(K.art().W, K.art().H), u = st.go ? sc.t - st.go : -1;
+      if (st.go && !st.splash && u >= 4.0) {
+        st.splash = sc.t; st.wet = sc.t + 0.7; K.music.sfx('sipario'); PT.sfx('bounce');
+        for (let i = 0; i < 44; i++) { const versoMarco = i % 3 === 0, a = versoMarco ? -Math.PI * 0.82 + (Math.random() - 0.5) * 0.3 : -Math.PI / 2 + (Math.random() - 0.5) * 2.2, s = versoMarco ? 95 + Math.random() * 35 : 40 + Math.random() * 70; st.drops.push({ x: L.ex, y: L.wt, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.6 }); }
       }
-      st.drops.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 160 * dt; d.life -= dt; }); st.drops = st.drops.filter(d => d.life > 0 && d.y < surf + 2);
-      if (st.splash && st.n < 4 && sc.t - st.splash > 0.5 + st.n * 0.45) { st.n++; st.hearts.push({ x: ex + (st.n % 2 ? -10 : 10), y: surf - 10, life: 1.6 }); cuori(1); K.music.sfx('heart'); }
+      st.drops.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 160 * dt; d.life -= dt; }); st.drops = st.drops.filter(d => d.life > 0 && d.y < L.by + 6);
+      if (st.splash && st.n < 4 && sc.t - st.splash > 0.6 + st.n * 0.45) { st.n++; st.hearts.push({ x: L.ex + (st.n % 2 ? -10 : 10), y: L.wt - 12, life: 1.6 }); cuori(1); K.music.sfx('heart'); }
       st.hearts.forEach(hh => { hh.y -= dt * 34; hh.life -= dt; });
     });
     await K.fade(false);
     await K.say(cri, 'Guarda che meraviglia! La inauguro io.');
-    st.jump = sc.t;
-    await K.wait(3600);
+    st.go = sc.t;
+    await K.wait(7200);
     await K.talk([
       [cri, 'Brrr… è gelata! Ma è la piscina più bella del mondo. 💦'],
-      [marco, 'Asciugati, che si riparte: prossima tappa, il villaggio di Natale!']
+      ...(vasca.sbagli ? [[cri, 'E almeno adesso è azzurra!']] : []),
+      [marco, 'Mi hai fatto la doccia! Dai, asciugati, che si riparte: prossima tappa, il villaggio di Natale!']
     ]);
     await K.fade(true);
   }
@@ -5472,7 +5578,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   }
 
   /* =====================================================================
-   * TAPPA 3: il villaggio di Natale. Attraversa la folla fino all'arco, dove aspetta Cristina [D5]
+   * TAPPA 3: il villaggio di Natale. Attraversa la folla fino all'arco, dove aspetta Cristina
    * chi ti ferma a chiacchierare ti fa perdere tempo; con le cuffie 🎧 non ti ferma nessuno
    * ===================================================================== */
   const VILLAGGIO = [
@@ -5501,6 +5607,50 @@ canvas.pt-sprite { image-rendering: pixelated; }
     '__..........__',
     '_.....@......_'
   ];
+  /* il trenino dei villaggi in miniatura: gira intorno all'albero. Solo scena: non ferma nessuno.
+   * I binari sono per terra (li disegnano i sampietrini), i vagoni davanti o dietro all'albero */
+  const ALBERO = (() => { const r = VILLAGGIO.findIndex(l => l.includes('A')); return { r, c: VILLAGGIO[r].indexOf('A') }; })();
+  const binario = T => ({ cx: ALBERO.c * T + Math.floor(T / 2), cy: ALBERO.r * T + T - 4, rx: Math.round(T * 1.7), ry: Math.round(T * 0.75) });
+  function binari(A, x, y, T) {
+    const b = binario(T);
+    if (x + T < b.cx - b.rx - 2 || x > b.cx + b.rx + 2 || y + T < b.cy - b.ry - 2 || y > b.cy + b.ry + 2) return;
+    for (let i = 0; i < 96; i++) {
+      const a = i / 96 * Math.PI * 2, px = Math.round(b.cx + Math.cos(a) * b.rx), py = Math.round(b.cy + Math.sin(a) * b.ry);
+      if (px < x || px >= x + T || py < y || py >= y + T) continue;
+      if (i % 3 === 0) A.rect(px - 1, py - 1, 3, 3, '#7A5238'); // le traversine
+      A.rect(px, py - 1, 1, 1, '#5D6270'); A.rect(px, py + 1, 1, 1, '#5D6270');
+    }
+  }
+  let trenoGiro = 0, audioTreno = null;
+  function fischio() {
+    if (PT.muted) return;
+    try {
+      audioTreno = audioTreno || new (window.AudioContext || window.webkitAudioContext)();
+      const ac = audioTreno, t = ac.currentTime;
+      [[0, 0.22], [0.28, 0.42]].forEach(([d, l]) => {
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(1046, t + d); o.frequency.linearRampToValueAtTime(988, t + d + l);
+        g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.05, t + d + 0.03); g.gain.linearRampToValueAtTime(0, t + d + l);
+        o.connect(g); g.connect(ac.destination); o.start(t + d); o.stop(t + d + l + 0.02);
+      });
+    } catch (e) { /* senza audio va bene lo stesso */ }
+  }
+  /** i vagoni: dietro = la metà in alto dell'anello (prima dell'albero), davanti = quella in basso */
+  function treno(A, T, t, davanti) {
+    const b = binario(T), th = t * 0.8;
+    const giro = Math.floor(th / (Math.PI * 2));
+    if (davanti && giro !== trenoGiro) { trenoGiro = giro; const D = stage.debug; if (D && D.P && Math.abs(D.P.y - ALBERO.r) < 7) fischio(); }
+    const car = [['#D64545', true], ['#3E8E4A'], ['#3E6FD8'], ['#FFD23F']];
+    for (let i = car.length - 1; i >= 0; i--) {
+      const a = th - i * 0.42, s = Math.sin(a);
+      if ((s > 0) !== davanti) continue;
+      const x = Math.round(b.cx + Math.cos(a) * b.rx), y = Math.round(b.cy + s * b.ry), [col, loco] = car[i];
+      A.rect(x - 3, y - 4, 7, 4, col); A.rect(x - 3, y - 4, 7, 1, 'rgba(255,255,255,.35)');
+      A.rect(x - 2, y, 1, 1, '#24124A'); A.rect(x + 2, y, 1, 1, '#24124A');
+      if (loco) { A.rect(x + 1, y - 7, 2, 3, '#24124A'); A.rect(x - 3, y - 6, 3, 2, '#8E2420'); A.rect(x + 3, y - 3, 1, 1, '#FFD23F'); }
+      else A.rect(x - 1, y - 3, 3, 1, '#FFF3B0');
+    }
+    if (davanti) for (let k = 0; k < 3; k++) { const ph = (t * 1.2 + k / 3) % 1, a = th - 0.15 * ph; A.rect(Math.round(b.cx + Math.cos(a) * b.rx) + 1 - Math.round(ph * 3), Math.round(b.cy + Math.sin(a) * b.ry) - 9 - Math.round(ph * 8), 2, 2, `rgba(255,255,255,${(0.8 - ph * 0.8).toFixed(2)})`); } // il fumo
+  }
   const sampietrini = (A, x, y, T, r, c) => {
     A.rect(x, y, T, T, '#B9B2C9');
     for (let j = 0; j < T; j += 4) { const o = ((r * 3 + j / 4) % 2) * 3; for (let i = -o; i < T; i += 6) A.rect(x + Math.max(0, i), y + j, Math.min(5, T - Math.max(0, i)), 3, hash(r * 31 + c * 7 + i + j) < 0.3 ? '#BFB8CF' : '#C8C2D6'); }
@@ -5510,6 +5660,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     if (L && BANCHI[L]) { A.rect(x, y, 2, T, '#EEF4FF'); A.rect(x + 2, y + 2, 1, T - 4, '#EEF4FF'); }
     if (R && BANCHI[R]) { A.rect(x + T - 2, y, 2, T, '#EEF4FF'); A.rect(x + T - 3, y + 2, 1, T - 4, '#EEF4FF'); }
     if (r === 1) A.rect(x, y, T, 2, 'rgba(36,18,74,.14)');
+    binari(A, x, y, T);
   };
   const casaColori = ['#F2E3C6', '#E8B4A0', '#B8D4E8', '#D9C2E8', '#F2D48A'];
   /* le bancarelle: ognuna ha la sua tenda, la sua insegna e la sua merce. Sono larghe 2 caselle ('vv', 'kk'…) */
@@ -5590,12 +5741,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
       // il grande albero in mezzo alla piazza
       'A': { solid: true, tall: 26, draw: (A, x, y, T, r, c, t) => {
         sampietrini(A, x, y, T, r, c);
+        treno(A, T, t, false);
         const m = x + Math.floor(T / 2);
         A.rect(m - 7, y + T - 4, 15, 3, 'rgba(36,18,74,.2)'); A.rect(m - 1, y + T - 6, 3, 4, '#6B4A2E');
         for (let j = 0; j < 26; j++) { const w = 1 + Math.floor(j * 0.33) + (j % 6 > 3 ? -1 : 0); A.rect(m - w, y - 20 + j, w * 2 + 1, 1, j % 6 < 2 ? '#3E8E4A' : '#2F6B4A'); if (j % 6 === 0) A.rect(m - w, y - 20 + j, w * 2 + 1, 1, '#FFFFFF'); }
         for (let i = 0; i < 12; i++) { const yy = 3 + Math.floor(hash(i * 3.1) * 22), ww = 1 + Math.floor(yy * 0.33) - 1, xx = m - ww + Math.floor(hash(i * 7.7) * (ww * 2 + 1)); A.rect(xx, y - 20 + yy, 1, 1, Math.sin(t * 3 + i * 1.7) > 0 ? ['#FFD23F', '#FF3D7F', '#7CF0FF'][i % 3] : '#2F6B4A'); }
         A.rect(m - 1, y - 24, 3, 3, '#FFD23F'); A.rect(m, y - 25, 1, 5, '#FFD23F'); A.rect(m - 2, y - 23, 5, 1, '#FFD23F');
         [[-7, '#D64545', 5, 4], [3, '#3E6FD8', 5, 5], [-2, '#FFD23F', 4, 3]].forEach(([ox, col, w, h]) => { A.rect(m + ox, y + T - 2 - h, w, h, col); A.rect(m + ox + Math.floor(w / 2), y + T - 2 - h, 1, h, '#FFFFFF'); }); // i regali
+        treno(A, T, t, true);
       } },
       // il lampione con la ghirlanda
       'l': { solid: true, tall: 16, draw: (A, x, y, T, r, c) => {
@@ -5668,7 +5821,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     K.banner('Tappa 3', 'Il Villaggio di Natale');
     await K.wait(900);
     await K.talk([
-      [cri, 'Il villaggio di Natale! Ti aspetto lassù, sotto l\'arco. Ma guarda quanta gente…'],              // [D5]
+      [cri, 'Sembra uno dei tuoi villaggi in miniatura… ma vero! Guarda, c\'è pure il trenino.'],
+      [cri, 'Ti aspetto lassù, sotto l\'arco. Ma guarda quanta gente…'],
       [marco, 'Quanta gente… lo sai che odio la folla.'],
       [cri, 'Cinque minuti: prendiamo i cuori e scappiamo.'],
       [cri, 'Se qualcuno ti ferma a chiacchierare perdi tempo. Con le cuffie 🎧 in testa, invece, non ti ferma nessuno.'],
@@ -5704,12 +5858,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.fade(false);
     K.banner('Ultimo tratto', 'Verso la Rocca');
     const r = await p;
-    if (!r.ok) { await K.caption('', 'Il Maggiolino si è fermato in salita. Riproviamo questo tratto!', 0); return false; }
+    if (!r.ok) { await K.caption('', 'Il Maggiolino si è piantato in salita… come sempre! Riproviamo questo tratto.', 0); return false; }
     await K.fade(true);
   }
 
   /* =====================================================================
-   * FINALE: il cortile della Rocca, di notte. Gli ultimi 5 cuori sono nascosti nella neve; poi si accende l'albero [D4] [D7]
+   * FINALE: il cortile della Rocca, di notte. Gli ultimi 5 cuori sono nascosti nella neve; poi si accende l'albero
    * ===================================================================== */
   const ROCCA = [
     'K###W####W###K',
@@ -5859,7 +6013,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     K.banner('Finale', 'La Rocca di Piancastagnaio');
     await K.wait(900);
     await K.talk([
-      [cri, 'Siamo arrivati. Lo vedi, in mezzo al cortile? È il nostro albero, ancora spento.'],                 // [D4]
+      [marco, 'Piancastagnaio… ogni volta che torno qui è come tornare bambino.'],
+      [cri, 'Siamo arrivati. Lo vedi, in mezzo al cortile? È il nostro albero, ancora spento.'],
       [cri, 'Gli ultimi 5 cuori sono nascosti qui, nella neve. Trovali e poi portali all\'albero.']
     ]);
     const r = await p;
@@ -5867,12 +6022,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.fade(true);
   }
 
-  /* la lettera di Cristina: le sue parole dall'ordine («30 volte Natale», diventato 31 su sua richiesta [D1]), firmata Cristina */
+  /* la lettera di Cristina: le sue parole dall'ordine («30 volte Natale», diventato 31 su sua richiesta), firmata Cri */
   const LETTERA = {
     title: 'Buon Natale, Marco',
     to: '',
     body: ['31 volte Natale 💞'],
-    sign: 'Cristina',
+    sign: 'Cri',
     button: 'Buon Natale! 🎄'
   };
 
@@ -5977,7 +6132,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     st.lit = sc.t; stage.flash && stage.flash('#FFF3C4', 0.4); K.music.play('natale'); K.music.sfx('bonus');
     await K.wait(2200);
     await K.talk([
-      [marco, 'Trentuno cuori… uno per ogni Natale insieme.'],                       // [D1]
+      [marco, 'Trentuno cuori… uno per ogni Natale insieme.'],
       [cri, 'E adesso pizza e vino, come piace a noi.']
     ]);
     st.table = true; K.music.sfx('pick');
