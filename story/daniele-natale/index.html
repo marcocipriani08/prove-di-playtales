@@ -225,6 +225,26 @@ canvas.pt-sprite { image-rendering: pixelated; }
     #app .gol-punti span { font-size: 15px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
     #app .gol-blu { background: #2F7ACB; }
     #app .gol-arancio { background: #FF7A59; color: #24124a; }
+    /* il tabellone del gol: due squadre, il numero dei Blu che gira come una paletta, le lucine sopra e sotto */
+    #app .gol-tab { position: relative; padding: 12px 16px 14px; background: #141026; border: 3px solid #3a2f63; border-radius: 12px; box-shadow: 0 0 0 3px #24124a, 0 10px 0 rgba(0,0,0,.35); color: #fff; animation: festa-foglio .45s .15s cubic-bezier(.2,1.4,.4,1) both; }
+    #app .gol-tab-testa { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    #app .gol-tab-testa span { font-size: 15px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+    #app .gol-tab-campo { font-style: normal; font-size: 11px; letter-spacing: 1px; color: #8f86b8; }
+    #app .gol-tab-num { display: flex; align-items: center; justify-content: center; gap: 14px; }
+    #app .gol-flip, #app .gol-fisso { position: relative; width: 56px; height: 68px; perspective: 220px; }
+    #app .gol-flip b, #app .gol-fisso { display: grid; place-items: center; width: 56px; height: 68px; border-radius: 7px; background: linear-gradient(#2a2346 50%, #1d1834 50%); box-shadow: inset 0 0 0 2px #0c0a18; font-size: 50px; font-weight: 700; color: #ffd84a; text-shadow: 0 0 12px rgba(255,216,74,.55); }
+    #app .gol-flip b { position: absolute; inset: 0; backface-visibility: hidden; }
+    #app .gol-flip .gol-vecchio { animation: gol-flip-via .4s .7s ease-in both; }
+    #app .gol-flip .gol-nuovo { animation: gol-flip-entra .45s 1.1s cubic-bezier(.2,1.6,.4,1) both; }
+    @keyframes gol-flip-via { from { transform: rotateX(0); } to { transform: rotateX(-90deg); } }
+    @keyframes gol-flip-entra { from { transform: rotateX(90deg); color: #fff; } to { transform: rotateX(0); } }
+    #app .gol-tratto { font-style: normal; font-size: 36px; font-weight: 700; color: #ffd84a; }
+    #app .gol-luci { position: absolute; left: 12px; right: 12px; top: -6px; display: flex; justify-content: space-between; }
+    #app .gol-luci.giu { top: auto; bottom: -6px; }
+    #app .gol-luci i { width: 8px; height: 8px; border-radius: 50%; background: #ffd84a; box-shadow: 0 0 7px #ffd84a; animation: gol-lucina .5s steps(1) infinite; }
+    #app .gol-luci i:nth-child(even) { animation-delay: .25s; }
+    @keyframes gol-lucina { 50% { background: #5a4a20; box-shadow: none; } }
+
     @keyframes festa-foglio { from { transform: translateY(60px) rotate(4deg); opacity: 0; } to { transform: none; opacity: 1; } }
     /* il foglio dei pezzi come la ricetta di «L'avventura di Alessio»: la casella nuova si illumina, il pezzo entra con un salto,
        la spunta arriva come un timbro; all'ultimo i pezzi saltano uno dopo l'altro, i coriandoli e «Ci sono tutti!» */
@@ -2970,6 +2990,19 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *     comments: [{ at: 0…1, who: { name, look }, text }]   battute durante il viaggio
  *     hint:     testo all'inizio;   finish: { label: 'Teatro', emoji: '🎭' } il cartello all'arrivo
  *     onHeart(n), onBonus(), onHit() → per il contatore della storia; le vite sono quelle di K.hud
+ *     — opzioni aggiunte dopo, tutte spente di base (chi non le chiede ha la strada di sempre) —
+ *     forme: { nome: righe } → sagome in più per i veicoli (righe intere, già specchiate), da usare in vehicle.model
+ *     inseguitore: { model, color, primo: 0.3, ritardo: 0.6, ogni: [5, 8], lampo: 0.5, disegna(A, x, yMuso, M) }
+ *              → un veicolo che ti sta dietro, sulla strada vera (la tua macchina sale un po' per fargli posto): segue
+ *              le tue corsie in ritardo, schiva il traffico; ogni tanto lampeggia coi fari e dopo «lampo» secondi
+ *              scatta nella corsia dov'eri: se sei ancora lì è un urto (−1 vita). Da primo (0…1 del viaggio) in poi.
+ *              onInseguitore('arriva' | 'lampeggia' | 'colpo' | 'schivato')
+ *     precedenze: [{ at: 0…1, tipo: 'pedone' | 'giallo' }] → le prove dell'esame: un pedone che attraversa sulle strisce
+ *              o un semaforo che diventa giallo. Tenendo B ci si ferma alla linea (e si resta fermi finché il pedone
+ *              è passato o torna il verde); se si passa senza fermarsi non è un urto, ma la prova non è riuscita.
+ *              Lì intorno niente traffico. onPrecedenza(tipo, 'attivo' | 'fermo' | 'passato');
+ *              disegnaPedone(A, x, y, p) → per disegnare chi attraversa (di base 🚶)
+ *     cambiano: 0…1 → quante macchine del traffico cambiano corsia da sole, con la freccia che lampeggia prima
  *   }
  * Se finiscono le vite ritorna { ok: false }: la storia decide se far ripartire il tratto. */
 (function () {
@@ -3113,6 +3146,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
   PT.strada = function (stage, K, opts) {
     opts = Object.assign({ vehicle: { model: 'utilitaria', color: '#4D7CFE' }, theme: 'campagna', duration: 45, lanes: 3, traffic: 0.4, hearts: 8, night: 0, comments: [] }, opts || {});
+    if (opts.forme) Object.assign(SHAPES, opts.forme);
     const th = THEMES[opts.theme] || THEMES.campagna;
     const me = vehicleSprite(K, opts.vehicle.model, opts.vehicle.color);
     const heart = K.pixmap(HEART, { o: INK, r: '#FF3D7F', w: '#FFFFFF' }, 'heart11');
@@ -3127,7 +3161,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         laneW = clamp(Math.floor(A.W * 0.23), 24, 32);
         roadW = laneW * lanesN;
         roadX = Math.round((A.W - roadW) / 2);
-        carY = Math.round(A.H - K.pad.bottom() - 10);
+        carY = Math.round(A.H - K.pad.bottom() - 10 - (opts.inseguitore ? 34 : 0)); // con l'inseguitore si sale: dietro c'è lui
         if (!S.x) S.x = laneX(S.lane);
       }
       const laneX = i => roadX + laneW * i + laneW / 2;
@@ -3225,7 +3259,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
         PED.push(p);
       }
       const INF = opts.infittisce || 0, mix = th.traffic.concat(opts.motorini ? ['motorino', 'motorino'] : []);
+      const PREC = (opts.precedenze || []).map(p => ({ tipo: p.tipo, L: Math.round(total * p.at), stato: 'lontano', t: 0, px: null }));
       for (let m = 340; m < total - 280; m += gap * (1 - INF * m / total) * (0.7 + Math.random() * 0.6)) {
+        if (PREC.length && PREC.some(p => Math.abs(m - p.L) < 430)) continue; // vicino alle prove dell'esame, strada sgombra
         const model = mix[Math.floor(Math.random() * mix.length)];
         if (model === 'motorino') { place(m, Math.floor(Math.random() * lanesN), 'motorino', TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)], 0.55); continue; }
         place(m, Math.floor(Math.random() * lanesN), model, model === 'trattore' ? (Math.random() < 0.5 ? '#3E9E4F' : '#D64545') : TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)], VT);
@@ -3325,13 +3361,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
       function update(dt) {
         S.t += dt;
         S.braking = !S.done && K.pad.held('b');
-        const target = S.done ? Math.max(0, S.vmax * (1 - S.end * 0.9)) : vtop(S.d) * (S.slow > 0 ? 0.45 : S.braking ? 0.38 : 1);
+        let target = S.done ? Math.max(0, S.vmax * (1 - S.end * 0.9)) : vtop(S.d) * (S.slow > 0 ? 0.45 : S.braking ? 0.38 : 1);
+        if (PREC.length) target = precedenze(target);
         S.v += (target - S.v) * Math.min(1, dt * (S.slow > 0 || S.braking ? 6 : 1.4));
         S.honkCd = Math.max(0, S.honkCd - dt); S.honk = Math.max(0, S.honk - dt); S.slide = Math.max(0, (S.slide || 0) - dt);
         const st = K.stick();
         if (Math.abs(st.x) > 0.55) { if (armed) { move(st.x < 0 ? -1 : 1); armed = false; } } else if (Math.abs(st.x) < 0.3) armed = true;
         if (K.pad.take('a')) honk();
+        const d0 = S.d;
         S.d += S.v * dt;
+        if (PREC.length) precedenzeDopo(d0);
         S.inv = Math.max(0, S.inv - dt); S.slow = Math.max(0, S.slow - dt);
         S.x += (laneX(S.lane) - S.x) * Math.min(1, dt * 11);
         S.tilt *= Math.pow(0.02, dt);
@@ -3349,6 +3388,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         }
         live.forEach(o => {
           if (o.type === 'car') { o.wy += o.vt * S.vmax * dt; if (o.tx != null) o.x += (o.tx - o.x) * Math.min(1, dt * 3.5); o.blink = Math.max(0, (o.blink || 0) - dt); o.nope = Math.max(0, (o.nope || 0) - dt); }
+          if (opts.cambiano && o.type === 'car' && !o.fermo && !o.giu) cambia(o);
           const y = sy(o.wy);
           if (y > A.H + 60) o.dead = true;
           if (o.got || S.done && o.type === 'car') return;
@@ -3376,6 +3416,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
           if (mancano > 0 && S.d > total - 420) estendi(mancano);
           if (S.got >= opts.hearts && S.esteso && total > S.d + 470) total = Math.round(S.d + 470);
         }
+        if (INS) inseguitore(dt);
         for (let i = live.length - 1; i >= 0; i--) if (live[i].dead) live.splice(i, 1);
         parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.g) { p.vy += p.g * dt; p.vx *= 1 - dt * 1.5; } });
         for (let i = parts.length - 1; i >= 0; i--) if (parts[i].life <= 0) parts.splice(i, 1);
@@ -3397,6 +3438,127 @@ canvas.pt-sprite { image-rendering: pixelated; }
             cars.push({ f: Math.round(m - VT * S.vmax * tArr), lane: l, model, h, vt: VT, color: TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)], ks: [] });
           });
         }
+      }
+      /* ---------- le macchine che cambiano corsia da sole (opts.cambiano): prima la freccia, poi si spostano ---------- */
+      function cambia(o) {
+        if (o.deciso) { if (o.cambio && S.t >= o.cambio.at) { o.lane = o.cambio.lane; o.tx = laneX(o.lane); o.cambio = null; } return; }
+        const y = sy(o.wy);
+        if (y < 24 || y > carY - me.height - 150) return;
+        o.deciso = true;
+        if (o.hit || o.moved || Math.random() > opts.cambiano) return;
+        const ls = [o.lane - 1, o.lane + 1].filter(l => l >= 0 && l < lanesN && !live.some(q => q !== o && q.type === 'car' && (q.lane === l || (q.cambio && q.cambio.lane === l)) && Math.abs(q.wy - o.wy) < (o.h + q.h) / 2 + 40));
+        if (!ls.length) return;
+        o.cambio = { lane: ls[Math.floor(Math.random() * ls.length)], at: S.t + 0.9 }; o.blink = 1.7; o.moved = true;
+      }
+      /* ---------- le prove dell'esame (opts.precedenze): il pedone sulle strisce, il semaforo giallo ---------- */
+      const lineaDi = p => p.L - ch; // dove si ferma il muso della macchina
+      function precedenze(target) {
+        for (const p of PREC) {
+          const linea = lineaDi(p);
+          if (p.stato === 'lontano' && !S.done && linea - S.d < 330) { p.stato = 'attivo'; p.t = S.t; K.music.sfx('lane'); opts.onPrecedenza && opts.onPrecedenza(p.tipo, 'attivo'); }
+          if (p.stato === 'attivo' && S.braking) {
+            target = Math.min(target, Math.max(0, (linea - 3 - S.d) * 2.2));
+            if (S.v < 6 && linea - S.d < 60) { p.stato = 'fermo'; p.tf = S.t; opts.onPrecedenza && opts.onPrecedenza(p.tipo, 'fermo'); }
+          }
+          if (p.stato === 'fermo') {
+            target = 0; S.v = Math.min(S.v, 2);
+            if (p.tipo === 'giallo' ? S.t - p.tf > 1.9 : p.px != null && p.px > roadX + roadW + 6) p.stato = 'via';
+          }
+        }
+        return target;
+      }
+      function precedenzeDopo(d0) {
+        for (const p of PREC) {
+          const linea = lineaDi(p);
+          if (p.stato === 'fermo' || (p.stato === 'attivo' && S.braking)) { if (d0 <= linea - 2 && S.d > linea - 2) S.d = linea - 2; }
+          if (p.stato === 'attivo' && S.d > linea + 2) {
+            if (p.tipo === 'pedone' && p.px != null && p.px > roadX + roadW + 4) p.stato = 'via'; // era già passato: tutto a posto
+            else { p.stato = 'passato'; p.tp = S.t; opts.onPrecedenza && opts.onPrecedenza(p.tipo, 'passato'); }
+          }
+          if (p.tipo === 'pedone' && p.stato !== 'lontano') { // chi attraversa: 4,5 secondi da un marciapiede all'altro (senza frenare
+            // ci arrivi mentre è ancora a metà); se passi, torna indietro di corsa
+            if (p.stato === 'passato') p.px += (roadX - 12 - p.px) * 0.4;
+            else p.px = roadX - 10 + (roadW + 22) / 4.5 * Math.max(0, S.t - p.t - 0.3);
+
+          }
+        }
+      }
+      const statoGiallo = p => p.stato === 'lontano' || p.stato === 'via' ? 'verde' : p.stato === 'attivo' && S.t - p.t < 1.3 ? 'giallo' : 'rosso';
+      function disegnaPrecedenze() {
+        PREC.forEach(p => {
+          const y = Math.round(sy(p.L)); if (y < -30 || y > A.H + 30) return;
+          if (p.tipo === 'pedone') {
+            for (let x = roadX + 3; x < roadX + roadW - 3; x += 6) A.rect(x, y - 12, 3, 12, '#F3F0FF');
+            const px = p.px == null ? roadX - 10 : p.px, py = y - 3, salta = p.stato === 'passato' && S.t - p.tp < 0.5 ? -3 : 0;
+            if (px > -12 && px < A.W + 12) {
+              if (opts.disegnaPedone) opts.disegnaPedone(A, Math.round(px), py + salta, p);
+              else A.emoji('🚶', px, py - 6 + salta, 10);
+              if (p.stato === 'passato' && S.t - p.tp < 1.6) A.text('!', px, py - 20, { size: 8, color: '#FF3D3D' });
+            }
+          } else {
+            const st = statoGiallo(p), x = roadX + roadW + 6;
+            A.rect(roadX + 1, y - 2, roadW - 2, 2, '#F3F0FF'); // la linea d'arresto
+            A.rect(x, y - 22, 1, 22, '#3A3F55'); A.rect(x - 3, y - 36, 7, 16, INK); A.rect(x - 2, y - 35, 5, 14, '#1F2233');
+            A.rect(x - 1, y - 34, 3, 3, st === 'rosso' ? '#FF3D3D' : '#4A2020'); A.rect(x - 1, y - 30, 3, 3, st === 'giallo' ? '#FFC21F' : '#4A3A18'); A.rect(x - 1, y - 26, 3, 3, st === 'verde' ? '#3DFF7A' : '#1F3A28');
+            glow(x, st === 'rosso' ? y - 33 : st === 'giallo' ? y - 29 : y - 25, 7, st === 'rosso' ? '255,80,80' : st === 'giallo' ? '255,200,60' : '80,255,140');
+            if (st !== 'verde') { A.ctx.globalAlpha = 0.35; A.rect(x - 4, y - 37, 9, 18, st === 'rosso' ? '#FF3D3D' : '#FFC21F'); A.ctx.globalAlpha = 1; }
+          }
+          if (p.stato === 'attivo' && !S.braking && Math.floor(S.t * 4) % 2) A.text('B: frena!', roadX + roadW / 2, y - 18, { size: 6, color: '#FFD23F' });
+        });
+      }
+      /* ---------- chi ti sta dietro (opts.inseguitore) ---------- */
+      const INS = opts.inseguitore ? Object.assign({ model: 'maggiolino', color: '#5FA8EC', primo: 0.3, ritardo: 0.6, ogni: [5, 8], lampo: 0.5 }, opts.inseguitore) : null;
+      const mspr = INS ? vehicleSprite(K, INS.model, INS.color) : null;
+      let M = null;
+      const BASE = 6; // quanti pixel fra il nostro paraurti e il suo muso
+      const ingombro = (l, y0, y1) => live.some(o => o.type === 'car' && !o.dead && (o.lane === l || Math.abs(o.x - laneX(l)) < laneW * 0.7) && sy(o.wy) > y0 && sy(o.wy) - o.h < y1);
+      function inseguitore(dt) {
+        const avvisa = e => INS.on && INS.on(e) || (opts.onInseguitore && opts.onInseguitore(e));
+        if (!M) {
+          if (S.d / total < INS.primo || S.done) return;
+          M = { lane: S.lane, x: laneX(S.lane), dist: A.H - carY + 10, fase: 'arriva', t: S.t, storia: [], prossimo: S.t + 3.5, colpi: 0 };
+          avvisa('arriva');
+        }
+        M.storia.push({ t: S.t, lane: S.lane }); while (M.storia.length > 2 && M.storia[1].t <= S.t - INS.ritardo) M.storia.shift();
+        const mh = mspr.height, y0 = carY + M.dist - 6, y1 = carY + M.dist + mh + 6;
+        if (M.fase === 'arriva' || M.fase === 'segue' || M.fase === 'torna') {
+          const vuole = M.storia[0].lane;
+          if (!ingombro(vuole, y0, y1)) M.lane = vuole;
+          else if (ingombro(M.lane, y0, y1)) { const l = [...Array(lanesN).keys()].find(l => !ingombro(l, y0, y1)); if (l != null) M.lane = l; }
+          const chiuso = ingombro(M.lane, y0, y1);
+          M.dist += chiuso ? 110 * dt : (BASE - M.dist) * Math.min(1, dt * 2.2);
+          if (M.fase === 'arriva' && Math.abs(M.dist - BASE) < 2) M.fase = 'segue';
+          if (M.fase === 'torna' && Math.abs(M.dist - BASE) < 2) { M.fase = 'segue'; M.prossimo = S.t + INS.ogni[0] + Math.random() * (INS.ogni[1] - INS.ogni[0]); }
+          const libera = l => l >= 0 && l < lanesN && !ingombro(l, carY - me.height - 46, carY + 10) && !iceAt(S.d, S.lane);
+          const pronte = !PREC.some(p => p.stato === 'attivo' || p.stato === 'fermo') && !(INS.pausa && INS.pausa());
+          if (M.fase === 'segue' && !S.done && S.t >= M.prossimo && S.inv <= 0 && pronte && M.lane === S.lane && Math.abs(M.x - laneX(S.lane)) < 2 && Math.abs(M.dist - BASE) < 3 && (libera(S.lane - 1) || libera(S.lane + 1))) {
+            M.fase = 'lampeggia'; M.t = S.t; M.bersaglio = S.lane; K.music.sfx('clacson'); avvisa('lampeggia');
+          }
+        } else if (M.fase === 'lampeggia') {
+          if (S.t - M.t >= INS.lampo) { M.fase = 'scatto'; M.t = S.t; K.music.sfx('motore'); }
+        } else if (M.fase === 'scatto') {
+          M.lane = M.bersaglio;
+          M.dist -= 300 * dt;
+          if (S.lane === M.bersaglio && Math.abs(S.x - laneX(M.bersaglio)) < laneW * 0.6 && M.dist <= 1 && S.inv <= 0 && !S.done) { M.colpi++; crash({ wy: 0 }); avvisa('colpo'); M.fase = 'torna'; }
+          else if (M.dist <= -me.height * 0.55) { avvisa('schivato'); M.fase = 'torna'; }
+        }
+        M.x += (laneX(M.lane) - M.x) * Math.min(1, dt * (M.fase === 'scatto' ? 10 : 5));
+      }
+      function disegnaInseguitore() {
+        if (!M) return;
+        const yb = Math.round(carY + M.dist + mspr.height), x = Math.round(M.x), muso = yb - mspr.height;
+        if (muso > A.H + 4) return;
+        if (M.fase === 'scatto') for (let i = 0; i < 4; i++) A.rect(x - 7 + i * 4, yb + 2 + (i % 2) * 3, 1, 6, 'rgba(255,255,255,.55)'); // le righe della velocità
+        A.rect(x - mspr.width / 2 + 2, muso + 3, mspr.width, mspr.height, 'rgba(36,18,74,.25)');
+        A.sprite(mspr, x, yb);
+        if (INS.disegna) INS.disegna(A, x, muso, M);
+        const lampa = M.fase === 'lampeggia' && Math.floor((S.t - M.t) * 12) % 2 === 0;
+        if (lampa) { // i fari: due lampi gialli e il fascio di luce in avanti
+          A.ctx.globalAlpha = 0.28; for (let i = 0; i < 16; i++) A.rect(x - 4 - Math.round(i * 0.4), muso - i, 9 + Math.round(i * 0.8), 1, '#FFF3B0'); A.ctx.globalAlpha = 1;
+          A.rect(x - 6, muso + 2, 3, 2, '#FFFFFF'); A.rect(x + 4, muso + 2, 3, 2, '#FFFFFF');
+          glow(x - 5, muso + 3, 6, '255,240,170'); glow(x + 5, muso + 3, 6, '255,240,170');
+        }
+        if (lightsOn()) lamp(x, muso, -1);
       }
       function crash(o) {
         S.hits++; S.inv = 1.6; S.slow = 0.7;
@@ -3548,6 +3710,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         sideDecor(0, 0, roadX - 4);
         sideDecor(1, roadX + roadW + 4, A.W);
         if (opts.finish) finishGround(); // la linea a scacchi per terra: le macchine ci passano sopra
+        if (PREC.length) disegnaPrecedenze();
         // cuori, bonus, traffico
         live.forEach(o => {
           const y = sy(o.wy);
@@ -3555,7 +3718,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
             if (o.fermo === 'fermata' && Math.floor(S.t * 3) % 2) { [o.x - o.w / 2, o.x + o.w / 2 - 2].forEach(fx => { A.rect(fx, y - o.h + 3, 2, 2, '#FFB020'); A.rect(fx, y - 4, 2, 2, '#FFB020'); }); }
             if (o.fermo === 'fermata') { const sx = o.lane === 0 ? roadX - 8 : roadX + roadW + 7, s0 = y - o.h + 6; A.rect(sx, s0, 1, 14, '#5D6270'); A.rect(sx - 4, s0 - 6, 9, 7, INK); A.rect(sx - 3, s0 - 5, 7, 5, '#4D7CFE'); A.rect(sx - 2, s0 - 4, 5, 1, '#FFFFFF'); A.rect(sx - 2, s0 - 2, 5, 1, '#FFFFFF'); }
             if (o.fermo === 'lavori' && Math.floor(S.t * 4) % 2) { A.rect(o.x - 6, y - o.h - 2, 2, 2, '#FFB020'); A.rect(o.x + 4, y - o.h - 2, 2, 2, '#FFB020'); }
-            if (o.blink > 0 && Math.floor(o.blink * 6) % 2) { const sx = o.tx > o.x - 0.5 ? o.x + o.w / 2 - 2 : o.x - o.w / 2; A.rect(sx, y - o.h + 3, 2, 2, '#FFB020'); A.rect(sx, y - 4, 2, 2, '#FFB020'); }
+            if (o.blink > 0 && Math.floor(o.blink * 6) % 2) { const destra = o.cambio ? o.cambio.lane > o.lane : o.tx > o.x - 0.5, sx = destra ? o.x + o.w / 2 - 2 : o.x - o.w / 2; A.rect(sx, y - o.h + 3, 2, 2, '#FFB020'); A.rect(sx, y - 4, 2, 2, '#FFB020'); }
             if (o.nope > 0 && opts.puntini !== false) A.text('…', o.x, y - o.h - 4, { size: 6, color: '#FFFFFF' }); if (lightsOn()) { lamp(o.x, y - o.h, -1); glow(o.x - 4, y - 1, 5, '255,80,80'); glow(o.x + 4, y - 1, 5, '255,80,80'); } }
           else if (!o.got) {
             const bob = Math.round(Math.sin(S.t * 5 + o.at) * 1.5);
@@ -3569,6 +3732,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
           for (let x = roadX + 3; x < roadX + roadW - 3; x += 6) A.rect(x, y - 12, 3, 12, '#F3F0FF');
           if (p.x > -10 && p.x < A.W + 10) A.emoji(p.e, p.x, y - 6 + Math.round(Math.abs(Math.sin(S.t * 8)) * -1), 10);
         });
+        if (INS) disegnaInseguitore();
         // la nostra macchina
         const blink = S.inv > 0 && Math.floor(S.inv * 10) % 2 === 0;
         const shakeY = Math.round(Math.sin(S.t * 30) * (S.v > 10 ? 0.5 : 0));
@@ -3680,7 +3844,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
       function lamp(x, y) { beams.push({ x, y }); glow(x - 3, y + 1, 4); glow(x + 3, y + 1, 4); }
 
       stage.loop(update, draw);
-      stage.debug = { S, live, cars, events, ICE, route, kAt, laneX, sy, total, lanes: lanesN, get carY() { return carY; }, get laneW() { return laneW; } }; // per le prove automatiche
+      stage.debug = { S, live, cars, events, ICE, route, kAt, laneX, sy, total, lanes: lanesN, get carY() { return carY; }, get laneW() { return laneW; }, PREC, get ins() { return M; }, get roadX() { return roadX; }, get roadW() { return roadW; } }; // per le prove automatiche
+
       K.music.sfx('motore');
     });
   };
@@ -3746,7 +3911,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *     timer, timerLabel,  energy: true (energia che cala mentre porti le cose; il cornetto la riempie)
  *     under: { 'm': '.' } il pavimento sotto le lettere delle cose (di base quello del tema),
  *     onItem(item, n), onDeliver(level, need), onHeart(), onBonus(), onPickup(p), hint
+ *     tastoA(P, S, { consegna }): facoltativo, a ogni fotogramma; se dà { label, go } quella è l'azione del tasto A (prima di
+ *              tutte le altre); consegna() segna una consegna al bersaglio come il tasto A vicino al bersaglio. Di base spento.
  *   } */
+
 (function () {
   'use strict';
   const { hash, clamp } = PT.util;
@@ -4046,7 +4214,15 @@ canvas.pt-sprite { image-rendering: pixelated; }
         K.pad.label(null);
         setTimeout(() => { stage.onResize = prevResize; K.input(null); K.pad.hide(); resolve({ ok, hits: S.hits, reason, silenced: S.silenced }); }, ok ? 500 : 800);
       }
+      function consegnaOra() { // una consegna al bersaglio (il tasto A vicino al bersaglio, o opts.tastoA)
+        const tgo = opts.target || {};
+        S.level++; const box = targetBox(); burst(box.cx, box.cy, '#4DC9FF', 16); PT.sfx('match');
+        P.carry = null;
+        opts.onDeliver && opts.onDeliver(S.level, tgo.need);
+        if (S.level >= (tgo.need || 1)) openGoal();
+      }
       function openGoal() {
+
         S.goalOn = true; PT.sfx('match');
         if (!ents.goal.length) return end(true);
         if (opts.goal && opts.goal.label) K.toast(opts.goal.label);
@@ -4111,7 +4287,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
         const tgo = opts.mode === 'consegna' ? (opts.target || {}) : null, want = tgo && tgo.order ? tgo.order[S.level] : null;
         const tgt = tgo && P.carry && ents.target.some(t => near(t, 1.5));
         const src = tgo && !P.carry && S.level < (tgo.need || 1) && ents.sources.find(s => near(s, 1.15));
-        if (rg) act = { label: opts.rings.action || 'Shh!', go: () => {
+        // opts.tastoA (facoltativo): un'azione del gioco che viene prima di tutte le altre; riceve { consegna } per segnare una consegna
+        const extra = opts.tastoA ? opts.tastoA(P, S, { consegna: consegnaOra }) : null;
+        if (extra) act = extra;
+        else if (rg) act = { label: opts.rings.action || 'Shh!', go: () => {
           rg.ringing = 0; rg.done = true; rg.shh = 1.6; S.silenced++;
           burst(rg.x, rg.y - 1, '#FF3D7F', 12); K.music.sfx('heart');
           const tot = ents.rings.length;
@@ -4121,10 +4300,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         else if (gl) act = { label: opts.goal.action, go: () => { if (opts.goal.enter) { P.gone = true; PT.sfx('bounce'); } end(true); } };
         else if (tgt) act = { label: tgo.action || 'Metti', go: () => {
           if (want && P.carry.e !== want) { K.toast('Adesso serve ' + want); return; }
-          S.level++; const box = targetBox(); burst(box.cx, box.cy, '#4DC9FF', 16); PT.sfx('match');
-          P.carry = null;
-          opts.onDeliver && opts.onDeliver(S.level, tgo.need);
-          if (S.level >= (tgo.need || 1)) openGoal();
+          consegnaOra();
         } };
         else if (src) act = { label: src.action || 'Prendi', go: () => {
           if (want && src.e !== want) { K.toast('Adesso serve ' + want); return; }
@@ -4759,7 +4935,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *
  * DA CONFERMARE con Cristina (finché non risponde, scelte ragionevoli; cerca «[D1]»…):
  *   [D1] Beatrice è la fidanzata   [D2] il disegno del tatuaggio   [D3] Daniele bagnino   [D4] la patente
- *   [D5] età di Daniele   [D6] Marco papà, Alessio e Annarita fratelli   [D7] com'è Boris   [D8] firma della lettera
+ *   [D5] età di Daniele   [D6] niente Marco, Alessio e Annarita (13/12)   [D7] com'è Boris   [D8] firma della lettera
  * Risposte di Cristina: Beatrice è la fidanzata, entrambi 18 anni; Alessio e Daniele sono fratelli (Annarita è la fidanzata
  * di Alessio, dal suo gioco); Boris cagnolino nero con le orecchie dritte; Daniele fa il bagnino al centro sportivo Empire;
  * a casa lo chiamano «Danì»; la lettera è firmata «Mamma». Marco e Annarita restano comparse (si decide poi). */
@@ -6987,7 +7163,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.say(danieleP, 'Vigilia di Natale, colazione in pigiama e stasera il tatuaggio. Giornata perfetta.');
     st.evviva = 0; st.msg = now(); K.music.sfx('squillo');
     await K.wait(1100);
-    await telefonoChat(C, 'Confermato! Oggi alle 18 da Inchiostro. Portami qualcosa di tuo: il disegno lo facciamo insieme.', 'Ci sarò! 🤘');
+    await telefonoChat(C, 'Confermato! Oggi alle 18 da Inchiostro. Portami cose tue: quello che ami, i posti dove ti senti te stesso. Con quelle facciamo il disegno.', 'Ci sarò! 🤘');
     st.letto = true; st.entra = now(); // intanto, alle spalle, entra Mamma con la tazza
     await K.say(danieleP, 'Il disegno? Ci penso dopo. Stasera mi tatuo!');
     await K.wait(1300);
@@ -7240,7 +7416,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [PG.telefono, 'Buongiorno! Già fuori? Alle dieci hai il turno in piscina.'],
       [PG.daniele, 'Fuori per miracolo: Mamma voleva aspirarmi i vestiti.'],
       [PG.telefono, 'Tipico. E Ivo? Avete deciso il disegno?'],
-      [PG.daniele, 'Vuole qualcosa di mio: il disegno lo facciamo insieme. Qualcosa troverò.']
+      [PG.daniele, 'Vuole cose mie: quello che amo, i posti dove mi sento io. Qualcosa troverò.'
+]
     ]);
     vc.boris(); // Boris ha sentito la voce di Daniele: salta dentro l'inquadratura
     await K.wait(C.PROVA ? 700 : 900);
@@ -7277,10 +7454,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
  * giallo il salvagente cade in acqua lì vicino: serve un altro salvagente, e il tempo di chi chiama corre (se scade: −1 ❤️).
  * Ogni salvataggio vuole un salvagente nuovo. Le pozze fanno sempre scivolare e costano un ❤️; i bambini che corrono fanno cadere
  * il salvagente. Dopo il primo salvataggio esce dal ripostiglio Mamma travestita da addetta alle pulizie, con l'aspirapolvere
- * «da piscina»: se lo prende anche una volta sola, il turno ricomincia (senza rivedere le scene). Dopo il secondo salvataggio
- * Beatrice e Boris si affacciano al finestrone in primo piano: Boris annusa il vetro sopra il cartello giallo (🎮).
+ * «da piscina»: se lo prende anche una volta sola, il turno ricomincia (senza rivedere le scene). Prima di cominciare la
+ * telecamera va al finestrone: Beatrice e Boris in primo piano («Boris dice che gli manchi»); restano lì tutto il turno e a
+ * ogni salvataggio Beatrice salta e applaude.
  * Sei salvataggi e il turno è finito: alla reception Franco paga, la vasca torna calma e Daniele fotografa l'onda di
- * luce sul fondo: 🌊 l'onda, primo pezzo del disegno. 4 🍝 + 🎮 = 5. Prima di giocare: il manuale delle istruzioni (come in casa);
+ * luce sul fondo: entra Beatrice e lo aiuta a capire che l'acqua è il suo posto: 🌊 l'onda, primo pezzo del disegno.
+ * 5 🍝 in vasca (niente 🎮). Prima di giocare: il manuale delle istruzioni (come in casa);
+
  * in alto il cartellino «Salvataggi» (1/6, 2/6…), che riapre il manuale.
  * I nuotatori si disegnano nel passaggio dei pavimenti (nel muro dell'ultima colonna), così stanno sotto trampolino e
  * personaggi; il 🆘, il mirino, il tempo e le frecce stanno sopra a tutto. */
@@ -7937,10 +8117,15 @@ canvas.pt-sprite { image-rendering: pixelated; }
     A.rect(x0, bot - 4, w0, 4, '#B9C3CF'); A.rect(x0, bot - 5, w0, 1, '#F4F7FB'); for (let i = 3; i < w0; i += 7) A.rect(x0 + i, bot - 4, 1, 4, '#A3AEBB');
     for (let i = 0; i < w0; i += 5) A.rect(x0 + i + 1, bot - 4, 2, 1, '#FFFFFF'); // la neve calpestata
     const sb = PTAvatar.sprite(STORIA.LOOK.BEATRICE, { view: 'front', mood: 'happy' });
-    ctx.drawImage(sb, 0, 0, 16, 18, Math.round(20.5 * T - 8), bot - 17, 16, 18);
-    if (Math.floor(t * 3) % 2) A.rect(Math.round(20.5 * T + 6), bot - 13, 2, 4, '#F6C9A2'); else A.rect(Math.round(20.5 * T + 7), bot - 15, 2, 4, '#F6C9A2'); // saluta
-    const gioco = turno.bonus === false;
-    const vicino = turno.dBoris != null && turno.dBoris < 7 && gioco;
+    const festa = turno.evviva != null && t - turno.evviva >= 0 && t - turno.evviva < 1.8; // un salvataggio: Beatrice salta e applaude
+    const salto = festa ? Math.round(Math.abs(Math.sin((t - turno.evviva) * 7)) * 4) : 0;
+    ctx.drawImage(sb, 0, 0, 16, 18, Math.round(20.5 * T - 8), bot - 17 - salto, 16, 18);
+    if (festa) { // le mani in alto che battono
+      const ch = Math.floor(t * 8) % 2;
+      A.rect(Math.round(20.5 * T - 8) - ch, bot - 19 - salto, 2, 5, '#F6C9A2'); A.rect(Math.round(20.5 * T + 6) + ch, bot - 19 - salto, 2, 5, '#F6C9A2');
+    } else if (Math.floor(t * 3) % 2) A.rect(Math.round(20.5 * T + 6), bot - 13, 2, 4, '#F6C9A2'); else A.rect(Math.round(20.5 * T + 7), bot - 15, 2, 4, '#F6C9A2'); // saluta
+    const vicino
+ = festa || (turno.dBoris != null && turno.dBoris < 4);
     STORIA_C.disegnaBoris(A, Math.round(21.9 * T), bot + 1, { posa: vicino ? 'in_piedi' : 'seduto', flip: true, t });
     if (vicino && Math.floor(t * 4) % 2) { A.rect(Math.round(21.9 * T) - 13, bot - 12, 2, 3, '#B07A45'); }
     ctx.restore();
@@ -8073,6 +8258,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
     A.avatar(FRANCO, 20, DY - 7, { view: 'front', k: 2, mood: 'happy' });
     const guarda = st.guarda;
     A.avatar(STORIA.LOOK.DANIELE_BAGNINO, 66, DY - 7, { view: guarda ? 'back' : 'front', k: 2, mood: 'happy' });
+    if (st.bea != null) { // Beatrice entra da sinistra e si ferma accanto a Daniele
+      const kb = clamp((t - st.bea) / 1.0, 0, 1), bx = Math.round(-14 + (45 + 14) * kb);
+      A.avatar(STORIA.LOOK.BEATRICE, bx, DY - 7 - (kb < 1 ? Math.round(Math.abs(Math.sin(t * 12))) : 0), { view: 'front', k: 2, mood: 'happy' });
+    }
     if (st.busta && !guarda) busta(A, 38, DY - 32 + Math.round(Math.sin(t * 3)), t); // la busta della paga, in mano a Daniele
     A.avatar(STORIA.LOOK.MAMMA_PULIZIE, 106, DY - 7, { view: 'front', k: 2, mood: st.mammaMood || '' });
     if (st.asciugamano) { A.rect(95, DY - 32, 22, 4, '#FFFFFF'); for (let i = 0; i < 22; i += 4) A.rect(95 + i, DY - 32, 2, 4, '#FF3D7F'); A.rect(95, DY - 28, 4, 11, '#FFFFFF'); A.rect(95, DY - 21, 4, 1, '#FF3D7F'); A.rect(113, DY - 28, 4, 8, '#FFFFFF'); A.rect(113, DY - 22, 4, 1, '#FF3D7F'); } // l'asciugamano sulle spalle
@@ -8361,7 +8550,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       target: { key: '§', need: 99, action: 'Mira', draw: () => {} },
       pickups: [
         { key: 'f', e: '🍝', kind: 'cuore' }, { key: 'F', e: '🍝', kind: 'cuore' },
-        { key: 'x', e: '🎮', kind: 'bonus', hidden: true },
+        { key: 'x', e: '🍝', kind: 'cuore' }, // (era il 🎮 nascosto: ora un piatto come gli altri)
         { key: '+', e: '❤️', kind: 'vita' }
       ],
       foes: [
@@ -8380,7 +8569,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       intro: { x: 13, y: 7, hold: 1e9 },
       hint: null,
       onHeart: () => { C.fette(1, danB); },
-      onBonus: () => { C.bonus(1); T0.bonus = true; setTimeout(() => dici(danB, 'Un 🎮 accanto al cartello giallo! Bravo Boris, avevi fiutato giusto.', 3200), 600); },
+
       onDeliver: () => tastoA(),
       after: (A, room, T) => sopra(A, room, T)
     };
@@ -8447,7 +8636,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     function salvato() {
       const cur = T0.cur, P = D.P;
       cur.salvo = D.S.t; cur.fase = 'nuota'; cur.attesaNuoto = 0.6; cur.esce = uscita(cur, P);
-      T0.salvati++;
+      T0.salvati++; T0.evviva = D.S.t; // Beatrice al finestrone salta e applaude
       K.music.sfx('heart'); PT.sfx('match');
       if (cart) cart.segna(T0.salvati);
       K.toast(`🛟 Preso al volo! ${T0.salvati}/${NEED}`);
@@ -8455,7 +8644,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     /* quando chi è stato salvato è uscito dalla vasca */
     function dopoSalvataggio(lv) {
       if (lv === 1) setTimeout(entraMamma, 700);
-      if (lv === 2) T0.vetrataDa = D.S.t + 1.0; // Beatrice e Boris alla vetrata
+
       if (lv === NEED - 1) dici(franco, 'Ancora un salvataggio e il turno è finito!', 2600);
       if (lv >= NEED) fineTurno();
     }
@@ -8499,16 +8688,15 @@ canvas.pt-sprite { image-rendering: pixelated; }
       await K.wait(650);
       K.busy = false;
       await K.talk([
-        [PG.beatrice, 'Ehi, bagnino! Siamo qui fuori, al finestrone!'],
+        [PG.beatrice, 'Ehi, bagnino! Siamo venuti a vederti. Cioè: io e Boris.'],
         [PG.boris, 'Wof! Wof!'],
-        [PG.beatrice, 'Boris non può entrare, ma guarda come annusa il vetro: sotto il cartello giallo c\'è qualcosa che luccica!'],
-        [danB, 'Lo vedo! Appena posso ci passo. Bravo, Boris!']
+        [PG.beatrice, 'Boris dice che gli manchi. Da stamattina guarda la porta e sospira.'],
+        [danB, 'Mi manchi anche tu, Boris. Stasera recuperiamo, promesso.']
       ]);
       K.busy = true;
       T0.vetrata.esce = D.S.t;
       await K.wait(450);
       T0.vetrata = null; K.busy = false;
-      T0.frecciaBonus = D.S.t + 16;
     }
 
     /* sei salvataggi: il turno è finito, Mamma si ferma e Franco scende dalla torretta e va alla reception */
@@ -8746,6 +8934,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
         [franco, 'Prendi il salvagente alla rastrelliera, vai sul bordo e premi A. Premi di nuovo quando il mirino è verde.'],
         [danB, 'Sei salvataggi, una paga. Ricevuto, capo!']
       ]);
+      // la telecamera va al finestrone: fuori ci sono Beatrice e Boris
+      opz.intro.x = 21.5; opz.intro.y = 2.5;
+      await K.wait(C.PROVA ? 400 : 1500);
+      await vetrata();
+      opz.intro.x = D.P.x; opz.intro.y = D.P.y;
+      await K.wait(C.PROVA ? 300 : 1100);
       await apriManuale();
     } else {
       await K.talk([[franco, 'Si ricomincia, bagnino: sei salvataggi! E occhio alla signora delle pulizie.']]);
@@ -8771,7 +8965,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     stage.root.querySelectorAll('.ptk-toast, .ptk-comment').forEach(e => e.remove()); // la scena dopo parte pulita
     turno = null; mammaFuori = false;
     K.music.play('risveglio');
-    const st = { calmaDa: 1e9, busta: false, asciugamano: false, guarda: false, foto: null, mammaMood: '' };
+    const st = { calmaDa: 1e9, busta: false, asciugamano: false, guarda: false, foto: null, mammaMood: '', bea: null };
     const sc = C.scena((A, t) => disegnaFineTurno(A, t, st));
     await K.fade(false);
     await K.talk([
@@ -8792,17 +8986,24 @@ canvas.pt-sprite { image-rendering: pixelated; }
     stage.root.querySelectorAll('.ptk-toast').forEach(e => e.remove()); // niente avvisi sopra la foto dell'onda
     st.calmaDa = sc.t - (C.PROVA ? 6 : 0); st.guarda = true;
     await K.wait(C.PROVA ? 300 : 2200);
+    st.bea = sc.t; PT.sfx('flip'); // Beatrice entra dalla porta (Boris aspetta fuori, al finestrone)
+    await K.wait(C.PROVA ? 400 : 1200);
     await K.talk([
-      [danB, 'Guarda la vasca adesso che è ferma. Solo quell\'onda di luce sul fondo…'],
-      [danB, 'Ivo ha detto: qualcosa di mio. Il mio turno, la mia vasca. Click!']
+      [PG.beatrice, 'Sei lì a fissare l\'acqua da un minuto. A cosa pensi?'],
+      [danB, 'Al disegno per Ivo. Vuole qualcosa che dica chi sono, e io non so da dove cominciare.'],
+      [PG.beatrice, 'Oggi hai tirato fuori dall\'acqua sei persone. Se c\'è un posto dove sei davvero tu, è questo.'],
+      [danB, 'È vero. In acqua non ho mai paura: so sempre cosa fare.'],
+      [danB, 'Un\'onda. Calma come adesso, ma pronta a muoversi. Quello sono io.'],
+      [PG.beatrice, 'Allora fotografala, prima che si tuffi qualcuno.']
     ]);
     st.foto = sc.t; K.music.sfx('lane'); PT.sfx('flip');
     await K.wait(C.PROVA ? 400 : 1500);
     C.pezzo('onda');
-    await C.foglio({ nuovo: 'onda', testo: 'L\'onda della mia vasca, calma a fine turno. Primo pezzo!' });
+    await C.foglio({ nuovo: 'onda', testo: 'L\'onda: il posto dove so sempre cosa fare. Primo pezzo!' });
     st.foto = null; st.guarda = false;
     await K.talk([
-      [danB, 'E adesso di corsa: all\'una c\'è la partita!']
+      [danB, 'E adesso di corsa: all\'una c\'è la partita!'],
+      [PG.beatrice, 'Vengo anch\'io: ai Blu manca sempre qualcuno. Boris fa il tifo dalla panchina.']
     ]);
     await K.wait(300);
     await K.fade(true);
@@ -8815,14 +9016,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
 /* Capitolo 3 · La partita — «Appuntamento alle 18» (ordine mpC0SoIeCRrN)
  * Ore 13:00, il campetto del quartiere sotto la pioggia: la partita della vigilia con gli amici (una tradizione).
  * Daniele arriva dal turno in piscina, in divisa (LOOK.DANIELE_CALCIO): la sua squadra (i Blu) è sotto 0–3.
- *   1. la stanza giocabile (PT.stanza, modo «consegna»): prendi il pallone a centrocampo e portalo nella porta
- *      degli Arancio, lassù, superando i difensori (tra loro Alessio [D6]). Tre gol = 3–3. Pozzanghere e fango
- *      frenano (logica nostra, in after), le scarpe 👟 no. Boris una volta entra in campo e ruba il pallone.
- *      4 🍝 in campo + il 🎮 nascosto vicino alle panchine (Boris lo fiuta) = 5 fette.
- *   2. il rigore di Natale (scena propria, C.scena + K.pad): in porta Mamma (LOOK.MAMMA_PORTIERE) con
- *      l'aspirapolvere e il bocchettone che risucchia da una parte; si tira dall'altra. Al terzo tiro il bocchettone
- *      si intasa di fango: sempre vincibile in 2-3 tentativi.
- *   3. gol, Mamma seduta nel fango, i compagni regalano il pallone: C.pezzo('pallone') e il foglio.
+ *   1. la stanza giocabile (PT.stanza, modo «consegna» + opts.tastoA): prendi il pallone a centrocampo e portalo
+ *      nell'ultimo quarto di campo, superando i difensori; lì A apre la mira (una freccia da un palo all'altro) e A tira:
+ *      vicino al portiere para lui. Beatrice gioca coi Blu (spiega le regole, festeggia i gol). Dopo ogni gol, a palla
+ *      persa e col fuori la palla va agli Arancio: il Mastino (il capitano) porta palla e gliela si ruba con A, da dietro
+ *      o di lato. Tre gol = 3–3, ogni gol col tabellone che gira. Pozzanghere e fango frenano, le scarpe 👟 no.
+ *      Boris una volta entra in campo e ruba il pallone. 5 🍝 in campo (niente 🎮).
+ *   2. il rigore di Natale (scena propria, C.scena + K.pad): in porta Mamma (LOOK.MAMMA_PORTIERE) col bocchettone
+ *      che corre veloce da un palo all'altro; A sceglie l'angolo, A la forza nella fascia verde. Al terzo errore il
+ *      bocchettone si intasa di fango e la fascia si allarga: sempre vincibile.
+ *   3. gol (tabellone 4–3), Mamma seduta nel fango, Beatrice gli dà il pallone: C.pezzo('pallone') e il foglio.
  * Niente squadre o maglie vere: «Blu» e «Arancio» sono solo i colori delle pettorine. */
 (function () {
   'use strict';
@@ -8835,11 +9038,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* ---------- le persone del campetto (solo PTAvatar.normalize) ---------- */
   const BLU = { top: 'stripes', outfit: '#2F7ACB', legs: 'shorts', pants: '#FFFFFF', shoes: '#FFFFFF' };   // come la divisa di Daniele
   const ARANCIO = { top: 'plain', outfit: '#FF7A59', legs: 'shorts', pants: '#26222E', shoes: '#24124A' };
-  const FEDE = N(Object.assign({ name: 'Fede', skin: '#E8AE7E', eyes: '#6B3E1F', hairStyle: 'curly', hairColor: '#2B1A12', facialHair: 'stubble', body: 'athletic' }, BLU));
+  const BEA_BLU = PTAvatar.normalize(Object.assign({}, LK.BEATRICE, BLU)); // Beatrice gioca coi Blu, con la pettorina
   const MIRKO = N(Object.assign({ name: 'Mirko', skin: '#FFE0C7', eyes: '#2F6FC0', hairStyle: 'buzz', hairColor: '#C2410C', freckles: 'on', body: 'soft' }, BLU));
   const NOSTRO_PORTIERE = N({ name: 'Rocco', skin: '#C98B5A', eyes: '#24124A', hairStyle: 'short', hairColor: '#2B1A12', body: 'round', top: 'jacket', outfit: '#9B6BFF', legs: 'pants', pants: '#26222E', shoes: '#24124A', accessories: { head: 'beanie' } });
   const ARBITRO = N({ name: 'Arbitro', skin: '#F6C9A2', eyes: '#24124A', mouth: 'closed', hairStyle: 'bald', hairColor: '#9CA3AF', facialHair: 'mustache', body: 'round', top: 'collar', outfit: '#26222E', legs: 'shorts', pants: '#26222E', shoes: '#24124A' });
-  const ALESSIO_ARANCIO = PTAvatar.normalize(Object.assign({}, LK.ALESSIO, ARANCIO));
+  const DIF3 = N(Object.assign({ skin: '#F6C9A2', eyes: '#24124A', hairStyle: 'side', hairColor: '#2B1A12', facialHair: 'stubble', body: 'athletic' }, ARANCIO));
   const MASTINO = N(Object.assign({ name: 'Mastino', skin: '#F6C9A2', eyes: '#24124A', mouth: 'closed', hairStyle: 'buzz', hairColor: '#5A3520', facialHair: 'beard', body: 'round' }, ARANCIO));
   const DIF1 = N(Object.assign({ skin: '#9A6440', eyes: '#24124A', hairStyle: 'short', hairColor: '#2B1A12', body: 'athletic' }, ARANCIO));
   const DIF2 = N(Object.assign({ skin: '#FFE0C7', eyes: '#2E8B57', hairStyle: 'middle', hairColor: '#F3E9D2', body: 'soft' }, ARANCIO));
@@ -8852,14 +9055,22 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
   /* ---------- la festa del gol: «GOL!» grande, il punteggio Blu–Arancio e i coriandoli bianchi e blu (sopra il gioco, che
    * non si ferma: non prende i tocchi) ---------- */
-  function festaGol(stage, n) {
+  function festaGol(stage, n, scritta, durata) {
+
     if (!stage || !stage.root) return;
     const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const o = el('div', 'gol-festa');
-    o.append(el('div', 'gol-scritta', n >= 3 ? 'PAREGGIO!' : 'GOL!'));
-    const pt = el('div', 'gol-punti');
-    pt.append(el('span', 'gol-blu', 'BLU'), el('b', '', n + ' – 3'), el('span', 'gol-arancio', 'ARANCIO'));
-    o.append(pt);
+    o.append(el('div', 'gol-scritta', scritta || (n >= 3 ? 'PAREGGIO!' : 'GOL!')));
+    // il tabellone del campetto: BLU – ARANCIO, il numero dei Blu gira come una paletta
+    const tab = el('div', 'gol-tab');
+    [0, 1].forEach(g => { const l = el('div', 'gol-luci' + (g ? ' giu' : '')); for (let i = 0; i < 12; i++) l.append(el('i')); tab.append(l); });
+    const testa = el('div', 'gol-tab-testa');
+    testa.append(el('span', 'gol-blu', 'BLU'), el('i', 'gol-tab-campo', 'CAMPETTO'), el('span', 'gol-arancio', 'ARANCIO'));
+    const num = el('div', 'gol-tab-num'), flip = el('div', 'gol-flip');
+    flip.append(el('b', 'gol-vecchio', String(n - 1)), el('b', 'gol-nuovo', String(n)));
+    num.append(flip, el('i', 'gol-tratto', '–'), el('div', 'gol-fisso', '3'));
+    tab.append(testa, num);
+    o.append(tab);
     const COL = ['#2F7ACB', '#FFFFFF', '#7CC6E8', '#FFD84A'];
     for (let i = 0; i < 26; i++) {
       const c = el('i', 'coriandolo');
@@ -8869,8 +9080,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
       o.append(c);
     }
     stage.root.append(o);
-    setTimeout(() => o.classList.add('via'), 1700);
-    setTimeout(() => o.remove(), 2100);
+    setTimeout(() => o.classList.add('via'), durata || 2700);
+    setTimeout(() => o.remove(), (durata || 2700) + 400);
   }
 
   /* ---------- la mappa: 21 × 33, il campo in verticale, la loro porta in alto ----------
@@ -8879,8 +9090,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
    *  . erba bagnata · , fango · o pozzanghera · B la loro porta (bersaglio) · H/I la nostra porta · S/J il tabellone
    *  D panchina coperta · k borsoni · c coni · F fontanella · A alberello di Natale
  *  p i cartelloni dietro la linea di fondo, ai lati della porta (si tira solo da davanti)
-   *  s il pallone · z 🍝 · x 🎮 · v ❤️ · y 👟 · q portiere · a Alessio · d e difensori · m il Mastino
-   *  C Fede · M Mirko · G il nostro portiere · Z l'arbitro · @ Daniele */
+   *  s il pallone · z/x 🍝 · v ❤️ · y 👟 · q portiere · a d e difensori · m il Mastino (il capitano)
+   *  C Beatrice (coi Blu) · M Mirko · G il nostro portiere · Z l'arbitro · @ Daniele */
+
   const CAMPO = [
     'hrrrrrTTTTTTrrrrrrrrr',
     'hLg______BBBB______Lf',
@@ -9157,11 +9369,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if (o.ombrello) ombrello(A, m + 1, y + T - 31 - jump, o.col, t, o.ph);
         else if (festa()) A.rect(m + 4, y + T - 26 - jump, 2, 3, '#FFE0C7'); // il braccio alzato
       } },
-      // Beatrice sotto l'ombrello rosa: fa il tifo per Daniele
+      // l'ombrello rosa di Beatrice, piantato a bordo campo (lei gioca coi Blu): ci sta sotto la sua borsa, Boris è lì accanto
       'Q': { solid: true, tall: 24, draw: (A, x, y, T, r, c, t) => {
         (c >= 3 ? cemento : gradone)(A, x, y, T, r, c);
-        const m = x + Math.floor(T / 2), tifa = festa() || (ST && ST.beaTifa > ST.t);
-        A.avatar(LK.BEATRICE, m, y + T - 1 - (tifa ? Math.round(Math.abs(Math.sin(t * 10)) * 2) : 0), { view: 'front', armsUp: tifa, mood: 'happy' });
+        const m = x + Math.floor(T / 2);
+        A.rect(m - 5, y + T - 7, 10, 6, '#FF3D7F'); A.rect(m - 5, y + T - 7, 10, 1, '#FFB3C7'); A.rect(m - 2, y + T - 9, 4, 2, '#24124A'); // la borsa
+        A.rect(m - 1, y + T - 30, 1, 29, '#3A3F55'); // il manico piantato
         ombrello(A, m - 2, y + T - 33, '#FF3D7F', t, 1.3, 15);
       } },
       // Boris, seduto accanto a Beatrice: quando sente qualcosa abbaia e scodinzola (quando è in campo lo disegna after)
@@ -9284,7 +9497,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     // la loro porta: la rete dietro, i pali davanti sulla linea, il festone di Natale sulla traversa
     const gx0 = box.x, gx1 = box.x + box.w, gl = box.y + box.h, top = gl - 20, back = box.y - 8;
     A.rect(gx0, back, gx1 - gx0, gl - back, 'rgba(20,30,40,.25)');
-    const tiro = ST && ST.tiro, bulge = tiro && ST.t - tiro.t0 > 0.42 && ST.t - tiro.t0 < 1.3 ? tiro.x1 * T : null;
+    const tiro = ST && ST.tiro && !ST.tiro.parata ? ST.tiro : null, bulge = tiro && ST.t - tiro.t0 > 0.42 && ST.t - tiro.t0 < 1.3 ? tiro.x1 * T : null;
     for (let i = gx0 + 1; i < gx1; i += 3) { const b = bulge != null && Math.abs(i - bulge) < 9 ? Math.round((9 - Math.abs(i - bulge)) / 3) : 0; A.rect(i, back - b, 1, gl - back, 'rgba(225,230,240,.42)'); }
     for (let j = back; j < gl; j += 3) A.rect(gx0, j, gx1 - gx0, 1, 'rgba(225,230,240,.32)');
     A.rect(gx0, back, gx1 - gx0, 1, 'rgba(240,244,250,.7)');
@@ -9306,11 +9519,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
   STORIA.capitolo('partita', async C => {
     C_ = C;
     const { K, stage, PG, LOOK } = C;
-    const fede = { name: 'Fede', look: FEDE, col: '#7cc6e8' };
+    const bea = { name: 'Beatrice', look: BEA_BLU, col: PG.beatrice.col };
     const mirko = { name: 'Mirko', look: MIRKO, col: '#7cc6e8' };
     const rocco = { name: 'Rocco', look: NOSTRO_PORTIERE, col: '#c9bfe0' };
     const arbitro = { name: 'Arbitro', look: ARBITRO, col: '#c9bfe0' };
-    const alessio = { name: 'Alessio', look: ALESSIO_ARANCIO, col: '#e0a060' };
+    const mastinoP = { name: 'Mastino', look: MASTINO, col: '#e0a060' };
     const dani = PG.danieleCalcio, daniWow = { name: 'Daniele', look: LOOK.DANIELE_CALCIO, mood: 'wow', col: '#7cc6e8' };
     const mammaP = PG.mammaPortiere, mammaGiu = { name: 'Mamma', look: LOOK.MAMMA_PORTIERE, col: '#ffd84a' }, mammaWow = { name: 'Mamma', look: LOOK.MAMMA_PORTIERE, mood: 'wow', col: '#ffd84a' };
     K.music.add('partitaCoro', CORO);
@@ -9342,20 +9555,20 @@ canvas.pt-sprite { image-rendering: pixelated; }
       sources: [{ key: 's', e: ' ', name: 'il pallone', action: 'Palla!' }],
       target: { key: 'B', need: 3, action: 'Tira!', draw: disegnaCampo },
       foes: [
-        { key: 'q', ch: PORTIERE_LORO, kind: 'ronda', speed: 1.5, effect: 'lascia', range: [9.3, 12.7] },
-        { key: 'a', ch: ALESSIO_ARANCIO, kind: 'insegue', speed: 1.45, sight: 3, effect: 'lascia' },
-        { key: 'd', ch: DIF1, kind: 'ronda', speed: 1.5, effect: 'lascia', range: [4.6, 16.4] },
-        { key: 'e', ch: DIF2, kind: 'ronda', speed: 1.25, dir: -1, effect: 'lascia', range: [4.6, 16.4] },
-        { key: 'm', ch: MASTINO, kind: 'insegue', speed: 1.2, sight: 2.6 } // il Mastino entra in scivolata: costa un ❤️
+        { key: 'q', ch: PORTIERE_LORO, kind: 'ronda', speed: 1.7, effect: 'lascia', range: [9.3, 12.7] },
+        { key: 'a', ch: DIF3, kind: 'insegue', speed: 1.75, sight: 3.6, effect: 'lascia' },
+        { key: 'd', ch: DIF1, kind: 'ronda', speed: 1.85, effect: 'lascia', range: [4.6, 16.4] },
+        { key: 'e', ch: DIF2, kind: 'ronda', speed: 1.6, dir: -1, effect: 'lascia', range: [4.6, 16.4] },
+        { key: 'm', ch: MASTINO, kind: 'insegue', speed: 1.55, sight: 3.4 } // il Mastino (il capitano) entra in scivolata: costa un ❤️
       ],
       pickups: [
         { key: 'z', e: '🍝', kind: 'cuore' },
-        { key: 'x', e: '🎮', kind: 'bonus', hidden: true },
+        { key: 'x', e: '🍝', kind: 'cuore' }, // (era il 🎮 nascosto)
         { key: 'v', e: '❤️', kind: 'vita' },
         { key: 'y', e: ' ', kind: 'scudo', secs: 6 } // 👟: la scarpetta bianca in pixel la disegna after (l'emoji sul telefono sembrava una macchia lilla)
       ],
       npcs: [
-        { key: 'C', ch: FEDE, view: 'front', }, // (le spiegazioni le ha già date all'inizio)
+        { key: 'C', ch: BEA_BLU, view: 'front', again: [[bea, 'Corri, Danì! Io copro la difesa. Più o meno.']] }, // (le spiegazioni le ha già date all'inizio)
         { key: 'M', ch: MIRKO, view: 'front', lines: [[mirko, 'Il Mastino entra in scivolata anche sull\'asfalto. Giragli alla larga.']], again: [[mirko, 'Io resto qui. Sono in pausa pioggia.']] },
         { key: 'G', ch: NOSTRO_PORTIERE, view: 'front', lines: [[rocco, 'Sto in porta da mezz\'ora. Tre gol presi, tutti con l\'ombrello in mano.']], again: [[rocco, 'Pensa all\'attacco: qui ci penso io. Più o meno.']] },
         { key: 'Z', ch: ARBITRO, view: 'side', lines: [[arbitro, 'Il fischietto è bagnato, ma funziona. Più o meno come voi.']], again: [[arbitro, 'Niente proteste: piove per tutti.']] }
@@ -9363,20 +9576,20 @@ canvas.pt-sprite { image-rendering: pixelated; }
       under: { s: ',', q: ',', G: ',', Z: '_', x: '_', '@': '.' },
       intro: { x: 10.5, y: 4.5, hold: 1e9 }, // porta e striscione interi nell'inquadratura d'apertura
       onHeart: () => C.fette(1),
-      onBonus: () => C.bonus(1),
       onPickup: pk => { if (pk.kind === 'scudo') K.toast('👟 Scatto! Per 6 secondi niente ti ferma, nemmeno le pozzanghere.'); },
       onDeliver: (lv, need) => {
         const D = stage.debug, P = D.P;
         ST.gol = lv; ST.festaT = ST.t; ST.tiroOra = true;
         setTimeout(() => festaGol(stage, lv), 420); // quando il pallone entra in porta
-        ST.tiro = { t0: ST.t, x0: P.x, y0: P.y, x1: 9.7 + Math.random() * 2.6, y1: 1.5 };
+        ST.tiro = { t0: ST.t, x0: P.x, y0: P.y, x1: ST.miraX != null ? ST.miraX : 9.7 + Math.random() * 2.6, y1: 1.5 };
+        ST.miraX = null; D.ents.sources = []; // il pallone è in rete: poi il calcio d'inizio tocca agli Arancio
+        if (lv < need) ST.calcio = ST.t + 2.6;
         const kp = D.ents.foes.find(f => f.key === 'q'); if (kp) kp.pause = 1.6;
         K.music.sfx('applausi'); PT.sfx('win');
-        if (lv === 1) dopoUnPo(900, () => K.comment(fede, 'Uno! Dai che li riprendiamo. Palla al centro!'));
-        // se Daniele ha girato alla larga da Alessio, lui si presenta adesso (serve per il «te la concedo» dopo il rigore)
-        if (false) quandoLibero(4200, () => dettoUnaVolta('alessio', () => K.comment(alessio, 'Questo te lo lascio. Ma oggi niente sconti, fratello.')));
-        if (lv === 2) dopoUnPo(900, () => K.comment(fede, 'Due a tre! Ancora uno e siamo pari!'));
+        if (lv === 1) setTimeout(() => { if (viva()) K.toast('Uno a tre! Calcio d\'inizio agli Arancio: rubagli la palla!'); }, 2700);
+        if (lv === 2) setTimeout(() => { if (viva()) K.toast('Due a tre! Ancora uno e siamo pari!'); }, 2700);
       },
+      tastoA: (P, S, aiuti) => tastoA(P, S, aiuti),
       after: (A, room, T) => dopo(A, room, T)
     };
 
@@ -9406,14 +9619,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
           f.sight = P.carry ? f.sight0 : 0;
           const d = Math.hypot(P.x - f.x, P.y - f.y);
           if (d > f.sight + 0.6) { const hx = f.x0 - f.x, hy = f.y0 - f.y, hd = Math.hypot(hx, hy); if (hd < 0.08) { f.vx = f.vy = 0; f.x = f.x0; f.y = f.y0; } else { f.vx = hx / hd * 1.1; f.vy = hy / hd * 1.1; } }
-          // la presentazione di Alessio: quando Daniele gli passa vicino, con la palla o senza (se no dopo il primo gol, in onDeliver)
-          if (f.key === 'a' && gioco && d < (P.carry ? 3.2 : 4.5)) dettoUnaVolta('alessio', () => {
-            K.comment(alessio, 'Oggi niente sconti, fratello.');
-            // il seguito solo se Daniele ha ancora la palla ed è lontano dalla porta (le battute in alto coprirebbero la porta)
-            const ancora = () => conPalla() && stage.debug.P.y > 7;
-            dopoUnPo(2900, () => { if (!ancora()) return; K.comment(dani, 'Da quando giochi con gli Arancio?');
-              dopoUnPo(2900, () => { if (ancora()) K.comment(alessio, 'Da quando hanno il tè caldo in panchina.'); }); });
-          });
+        }
+        // i due difensori a metà campo si chiudono a coppia su chi ha la palla, quando passa dalla loro fascia
+        if ((f.key === 'd' || f.key === 'e') && P.carry && gioco && Math.abs(P.y - f.y) < 3.2 && !(f.pause > 0)) {
+          const dx = P.x - f.x; if (Math.abs(dx) > 0.15) f.vx = Math.sign(dx) * (f.key === 'd' ? 1.85 : 1.6);
         }
       });
       // il Mastino: se ti prende in scivolata perdi un ❤️ e lui resta a terra un attimo
@@ -9425,8 +9634,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if (lv > 0) dettoUnaVolta('mastino', () => dopoUnPo(700, () => { if (K.hud.state.lives > 0) K.comment(dani, 'Ahia! Il Mastino non ha lo spirito natalizio.'); }));
       }
       ST.vite = lv;
-      // palla persa (non per Boris): una battuta la prima volta
-      if (ST.carry && !P.carry && !ST.tiroOra && ST.boris.fase !== 'scappa') dettoUnaVolta('persa', () => dopoUnPo(300, () => K.comment(fede, 'Palla persa! Si riparte da centrocampo.')));
+      pallaContesa(D, P, dt, gioco);
       ST.tiroOra = false;
       ST.carry = !!P.carry;
       borisLogica(D, P, dt, gioco);
@@ -9449,6 +9657,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         else by += Math.abs(mov) * 0.08;
         palla(A, X(bx), X(by), 2, P.phase * 1.5);
       } else if (D.ents.sources.length) { const s = D.ents.sources[0]; palla(A, X(s.x), X(s.y) + 1, 2, 0); }
+      disegniPalla(A, room, X, P);
       // le scarpe da ginnastica 👟 (lo scudo): bianche, che saltellano come gli altri oggetti, con un luccichio
       D.ents.pickups.forEach(pk => {
         if (pk.kind !== 'scudo' || pk.got) return;
@@ -9474,13 +9683,169 @@ canvas.pt-sprite { image-rendering: pixelated; }
       }
     }
 
+    /* ----- il pallone conteso: il tiro con la freccia, la palla persa, il Mastino che porta palla, il fuori -----
+     * Si tira solo nell'ultimo quarto di campo: A apre la mira (una freccia va da un palo all'altro, più veloce da lontano),
+     * il secondo A tira. Vicino al portiere para lui e la palla va agli Arancio. Dopo un gol il calcio d'inizio è degli
+     * Arancio: il Mastino porta palla verso la nostra porta e gliela si ruba con A, da dietro o di lato (di fronte lui
+     * scarta). La palla persa contro un difensore resta per terra: chi arriva prima la prende. Fuori dal campo: palla agli
+     * Arancio. Se il Mastino arriva in fondo, Rocco para e la palla torna a centrocampo. */
+    const ZONA_TIRO = FY0 + (FY1 - FY0) / 4;   // più su di qui (verso la loro porta) si può tirare
+    const PORTA = { x0: 9.15, x1: 12.85 };     // i pali, in caselle
+    let PALLA = null;                           // il pallone della stanza (la sua «sorgente»): uno solo
+    const mastino = () => stage.debug.ents.foes.find(f => f.key === 'm');
+    const parcheggia = f => { if (f) { f.x = -20; f.y = -20; f.vx = f.vy = 0; f.pause = 1e9; } };
+    const rimettiMastino = (x, y, pausa) => { const m = mastino(); if (m) { m.x = x; m.y = y; m.vx = m.vy = 0; m.pause = pausa; } };
+    const miraX = () => { const M = ST.mira; if (!M) return null; const u = (1 - Math.cos((ST.t - M.t0) / M.per * Math.PI * 2)) / 2; return PORTA.x0 + u * (PORTA.x1 - PORTA.x0); };
+    function agliArancio(x, y) { // il Mastino prende palla in (x, y) e va verso la nostra porta
+      const D = stage.debug, P = D.P;
+      P.carry = null; ST.carry = false; D.ents.sources = []; ST.libera = null; ST.corsa = null; ST.mira = null;
+      ST.loro = { x: clamp(x, FX0 + 0.6, FX1 - 0.6), y: clamp(y, FY0 + 1.5, FY1 - 3), t0: ST.t, ph: Math.random() * 6, flip: false, ferma: ST.t + 0.6 };
+      parcheggia(mastino());
+    }
+    function riprendi(P) { // Daniele ha di nuovo la palla
+      const D = stage.debug;
+      ST.libera = null; ST.loro = null; ST.corsa = null; D.ents.sources = []; P.carry = PALLA; ST.carry = true; K.music.sfx('pick');
+    }
+    function ruba(P) {
+      const L = ST.loro; if (!L) return;
+      const dx = P.x - L.x, dy = P.y - L.y;
+      if (dy > 0.15 && dy >= Math.abs(dx) * 0.9) { // di fronte (lui va verso il basso): lo scarta
+        P.stun = 0.7; L.x = clamp(L.x + (dx > 0 ? -1.4 : 1.4), FX0 + 0.5, FX1 - 0.5); PT.sfx('bounce');
+        ST.scritta = { t: ST.t, x: L.x, y: L.y, testo: 'Dribblato!', col: '#FFB3A0' };
+        dettoUnaVolta('dribbla', () => K.toast('Di fronte ti scarta: prendilo da dietro o di lato!'));
+        return;
+      }
+      ST.loro = null; rimettiMastino(L.x, L.y, 1.5); riprendi(P); PT.sfx('match');
+      ST.scritta = { t: ST.t, x: L.x, y: L.y, testo: 'Rubata!', col: '#7fd18a' };
+    }
+    function tira(P, aiuti) {
+      const D = stage.debug, x = miraX(), kp = D.ents.foes.find(f => f.key === 'q');
+      ST.mira = null; PT.sfx('jump');
+      if (!(kp && Math.abs(x - kp.x) < 0.9)) { ST.miraX = x; aiuti.consegna(); return; } // gol
+      // parata: il portiere si tuffa sul pallone, poi rilancia agli Arancio
+      P.carry = null; ST.carry = false; D.ents.sources = [];
+      ST.tiro = { t0: ST.t, x0: P.x, y0: P.y, x1: x, y1: 2.6, parata: true };
+      kp.x = clamp(x, 9.3, 12.7); kp.vx = 0; kp.pause = 1.4;
+      K.music.sfx('sipario');
+      ST.scritta = { t: ST.t + 0.4, x: x, y: 3.4, testo: 'Parata!', col: '#FFB3A0' };
+      dettoUnaVolta('parata', () => K.toast('🧤 Parata: troppo vicino al portiere. Palla agli Arancio!'));
+      const giro = ST; setTimeout(() => { if (ST === giro && !giro.finita && !giro.loro && !stage.debug.P.carry) agliArancio(kp.x, 6.5); }, 1100);
+    }
+    function tastoA(P, S, aiuti) {
+      if (!ST || S.done || K.busy || S.t < opz.intro.hold) return null;
+      if (ST.mira) return P.carry ? { label: 'Tira!', go: () => tira(P, aiuti) } : null;
+      if (P.carry && P.y < ZONA_TIRO) return { label: 'Mira', go: () => {
+        const dist = Math.max(0, P.y - 2);
+        ST.mira = { t0: ST.t, per: clamp(1.55 - (dist - 1.5) * 0.14, 0.6, 1.55) }; PT.sfx('flip');
+      } };
+      if (ST.libera && Math.hypot(P.x - ST.libera.x, P.y - ST.libera.y) < 1.15) return { label: 'Palla!', go: () => riprendi(P) };
+      if (ST.loro && Math.hypot(P.x - ST.loro.x, P.y - ST.loro.y) < 1.3) return { label: 'Ruba!', go: () => ruba(P) };
+      return null;
+    }
+    function pallaContesa(D, P, dt, gioco) {
+      if (!PALLA) PALLA = D.ents.sources[0] || null;
+      ST.miraOra = miraX; // (per il bot delle prove)
+      if (ST.mira) { // mentre si mira: Daniele fermo, i difensori pure (il portiere no)
+        P.stun = Math.max(P.stun || 0, 0.12);
+        D.ents.foes.forEach(f => { if (f.key !== 'q' && f.pause < 1e8) f.pause = Math.max(f.pause || 0, 0.12); });
+        if (!P.carry) ST.mira = null;
+      }
+      // fuori: con la palla oltre le linee del campo
+      if (gioco && P.carry && (P.x < FX0 - 0.02 || P.x > FX1 + 0.02 || P.y > FY1 + 0.02)) {
+        ST.fuori = { t: ST.t, x: P.x, y: P.y }; ST.mira = null;
+        K.music.sfx('squillo'); PT.sfx('wrong');
+        agliArancio(P.x + (P.x < CX ? 1.7 : -1.7), P.y); // il Mastino la rimette in gioco un passo più dentro
+        dettoUnaVolta('fuori', () => K.toast('🟧 Fuori! Palla agli Arancio.'));
+      }
+      // palla persa contro un difensore: resta per terra, il Mastino corre a prenderla
+      if (ST.carry && !P.carry && !ST.tiroOra && !ST.boris.palla && !ST.loro && !ST.libera) {
+        const m = mastino();
+        ST.libera = { x: clamp(P.x, FX0 + 0.5, FX1 - 0.5), y: clamp(P.y + 0.4, FY0 + 1, FY1 - 1) };
+        ST.corsa = m && m.x > 0 ? { x: m.x, y: m.y, flip: false } : { x: CX, y: CY + 3, flip: false };
+        parcheggia(m); D.ents.sources = []; ST.mira = null;
+        dettoUnaVolta('persa', () => K.toast('Palla persa! Riprendila prima del Mastino.'));
+      }
+      // il calcio d'inizio dopo un nostro gol
+      if (ST.calcio && ST.t >= ST.calcio) { ST.calcio = 0; if (!P.carry) agliArancio(CX, CY); }
+      if (!gioco) return;
+      if (ST.libera && ST.corsa) { // il Mastino corre verso la palla libera
+        const c = ST.corsa, dx = ST.libera.x - c.x, dy = ST.libera.y - c.y, d = Math.hypot(dx, dy), v = 2.9 * dt;
+        if (d <= v + 0.05) { const l = ST.libera; ST.libera = null; ST.corsa = null; ST.loro = { x: l.x, y: l.y, t0: ST.t, ph: Math.random() * 6, flip: false, ferma: ST.t + 0.3 }; }
+        else { c.x += dx / d * v; c.y += dy / d * v; if (Math.abs(dx) > 0.05) c.flip = dx < 0; }
+      }
+      if (ST.loro) { // il Mastino porta palla verso la nostra porta, a zig zag; se Daniele gli è davanti lo scarta
+        const L = ST.loro, ddx = P.x - L.x, ddy = P.y - L.y;
+        let tx = CX + Math.sin((ST.t - L.t0) * 0.9 + L.ph) * 3.4;
+        if (ddy > 0 && ddy < 2.6 && Math.abs(ddx) < 1.4) tx = L.x + (ddx > 0 ? -2.6 : 2.6);
+        const vx = tx - L.x, vy = FY1 - 1 - L.y, vd = Math.hypot(vx, vy) || 1, sp = 2.05 * dt;
+        if (!(L.ferma > ST.t)) { L.x = clamp(L.x + vx / vd * sp, FX0 + 0.5, FX1 - 0.5); L.y += vy / vd * sp; if (Math.abs(vx) > 0.3) L.flip = vx < 0; }
+        if (L.y >= FY1 - 2.6) { // davanti alla nostra porta: tira, Rocco para e la rimette a centrocampo
+          ST.loro = null; rimettiMastino(L.x, L.y, 1.2); D.ents.sources = [PALLA]; PT.sfx('bounce');
+          ST.scritta = { t: ST.t, x: L.x, y: L.y + 1, testo: 'Parata di Rocco!', col: '#7fd18a' };
+          K.toast('🧤 Rocco para! Palla a centrocampo.');
+        }
+      }
+    }
+    /* i disegni del pallone conteso: la palla libera, il Mastino con la palla, la freccia della mira, le scritte, il fuori */
+    function disegniPalla(A, room, X, P) {
+      const D = stage.debug, t = ST.t, fr = Math.floor(t * 8) % 2 ? 'a' : 'b';
+      if (ST.tiro && ST.tiro.parata && t - ST.tiro.t0 >= 0.42 && t - ST.tiro.t0 < 1.1) { // la respinta del portiere
+        const k = t - ST.tiro.t0 - 0.42; palla(A, X(ST.tiro.x1), X(ST.tiro.y1 + 1.3 + k * 3.2) - Math.round(Math.abs(Math.sin(k * 9)) * 4), 2, k * 9);
+      }
+      if (ST.libera) {
+        const l = ST.libera;
+ A.rect(X(l.x) - 4, X(l.y) + 3, 9, 2, 'rgba(36,18,74,.3)'); palla(A, X(l.x), X(l.y) + 1, 2, 0);
+        if (Math.floor(t * 4) % 2) anello(A, X(l.x), X(l.y) + 2, 7, 3, '#FFD84A', 16);
+      }
+      if (ST.corsa) A.avatar(MASTINO, X(ST.corsa.x), X(ST.corsa.y) + 3, { view: 'side', flip: ST.corsa.flip, frame: fr });
+      if (ST.loro) {
+        const L = ST.loro, ferma = L.ferma > t;
+        A.avatar(MASTINO, X(L.x), X(L.y) + 3, { view: 'front', frame: ferma ? 'stand' : fr });
+        palla(A, X(L.x) + 3, X(L.y) + 5 + (ferma ? 0 : Math.round(Math.abs(Math.sin(t * 9)))), 2, t * 6);
+        if (!P.carry && Math.floor(t * 3) % 2) A.text('A: ruba!', X(L.x), X(L.y) - 26, { size: 4, color: '#FFD84A' });
+      }
+      if (ST.mira) { // la freccia che va da un palo all'altro, il portiere col suo raggio rosso e i puntini del tiro
+        const mx = miraX(), kp = D.ents.foes.find(f => f.key === 'q'), gy = X(2.15);
+        // la linea di porta: bianca, rossa dove arriva il portiere
+        A.rect(X(PORTA.x0), gy + 2, X(PORTA.x1 - PORTA.x0), 3, 'rgba(18,14,36,.55)');
+        A.rect(X(PORTA.x0), gy + 3, X(PORTA.x1 - PORTA.x0), 1, 'rgba(255,255,255,.8)');
+        if (kp) { A.rect(Math.round(X(kp.x - 0.9)), gy + 2, Math.round(X(1.8)), 3, 'rgba(255,70,70,.85)'); }
+        const ax = Math.round(X(mx)), on = Math.floor(t * 10) % 2, col = on ? '#FFD84A' : '#FFFFFF';
+        for (let k = 0; k < 7; k++) { A.rect(ax - k - 1, gy - 9 + k, 2 * k + 3, 1, '#24124A'); A.rect(ax - k, gy - 9 + k, 2 * k + 1, 1, col); } // la freccia, col bordo scuro
+        A.rect(ax - 3, gy - 19, 7, 11, '#24124A'); A.rect(ax - 2, gy - 18, 5, 10, col);
+        for (let k = 1; k < 8; k++) { const q = k / 8; A.rect(Math.round(X(P.x) + (ax - X(P.x)) * q), Math.round(X(P.y) - 6 + (gy - X(P.y) + 6) * q), 1, 1, 'rgba(255,216,74,.75)'); }
+        A.text('A: tira!', X(P.x), X(P.y) - 30 + Math.round(Math.sin(t * 8)), { size: 4.4, color: '#FFD84A' });
+      } else if (P.carry && P.y < ZONA_TIRO && !(ST.tiro && t - ST.tiro.t0 < 1.2)) {
+        if (Math.floor(t * 3) % 2) A.text('A: mira', X(P.x), X(P.y) - 30, { size: 4.2, color: '#FFD84A' });
+      }
+      if (ST.fuori && t - ST.fuori.t < 1.8) { // il fumetto dell'arbitro e la scritta grande dove è uscita la palla
+        const k = t - ST.fuori.t, z = D.ents.npcs.find(n => n.key === 'Z');
+        A.text('FUORI!', X(clamp(ST.fuori.x, FX0 + 1.5, FX1 - 1.5)), X(ST.fuori.y) - 22 - k * 6, { size: 8, color: Math.floor(k * 8) % 2 ? '#FFFFFF' : '#FF7A59' });
+        if (z) { const zx = X(z.x), zy = X(z.y) - 30; A.rect(zx - 15, zy - 6, 30, 11, '#FFFFFF'); A.rect(zx - 16, zy - 5, 1, 9, '#24124A'); A.rect(zx + 15, zy - 5, 1, 9, '#24124A'); A.rect(zx - 15, zy - 7, 30, 1, '#24124A'); A.rect(zx - 15, zy + 5, 30, 1, '#24124A'); A.rect(zx - 2, zy + 6, 3, 2, '#FFFFFF'); A.text('Fuori!', zx, zy - 0.5, { size: 4.2, color: '#C8264B', shadow: false }); }
+      }
+      if (ST.scritta && t - ST.scritta.t >= 0 && t - ST.scritta.t < 1.1) { const s = ST.scritta, k = t - s.t; A.text(s.testo, X(s.x), X(s.y) - 24 - k * 8, { size: 5.5, color: s.col }); }
+      // dopo un gol: Beatrice e Mirko corrono ad abbracciare Daniele
+      if (ST.festaT != null) {
+        const k = t - ST.festaT, npcs = D.ents.npcs, C0 = npcs.find(n => n.key === 'C'), M0 = npcs.find(n => n.key === 'M');
+        if (!ST.casa) ST.casa = { C: C0 && { x: C0.x, y: C0.y }, M: M0 && { x: M0.x, y: M0.y } };
+        const via = k >= 0 && k < 2.6;
+        [[C0, 'C'], [M0, 'M']].forEach(([n, key]) => { if (!n || !ST.casa[key]) return; if (via) { n.x = -50; n.y = -50; } else if (n.x < 0) { n.x = ST.casa[key].x; n.y = ST.casa[key].y; } });
+        if (via && k > 0.15) {
+          [[BEA_BLU, -0.8, 0], [MIRKO, 0.8, 0.12]].forEach(([look, lato, ritardo]) => {
+            const q = clamp((k - 0.15 - ritardo) / 0.6, 0, 1), torna = clamp((k - 2.0) / 0.6, 0, 1);
+            const x = P.x + lato * (1 + 3 * (1 - q) + 4 * torna), y = P.y + 0.3 + 4 * (1 - q) + 5 * torna;
+            const salta = q >= 1 && torna <= 0 ? Math.round(Math.abs(Math.sin(t * 9 + lato)) * 4) : 0;
+            A.avatar(look, X(x), X(y) + 3 - salta, { view: q < 1 || torna > 0 ? 'side' : 'front', flip: (q < 1 ? lato > 0 : lato < 0), frame: q < 1 || torna > 0 ? fr : 'stand', armsUp: q >= 1 && torna <= 0, mood: 'happy' });
+          });
+        }
+      }
+    }
+
     /* Boris: una volta sola, dopo il primo gol, entra in campo, ruba il pallone, fa un giro e lo ridà */
+
     function borisLogica(D, P, dt, gioco) {
       const b = ST.boris, home = { x: 3.5, y: 11.8 };
-      const bon = D.ents.pickups.find(p => p.kind === 'bonus');
-      // Boris sente il 🎮 da lontano (6,5 caselle), così l'aiuto arriva prima che Daniele ci passi sopra
-      b.abbaia = b.fase === 'seduto' && bon && !bon.got && Math.hypot(P.x - bon.x, P.y - bon.y) < 6.5;
-      if (b.abbaia && gioco && K.hud.state.lives > 0) dettoUnaVolta('fiuta', () => { ST.beaTifa = ST.t + 1.5; K.comment(PG.beatrice, 'Boris ha fiutato qualcosa vicino alle panchine. Lì, sul bordo campo!'); });
+      b.abbaia = b.fase === 'seduto' && festa(); // dopo un gol Boris abbaia e scodinzola
       if (!gioco) return;
       const corri = (tx, ty, sp) => { const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy); if (d > 0.01) { const s = Math.min(d, sp * dt); b.x += dx / d * s; b.y += dy / d * s; if (Math.abs(dx) > 0.05) b.flip = dx < 0; } return d; };
       if (b.fase === 'seduto') {
@@ -9488,9 +9853,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
       } else if (b.fase === 'corre') {
         if (!P.carry) { b.fase = 'rientra'; b.fatto = false; return; }
         if (corri(P.x, P.y + 0.1, 6.5) < 0.6) {
-          b.palla = true; b.fase = 'scappa'; b.t = 0; ST.src = D.ents.sources.slice(); P.carry = null; ST.carry = false; D.ents.sources = [];
+          b.palla = true; b.fase = 'scappa'; b.t = 0; P.carry = null; ST.carry = false; D.ents.sources = [];
           b.cx = clamp(b.x, 7, 14); b.cy = clamp(b.y, 7, 24); PT.sfx('bounce');
-          K.comment(PG.beatrice, 'Boris, no! Quello è il pallone della partita!');
+          K.comment(bea, 'Boris, no! Quello è il pallone della partita!');
           ST.beaTifa = ST.t + 3;
         }
       } else if (b.fase === 'scappa') {
@@ -9500,8 +9865,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if (b.t > 3.4) { b.fase = 'torna'; K.comment(dani, 'Boris! Bravo, così… ridammelo. Siamo sotto!'); }
       } else if (b.fase === 'torna') {
         if (corri(P.x, P.y + 0.1, 5.5) < 0.7) {
-          b.palla = false; b.fase = 'rientra'; D.ents.sources = ST.src || D.ents.sources; ST.src = null;
-          P.carry = D.ents.sources[0]; ST.carry = true; K.music.sfx('pick');
+          b.palla = false; b.fase = 'rientra'; D.ents.sources = [];
+          P.carry = PALLA; ST.carry = true; K.music.sfx('pick');
           K.toast('🐾 Boris ti ridà il pallone. Bagnato, ma intero.');
         }
       } else if (b.fase === 'rientra') {
@@ -9560,14 +9925,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.wait(900);
     await K.talk([
       [dani, 'Dal turno in piscina al campetto. E piove: oggi l\'acqua non mi molla.'],
-      [fede, 'Danì, finalmente! La partita della vigilia è iniziata senza di te: siamo sotto tre a zero.'],
+      [bea, 'Eccoti! Gioco anch\'io coi Blu, ma siamo sotto tre a zero.'],
       [dani, 'Tre a zero in mezz\'ora? Siete un disastro bellissimo.'],
-      [fede, 'Prendi la palla a centrocampo con A e portala nella loro porta, lassù. Davanti alla porta: A e tiri.'],
-      [fede, 'Se ti rubano palla si riparte dal centro. Pozzanghere e fango frenano, le scarpe 👟 no.'],
-      [PG.beatrice, 'Forza Danì! Io e Boris tifiamo da sotto l\'ombrello.']
+      [bea, 'Prendi la palla a centrocampo con A. Vicino alla loro porta premi A: la freccia va da un palo all\'altro. Ripremi A e tiri, lontano dal portiere!'],
+      [bea, 'Se perdi palla la prende il Mastino: rubagliela con A, da dietro o di lato. E non uscire dal campo!'],
+      [PG.boris, 'Wof!']
     ]);
     opz.intro.hold = D.S.t; // la telecamera scende su Daniele e si gioca
-    const un = K.tapHint('A tira · B corri'); setTimeout(un, 4200);
+    const un = K.tapHint('A mira e tira · B corri'); setTimeout(un, 4200);
     const r = await p;
     ST.finita = true; // le battute rimaste in coda non partono più
     if (!r.ok) {
@@ -9576,7 +9941,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     }
     await K.wait(1700); // il terzo gol finisce in rete
     await K.talk([
-      [fede, 'Tre a tre! Danì, sei un mito bagnato!'],
+      [bea, 'Tre a tre! Danì, sei un mito bagnato!'],
       [arbitro, 'Pareggio. Ma alla vigilia non si pareggia: si tira il rigore di Natale. Tradizione.'],
       [arbitro, 'E il rigore di Natale si tira finché non entra. Chi lo batte?'],
       [dani, 'Lo tiro io.']
@@ -9584,107 +9949,103 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.fade(true);
 
     /* ===== 2 · il rigore di Natale ===== */
-    const ok = await rigore(C, { fede, arbitro, alessio, dani, daniWow, mammaP, mammaGiu, mammaWow });
+    const ok = await rigore(C, { bea, arbitro, mastinoP, dani, daniWow, mammaP, mammaGiu, mammaWow });
+
     window.__partita = null;
     ST = null;
     return ok;
   });
 
   /* ---------------- il rigore: scena propria ----------------
-   * La porta vista dal dischetto. In porta Mamma, accanto l'aspirapolvere col tubo lungo e il bocchettone, che lei
-   * sposta da un palo all'altro: dove c'è il bocchettone, il pallone viene risucchiato. ◀ ▶ scelgono l'angolo, A tira.
-   * Si segna tirando quando il bocchettone è dall'altra parte. Dopo due tiri risucchiati il bocchettone si intasa di
-   * fango e il terzo entra di sicuro. */
+   * La porta grande, vista da dietro Daniele e dal basso; davanti non c'è nessuno: i compagni, Boris, l'arbitro e il Mastino
+   * stanno ai lati. In porta Mamma con l'aspirapolvere: il bocchettone corre da un palo all'altro (veloce, e cambia idea di
+   * colpo) e dove arriva risucchia il pallone. Due tocchi: A ferma il mirino che gira sulla porta (angoli in alto e in basso,
+   * centro), A ferma la barra della forza nella fascia verde (agli angoli è più stretta). Troppo piano: Mamma la aspira;
+   * troppo forte: alta sopra la traversa. Il tiro si decide quando il pallone arriva: se lì c'è il bocchettone, SLURP.
+   * Dopo tre errori il bocchettone si intasa di fango e la fascia verde si allarga: si vince sempre. */
   async function rigore(C, W) {
     const { K, stage, LOOK, PG } = C;
     const PADB = () => Math.ceil(172 / (stage.pixel || 3));
-    const R = { fase: 'cambio', t0: 0, s: 1, dest: 1, hold: 1.2, aim: -1, sbagli: 0, intasato: false, acceso: false, tiro: null, esito: null, parti: [], festaT: null, onEsito: null };
+    const R = { fase: 'cambio', t0: 0, s: 1, dest: 1, hold: 0.6, sbagli: 0, intasato: false, acceso: false, f0: 0, r0: 0,
+      mira: { x: 0, y: 0.5 }, forza: 0, tiro: null, esito: null, parti: [], festaT: null, onEsito: null, aim: 1 };
+    let sc = null;
     stage.debug = { R }; // per le prove automatiche
     const geo = A => { // le misure della scena, sempre le stesse rispetto allo schermo
       const W0 = A.W, H0 = A.H, cx = Math.round(W0 / 2), gl = 100, foot = H0 - PADB() - 3;
-      return { W: W0, H: H0, cx, gl, top: 66, half: 52, foot, ballX: cx + 2, ballY: foot - 40 };
+      return { W: W0, H: H0, cx, gl, top: 62, half: 54, foot, ballX: cx + 4, ballY: foot - 34 };
     };
-    const bocca = g => ({ x: g.cx + R.s * 36, y: g.gl - 1 });
-    const angolo = (g, aim) => ({ x: g.cx + aim * 40, y: g.top + 9 });
+    const bocca = g => ({ x: g.cx + R.s * 40, y: g.gl - 1 });
+    // un punto della porta: m.x da −1 (palo sinistro) a 1, m.y da 0 (sotto la traversa) a 1 (raso terra)
+    const punto = (g, m) => ({ x: g.cx + m.x * 44, y: g.top + 7 + m.y * (g.gl - g.top - 13) });
+    // il mirino gira sulla porta a otto: passa dagli angoli in alto e in basso e dal centro
+    const miraOra = t => { const p = (t - R.f0) * 2.3; return { x: clamp(Math.sin(p) * 1.12, -1, 1), y: 0.5 + 0.5 * Math.sin(2 * p) }; };
+    const forzaOra = t => (1 - Math.cos((t - R.f0) / 0.95 * Math.PI * 2)) / 2;
+    const banda = () => { const c = 0.7, w = (R.intasato ? 0.2 : 0.13) - 0.06 * Math.abs(R.mira.x) * (1 - R.mira.y * 0.4) + 0.02 * Math.min(R.sbagli, 3); return [c - w, c + w]; };
+    R.miraOra = () => miraOra(sc ? sc.t : 0); R.forzaOra = () => forzaOra(sc ? sc.t : 0); R.banda = banda; // (per il bot delle prove)
+    const nuovaMeta = () => { const v = [-1, -0.5, 0, 0.5, 1].filter(x => Math.abs(x - R.s) > 0.45); R.dest = v[Math.floor(Math.random() * v.length)]; };
 
     function disegna(A, t) {
       const g = geo(A), { W: Wd, H: Hd, cx, gl, top, half } = g;
       // il cielo grigio e i palazzi dietro il campetto
-      for (let y = 0; y < 70; y += 2) A.rect(0, y, Wd, 2, y < 22 ? '#232846' : y < 44 ? '#2B3152' : '#353C62');
+      for (let y = 0; y < 66; y += 2) A.rect(0, y, Wd, 2, y < 22 ? '#232846' : y < 44 ? '#2B3152' : '#353C62');
       let bx = -4, i = 0;
-      while (bx < Wd) { const bw = 10 + Math.floor(hash(i * 3.3) * 14), bh = 14 + Math.floor(hash(i * 5.1) * 22); A.rect(bx, 62 - bh, bw, bh + 4, i % 2 ? '#1F2440' : '#232946'); for (let yy = 64 - bh; yy < 60; yy += 4) for (let xx = bx + 2; xx < bx + bw - 2; xx += 4) if (hash(xx * 1.3 + yy * 0.7) < 0.45) A.rect(xx, yy, 2, 2, '#FFD86B'); bx += bw + 1; i++; }
+      while (bx < Wd) { const bw = 10 + Math.floor(hash(i * 3.3) * 14), bh = 14 + Math.floor(hash(i * 5.1) * 22); A.rect(bx, 58 - bh, bw, bh + 4, i % 2 ? '#1F2440' : '#232946'); for (let yy = 60 - bh; yy < 56; yy += 4) for (let xx = bx + 2; xx < bx + bw - 2; xx += 4) if (hash(xx * 1.3 + yy * 0.7) < 0.35) A.rect(xx, yy, 2, 2, '#FFD98A'); bx += bw; i++; }
       // le due torri faro
-      [5, Wd - 6].forEach((lx, k) => {
-        A.rect(lx - 1, 14, 3, 56, '#7A7F90'); A.rect(lx - 6, 8, 13, 7, '#2A2438');
-        for (let j = 0; j < 3; j++) A.rect(lx - 5 + j * 4, 9, 3, 4, '#FFF6D0');
-      });
+      [5, Wd - 6].forEach(lx => { A.rect(lx - 1, 12, 3, 52, '#7A7F90'); A.rect(lx - 6, 6, 13, 7, '#2A2438'); for (let j = 0; j < 3; j++) A.rect(lx - 5 + j * 4, 7, 3, 4, '#FFF6D0'); });
       // la rete arrugginita e lo striscione
-      for (let y = 40; y < 70; y++) for (let x = (y % 4); x < Wd; x += 4) A.rect(x, y, 1, 1, hash(x * 0.7 + y * 1.1) < 0.3 ? '#9A5A32' : 'rgba(150,156,175,.55)');
-      for (let y = 40; y < 70; y++) for (let x = 3 - (y % 4); x < Wd; x += 4) if (x >= 0) A.rect(x, y, 1, 1, 'rgba(150,156,175,.45)');
-      A.rect(0, 40, Wd, 1, '#8A8FA0');
-      A.rect(cx - 40, 43, 80, 9, '#1a1024'); A.rect(cx - 39, 44, 78, 7, '#F4EFE6');
-      A.text('PARTITA DELLA VIGILIA', cx, 47.5, { size: 3.6, color: '#C8264B', shadow: false });
-      // i tifosi con gli ombrelli dietro la rete
-      for (let k = 0; k < 10; k++) { const ux = 6 + k * 13 + (k % 2) * 3; if (Math.abs(ux - cx) < 44 && k % 3) continue; const jump = R.festaT != null && t - R.festaT < 3 ? Math.round(Math.abs(Math.sin(t * 9 + k)) * 2) : 0; A.rect(ux - 2, 66 - jump, 4, 4, ['#4D7CFE', '#C8264B', '#22D3A6', '#8E929E'][k % 4]); A.rect(ux - 1, 63 - jump, 3, 3, '#FFE0C7'); ombrello(A, ux, 55 - jump, OMBRELLI[k % OMBRELLI.length], t, k, 9); }
+      for (let y = 36; y < 66; y++) for (let x = (y % 4); x < Wd; x += 4) A.rect(x, y, 1, 1, hash(x * 0.7 + y * 1.1) < 0.3 ? '#9A5A32' : 'rgba(150,156,175,.55)');
+      A.rect(0, 36, Wd, 1, '#8A8FA0');
+      A.rect(cx - 40, 38, 80, 9, '#1a1024'); A.rect(cx - 39, 39, 78, 7, '#F4EFE6');
+      A.text('PARTITA DELLA VIGILIA', cx, 42.5, { size: 3.6, color: '#C8264B', shadow: false });
+      // il pubblico con gli ombrelli dietro la rete e ai lati
+      const festa = R.festaT != null && t - R.festaT < 4;
+      for (let k = 0; k < 11; k++) { const ux = 4 + k * 12 + (k % 2) * 3, jump = festa ? Math.round(Math.abs(Math.sin(t * 9 + k)) * 2) : 0; A.rect(ux - 2, 61 - jump, 4, 4, ['#4D7CFE', '#C8264B', '#22D3A6', '#8E929E'][k % 4]); A.rect(ux - 1, 58 - jump, 3, 3, '#F6C9A2'); if (k % 3 === 0) { A.rect(ux - 5, 53 - jump, 11, 2, ['#FF3D7F', '#FFD84A', '#7CE0FF'][k % 3 === 0 ? (k / 3) % 3 : 0]); A.rect(ux, 55 - jump, 1, 4, '#3A3F55'); } }
       // il prato, a bande che si allargano verso di noi
-      const bande = [70, 76, 84, 94, 106, 120, 138, 160, 186, 216, 250, 290, 340];
+      const bande = [66, 72, 80, 90, 102, 116, 134, 156, 182, 212, 246, 286, 336];
       for (let k = 0; k < bande.length - 1; k++) A.rect(0, bande[k], Wd, bande[k + 1] - bande[k], k % 2 ? '#3A6F38' : '#427B3E');
-      for (let k = 0; k < 60; k++) { const yy = 72 + Math.floor(hash(k * 1.7) * (Hd - 72)), xx = Math.floor(hash(k * 3.9) * Wd); A.rect(xx, yy, 1, yy > 150 ? 3 : 2, '#32632F'); }
+      for (let k = 0; k < 60; k++) { const yy = 68 + Math.floor(hash(k * 1.7) * (Hd - 68)), xx = Math.floor(hash(k * 3.9) * Wd); A.rect(xx, yy, 1, yy > 150 ? 3 : 2, '#32632F'); }
       // il fango davanti alla porta e le pozzanghere
-      for (let dy = -7; dy <= 8; dy++) { const w = Math.round(46 * Math.sqrt(Math.max(0, 1 - (dy / 8.5) ** 2))); A.rect(cx - w, gl + dy, w * 2, 1, dy < -5 ? '#7A5638' : '#6B4A30'); }
-      for (let k = 0; k < 8; k++) A.rect(cx - 36 + Math.floor(hash(k * 2.3) * 70), gl - 4 + Math.floor(hash(k * 5.7) * 10), 4, 2, '#553923');
-      [[20, 150, 13], [112, 136, 10], [96, 196, 14]].forEach(([px, py, pr], k) => {
+      for (let dy = -7; dy <= 8; dy++) { const w = Math.round(48 * Math.sqrt(Math.max(0, 1 - (dy / 8.5) ** 2))); A.rect(cx - w, gl + dy, w * 2, 1, dy < -5 ? '#7A5638' : '#6B4A30'); }
+      [[16, 168, 12], [Wd - 18, 150, 10], [cx + 30, 208, 14]].forEach(([px, py, pr], k) => {
         for (let dy = -3; dy <= 3; dy++) { const w = Math.round(pr * Math.sqrt(1 - (dy / 3.5) ** 2)); A.rect(px - w, py + dy, w * 2, 1, dy === -3 ? '#56688C' : '#3A4A6A'); }
         const ph = (t * 0.9 + k * 0.3) % 1; anello(A, px, py, 1 + ph * (pr - 2), (1 + ph * (pr - 2)) * 0.3, 'rgba(200,220,255,' + ((1 - ph) * 0.8).toFixed(2) + ')', 16);
       });
       // le linee: la linea di porta, l'area piccola, il dischetto
       const Lc = 'rgba(232,238,246,.75)';
-      A.rect(0, gl, Wd, 1, Lc); A.rect(4, gl + 18, Wd - 8, 1, Lc);
-      for (let k = 0; k <= 18; k++) { A.rect(Math.round(4 + (10 - 4) * (1 - k / 18)), gl + k, 1, 1, Lc); A.rect(Math.round(Wd - 5 - (10 - 4) * (1 - k / 18)), gl + k, 1, 1, Lc); }
-      A.rect(g.ballX - 2, g.ballY + 3, 5, 2, Lc);
-      // Beatrice e Boris a bordo campo, sotto l'ombrello rosa: fuori dai pali, davanti alla linea (come l'arbitro dall'altra parte)
-      const beaSu = R.festaT != null && t - R.festaT < 4, by = gl + 31;
-      A.avatar(LOOK.BEATRICE, 10, by - (beaSu ? Math.round(Math.abs(Math.sin(t * 9)) * 2) : 0), { view: 'front', armsUp: beaSu });
-      ombrello(A, 8, by - 32, '#FF3D7F', t, 1.3, 15);
-      const abbaia = R.acceso && !R.intasato && R.fase !== 'festa' && R.tuffo == null;
-      C.disegnaBoris(A, 25, by + 1, { posa: abbaia ? 'in_piedi' : 'seduto', t });
-      if (abbaia && Math.floor(t * 3) % 2) A.text('Grr!', 28, by - 17, { size: 4, color: '#FFE0A0' });
-      // l'arbitro
-      A.avatar(ARBITRO, Wd - 14, 124, { view: 'front', mood: 'happy' });
-      if (R.fase === 'cambio' && t - R.t0 < 0.8) A.text('Priii!', Wd - 14, 96, { size: 4, color: '#FFFFFF' });
+      A.rect(0, gl, Wd, 1, Lc); A.rect(2, gl + 20, Wd - 4, 1, Lc);
+      A.rect(g.ballX - 3, g.ballY + 4, 7, 2, Lc);
 
       // la rete della porta (dietro), poi i pali e la traversa
       const x0 = cx - half, x1 = cx + half, bk = top - 6;
       A.rect(x0, bk, x1 - x0, gl - bk, 'rgba(20,30,40,.32)');
-      const bulge = R.esito === 'gol' && R.tiro && t - R.tiro.tA > 0 && t - R.tiro.tA < 0.7 ? angolo(g, R.aim).x : null;
-      for (let x = x0 + 2; x < x1; x += 4) { const b = bulge != null && Math.abs(x - bulge) < 14 ? Math.round((14 - Math.abs(x - bulge)) / 4) : 0; A.rect(x, bk - b, 1, gl - bk, 'rgba(225,230,240,.38)'); }
+      const tr = R.tiro, gol = R.esito === 'gol' && tr;
+      const bulge = gol && t - tr.tA > 0 && t - tr.tA < 0.8 ? tr.tx : null;
+      for (let x = x0 + 2; x < x1; x += 4) { const b = bulge != null && Math.abs(x - bulge) < 16 ? Math.round((16 - Math.abs(x - bulge)) / 4) : 0; A.rect(x, bk - b, 1, gl - bk, 'rgba(225,230,240,.38)'); }
       for (let y = bk; y < gl; y += 4) A.rect(x0, y, x1 - x0, 1, 'rgba(225,230,240,.3)');
       for (let k = 0; k < 6; k++) { A.rect(x0 + k, top + k, 1, gl - top - k, 'rgba(225,230,240,.25)'); A.rect(x1 - k, top + k, 1, gl - top - k, 'rgba(225,230,240,.25)'); }
-      if (R.esito === 'gol' && R.tiro && t - R.tiro.tA >= 0) { const a = angolo(g, R.aim); palla(A, a.x, Math.min(gl - 4, a.y + (t - R.tiro.tA) * 30), 3, 0); }
+      if (gol && t - tr.tA >= 0) palla(A, tr.tx, Math.min(gl - 4, tr.ty + (t - tr.tA) * 30), 2, 0); // in fondo al sacco
+      // dove arriva il bocchettone il pallone viene risucchiato: un velo rosso sulla porta, da quella parte
+      const bo = bocca(g), spento = R.tuffo != null || R.fase === 'festa', asp = R.acceso && !R.intasato && !spento;
+      if (asp && R.fase !== 'cambio') { A.ctx.fillStyle = 'rgba(255,80,80,.13)'; A.ctx.fillRect(bo.x - 18, top + 2, 36, gl - top - 2); }
 
       // Mamma, l'aspirapolvere, il tubo e il bocchettone
-      const mx = cx + R.s * 5;
-      const bo = bocca(g);
+      const mx = cx + R.s * 14;
       if (R.fase !== 'cambio' || t - R.t0 > 0.6) {
-        const vx = R.fase === 'cambio' ? mammaX(g, t) + 14 : cx + 16;
-        const spento = R.tuffo != null || R.fase === 'festa'; // col tuffo Mamma molla il tubo: niente più VRRR
-        const asp = R.acceso && !R.intasato && !spento;
+        const vx = R.fase === 'cambio' ? mammaX(g, t) + 14 : cx + 20;
         C.disegnaAspirapolvere(A, vx, gl - 1, { scala: 1, aspira: false, t });
         if (R.fase !== 'cambio') { // il tubo lungo fino al bocchettone, che lei tiene a terra
           const ax = vx + 16, ay = gl - 1, cxm = (ax + bo.x) / 2, cym = gl + 7;
           for (let k = 0; k <= 24; k++) { const q = k / 24, px = (1 - q) * (1 - q) * ax + 2 * (1 - q) * q * cxm + q * q * bo.x, py = (1 - q) * (1 - q) * ay + 2 * (1 - q) * q * cym + q * q * (bo.y - 4); A.rect(px - 1, py - 1, 3, 3, '#1a1024'); A.rect(px, py, 1, 1, '#3A3F55'); }
-          // il bocchettone: largo, grigio, la bocca nera verso di noi
           A.rect(bo.x - 2, bo.y - 7, 5, 3, '#1a1024'); A.rect(bo.x - 1, bo.y - 6, 3, 2, '#6E7584');
           for (let k = 0; k < 4; k++) { A.rect(bo.x - 3 - k * 2, bo.y - 4 + k, 7 + k * 4, 1, k === 0 ? '#9CA3AF' : '#6E7584'); A.rect(bo.x - 4 - k * 2, bo.y - 4 + k, 1, 1, '#1a1024'); A.rect(bo.x + 4 + k * 2, bo.y - 4 + k, 1, 1, '#1a1024'); }
           A.rect(bo.x - 11, bo.y, 23, 2, '#1a1024'); A.rect(bo.x - 10, bo.y + 2, 21, 1, '#D64545');
-          if (asp) for (let k = 0; k < 12; k++) { // il vento che entra nel bocchettone, dal campo davanti
+          if (asp) for (let k = 0; k < 12; k++) { // il vento che entra nel bocchettone
             const q = (t * 1.6 + k / 12) % 1, a = Math.PI * (0.15 + 0.7 * hash(k * 3.7)), d = 46 * (1 - q) + 4;
             A.rect(bo.x + Math.cos(a) * d * 1.3 * (hash(k) < 0.5 ? -1 : 1), bo.y + 3 + Math.sin(a) * d * 0.7, Math.max(1, Math.round(4 * (1 - q))), 1, 'rgba(255,255,255,' + (0.25 + 0.55 * q).toFixed(2) + ')');
           }
           if (asp && Math.floor(t * 6) % 2) A.text('VRRR', bo.x, bo.y - 14, { size: 3.6, color: '#FFD84A' });
           if (R.intasato && !spento) { for (let k = 0; k < 3; k++) { const q = (t * 0.8 + k / 3) % 1; A.rect(bo.x - 3 + k * 3, bo.y - 8 - q * 10, 3, 3, 'rgba(120,90,60,' + (0.7 * (1 - q)).toFixed(2) + ')'); } if (Math.floor(t * 2) % 2) A.text('pff…', bo.x, bo.y - 14, { size: 3.6, color: '#C8A27A' }); }
         }
-        // Mamma: in porta, poi il tuffo dalla parte sbagliata e giù, seduta nel fango
         disegnaMamma(A, g, t, mx);
       }
       // il portiere degli Arancio esce col panettone, Mamma entra (solo all'inizio)
@@ -9693,122 +10054,166 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if (ox > -12) { A.avatar(PORTIERE_LORO, ox, gl, { view: k > 0.3 ? 'side' : 'front', flip: true, frame: k > 0.3 ? fr : 'stand' }); if (k > 0.3) panettone(A, ox - 8, gl - 12); }
       }
 
+      // ai lati, fuori dalla traiettoria: a sinistra Beatrice, Mirko e Boris; a destra l'arbitro e il Mastino
+      const su = festa ? Math.round(Math.abs(Math.sin(t * 9)) * 3) : 0, su2 = festa ? Math.round(Math.abs(Math.sin(t * 9 + 1.3)) * 3) : 0;
+      A.avatar(BEA_BLU, 9, gl + 32 - su, { view: 'front', armsUp: festa, mood: 'happy' });
+      A.avatar(MIRKO, 11, gl + 60 - su2, { view: 'front', armsUp: festa, mood: festa ? 'happy' : '' });
+      const abbaia = (R.acceso && !R.intasato && R.fase !== 'festa' && R.tuffo == null) || festa;
+      C.disegnaBoris(A, 25, gl + 41, { posa: abbaia ? 'in_piedi' : 'seduto', t });
+      if (abbaia && Math.floor(t * 3) % 2) A.text(festa ? 'Wof!' : 'Grr!', 28, gl + 24, { size: 4, color: '#FFE0A0' });
+      A.avatar(ARBITRO, Wd - 10, gl + 26, { view: 'front', mood: 'happy' });
+      if (R.fase === 'cambio' && t - R.t0 < 0.8) A.text('Priii!', Wd - 12, gl, { size: 4, color: '#FFFFFF' });
+      A.avatar(MASTINO, Wd - 12, gl + 58, { view: 'front', mood: R.fase === 'festa' || festa ? 'sad' : '' });
+      if (R.fase === 'festa' && Math.floor(t * 2) % 2) A.text('uff…', Wd - 12, gl + 30, { size: 3.8, color: '#FFB3A0' });
+
       // il pallone
       disegnaPalla(A, g, t);
-      // in primo piano: Daniele sul dischetto, Fede e Alessio che guardano
-      const fe = R.fase === 'festa', fk = fe ? Math.min(1, (t - R.festaT) / 1.2) : 0;
-      if (!fe) { // più in alto e più dentro lo schermo, così i comandi non li coprono
-        A.avatar(FEDE, Wd - 15, Hd - PADB() + 3, { view: 'back', k: 2 });
-        A.avatar(ALESSIO_ARANCIO, 15, Hd - PADB() + 5, { view: 'back', k: 2 });
-      } else {
-        const j = Math.round(Math.abs(Math.sin(t * 8)) * 3);
-        A.avatar(FEDE, Wd - 6 - fk * 24, g.foot + 2 - j, { view: 'front', k: 2, armsUp: true });
-        A.avatar(ALESSIO_ARANCIO, 6 + fk * 14, g.foot + 6, { view: 'front', k: 2, mood: 'happy' });
-      }
-      let dx = cx - 18, dy = g.foot, view = 'back', frame = 'stand', up = false;
-      if (R.tiro && R.fase === 'tiro') { const k = clamp((t - R.tiro.t0) / 0.25, 0, 1); dx += k * 12; dy -= k * 8; frame = k < 1 ? (Math.floor(t * 12) % 2 ? 'a' : 'b') : 'a'; }
+      // in primo piano: Daniele, di spalle, a sinistra del pallone (la porta resta tutta libera)
+      const fe = R.fase === 'festa';
+      let dx = cx - 16, dy = g.foot, view = 'back', frame = 'stand', up = false;
+      if (R.fase === 'rincorsa' || (R.fase === 'volo' && tr && t - tr.t0 < 0.2)) { const k = clamp((t - R.r0) / 0.45, 0, 1); dx += k * 13; dy -= k * 6; frame = k < 1 ? (Math.floor(t * 10) % 2 ? 'a' : 'b') : 'a'; }
+      else if (R.fase === 'volo') { dx += 13; dy -= 6; frame = 'a'; }
       if (fe) { dx = cx - 4; view = 'front'; up = true; dy = g.foot - Math.round(Math.abs(Math.sin(t * 7)) * 4); }
       A.avatar(LOOK.DANIELE_CALCIO, dx, dy, { view, k: 2, frame, armsUp: up, mood: fe ? 'happy' : '' });
 
-      // le particelle (fango, gocce) e il mirino
+      // le particelle (fango, gocce)
       R.parti.forEach(p => A.rect(p.x, p.y, 2, 2, p.col));
-      if (R.fase === 'gioco' && !K.busy) {
-        const a = angolo(g, R.aim), on = Math.floor(t * 5) % 2;
-        A.rect(a.x - 5, a.y, 3, 1, on ? '#FFD84A' : '#FFFFFF'); A.rect(a.x + 3, a.y, 3, 1, on ? '#FFD84A' : '#FFFFFF'); A.rect(a.x, a.y - 5, 1, 3, on ? '#FFD84A' : '#FFFFFF'); A.rect(a.x, a.y + 3, 1, 3, on ? '#FFD84A' : '#FFFFFF');
-        for (let k = 1; k < 7; k++) { const q = k / 7; A.rect(Math.round(g.ballX + (a.x - g.ballX) * q), Math.round(g.ballY + (a.y - g.ballY) * q - Math.sin(q * Math.PI) * 10), 1, 1, 'rgba(255,216,74,.7)'); }
-        const lato = R.s < -0.3 ? -1 : R.s > 0.3 ? 1 : 0;
-        if (R.intasato) A.text('Il tubo è intasato: tira!', cx, gl + 30, { size: 4.2, color: '#7fd18a' }); // ora entra da qualsiasi parte
-        else A.text(lato === 0 ? '…' : lato === R.aim ? 'Risucchio da quella parte!' : 'Via libera: tira!', cx, gl + 30, { size: 4.2, color: lato !== 0 && lato !== R.aim ? '#7fd18a' : '#FFB3A0' });
+      // il mirino che gira sulla porta, poi la barra della forza
+      if ((R.fase === 'mira' || R.fase === 'forza') && !K.busy) {
+        const m = R.fase === 'mira' ? miraOra(t) : R.mira, a = punto(g, m), on = Math.floor(t * 6) % 2, col = R.fase === 'forza' ? '#FFFFFF' : on ? '#FFD84A' : '#FFFFFF';
+        for (let k = 0; k < 24; k++) { const an = k / 24 * Math.PI * 2; A.rect(Math.round(a.x + Math.cos(an) * 5), Math.round(a.y + Math.sin(an) * 5), 1, 1, col); }
+        A.rect(a.x - 8, a.y, 4, 1, col); A.rect(a.x + 5, a.y, 4, 1, col); A.rect(a.x, a.y - 8, 1, 4, col); A.rect(a.x, a.y + 5, 1, 4, col);
+        if (R.fase === 'mira') A.text('A: dove tiri?', cx, gl + 46, { size: 4.4, color: '#FFD84A' });
+        else {
+          const [lo, hi] = banda(), bx0 = cx - 34, bw = 68, by0 = gl + 42, f = forzaOra(t);
+          A.rect(bx0 - 2, by0 - 2, bw + 4, 10, '#1a1024'); A.rect(bx0, by0, bw, 6, '#5A2436');
+          A.rect(bx0 + Math.round(lo * bw), by0, Math.max(2, Math.round((hi - lo) * bw)), 6, '#3FE07A');
+          A.rect(bx0 + Math.round(lo * bw), by0, Math.max(2, Math.round((hi - lo) * bw)), 1, '#B8FFCF');
+          const px = bx0 + Math.round(f * bw);
+          A.rect(px - 1, by0 - 4, 3, 14, '#FFFFFF'); A.rect(px, by0 - 3, 1, 12, '#24124A');
+          A.text('piano', bx0 + 8, by0 + 13, { size: 3.4, color: '#C8B8E8' }); A.text('forte', bx0 + bw - 8, by0 + 13, { size: 3.4, color: '#C8B8E8' });
+          A.text('A nel verde!', cx, by0 - 9, { size: 4.4, color: '#7fd18a' });
+        }
+      }
+      // il rallentatore: le bande nere e il buio ai bordi, durante la rincorsa e il colpo
+      const lento = R.fase === 'rincorsa' ? clamp((t - R.r0) / 0.2, 0, 1) : R.fase === 'volo' && tr ? 1 - clamp((t - tr.t0 - 0.25) / 0.25, 0, 1) : 0;
+      if (lento > 0) {
+        const hb = Math.round(16 * lento);
+        A.rect(0, 0, Wd, hb, '#05030c'); A.rect(0, Hd - PADB() - hb, Wd, hb, '#05030c');
+        const gr = A.ctx.createRadialGradient(cx, Hd * 0.45, 30, cx, Hd * 0.45, Hd * 0.75);
+        gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,' + (0.45 * lento).toFixed(2) + ')'); A.ctx.fillStyle = gr; A.ctx.fillRect(0, 0, Wd, Hd);
       }
       // la pioggia sopra a tutto
       for (let k = 0; k < 90; k++) {
-        const h1 = hash(k * 1.37), h2 = hash(k * 2.71), sp = 140 + hash(k * 4.4) * 50, off = (t * sp + h2 * Hd) % (Hd + 20);
+        const h1 = hash(k * 1.37), h2 = hash(k * 2.71), sp = (140 + hash(k * 4.4) * 50) * (lento > 0 ? 0.25 : 1), off = (t * sp + h2 * Hd) % (Hd + 20);
         const x = ((h1 * (Wd + 40) - off * 0.4) % (Wd + 40) + Wd + 40) % (Wd + 40) - 10;
         A.rect(x, off - 10, 1, 3, 'rgba(200,220,255,.42)'); A.rect(x - 1, off - 7, 1, 2, 'rgba(200,220,255,.42)');
       }
       A.ctx.globalCompositeOperation = 'lighter';
-      [5, Wd - 6].forEach(lx => { const gr = A.ctx.createRadialGradient(lx, 11, 1, lx, 11, 24); gr.addColorStop(0, 'rgba(255,245,200,.5)'); gr.addColorStop(1, 'rgba(255,245,200,0)'); A.ctx.fillStyle = gr; A.ctx.fillRect(lx - 24, -13, 48, 48); });
+      [5, Wd - 6].forEach(lx => { const gr = A.ctx.createRadialGradient(lx, 9, 1, lx, 9, 24); gr.addColorStop(0, 'rgba(255,245,200,.5)'); gr.addColorStop(1, 'rgba(255,245,200,0)'); A.ctx.fillStyle = gr; A.ctx.fillRect(lx - 24, -15, 48, 48); });
       A.ctx.globalCompositeOperation = 'source-over';
       // le scritte grandi
-      if (R.slurp != null && t - R.slurp < 1.1) A.text('SLURP!', bo.x, gl - 24 - (t - R.slurp) * 8, { size: 7, color: '#FFD84A' });
+      if (R.slurp != null && t - R.slurp < 1.1) A.text('SLURP!', bo.x, gl - 26 - (t - R.slurp) * 8, { size: 7, color: '#FFD84A' });
+      if (R.alta != null && t - R.alta < 1.1) A.text('ALTA!', cx, top - 14 - (t - R.alta) * 6, { size: 7, color: '#FFB3A0' });
       if (R.pff != null && t - R.pff < 1) A.text('PFFF!', bo.x, gl - 20 - (t - R.pff) * 8, { size: 6, color: '#C8A27A' });
-      if (R.esito === 'gol' && R.tiro && t - R.tiro.tA > 0 && t - R.tiro.tA < 2.6) { const k = t - R.tiro.tA; A.text('GOOOL!', cx, 137 - Math.round(Math.sin(k * 6) * 2), { size: 8 + Math.min(1, k * 5) * 6, color: Math.floor(k * 8) % 2 ? '#FFFFFF' : '#FFD84A' }); }
-      if (R.fase === 'festa') A.text('4 – 3', cx, 30, { size: 9, color: '#7fd18a' }); // il punteggio nel cielo, sopra la rete
     }
     function mammaX(g, t) { const k = t - R.t0 - 0.6; return k < 0 ? g.W + 20 : Math.max(g.cx, g.W + 20 - k * 40); }
     function disegnaMamma(A, g, t, mx) {
       const M = LOOK.MAMMA_PORTIERE;
       if (R.fase === 'cambio') { const x = mammaX(g, t), arr = x <= g.cx + 0.5; A.avatar(M, x, g.gl, { view: arr ? 'front' : 'side', flip: !arr, frame: arr ? 'stand' : (Math.floor(t * 8) % 2 ? 'a' : 'b') }); return; }
       if (R.tuffo != null) {
-        // il tuffo dalla parte sbagliata, in avanti: atterra seduta nella pozza di fango davanti alla porta,
-        // più in basso dell'aspirapolvere, così si vede bene (e non si confonde con il tubo)
+        // il tuffo dalla parte sbagliata, in avanti: atterra seduta nella pozza di fango davanti alla porta
         const k = t - R.tuffo, dir = -R.aim, tx = landX(g), ty = landY(g);
-        if (k < 0.5) { const q = k / 0.5, x = mx + (tx - mx) * q, y = g.gl + (ty - g.gl) * q - Math.sin(q * Math.PI) * 12; A.avatar(M, x, y, { view: 'side', flip: dir < 0, frame: 'air', noShadow: true }); return; }
-        ellisse(A, tx, ty - 1, 13, 3, '#553923'); ellisse(A, tx, ty - 1.5, 11, 2, '#6B4A30'); A.rect(tx - 7, ty - 3, 5, 1, 'rgba(200,215,240,.45)'); // la pozza di fango
+        if (k < 0.5) { const q = k / 0.5, x = mx + (tx - mx) * q, y = g.gl + (ty - g.gl) * q - Math.sin(q * Math.PI) * 14; A.avatar(M, x, y, { view: 'side', flip: dir < 0, frame: 'air', noShadow: true }); return; }
+        ellisse(A, tx, ty - 1, 15, 3, '#553923'); ellisse(A, tx, ty - 1.5, 13, 2, '#6B4A30'); A.rect(tx - 7, ty - 3, 5, 1, 'rgba(200,215,240,.45)');
         const tonfo = Math.min(1, (k - 0.5) / 0.3), sb = tonfo < 1 ? Math.round((1 - tonfo) * 2) : 0;
         const box = A.avatar(M, tx, ty - sb, { view: 'side', flip: R.aim < 0, frame: 'sit', mood: 'wow', noShadow: true });
         guanti(A, box, [[7, 15]], 2);
-        for (let k2 = 0; k2 < 6; k2++) A.rect(box.x + 3 + k2 * 2, box.y + 12 + (k2 % 3) * 3, 2, 1, '#553923'); // gli schizzi di fango sulla divisa
-        for (let k2 = 0; k2 < 3; k2++) { const q = ((t - R.tuffo) * 0.5 + k2 / 3) % 1; A.rect(tx - 9 + k2 * 8, ty - 4 - Math.round(q * 4), 1, 1, 'rgba(200,215,240,' + (0.7 * (1 - q)).toFixed(2) + ')'); } // le gocce nella pozza
+        for (let k2 = 0; k2 < 6; k2++) A.rect(box.x + 3 + k2 * 2, box.y + 12 + (k2 % 3) * 3, 2, 1, '#553923');
+        for (let k2 = 0; k2 < 3; k2++) { const q = ((t - R.tuffo) * 0.5 + k2 / 3) % 1; A.rect(tx - 9 + k2 * 8, ty - 4 - Math.round(q * 4), 1, 1, 'rgba(200,215,240,' + (0.7 * (1 - q)).toFixed(2) + ')'); }
         return;
       }
-      const lean = R.fase === 'gioco' || R.fase === 'tiro' ? Math.round(Math.sin(t * 3) * 1) : 0;
+      const lean = R.acceso ? Math.round(Math.sin(t * 5) * 1) : 0;
       const box = A.avatar(M, mx + lean, g.gl, { view: 'front', mood: R.fase === 'pronta' && R.acceso ? 'happy' : '' });
       guanti(A, box, [[2, 14], [12, 14]], 3);
     }
     // dove Mamma atterra col tuffo: dalla parte opposta al tiro, in avanti nel fango
-    function landX(g) { return g.cx - R.aim * 20; }
-    function landY(g) { return g.gl + 20; }
-    /** i guantoni da portiere: due toppe chiare sulle mani dello sprite (x, y in pixel dello sprite, h righe) */
+    function landX(g) { return g.cx - R.aim * 24; }
+    function landY(g) { return g.gl + 22; }
     function guanti(A, box, mani, h) {
       mani.forEach(([sx, sy]) => { A.rect(box.x + sx, box.y + sy, 2, h, '#F4F6FA'); A.rect(box.x + sx, box.y + sy + h - 1, 2, 1, '#9CC8FF'); A.rect(box.x + sx, box.y + sy, 2, 1, '#FFFFFF'); });
     }
+    // il volo del pallone: un arco che rimpicciolisce verso la porta, con la scia di pioggia
+    function inVolo(g, tr, q) {
+      const h = tr.arco, x = g.ballX + (tr.tx - g.ballX) * q, y = g.ballY + (tr.ty - g.ballY) * q - Math.sin(q * Math.PI) * h;
+      return { x, y, r: Math.max(2, Math.round(4 - q * 2)) };
+    }
     function disegnaPalla(A, g, t) {
       const tr = R.tiro, bo = bocca(g);
-      // nella fase «dentro» il pallone è nella pancia dell'aspirapolvere: ricompare solo quando lo risputa
-      if (!tr) { if (R.fase !== 'festa' && R.fase !== 'sputa' && R.fase !== 'dentro') palla(A, g.ballX, g.ballY, 4, 0); else if (R.fase === 'sputa') { const k = clamp((t - R.pff) / 0.7, 0, 1), x = bo.x + (g.ballX - bo.x) * k, y = bo.y + (g.ballY - bo.y) * k - Math.sin(k * Math.PI) * 18; palla(A, x, y, Math.round(2 + 2 * k), k * 12); } return; }
+      if (!tr) {
+        if (R.fase === 'sputa') { const k = clamp((t - R.pff) / 0.7, 0, 1), x = bo.x + (g.ballX - bo.x) * k, y = bo.y + (g.ballY - bo.y) * k - Math.sin(k * Math.PI) * 18; palla(A, x, y, 3, k * 8); }
+        else if (R.fase !== 'festa' && R.fase !== 'dentro') palla(A, g.ballX, g.ballY, 4, 0);
+        return;
+      }
       const k = t - tr.t0;
-      if (k < 0.25) { palla(A, g.ballX, g.ballY, 4, 0); return; }
-      const q = clamp((k - 0.25) / 0.5, 0, 1), a = angolo(g, R.aim);
-      if (R.esito === 'gol') { if (q < 1) { const x = g.ballX + (a.x - g.ballX) * q, y = g.ballY + (a.y - g.ballY) * q - Math.sin(q * Math.PI) * 16; palla(A, x, y, Math.round(4 - q * 1.5), q * 10); } return; }
-      // risucchiato: parte verso l'angolo e piega verso il bocchettone
-      if (q < 1) { const cxp = a.x, cyp = a.y + 10, x = (1 - q) * (1 - q) * g.ballX + 2 * (1 - q) * q * cxp + q * q * bo.x, y = (1 - q) * (1 - q) * g.ballY + 2 * (1 - q) * q * cyp + q * q * (bo.y - 2); palla(A, x, y, Math.max(1, Math.round(4 - q * 2.5)), q * 14); }
+      if (k < 0) { palla(A, g.ballX, g.ballY, 4, 0); return; }
+      const q = clamp(k / tr.dur, 0, 1);
+      if (q < 1) {
+        for (let j = 1; j <= 6; j++) { const qq = q - j * 0.035; if (qq <= 0) break; const p = inVolo(g, tr, qq); A.rect(Math.round(p.x) - 1, Math.round(p.y), 2, 1, 'rgba(220,235,255,' + (0.55 - j * 0.08).toFixed(2) + ')'); }
+        const p = inVolo(g, tr, q); palla(A, p.x, p.y, p.r, q * 16); return;
+      }
+      const dopo = t - tr.tA;
+      if (R.esito === 'parata' || R.esito === 'piano') { // risucchiato: dal punto d'arrivo dritto nel bocchettone
+        const s = clamp(dopo / 0.35, 0, 1); if (s < 1) palla(A, tr.tx + (bo.x - tr.tx) * s, tr.ty + (bo.y - 3 - tr.ty) * s, Math.max(1, Math.round(2 - s)), dopo * 20);
+      } else if (R.esito === 'alta') { const s = clamp(dopo / 0.4, 0, 1); if (s < 1) palla(A, tr.tx, tr.ty - s * 18, Math.max(1, Math.round(2 - s * 1.5)), dopo * 20); }
     }
 
-    function aggiorna(dt, sc) {
-      const t = sc.t, A = K.art(), g = geo(A);
+    function aggiorna(dt, scena) {
+      const t = scena.t, A = K.art(), g = geo(A);
       R.parti.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; p.life -= dt; }); R.parti = R.parti.filter(p => p.life > 0);
-      // il bocchettone va da un palo all'altro e si ferma un po' da ogni parte
+      // il bocchettone corre da un punto all'altro della porta, si ferma poco e ogni tanto cambia idea di colpo
       if (R.acceso && R.fase !== 'festa' && R.tuffo == null) {
-        if (R.fase === 'tiro' && R.esito === 'parata') R.dest = R.aim; // se il tiro va dalla sua parte, lo insegue
-        if (Math.abs(R.s - R.dest) < 0.001) { R.hold -= dt; if (R.hold <= 0 && R.fase !== 'tiro') R.dest = -R.dest; }
-        else { const v = (R.intasato ? 1.6 : 3.2) * dt; R.s = Math.abs(R.dest - R.s) <= v ? R.dest : R.s + Math.sign(R.dest - R.s) * v; if (R.s === R.dest) R.hold = 0.9 + Math.random() * 0.8; }
-      }
-      if (R.fase === 'gioco' && !K.busy) {
-        const st = K.stick();
-        if (st.x < -0.4) R.aim = -1; else if (st.x > 0.4) R.aim = 1;
-        if (K.pad.take('left')) R.aim = -1; if (K.pad.take('right')) R.aim = 1;
-        const lato = R.s < -0.3 ? -1 : R.s > 0.3 ? 1 : 0;
-        K.pad.label('Tira!', R.intasato || (lato !== 0 && lato !== R.aim));
-        if (K.pad.take('a')) { // il tiro: dentro se il bocchettone è dall'altra parte (o se è intasato)
-          R.fase = 'tiro'; R.tiro = { t0: t, tA: t + 0.75 };
-          R.esito = R.intasato || R.aim * R.s < -0.3 ? 'gol' : 'parata';
-          PT.sfx('jump');
+        if (Math.abs(R.s - R.dest) < 0.001) { R.hold -= dt; if (R.hold <= 0) nuovaMeta(); }
+        else {
+          const v = (R.intasato ? 1.3 : 5.2) * dt;
+          R.s = Math.abs(R.dest - R.s) <= v ? R.dest : R.s + Math.sign(R.dest - R.s) * v;
+          if (R.s === R.dest) R.hold = 0.2 + Math.random() * 0.55;
+          else if (!R.intasato && Math.random() < dt * 0.9) nuovaMeta(); // ci ripensa a metà strada
         }
       }
-      if (R.fase === 'tiro') {
-        const k = t - R.tiro.t0;
+      if (K.busy) return;
+      if (R.fase === 'mira') {
+        K.pad.label('Mira', true);
+        if (K.pad.take('a')) { R.mira = miraOra(t); R.aim = R.mira.x >= 0 ? 1 : -1; R.fase = 'forza'; R.f0 = t; PT.sfx('flip'); }
+      } else if (R.fase === 'forza') {
+        K.pad.label('Tira!', true);
+        if (K.pad.take('a')) { R.forza = forzaOra(t); R.fase = 'rincorsa'; R.r0 = t; K.pad.label(null); }
+      } else if (R.fase === 'rincorsa') {
+        if (t - R.r0 >= 0.45) { // il colpo
+          const [lo, hi] = banda(), tipo = R.forza < lo ? 'piano' : R.forza > hi ? 'alta' : 'buono', a = punto(g, R.mira);
+          const tr = { t0: t, tipo, tx: a.x, ty: a.y, dur: tipo === 'piano' ? 0.85 : 0.6, arco: tipo === 'piano' ? 8 : 16 + (1 - R.forza) * 10 };
+          if (tipo === 'alta') { tr.ty = g.top - 12 - Math.round((R.forza - hi) * 30); tr.arco = 10; }
+          tr.tA = t + tr.dur; R.tiro = tr; R.fase = 'volo'; PT.sfx('jump'); K.music.sfx('pick');
+          for (let i = 0; i < 8; i++) R.parti.push({ x: g.ballX, y: g.ballY + 3, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 30, life: 0.5, col: i % 2 ? '#6B4A30' : 'rgba(200,220,255,.8)' });
+        }
+      } else if (R.fase === 'volo') {
+        const tr = R.tiro, k = t - tr.tA;
+        if (k >= 0 && !R.esito) { // il pallone arriva: si decide qui
+          const bo = bocca(g);
+          R.esito = tr.tipo === 'alta' ? 'alta' : tr.tipo === 'piano' ? 'piano' : (!R.intasato && Math.abs(bo.x - tr.tx) < 20 ? 'parata' : 'gol');
+          if (R.esito === 'gol') { R.tuffo = t; K.music.sfx('applausi'); PT.sfx('win'); R.festaT = t; setTimeout(() => festaGol(stage, 4, 'GOOOL!', 3000), 1100); } // prima si vedono il tuffo e la rete
+
+          else if (R.esito === 'alta') { R.alta = t; PT.sfx('wrong'); }
+          else { R.slurp = t; K.music.sfx('sipario'); PT.sfx('wrong'); }
+        }
         if (R.esito === 'gol') {
-          if (R.tuffo == null && k > 0.45) R.tuffo = t; // Mamma si tuffa dalla parte del bocchettone
-          if (k > 0.75 && !R.segnato) { R.segnato = true; K.music.sfx('applausi'); PT.sfx('win'); R.festaT = t; }
-          if (k > 0.95 && !R.schizzo) { R.schizzo = true; PT.sfx('bounce'); for (let i = 0; i < 18; i++) R.parti.push({ x: landX(g), y: landY(g) - 2, vx: (Math.random() - 0.5) * 70, vy: -30 - Math.random() * 40, life: 0.8, col: i % 3 ? '#6B4A30' : '#553923' }); }
-          if (k > 1.6) { R.fase = 'festa'; R.onEsito && R.onEsito('gol'); }
-        } else if (k > 0.75 && R.slurp == null) { R.slurp = t; K.music.sfx('sipario'); PT.sfx('wrong'); }
-        else if (R.slurp != null && t - R.slurp > 0.6) { R.fase = 'dentro'; R.tiro = null; R.onEsito && R.onEsito('parata'); }
+          if (k > 0.5 && !R.schizzo) { R.schizzo = true; PT.sfx('bounce'); for (let i = 0; i < 26; i++) R.parti.push({ x: landX(g), y: landY(g) - 2, vx: (Math.random() - 0.5) * 90, vy: -30 - Math.random() * 55, life: 0.9, col: i % 3 ? '#6B4A30' : '#553923' }); }
+          if (k > 1.5) { R.fase = 'festa'; R.onEsito && R.onEsito('gol'); }
+        } else if (R.esito && k > (R.esito === 'alta' ? 1.0 : 0.75)) { R.fase = 'dentro'; R.tiro = null; R.onEsito && R.onEsito(R.esito); }
       }
     }
 
-    const sc = C.scena(disegna, aggiorna);
+    sc = C.scena(disegna, aggiorna);
     R.t0 = 0;
     K.music.play('partitaCoro');
     await K.fade(false);
@@ -9820,60 +10225,64 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [W.mammaP, 'Gli ho regalato un panettone. Il cambio è regolare.'],
       [W.arbitro, 'Il panettone è regolare.'],
       [W.mammaP, 'Paro fino a stasera, tesoro. Alle sei sarai ancora qui a tirare.'],
-      [W.mammaP, 'E oggi ho portato il bocchettone nuovo.']
+      [W.mammaP, 'E oggi ho portato il bocchettone nuovo. Velocissimo.']
     ]);
     R.acceso = true; C.mammaMusica(); K.music.sfx('motore');
     await K.wait(700);
     await K.talk([
       [PG.boris, 'Wof! WOF! Grrr…'],
-      [PG.beatrice, 'Boris, buono! Danì, guarda il bocchettone: risucchia da una parte sola.'],
-      [W.dani, 'Allora si tira dall\'altra. Facile… con una mamma in porta.']
+      [W.bea, 'Boris, buono! Danì: dove arriva il bocchettone, risucchia. Scegli l\'angolo con A, poi A nella fascia verde.'],
+      [W.dani, 'Angolo libero e forza giusta. Facile… con una mamma in porta.']
     ]);
-    K.stickInput();
-    K.pad.show({ arrows: true, a: 'Tira!', b: null, hint: '' });
-    const un = K.tapHint('◀ ▶ mira · A tira'); setTimeout(un, 5000);
-    const BATTUTE = [
-      [[W.mammaP, 'Aspirato! Come le briciole sotto il divano.'], [W.dani, 'Era il mio tiro migliore…']],
-      [[W.mammaP, 'Il bocchettone non perdona. Riprova, campione: ho tempo fino alle sei.']]
-    ];
-    R.fase = 'gioco';
+    K.pad.show({ a: 'Mira', b: null, hint: '' });
+    const levetta = stage.root.querySelector('.ptk-stick-zone'); if (levetta) levetta.style.visibility = 'hidden'; // qui non ci si muove
+    const un = K.tapHint('A sceglie l\'angolo · A ferma la forza nel verde'); setTimeout(un, 5000);
+    const BATTUTE = {
+      parata: [[W.mammaP, 'Aspirato! Come le briciole sotto il divano.']],
+      piano: [[W.mammaP, 'Così piano? Me l\'hai passata, tesoro.']],
+      alta: [[W.arbitro, 'Alta! Sopra la traversa.'], [W.mammaP, 'Quella è finita in tangenziale.']]
+    };
+    R.fase = 'mira'; R.f0 = sc.t;
     for (;;) {
       const esito = await new Promise(res => { R.onEsito = res; });
       R.onEsito = null;
       if (esito === 'gol') break;
       R.sbagli++;
       await K.wait(300);
-      await K.talk(BATTUTE[Math.min(R.sbagli, BATTUTE.length) - 1]);
-      R.pff = sc.t; R.fase = 'sputa'; PT.sfx('bounce'); // l'aspirapolvere risputa il pallone sul dischetto
-      await K.wait(800);
-      if (R.sbagli >= 2 && !R.intasato) {
+      await K.talk(BATTUTE[esito] || BATTUTE.parata);
+      if (esito !== 'alta') { R.pff = sc.t; R.fase = 'sputa'; PT.sfx('bounce'); await K.wait(800); } // l'aspirapolvere risputa il pallone sul dischetto
+      if (R.sbagli >= 3 && !R.intasato) {
         R.intasato = true;
         await K.talk([[W.mammaWow, 'Ma… è pieno di fango! Bocchettone, non mi tradire proprio adesso!'], [W.dani, 'Pff… ha fatto pff. Questa è la mia occasione.']]);
       }
-      R.tiro = null; R.esito = null; R.slurp = null; R.fase = 'gioco';
+      R.tiro = null; R.esito = null; R.slurp = null; R.alta = null; R.fase = 'mira'; R.f0 = sc.t;
     }
     K.pad.hide(); K.input(null);
+    if (levetta) levetta.style.visibility = '';
     K.music.play('partitaCoro');
-    await K.wait(900);
+    await K.wait(1300);
 
     /* ===== 3 · la festa, Mamma nel fango, il pallone in regalo ===== */
     await K.talk([
-      [W.fede, 'GOOOL! Quattro a tre! La vigilia è nostra!'],
+      [W.bea, 'GOOOL! Quattro a tre! La vigilia è nostra!'],
       [W.mammaGiu, 'Seduta nel fango, la vigilia di Natale. Spero che tu sia contento.'],
       [W.dani, 'Contentissimo. Ti porto un asciugamano?'],
       [W.mammaGiu, 'Lascia stare. Resto qui a riflettere. Nel fango.'],
-      [W.alessio, 'Va bene, fratello: questa te la concedo.']
+      [W.mastinoP, 'Va bene, va bene: questa ve la concediamo.']
     ]);
     await K.talk([
-      [W.fede, 'Danì, il pallone del rigore è tuo. Tradizione: chi segna l\'ultimo gol se lo porta a casa.'],
-      [W.dani, 'Il pallone della vigilia! Ecco il prossimo pezzo per il disegno.']
+      [W.bea, 'Danì, il pallone è tuo: chi segna l\'ultimo gol se lo porta a casa. È la tradizione.'],
+      [W.dani, 'La partita della vigilia, sotto la pioggia, con tutti voi…'],
+      [W.bea, 'Ivo voleva le cose che ami. Questa la ami di sicuro.'],
+      [W.dani, 'Il pallone. Ecco il secondo pezzo!']
     ]);
     C.pezzo('pallone');
     K.music.sfx('bonus');
     await C.foglio({ nuovo: 'pallone', testo: 'Il pallone del rigore di Natale. Fango compreso.' });
     await K.talk([
-      [PG.beatrice, 'Adesso fila a cambiarti, campione: alle tre e mezza hai l\'esame di guida.'],
-      [W.dani, 'Dalla pioggia alla scuola guida. Oggi nessuno mi risparmia niente.']
+      [W.bea, 'Adesso fila a cambiarti, campione: alle tre e mezza hai l\'esame di guida.'],
+      [W.bea, 'Dopo l\'esame ti vengo a prendere io, con la mia macchina: la prima guida da patentato la fai con me.'],
+      [W.dani, 'Affare fatto. Dalla pioggia alla scuola guida: oggi nessuno mi risparmia niente.']
     ]);
     await K.wait(300);
     await K.fade(true);
@@ -9889,20 +10298,32 @@ canvas.pt-sprite { image-rendering: pixelated; }
  * Ore 15:30. Daniele (vestiti buoni) è nell'aula della scuola guida «Semaforo Verde»: il signor Galli lo chiama.
  *   1. l'aula, il corridoio della segreteria e il cortile (PT.stanza, 16 × 26 caselle, la telecamera scorre):
  *      si prende il foglio rosa accanto alla cattedra, Galli scende in cortile, si sale sulla macchina della scuola.
- *   2. l'esame di guida in città: tre tratti di PT.strada con l'utilitaria verde con la «P» sul tetto.
- *      Nello specchietto (disegnato qui sopra la strada) il Maggiolino celeste: guida Marco [D6], Mamma sporge l'aspirapolvere.
- *      Tra un tratto e l'altro un semaforo rosso visto da dentro la macchina, con una domanda vero/falso di Galli.
- *   3. davanti alla motorizzazione: «Promosso!», la patente, la moto parcheggiata (🏍️ terzo pezzo del disegno),
- *      Beatrice arriva con Boris e gli lancia le chiavi: «Guidi tu, patentato».
- * Fette 🍝: 4 sulla strada (1 + 2 + 1, i cuori della strada diventano fette) + il 🎮 nel secondo tratto = 5 (tabella della BIBBIA).
+ *   2. l'esame di guida in città: tre tratti di PT.strada con la macchina verde della scuola (un po' più grande) con la «P».
+ *      Dietro, sulla strada vera, il Maggiolino celeste guidato da Mamma (opzione inseguitore di strada.js): segue le
+ *      corsie con un po' di ritardo, lampeggia coi fari e dopo mezzo secondo scatta nella tua corsia (−1 ❤️ se sei lì).
+ *      Le prove dell'esame, con la lista di Galli in alto: il pedone sulle strisce (B, ci si ferma), il semaforo giallo
+ *      (B, fermo alla linea), le domande vero/falso ai due semafori rossi, il parcheggio davanti alla motorizzazione.
+ *      Una prova non riuscita si rifà nel tratto dopo. Le battute in macchina sono fumetti piccoli che non fermano il
+ *      gioco, al massimo due per tratto; le altre si dicono ai semafori rossi.
+ *   3. il parcheggio (ultima prova), poi davanti alla motorizzazione: «Promosso!», la patente; Daniele guarda la moto,
+ *      Beatrice arriva con Boris e ne parlano (🏍️ terzo pezzo del disegno), poi le chiavi: «Guidi tu, patentato».
+ * Fette 🍝: 5 sulla strada (1 + 3 + 1, i cuori della strada diventano fette) = 5 (tabella della BIBBIA).
  * Le cose che i moduli non fanno da soli (lo specchietto, il semaforo in fondo al tratto, la «P» sul tetto, le fette al posto
  * dei cuori) si disegnano qui, avvolgendo il disegno della strada: PT.strada non si tocca. */
 (function () {
   'use strict';
   const { hash, clamp } = PT.util;
   const INK = '#24124A';
-  const AUTO = { model: 'utilitaria', color: '#7CC24A' };      // la macchina della scuola guida «Semaforo Verde»
-  const MAGGIOLINO = { model: 'maggiolino', color: '#5FA8EC' }; // quello celeste di Marco [D6]
+  const AUTO = { model: 'utilitaria', color: '#7CC24A' };      // la macchina della scuola guida «Semaforo Verde» (in cortile)
+  const AUTO_STRADA = { model: 'scuolaGuida', color: '#7CC24A' }; // la stessa sulla strada, un po' più grande (sagoma qui sotto)
+  // 18 × 25 (l'utilitaria di strada.js è 16 × 22): righe intere, già specchiate, per l'opzione forme di PT.strada
+  const FORMA_SCUOLA = ['....ooooo', '..oobbbbb', '.oyybbbbb', '.oyybbbbb', '.obbbbbbb', 'tobbbbbbb', 'tobwwwwww', 'towgwwwww', 'towwwwwww', '.obbbbbbb',
+    '.obllllll', '.obllllll', '.obllllll', '.obllllll', '.obllllll', '.obbbbbbb', '.obwwwwww', '.obwwwwww', 'tobbbbbbb', 'tobbbbbbb', 'tobdbbbbb',
+    '.obbbbbbb', '.orrbbbbb', '..obbbbbb', '...oooooo'].map(r => r + r.split('').reverse().join(''));
+  const MAGGIOLINO = { model: 'maggiolino', color: '#5FA8EC' }; // quello celeste, lo guida Mamma
+  // le prove dell'esame (la lista di Galli): null = da fare, 'ok' = riuscita, 'no' = da rifare nel tratto dopo
+  const PROVE0 = () => ({ pedone: null, giallo: null, domande: null, parcheggio: null });
+  let prove = PROVE0(), LISTA = null, lampiVisti = 0;
   const AUTO_BEA = '#E2557A';                                   // la macchina di Beatrice [D1]
   let KK = null; // il kit del capitolo (i temi delle stanze lo usano per gli sprite delle macchine)
   let CC = null; // il contesto del capitolo (l'aspirapolvere di Mamma si disegna solo con CC.disegnaAspirapolvere, BIBBIA §3.8)
@@ -9986,16 +10407,18 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const MAGG_FRONTE = (() => {
     const r = specchia(['......oooo', '....oollll', '...obwwwww', '...obwwwww', '..obbwwwww', '..obbbbbbb', '.oyyobbbbb', 'oyyyobbbbd', 'oyyyobbbbd', '.oyobbbbbb', 'ocobbbbbbb', 'occccccccc', 'ott.oooooo', 'ott.......']);
     const put = (y, x, s) => { r[y] = r[y].slice(0, x) + s + r[y].slice(x + s.length); };
-    put(2, 5, 'gg'); put(3, 5, 'mm'); put(2, 12, 'hhh'); put(3, 12, 'hmh'); put(4, 12, 'h.h'.replace('.', 'w')); // Marco (pelato, grigio ai lati) e Mamma (caschetto)
+    put(2, 12, 'hhh'); put(3, 12, 'hmh'); put(4, 12, 'h.h'.replace('.', 'w')); // Mamma (caschetto) al volante; accanto il posto è vuoto
     return r;
   })();
   // il Maggiolino visto da dietro (fermo accanto al semaforo): 20 × 13
   const MAGG_DIETRO = (() => {
     const r = specchia(['......oooo', '....oobbbb', '...obbllll', '..obbwwwww', '..obbwwwww', '..obbbbbbb', '.obbbbbbbb', '.obcbcbcbc', 'otbbbbbbbb', 'otrrbbbbbb', 'otrrbbbbbb', '.occcccccc', '.tt.......']);
     const put = (y, x, s) => { r[y] = r[y].slice(0, x) + s + r[y].slice(x + s.length); };
-    put(3, 5, 'gmg'); put(4, 5, 'mmm'); put(3, 12, 'hhh'); put(4, 12, 'hhh'); // le teste di spalle: Marco a sinistra, Mamma a destra
+    put(3, 5, 'hhh'); put(4, 5, 'hhh'); // la testa di spalle: Mamma al volante (a sinistra)
     return r;
   })();
+  // lo stesso, vuoto: quando Mamma si sporge dal finestrino (allora la sua testa è fuori)
+  const MAGG_DIETRO_VUOTO = MAGG_DIETRO.map((r, y) => y === 3 || y === 4 ? r.replace(/h/g, 'w') : r);
   const PAL_MAGG = () => ({ o: INK, b: MAGGIOLINO.color, d: PT.shade(MAGGIOLINO.color, -34), l: PT.shade(MAGGIOLINO.color, 36), w: '#34406E', y: '#FFF3B0', c: '#E8E4F0', t: '#14101F', r: '#FF3D3D', m: '#FFE0C7', g: '#9CA3AF', h: '#A0652F' });
 
   /** una macchina di lato (utilitaria a due volumi), col muso a destra; (x, y) = in basso al centro, sulle ruote.
@@ -10098,7 +10521,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     'H,,,,,,,,jj,,f,H', // 15
     'H,,,,,,m,,,,,,,H', // 16
     'Hq,,,,,,,,,,,,rH', // 17
-    'EEEEIIIIEEVVEEEE', // 18 la facciata, l'insegna e la porta a vetri
+    'EEEIIIIIEEVVEEEE', // 18 la facciata, l'insegna (5×1, in lettere grandi) e la porta a vetri
     'h:l::::::::::l:h', // 19 il cortile
     'h::::c:c:c:::::h', // 20 i birilli delle manovre
     'h:=UU=::::=UU=:h', // 21 le due macchine della scuola
@@ -10248,12 +10671,29 @@ canvas.pt-sprite { image-rendering: pixelated; }
     for (let i = 0; i < T; i++) A.rect(x + i, y + 1 + Math.round(Math.sin((c * T + i) / 4) * 0.8), 1, 1, '#2A2A3A');
     for (let i = 1; i < T; i += 3) { const on = Math.sin(t * 3 + (c * T + i) * 0.7) > -0.2; A.rect(x + i, y + 2 + Math.round(Math.sin((c * T + i) / 4) * 0.8), 1, 1, on ? cols[((c * T + i) / 3 | 0) % 4] : '#3A3048'); }
   }
+  // le lettere dell'insegna, in pixel veri (3×5): così «SCUOLA GUIDA» si legge anche sul telefono
+  const GLIFI = {
+    S: ['.11', '1..', '.1.', '..1', '11.'], C: ['.11', '1..', '1..', '1..', '.11'], U: ['1.1', '1.1', '1.1', '1.1', '111'],
+    O: ['.1.', '1.1', '1.1', '1.1', '.1.'], L: ['1..', '1..', '1..', '1..', '111'], A: ['.1.', '1.1', '111', '1.1', '1.1'],
+    G: ['.11', '1..', '1.1', '1.1', '.11'], I: ['111', '.1.', '.1.', '.1.', '111'], D: ['11.', '1.1', '1.1', '1.1', '11.'], ' ': ['..', '..', '..', '..', '..']
+  };
+  const larghezzaScritta = s => [...s].reduce((w, ch) => w + GLIFI[ch][0].length + 1, -1);
+  function scrittaPixel(A, s, x, y, col, ombra) {
+    for (const ch of s) {
+      const g = GLIFI[ch];
+      g.forEach((riga, r) => { for (let c = 0; c < riga.length; c++) if (riga[c] === '1') { if (ombra) A.rect(x + c, y + r + 1, 1, 1, ombra); A.rect(x + c, y + r, 1, 1, col); } });
+      x += g[0].length + 1;
+    }
+  }
   function insegna(A, x, y, w, h, t) {
     for (let i = 0; i < w; i += 13) facciata(A, x + i, y, 13, 18, Math.round((x + i) / 13), t);
-    const px = x + 2, py = y + 2, pw = w - 4, ph = h - 5;
-    A.rect(px - 1, py - 1, pw + 2, ph + 2, INK); A.rect(px, py, pw, ph, '#1F5C3A'); A.rect(px, py, pw, 1, '#2E8B57'); A.rect(px + 1, py + 1, pw - 2, ph - 2, '#1F5C3A');
-    semaforino(A, px + 5, py + Math.floor(ph / 2) - 1, t);
-    A.text('SCUOLA GUIDA', px + pw / 2 + 4, py + ph / 2 - 0.5, { size: 3.6, color: '#FFFFFF', shadow: false });
+    const tw = larghezzaScritta('SCUOLA GUIDA'), conSemaforo = w - 4 >= tw + 14;
+    const pw = Math.min(w - 2, tw + (conSemaforo ? 16 : 6)), px = x + Math.round((w - pw) / 2), ph = Math.max(9, h - 4), py = y + 2;
+    A.rect(px - 1, py - 1, pw + 2, ph + 2, INK); A.rect(px, py, pw, ph, '#1F5C3A'); A.rect(px, py, pw, 1, '#3FA86A'); A.rect(px, py + ph - 1, pw, 1, '#14402A');
+    for (let i = 3; i < pw - 2; i += 6) A.rect(px + i, py + ph, 1, 1, Math.sin(t * 3 + i) > 0 ? '#FFD23F' : '#7A6A2A'); // le lampadine sotto
+    let tx = px + 3;
+    if (conSemaforo) { semaforino(A, px + 6, py + Math.floor(ph / 2), t); tx = px + 12; }
+    scrittaPixel(A, 'SCUOLA GUIDA', tx, py + Math.floor((ph - 5) / 2), '#FFFFFF', '#0E2E1C');
   }
   function portaVetri(A, x, y, T, r, c, t) {
     graniglia(A, x, y, T, r, c);
@@ -10367,8 +10807,15 @@ canvas.pt-sprite { image-rendering: pixelated; }
     A.rect(x + w - 12, y - 10, 9, 7, INK); A.rect(x + w - 11, y - 9, 7, 5, '#7CF0FF'); A.rect(x + w - 11, y - 9, 7, 1, '#C4F6FF'); A.rect(x + w - 8, y - 3, 2, 2, INK);
     A.rect(x, y - 2, w, 4, '#6B4A2E'); A.rect(x, y - 2, w, 1, '#C89060'); A.rect(x + 1, y - 1, w - 2, 2, '#B07A45');
     A.rect(x, y + 2, w, h - 3, '#4D7CFE'); A.rect(x, y + 2, w, 1, '#6B8EFF'); A.rect(x, y + h - 2, w, 1, '#2F5FB8');
-    A.text('SEGRETERIA', x + w / 2, y + 7, { size: 3.2, color: '#FFFFFF', shadow: false });
-    A.rect(x + 3, y - 4, 3, 2, '#FFD23F'); A.rect(x + 4, y - 5, 1, 1, '#FFD23F'); // il campanello
+    // niente scritta: il cartello «i» appeso sopra il bancone e il campanello, che si capiscono da soli
+    const ix = x + Math.round(w / 2) - 4, iy = y - 22;
+    A.rect(ix + 1, iy - 5, 1, 5, '#5D6270'); A.rect(ix + 7, iy - 5, 1, 5, '#5D6270');             // i fili
+    A.rect(ix - 1, iy - 1, 11, 11, INK); A.rect(ix, iy, 9, 9, '#2F6BFF'); A.rect(ix, iy, 9, 1, '#6B9BFF'); // il cartello blu
+    A.rect(ix + 4, iy + 1, 2, 2, '#FFFFFF'); A.rect(ix + 4, iy + 4, 2, 4, '#FFFFFF'); // la «i»: il puntino e la stanghetta
+
+    const bx = x + 5, by = y - 3;                                                                        // il campanello, grande
+    A.rect(bx - 3, by + 1, 7, 1, INK); A.rect(bx - 2, by - 2, 5, 3, '#FFD23F'); A.rect(bx - 1, by - 3, 3, 1, '#FFD23F'); A.rect(bx - 1, by - 2, 1, 1, '#FFF3B0');
+    A.rect(bx, by - 5, 1, 2, INK); if (Math.floor(t * 1.5) % 4 === 0) { A.rect(bx + 3, by - 6, 1, 1, '#FFFFFF'); A.rect(bx + 4, by - 7, 1, 1, '#FFFFFF'); }
     for (let i = 0; i < w; i += 3) A.rect(x + i, y + 2 + Math.round(Math.sin(i / 5) * 1), 2, 1, i % 6 ? '#2F7A3E' : '#D64545'); // il festone
   }
   function panca(A, x, y, w, h, t, under) {
@@ -10729,18 +11176,60 @@ canvas.pt-sprite { image-rendering: pixelated; }
     A.begin();
     nataleStrada(A, D, cfg, S.t, K);
     if (cfg.semaforo) semaforoInFondo(A, D, S.t);
-    nascosti.forEach(o => { if (!o.got) { const bob = Math.round(Math.sin(S.t * 5 + o.at) * 1.5); A.emoji('🍝', o.x, D.sy(o.wy) - 5 + bob, 13); } });
+    nascosti.forEach(o => { // il piatto di spaghetti piccolo, in pixel: l'ombrina, un su e giù e il luccichio
+      if (o.got) return;
+      const bob = Math.round(Math.sin(S.t * 5 + o.at) * 1.5), y = D.sy(o.wy) - 4;
+      A.rect(o.x - 5, y + 6, 11, 2, 'rgba(18,10,38,.35)');
+      A.emoji('🍝', o.x, y + bob, 10);
+      if (Math.floor(S.t * 2.5 + o.at) % 4 === 0) { A.rect(o.x + 5, y - 6 + bob, 1, 3, '#FFFFFF'); A.rect(o.x + 4, y - 5 + bob, 3, 1, '#FFFFFF'); }
+    });
     const blink = S.inv > 0 && Math.floor(S.inv * 10) % 2 === 0;
-    if (!blink) { A.ctx.save(); A.ctx.translate(Math.round(S.x), carY); A.ctx.rotate(clamp((D.laneX(S.lane) - S.x) / D.laneW, -1, 1) * 0.22); targaP(A, -14); A.ctx.restore(); }
-    const m = cfg.specchio && !(cfg.semaforo && p > 0.88) ? cfg.specchio(clamp(p, 0, 1)) : null; // al semaforo lo specchietto si toglie: si vede il rosso
-    if (m) {
-      const w = 40, h = 15, cx = A.W - Math.round(w / 2) - 4, top = 51;
-      const sotto = (D.live || []).some(o => o.type === 'car' && Math.abs(o.x - cx) < (w + o.w) / 2 && D.sy(o.wy) > top - 4 && D.sy(o.wy) - o.h < top + h + 6);
-      A.ctx.save(); A.ctx.globalAlpha = sotto ? 0.35 : 1;
-      specchietto(A, cx, top, w, h, S.t, m);
-      A.ctx.restore();
-    }
+    if (!blink) { A.ctx.save(); A.ctx.translate(Math.round(S.x), carY); A.ctx.rotate(clamp((D.laneX(S.lane) - S.x) / D.laneW, -1, 1) * 0.22); targaP(A, -15); A.ctx.restore(); }
+    // la prima volta che il Maggiolino lampeggia: cosa fare (non è una battuta: è il comando)
+    const M = D.ins;
+    if (M && M.fase === 'lampeggia' && lampiVisti <= 2 && Math.floor(S.t * 6) % 3) A.text('Fari! Cambia corsia ◀ ▶', S.x, carY - 33, { size: 5.5, color: '#FFD23F' });
     A.end();
+    // i fumetti: piccoli, in alto, non fermano niente (al massimo due per tratto)
+    (cfg.fumetti || []).forEach(f => { if (f.at != null && !f.detto && p >= f.at) { f.detto = true; fumetto(stage, f.who, f.text); } });
+  }
+  /** un fumetto piccolo sotto la lista di Galli: la faccia di chi parla e la frase; sparisce da solo dopo qualche secondo */
+  function fumetto(stage, who, text, ms) {
+    cssEsame();
+    const vecchio = stage.root.querySelector('.fum-esame'); if (vecchio) vecchio.remove();
+    const e = PT.el('div', 'fum-esame'), faccia = PT.el('div', 'fum-faccia'), riga = PT.el('div', 'fum-riga');
+    const pic = who.pic ? who.pic(26) : who.look ? PT.avatarCanvas(who.look, 26, { mood: who.mood || 'happy' }) : null;
+    if (pic) faccia.append(pic);
+    const nome = PT.el('b', '', (who.name || '') + ' ');
+    riga.append(nome, document.createTextNode(text));
+    e.append(faccia, riga);
+    stage.root.append(e);
+    setTimeout(() => e.classList.add('via'), (ms || 3400) - 400);
+    setTimeout(() => e.remove(), ms || 3400);
+  }
+  /** la lista di Galli, in alto: le quattro prove dell'esame, con la casella che si spunta */
+  const VOCI = [['pedone', 'Pedone'], ['giallo', 'Giallo'], ['domande', 'Domande'], ['parcheggio', 'Parcheggio']];
+  function listaGalli(stage) {
+    cssEsame();
+    if (!LISTA || !LISTA.isConnected) {
+      LISTA = PT.el('div', 'lista-galli');
+      LISTA.append(PT.el('span', 'lg-tit', 'Galli ✎'));
+      VOCI.forEach(([k, testo]) => { const v = PT.el('span', 'lg-voce'); v.dataset.k = k; v.append(PT.el('i', 'lg-box'), document.createTextNode(testo)); LISTA.append(v); });
+      stage.root.append(LISTA);
+    }
+    VOCI.forEach(([k]) => { const v = LISTA.querySelector('[data-k="' + k + '"]'), b = v.querySelector('.lg-box'); v.className = 'lg-voce' + (prove[k] ? ' ' + prove[k] : ''); b.textContent = prove[k] === 'ok' ? '✓' : prove[k] === 'no' ? '↺' : ''; });
+    return LISTA;
+  }
+  function segna(stage, k, esito) {
+    if (prove[k] === 'ok') return;
+    prove[k] = esito; listaGalli(stage);
+    const v = LISTA.querySelector('[data-k="' + k + '"]'); v.classList.remove('pop'); void v.offsetWidth; v.classList.add('pop');
+    if (esito === 'ok') PT.sfx('win'); else PT.sfx('hit');
+  }
+  /** Mamma nel Maggiolino, vista dall'alto: il caschetto al posto di guida; quando lampeggia, il braccio fuori che sbraccia */
+  function mammaNelMaggiolino(A, x, muso, M, C) {
+    const cap = (C.LOOK.MAMMA && C.LOOK.MAMMA.hairColor) || '#6B4A2E';
+    A.rect(x - 5, muso + 11, 4, 4, INK); A.rect(x - 4, muso + 11, 3, 3, cap); A.rect(x - 4, muso + 11, 1, 1, PT.shade(cap, 30));
+    if (M.fase === 'lampeggia' || M.fase === 'scatto') { const s = Math.floor(M.t * 20 + performance.now() / 90) % 2; A.rect(x - 11, muso + 10 + s, 3, 2, '#FFE0C7'); A.rect(x - 12, muso + 9 + s, 2, 2, '#FFE0C7'); }
   }
 
   /* =====================================================================
@@ -10758,7 +11247,21 @@ canvas.pt-sprite { image-rendering: pixelated; }
 .esq-btn { flex: 1; padding: 12px 8px; border: 3px solid #2a1a2e; border-radius: 12px; font-family: "Pixelify Sans", "Courier New", monospace; font-size: 20px; font-weight: 700; color: #2a1a2e; box-shadow: 0 4px 0 #2a1a2e; cursor: pointer; transition: transform .06s, box-shadow .06s; }
 .esq-btn.vero { background: #7fd18a; } .esq-btn.falso { background: #ff8a7a; }
 .esq-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2a1a2e; }
-.esq-btn:focus-visible { outline: 2px solid #ffd84a; outline-offset: 2px; }`;
+.esq-btn:focus-visible { outline: 2px solid #ffd84a; outline-offset: 2px; }
+.lista-galli { position: absolute; left: 50%; top: calc(52px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 6; pointer-events: none; display: flex; align-items: center; gap: 7px; white-space: nowrap; background: rgba(26,18,52,.88); border: 2px solid #fff6e0; border-radius: 10px; box-shadow: 0 0 0 2px #120e24; padding: 4px 8px; font-family: "Pixelify Sans", "Courier New", monospace; font-size: 11px; color: #fff6e0; }
+.lista-galli .lg-tit { color: #ffd84a; font-weight: 700; }
+.lista-galli .lg-voce { display: inline-flex; align-items: center; gap: 3px; }
+.lista-galli .lg-box { display: inline-grid; place-items: center; width: 11px; height: 11px; border: 2px solid #fff6e0; border-radius: 3px; font-style: normal; font-size: 10px; line-height: 1; font-weight: 700; }
+.lista-galli .ok .lg-box { background: #7fd18a; border-color: #7fd18a; color: #10301a; }
+.lista-galli .no .lg-box { background: #ff8a7a; border-color: #ff8a7a; color: #3a1010; }
+.lista-galli .pop { animation: lg-pop .55s ease-out; }
+@keyframes lg-pop { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); } }
+.fum-esame { position: absolute; left: 50%; top: calc(84px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 6; pointer-events: none; display: flex; align-items: center; gap: 7px; width: max-content; max-width: min(86%, 420px); background: #fff6e0; color: #2a1a2e; border: 2px solid #120e24; border-radius: 12px; padding: 4px 10px 4px 4px; font-family: "VT323", "Courier New", monospace; font-size: 18px; line-height: 1.05; box-shadow: 0 3px 0 rgba(0,0,0,.3); animation: ptk-in .2s both; transition: opacity .4s; }
+.fum-esame.via { opacity: 0; }
+.fum-esame .fum-faccia canvas { display: block; width: 26px; height: 26px; image-rendering: pixelated; border-radius: 6px; background: #2a2145; }
+.fum-esame b { font-family: "Pixelify Sans", "Courier New", monospace; font-size: 12px; color: #6b2fa0; }`;
+
+
     document.head.append(s);
   }
   /** la domanda di Galli: ritorna true (Vero) o false (Falso) */
@@ -10878,7 +11381,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
     // il Maggiolino che si ferma accanto, a sinistra, con Mamma fuori dal finestrino
     if (st.magg != null && KK) {
       const k = clamp((t - st.magg) / 1.3, 0, 1), e = 1 - Math.pow(1 - k, 3);
-      const mx = Math.round(lerp(-30, W * 0.25, e)), my = g.wy1 - 1, spr = KK.pixmap(MAGG_DIETRO, PAL_MAGG(), 'esameMaggD');
+      const fuori = k >= 1 && st.spento == null, mx = Math.round(lerp(-30, W * 0.25, e)), my = g.wy1 - 1;
+      const spr = fuori ? KK.pixmap(MAGG_DIETRO_VUOTO, PAL_MAGG(), 'esameMaggDv') : KK.pixmap(MAGG_DIETRO, PAL_MAGG(), 'esameMaggD');
+
       A.rect(mx - 19, my - 2, 38, 3, 'rgba(18,10,38,.35)');
       A.sprite(spr, mx, my, { k: 2 });
       if (st.spento != null) { const q = clamp((t - st.spento) / 1.6, 0, 1); for (let i = 0; i < 4; i++) { const r = 2 + q * (5 + i * 2); disco(A, mx - 12 - i * 5 - q * 8, my - 6 - q * 10 - i * 3, r, 'rgba(180,180,195,' + (0.75 * (1 - q)).toFixed(2) + ')'); } if (q < 0.55) A.text('cof… cof…', mx - 10, my - 26 - Math.round(Math.sin(t * 14)), { size: 5, color: '#FFFFFF' }); else if (q < 0.95) A.text('tac.', mx - 4, my - 26, { size: 5, color: '#FFFFFF' }); } // il Maggiolino tossisce e si spegne
@@ -11015,12 +11520,28 @@ canvas.pt-sprite { image-rendering: pixelated; }
       drum: 'k . h k s . h .' });
   }
 
+  /** il foglio rosa preso: compare grande in mezzo allo schermo, poi vola nell'angolo in alto a destra (sotto il menu)
+   *  e resta lì, scuro e leggibile, finché si è a scuola */
+  function foglioNellAngolo(stage) {
+    const e = document.createElement('div');
+    e.innerHTML = '<span style="display:inline-block;width:12px;height:15px;background:#FF9CC4;border:2px solid #8A2F55;box-shadow:inset 0 3px 0 #FFC4DC;margin-right:8px;vertical-align:-3px"></span>Foglio rosa <b style="color:#7CF08A">✓</b>';
+    e.style.cssText = 'position:absolute;z-index:6;pointer-events:none;left:50%;top:42%;transform:translate(-50%,-50%) scale(1.7);'
+      + 'background:#24124A;color:#FFE6F0;border:3px solid #FF9CC4;border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;white-space:nowrap;'
+      + 'box-shadow:0 4px 0 rgba(0,0,0,.35);transition:left .8s cubic-bezier(.5,0,.2,1),top .8s cubic-bezier(.5,0,.2,1),transform .8s cubic-bezier(.5,0,.2,1);opacity:0';
+    stage.root.append(e);
+    requestAnimationFrame(() => { e.style.opacity = '1'; });
+    setTimeout(() => { e.style.left = 'calc(100% - 12px)'; e.style.top = '74px'; e.style.transform = 'translate(-100%,0) scale(1)'; }, 650);
+    return e;
+  }
+
   /* ---------- 1 · l'aula e il cortile ---------- */
+
   async function aula(C) {
     const { K, stage, PG, LOOK } = C;
     const allievo = { name: 'Allievo', look: ALLIEVO, col: '#ffb08a' }, allieva = { name: 'Allieva', look: ALLIEVA, col: '#7fd18a' };
     K.music.play('esameAula');
     let cammina = null; // Galli che scende in cortile: { pts, i, x, y, t }
+    let etichettaFoglio = null;
     esameFoglioPreso = false;
     const p = PT.stanza(stage, K, {
       theme: 'esameScuola', hero: LOOK.DANIELE, mode: 'raccogli', map: AULA, tile: C.TILE(),
@@ -11028,15 +11549,17 @@ canvas.pt-sprite { image-rendering: pixelated; }
       npcs: [
         { key: 'G', ch: LOOK.GALLI, view: 'front', }, // (il foglio rosa l'ha già detto all'inizio)
         { key: 'k', ch: ALLIEVO, view: 'front', lines: [[allievo, 'Tocca a te? In bocca al lupo. Io ripasso… cioè, mi riposo gli occhi.'], [PG.daniele, 'Crepi. Ripassa bene, allora.']], again: [[allievo, 'Sto ripassando. Con gli occhi chiusi.']] },
-        { key: 'm', ch: ALLIEVA, view: 'front', lines: [[allieva, 'Esame con Galli? Ai semafori fa le domande. Ripassa i cartelli!'], [PG.daniele, 'Le domande pure in macchina? Allora è proprio scuola.']], again: [[allieva, 'In bocca al lupo!']] }
+        { key: 'm', ch: ALLIEVA, view: 'front', lines: [[allieva, 'Io l\'ho appena fatto: promossa! Un consiglio: quando c\'è un pedone sulle strisce, frena. Galli guarda solo quello.'], [PG.daniele, 'Pedoni, freno. Grazie!']], again: [[allieva, 'Pedone sulle strisce: B, e ti fermi. In bocca al lupo!']] }
       ],
       goal: { key: 'X', label: 'Giù in cortile: sali sulla macchina accesa, a sinistra! ⬇', action: 'Sali', enter: true },
       under: { '1': 'F', 'G': '.', 'k': '.', '@': '.', 'm': ',' },
       intro: { x: 6.5, y: 3, hold: 2.6 },
       hint: 'Prendi il foglio rosa accanto alla cattedra',
+      silenzioso: true, // niente scritta che sparisce: il foglio vola nell'angolo e resta lì, ben leggibile
       onItem: () => {
         esameFoglioPreso = true;
-        K.comment(PG.galli, 'Bene. Scendo in cortile: ti aspetto alla macchina accesa, a sinistra.');
+        etichettaFoglio = foglioNellAngolo(stage);
+        setTimeout(() => K.comment(PG.galli, 'Bene. Scendo in cortile: ti aspetto alla macchina accesa, a sinistra.'), C.PROVA ? 300 : 1100);
         const g = stage.debug.ents.npcs.find(n => n.key === 'G');
         cammina = { pts: [[g.x, g.y], [7.5, 2.5], [7.5, 12.6], [7.5, 16.3], [10.5, 16.3], [10.5, 19.5], [5.5, 19.5], [5.5, 22.5]], i: 1, x: g.x, y: g.y, t: null, g };
         g.x = -50; g.y = -50;
@@ -11074,60 +11597,49 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.wait(500);
     await K.talk([
       [PG.galli, 'Allievo Daniele! Tocca a te: esame di guida.'],
-      [PG.daniele, 'Presente! Pure la vigilia a scuola… Ma oggi è l\'ultima volta, giuro.'],
-      [PG.galli, 'Prendi il foglio rosa, accanto alla cattedra. Poi giù in cortile: la macchina ti aspetta.'],
-      [PG.daniele, 'Onda e pallone sul foglio del disegno. E adesso la patente. Che giornata.']
+      [PG.daniele, 'Presente! Se passo, è l\'ultima volta che metto piede in un\'aula.'],
+      [PG.galli, 'Prendi il foglio rosa, accanto alla cattedra. Poi giù in cortile: la macchina ti aspetta.']
     ]);
     const r = await p;
     await K.fade(true);
+    if (etichettaFoglio) etichettaFoglio.remove();
     return r.ok;
   }
 
   /* ---------- 2 · i tre tratti in città ---------- */
   function tratti(PG) {
+    const rifa = k => prove[k] === 'no'; // una prova non riuscita si rifà nel tratto dopo
     return [
-      // le prime battute partono dopo il cartello del tratto (2,6 s), l'ultima finisce prima che la macchina si fermi al rosso
-      // ogni tratto ha la sua sera (alle quattro di dicembre fa buio presto: la strada combacia col cielo viola delle scene
-      // dentro la macchina) e una cosa sua: l'incrocio col verde, il trattore col fieno, la lastra di ghiaccio.
+      // ogni tratto ha la sua sera (alle quattro di dicembre fa buio presto) e una cosa sua: l'incrocio col verde, il
+      // trattore col fieno, la lastra di ghiaccio. Le prove dell'esame stanno dove non c'è traffico (strada.js).
+      // fumetti: al massimo due per tratto, piccoli, non fermano il gioco (at = punto del viaggio, o evento del Maggiolino)
       // libera = per quanti secondi dall'inizio la corsia di partenza resta sgombra (il tempo di leggere il cartello)
-      { titolo: 'Primo tratto', durata: 20, cuori: 1, traffico: 0.34, semaforo: true, musica: 'traffico', night: 0.15, incrocio: true, libera: 6.5,
-        commenti: [
-          { at: 0.13, who: PG.galli, text: 'Specchietti, cintura, freccia. Partiamo. Con calma, eh.', ms: 3600 },
-          { at: 0.29, who: PG.galli, text: 'Macchina davanti? Cambia corsia, o un colpo di clacson.', ms: 3600 },
-          { at: 0.45, who: PG.danieleSorpreso, text: 'Ehm… nello specchietto c\'è un Maggiolino celeste. Ci segue.', ms: 3500 },
-          { at: 0.6, who: PG.mamma, text: 'DANIELE! Accosta! Ti devo parlare!' },
-          { at: 0.71, who: PG.galli, text: 'Chi è quella signora? Non dirmelo. Guarda la strada.', ms: 3000 },
-
+      { titolo: 'Primo tratto', durata: 22, cuori: 1, traffico: 0.46, infittisce: 0.2, cambiano: 0.18, semaforo: true, musica: 'traffico', night: 0.15, incrocio: true, libera: 6.5,
+        precedenze: [{ at: 0.34, tipo: 'pedone' }], insegue: 0.5,
+        fumetti: [
+          { at: 0.06, who: PG.galli, text: 'Specchietti, cintura, freccia. Partiamo con calma.' },
+          { evento: 'lampeggia', who: PG.mamma, text: 'DANIELE! Accosta, ti devo parlare!' }
         ],
-        specchio: p => p < 0.4 ? null : { dist: clamp(1 - (p - 0.4) * 2.6, 0.22, 1), mamma: p > 0.56, urla: p > 0.58 && p < 0.7 },
-        eventi: [{ at: 0.4, fn: C => C.mammaMusica() }] },
-      { titolo: 'Secondo tratto', durata: 22, cuori: 2, bonus: '🎮', traffico: 0.42, semaforo: true, musica: 'mammaInsegue', night: 0.3, trattore: true, libera: 4,
-        commenti: [
-          { at: 0.1, who: PG.marco, text: 'Io guido e basta, Daniele. Ordini della signora qui accanto.', ms: 3500 },
-          { at: 0.24, who: PG.mamma, text: 'Un tatuaggio è per sempre! Come la mamma!', ms: 3000 },
-          { at: 0.36, who: PG.galli, text: 'Un trattore col fieno. In centro. La vigilia. Sorpassa con calma.', ms: 3400 },
-          { at: 0.62, who: PG.mamma, text: 'E la maglia della salute? Ce l\'hai, la maglia della salute?!', ms: 3000 },
-          { at: 0.73, who: PG.daniele, text: 'Ce l\'ho, Mamma! Adesso guido!', ms: 2500 },
-
-        ],
-        specchio: p => ({ dist: 0.3 + 0.12 * Math.sin(p * 17), mamma: true, aspira: (p * 4) % 1 < 0.4, urla: (p > 0.27 && p < 0.4) || (p > 0.56 && p < 0.7) }) },
-      { titolo: 'Ultimo tratto', durata: 20, cuori: 1, traffico: 0.38, musica: 'traffico', finish: { label: 'MOTORIZZAZIONE', emoji: '🏁' }, night: 0.45, lightsAt: 0.5, ghiaccio: 1, libera: 4,
-        // il Maggiolino si è spento al secondo rosso e lì resta: nello specchietto è un puntino fermo che fuma, poi l'autobus lo copre
-        commenti: [
-          { at: 0.1, who: PG.galli, text: 'Ultimo tratto. La motorizzazione è in fondo al viale.', ms: 3500 },
-          { at: 0.34, who: PG.galli, text: 'Silenzio, finalmente. Goditelo e guarda avanti.', ms: 2800 },
-          { at: 0.45, who: PG.galli, text: 'Ghiaccio, là davanti! Lì sopra non si sterza: dritto e calmo.', ms: 3200 },
-          { at: 0.7, who: PG.daniele, text: 'Dietro c\'è un autobus. Addio Maggiolino, ciao ciao.', ms: 3000 },
-
-        ],
-        specchio: p => p < 0.2 ? null : p < 0.7 ? { dist: 0.82, fermo: true }
-          : p < 0.94 ? { dist: null, bus: clamp((p - 0.7) / 0.06, 0, 1) } : null }
+        eventi: [{ at: 0.48, fn: C => C.mammaMusica() }] },
+      { titolo: 'Secondo tratto', durata: 24, cuori: 3, traffico: 0.55, infittisce: 0.3, cambiano: 0.25, semaforo: true, musica: 'mammaInsegue', night: 0.3, trattore: true, libera: 4,
+        precedenze: (rifa('pedone') ? [{ at: 0.24, tipo: 'pedone' }] : []).concat([{ at: 0.66, tipo: 'giallo' }]), insegue: 0,
+        fumetti: [
+          { at: 0.1, who: PG.mamma, text: 'Un tatuaggio è per sempre! Come la mamma!' },
+          { at: 0.36, who: PG.galli, text: 'Un trattore col fieno. In centro. La vigilia.' }
+        ] },
+      { titolo: 'Ultimo tratto', durata: 22, cuori: 1, traffico: 0.5, infittisce: 0.3, cambiano: 0.25, musica: 'mammaInsegue', finish: { label: 'MOTORIZZAZIONE', emoji: '🏁' }, night: 0.45, lightsAt: 0.5, ghiaccio: 1, libera: 4,
+        precedenze: (rifa('pedone') ? [{ at: 0.24, tipo: 'pedone' }] : []).concat(rifa('giallo') ? [{ at: 0.8, tipo: 'giallo' }] : []), insegue: 0,
+        fumetti: [
+          { at: 0.08, who: PG.galli, text: 'Ultimo tratto: la motorizzazione è in fondo al viale.' },
+          { at: 0.42, who: PG.galli, text: 'Ghiaccio, là davanti! Lì sopra non si sterza.' }
+        ] }
     ];
   }
   async function tratto(C, i) {
-    const { K, stage, PG } = C;
+    const { K, stage, PG, LOOK } = C;
     const cfg = tratti(PG)[i], mem = { ev: 0 };
     K.music.play(cfg.musica);
+    listaGalli(stage);
     // la strada la disegna PT.strada; qui si aggiunge sopra il resto, avvolgendo il suo disegno (senza toccare il modulo)
     const loop0 = stage.loop;
     stage.loop = function (u, d) {
@@ -11139,17 +11651,25 @@ canvas.pt-sprite { image-rendering: pixelated; }
         sopraStrada(C, cfg, mem, nascosti); // …e al loro posto si disegna la 🍝
       });
     };
+    const passante = persona(91 + i, true);
     let p;
     try {
       p = PT.strada(stage, K, {
-        vehicle: AUTO, theme: 'citta', snow: true, duration: cfg.durata, traffic: cfg.traffico, hearts: cfg.cuori, bonus: cfg.bonus || null,
+        vehicle: AUTO_STRADA, forme: { scuolaGuida: FORMA_SCUOLA }, theme: 'citta', snow: true, duration: cfg.durata, traffic: cfg.traffico, hearts: cfg.cuori, bonus: null,
+        infittisce: cfg.infittisce || 0, cambiano: cfg.cambiano || 0, precedenze: cfg.precedenze,
         night: cfg.night || 0, lightsAt: cfg.lightsAt != null ? cfg.lightsAt : null, trattore: !!cfg.trattore, semaforo: !!cfg.incrocio, ghiaccio: cfg.ghiaccio || 0,
-        comments: cfg.commenti, finish: cfg.finish || null, hint: i === 0 ? '◀ ▶ cambia corsia · A clacson · B frena · prendi gli 🍝' : null,
-        onHeart: () => C.fette(1), onBonus: () => C.bonus(1)
+        comments: [], finish: cfg.finish || null, hint: i === 0 ? '◀ ▶ cambia corsia · A clacson · B frena · prendi gli 🍝' : null,
+        inseguitore: { model: MAGGIOLINO.model, color: MAGGIOLINO.color, primo: cfg.insegue, ritardo: 0.6, ogni: [5, 8], lampo: 0.5, disegna: (A, x, muso, M) => mammaNelMaggiolino(A, x, muso, M, C) },
+        onInseguitore: e => {
+          if (e === 'lampeggia') { lampiVisti++; (cfg.fumetti || []).forEach(f => { if (f.evento === 'lampeggia' && !f.detto) { f.detto = true; fumetto(stage, f.who, f.text); } }); }
+        },
+        onPrecedenza: (tipo, esito) => { if (esito === 'fermo') segna(stage, tipo, 'ok'); else if (esito === 'passato') segna(stage, tipo, 'no'); },
+        disegnaPedone: (A, x, y, q) => A.avatar(passante, x, y, { view: q.px == null ? 'front' : 'side', flip: q.stato === 'passato', frame: q.px == null || q.stato === 'fermo' && q.px < 0 ? 'a' : Math.floor(performance.now() / 160) % 2 ? 'a' : 'b' }),
+        onHeart: () => C.fette(1)
       });
     } finally { stage.loop = loop0; }
     // la corsia di partenza resta sgombra per i primi secondi (mentre si legge il cartello): si tolgono le macchine che
-    // la sbarrerebbero. Togliere una macchina lascia solo più spazio: la strada resta fattibile, cuori e 🎮 raggiungibili
+    // la sbarrerebbero. Togliere una macchina lascia solo più spazio: la strada resta fattibile, le 🍝 raggiungibili
     const D0 = stage.debug;
     if (cfg.libera && D0 && D0.cars && D0.S) {
       for (let j = D0.cars.length - 1; j >= 0; j--) { const c = D0.cars[j]; if (c.lane === D0.S.lane && c.ks && c.ks.length && c.ks[0] * 0.05 < cfg.libera) D0.cars.splice(j, 1); }
@@ -11157,9 +11677,111 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.fade(false);
     K.banner('Esame di guida', cfg.titolo);
     const r = await p;
+    const vecchio = stage.root.querySelector('.fum-esame'); if (vecchio) vecchio.remove();
     if (!r.ok) return false;
     await K.fade(true);
     return true;
+  }
+
+  /* ---------- 3 · il parcheggio davanti alla motorizzazione (l'ultima prova) ----------
+   * Visto dall'alto: la macchina sale piano lungo la corsia; a sinistra i posti, uno libero con la «P». A gira dentro:
+   * se sei all'altezza giusta entri, se no «toc» contro quella parcheggiata e si torna in corsia a riprovare. Dopo due
+   * tentativi sbagliati compare la riga gialla che dice quando. Il Maggiolino di Mamma è già lì, storto, su due posti. */
+  async function parcheggio(C) {
+    const { K, stage, PG } = C;
+    K.music.play('esameQuiz');
+    listaGalli(stage);
+    const car = PT.vehicleSprite(K, AUTO_STRADA.model, AUTO_STRADA.color), mag = PT.vehicleSprite(K, MAGGIOLINO.model, MAGGIOLINO.color);
+    const altre = ['#D64545', '#F2C94C', '#4D7CFE', '#9B6BFF', '#22D3A6', '#FF7A59', '#E8E4F0', '#5D6270'].map(c => PT.vehicleSprite(K, 'utilitaria', c));
+    const st = { fase: 'va', cy: null, x: null, ang: 0, t0: 0, sbagli: 0, toc: -9, ok: null };
+    if (C.PROVA) window.__esamePark = st; // per le prove automatiche
+    let G0 = null; // le misure si prendono una volta sola, coi tasti già in basso (poi non cambiano più)
+    const geo = A => {
+      if (G0 && G0.W === A.W && G0.H === A.H) return G0;
+      const W = A.W, H = A.H, bas = H - K.pad.bottom() - 4, top = 38, bh = 26, ax = Math.round(W * 0.6);
+      const n = Math.max(4, Math.floor((bas - top) / bh)), libero = Math.max(1, Math.floor(n * 0.3));
+      const g = { W, H, bas, top, bh, ax, n, libero, bx1: ax - 13, bx0: ax - 13 - 34, rx0: ax + 13, yb: top + libero * bh + bh / 2 };
+      if (st.pronta) G0 = g;
+      return g;
+    };
+    let fine;
+    const finito = new Promise(r => { fine = r; });
+    const sc = C.scena((A, t) => {
+      const g = geo(A), W = g.W, H = g.H;
+      st.yb = g.yb;
+      A.rect(0, 0, W, H, '#4A4F63');
+
+      for (let i = 0; i < 90; i++) A.rect(Math.floor(hash(i * 3.3) * W), Math.floor(hash(i * 7.1) * H), 1, 1, 'rgba(255,255,255,.35)'); // la neve sull'asfalto
+      A.rect(0, 0, W, g.top - 4, '#2F3A5C'); A.rect(0, g.top - 5, W, 1, '#8A93B8'); // il muro della motorizzazione, in alto
+      for (let x = 3; x < W; x += 4) A.rect(x, g.top - 8, 1, 1, Math.sin(t * 3 + x) > -0.2 ? ['#FF3D7F', '#FFD23F', '#7CE0FF', '#7CF08A'][(x / 4 | 0) % 4] : '#3A3048');
+      A.rect(g.bx0 - 6, g.top - 4, 5, H, '#8A8FA0'); A.rect(g.bx0 - 6, g.top - 4, 5, 1, '#FFFFFF'); // il marciapiede
+      // i posti a sinistra (muso dentro, verso sinistra) e a destra
+      for (let i = 0; i <= g.n; i++) { const y = g.top + i * g.bh; A.rect(g.bx0, y, g.bx1 - g.bx0, 1, '#F3F0FF'); A.rect(g.rx0, y, W - g.rx0, 1, '#F3F0FF'); }
+      for (let i = 0; i < g.n; i++) {
+        const y = g.top + i * g.bh + g.bh / 2;
+        if (i === g.libero) { // il posto libero: la «P» per terra che pulsa
+          const px = Math.round((g.bx0 + g.bx1) / 2), py = Math.round(y), on = Math.sin(t * 5) > -0.3;
+          A.rect(px - 6, py - 6, 13, 13, on ? '#2F6BFF' : '#24479E'); A.rect(px - 6, py - 6, 13, 1, '#6B9BFF');
+          A.rect(px - 2, py - 4, 2, 9, '#FFFFFF'); A.rect(px, py - 4, 3, 1, '#FFFFFF'); A.rect(px + 2, py - 3, 2, 3, '#FFFFFF'); A.rect(px, py, 3, 1, '#FFFFFF');
+          if (st.sbagli >= 2 && st.fase === 'va') for (let x = g.bx1; x < g.ax + 14; x += 4) A.rect(x, py, 2, 1, '#FFD23F'); // la riga che dice quando
+        } else parcheggiata(A, altre[i % altre.length], (g.bx0 + g.bx1) / 2 + 1, y, -Math.PI / 2);
+        if (i !== 1) parcheggiata(A, altre[(i + 3) % altre.length], g.rx0 + 17, y, Math.PI / 2);
+      }
+      // il Maggiolino di Mamma: storto, su due posti, con le quattro frecce
+      const my = g.top + g.bh * 1.5, mx = g.rx0 + 18;
+      parcheggiata(A, mag, mx, my, Math.PI / 2 + 0.45);
+      if (Math.floor(t * 3) % 2) { A.rect(mx - 12, my - 9, 2, 2, '#FFB020'); A.rect(mx + 10, my + 6, 2, 2, '#FFB020'); }
+      // la nostra macchina
+      if (!st.pronta) return;
+      if (st.cy == null) st.cy = g.bas + 6;
+      const k = st.fase === 'va' ? 0 : clamp((t - st.t0) / (st.fase === 'dentro' ? 0.9 : 0.5), 0, 1);
+      let x = g.ax, y = st.cy, ang = 0;
+      if (st.fase === 'dentro') { const e = 1 - Math.pow(1 - k, 3); x = lerp(g.ax, (g.bx0 + g.bx1) / 2 + 2, e); y = lerp(st.cy, g.yb, e); ang = -Math.PI / 2 * e; }
+      else if (st.fase === 'toc') { const e = Math.sin(k * Math.PI); x = g.ax - 9 * e; ang = -0.55 * e; }
+      parcheggiata(A, car, x, y, ang, true);
+      if (t - st.toc < 0.9) A.text('TOC!', g.ax - 10, st.cy - 20 - Math.round((t - st.toc) * 8), { size: 7, color: '#FFD23F' });
+      if (st.fase === 'va' && Math.floor(t * 2) % 2) A.text('A: parcheggia!', g.ax, Math.min(g.bas - 4, st.cy + 22), { size: 5, color: '#FFFFFF' });
+    }, (dt, s) => {
+      const A = K.art(), g = geo(A);
+      if (st.cy == null) return;
+      if (st.fase === 'va' && !K.busy) {
+        st.cy -= (st.sbagli ? 15 : 20) * dt;
+        if (st.cy < g.top - 10) { st.cy = g.bas + 8; st.sbagli++; fumetto(stage, PG.galli, 'Giro dell\'isolato. Riproviamo: la «P» è quella blu.'); }
+        if (K.pad.take('a')) {
+          st.t0 = s.t;
+          if (Math.abs(st.cy - g.yb) <= 5) { st.fase = 'dentro'; K.music.sfx('lane'); }
+          else { st.fase = 'toc'; st.sbagli++; st.toc = s.t; PT.sfx('hit'); stage.shake && stage.shake(0.6); }
+        }
+      } else if (st.fase === 'toc' && s.t - st.t0 > 0.5) st.fase = 'va';
+      else if (st.fase === 'dentro' && s.t - st.t0 > 1.1 && !st.ok) { st.ok = true; fine(); }
+    });
+    K.pad.show({ a: 'Parcheggia', b: null, hint: '' });
+    const levetta = stage.root.querySelector('.ptk-stick-zone'); if (levetta) levetta.style.visibility = 'hidden';
+    st.pronta = true; // ora i tasti ci sono: le misure sono quelle giuste
+
+    await K.fade(false);
+    await K.say(PG.galli, 'Siamo arrivati. Ultima prova: parcheggia nel posto con la «P». E non toccare il Maggiolino di tua madre.');
+    const un = K.tapHint('A quando sei all\'altezza della «P» blu');
+    await finito;
+    un && un();
+    K.pad.hide(); K.input(null); if (levetta) levetta.style.visibility = '';
+    segna(stage, 'parcheggio', 'ok');
+    await K.wait(500);
+    // le prove ancora da rifare: Galli chiude un occhio (è la vigilia)
+    if (VOCI.some(([k]) => prove[k] !== 'ok')) {
+      await K.say(PG.galli, 'Qualcosa da ripassare c\'è… Ma è la vigilia: te la segno buona.');
+      VOCI.forEach(([k]) => { if (prove[k] !== 'ok') segna(stage, k, 'ok'); });
+    }
+    await K.say(PG.galli, 'Parcheggio perfetto. Nemmeno un graffio.');
+    await K.fade(true);
+  }
+  /** una macchina vista dall'alto, centrata in (x, y), girata di ang (0 = muso in su) */
+  function parcheggiata(A, spr, x, y, ang, nostra) {
+    A.ctx.save(); A.ctx.translate(Math.round(x), Math.round(y)); A.ctx.rotate(ang);
+    A.rect(-spr.width / 2 + 2, -spr.height / 2 + 3, spr.width, spr.height, 'rgba(18,10,38,.3)');
+    A.sprite(spr, 0, spr.height / 2);
+    if (nostra) targaP(A, spr.height / 2 - 15);
+    A.ctx.restore();
   }
 
   /* ---------- tra un tratto e l'altro: il semaforo rosso e la domanda ---------- */
@@ -11185,8 +11807,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
       await K.say(PG.galli, v === false ? 'Giusto, falso. Il giallo vuol dire «fermati, se puoi». Non «sbrigati».' : 'Falso! Il giallo non è una sfida. Facciamo finta che non l\'abbia sentito.');
       st.specchio.urla = true; st.guarda = 'specchio';
       await K.talk([
+        [PG.mamma, 'DANIELE! Accosta! Ti devo parlare!'],
         [PG.galli, 'E quella signora nello specchietto… ci sta facendo dei segni?'],
-        [PG.daniele, 'Non la conosco. Davvero.']
+        [PG.daniele, 'Non la conosco. Davvero.'],
+        [PG.galli, 'Comunque, se ti lampeggia coi fari, spostati di corsia. Quella non frena.']
       ]);
       st.specchio.urla = false; st.guarda = false;
       st.sem = 'verde'; K.music.sfx('lane');
@@ -11201,7 +11825,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
         [PG.galli, 'Signora! Al semaforo non si aspira!'],
         [PG.daniele, 'Mamma, è un esame! Il tubo dentro, per favore!'],
         [PG.mammaArrabbiata, 'Prima mi prometti: niente tatuaggio!'],
-        [PG.marco, 'Dai, il tubo dentro, che ci fanno la multa!']
+        [PG.mamma, 'E la maglia della salute? Ce l\'hai, la maglia della salute?!'],
+        [PG.daniele, 'Ce l\'ho, Mamma! Adesso guido!']
       ]);
       st.aspira = false; st.guarda = false;
       K.music.play('esameQuiz');
@@ -11210,14 +11835,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const v = await domanda(C, 'Se qualcuno ti insegue con un aspirapolvere, col rosso puoi passare lo stesso.', false);
       st.domanda = false;
       await K.say(PG.galli, v === false ? 'Esatto. Il rosso è rosso, aspirapolveri o no.' : 'Falso! Neanche con dieci aspirapolveri. Però ti capisco.');
+      segna(C.stage, 'domande', 'ok');
       st.sem = 'verde'; K.music.sfx('lane');
-      await K.say(PG.marco, 'Verde! Tieniti forte, Cristina, si parte!');
-      st.spento = sc.t; PT.sfx('hit');
-      await K.wait(1000);
-      await K.talk([
-        [PG.marco, '…Si è spento. Il Maggiolino ha una certa età.'],
-        [PG.galli, 'Noi invece andiamo. Prima, frizione, piano.']
-      ]);
+      await K.say(PG.mamma, 'Verde! Ti sto dietro, Daniele: non mi scappi!');
+      await K.say(PG.galli, 'Prima, frizione, piano. E occhio ai fari.');
     }
     await K.fade(true);
   }
@@ -11285,10 +11906,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const W = () => K.art().W, H = () => K.art().H;
     if (C.PROVA) window.__esameMot = st; // per le prove automatiche (le foto nei momenti giusti)
     await K.fade(false);
-    await K.talk([
-      [PG.galli, 'Allora. Frenate dolci, precedenze giuste, nessun pedone spaventato.'],
-      [PG.galli, 'E nessun Maggiolino investito. Daniele… promosso!']
-    ]);
+    if (LISTA) LISTA.classList.add('pop');
+    await K.say(PG.galli, 'Frenate dolci ✓, pedoni rispettati ✓, parcheggio ✓, nessun Maggiolino investito ✓. Promosso!');
+    if (LISTA) { LISTA.remove(); LISTA = null; }
     st.fase = 'promosso'; st.patente = sc.t; K.music.play('esamePromosso'); PT.sfx('win');
     coriandoli(Math.round(W() * 0.3), Math.round(H() * GY_MOT) - 40, 40);
     await K.wait(700);
@@ -11297,27 +11917,36 @@ canvas.pt-sprite { image-rendering: pixelated; }
     st.fase = 'dopo';
     muovi(st.galli, 0.08, 0.9, sc.t); await K.wait(950); st.galli.dentro = true;
     K.music.sfx('motore'); muovi(st.auto, -0.6, 1.3, sc.t); await K.wait(1400);
-    // la moto
+    // la moto: Daniele si gira a guardarla; Beatrice (gliel'aveva promesso alla partita) arriva con Boris e lo trova così
     st.dan.face = 'side'; st.dan.flip = false;
-    await K.say(PG.danieleSorpreso, 'E guarda lì, parcheggiata… che bellezza.');
-    st.patente = null; muovi(st.dan, 0.33, 0.4, sc.t); await K.wait(550);
-    st.foto = true; await K.wait(500); st.flash = 0.45; K.music.sfx('pick'); await K.wait(500); st.foto = false;
-    C.pezzo('moto');
-    await C.foglio({ nuovo: 'moto', testo: 'Prima la patente. Poi, un giorno, lei.' });
-    // Beatrice con Boris
-    st.dan.face = 'front';
+    await K.wait(900);
     st.bea.arrivo = sc.t; K.music.sfx('motore'); await K.wait(2100); K.music.sfx('clacson');
     await K.wait(500);
     st.bea.scesa = true; PT.sfx('bounce'); st.boris.t0 = sc.t; await K.wait(1000);
     await K.talk([
-      [PG.beatrice, 'Allora, com\'è andata?'],
-      [PG.daniele, 'Patentato! Senza investire nessuno. Nemmeno il Maggiolino.'],
+      [PG.beatrice, 'Ehi, patentato! Che stai guardando?'],
+      [PG.daniele, 'Quella moto. Oggi ho preso la patente della macchina, ma il sogno è sempre stato questo.'],
+      [PG.beatrice, 'Lo so. Ogni volta che ne passa una per strada ti giri a guardarla.'],
+      [PG.daniele, 'Un giorno ne avrò una così. E ci porto anche te.'],
+      [PG.beatrice, 'E Boris dove lo metti?'],
+      [PG.daniele, 'Davanti, col casco. Lui sì che ci starebbe bene.'],
+      [PG.beatrice, 'Allora fotografala. Ivo voleva le cose che ami, no?']
+    ]);
+    st.patente = null; muovi(st.dan, 0.33, 0.4, sc.t); await K.wait(550);
+    st.foto = true; await K.wait(500); st.flash = 0.45; K.music.sfx('pick'); await K.wait(500); st.foto = false;
+    C.pezzo('moto');
+    await C.foglio({ nuovo: 'moto', testo: 'Prima la patente. Poi, un giorno, lei.' });
+    st.dan.face = 'front';
+    await K.talk([
+      [PG.beatrice, 'E con Galli com\'è andata?'],
+      [PG.daniele, 'Promosso. Senza investire nessuno. Nemmeno il Maggiolino.'],
       [PG.beatriceSorpresa, 'Il Maggiolino?'],
       [PG.daniele, 'Lascia stare. Lunga storia.'],
       [PG.boris, 'Wof! Wof!']
     ]);
     st.chiavi = sc.t; K.music.sfx('pick');
-    await K.say(PG.beatrice, 'Guidi tu, patentato.');
+    await K.say(PG.beatrice, 'Per ora accontentati della mia. Guidi tu, patentato.');
+
     await K.wait(400);
     await K.say(PG.daniele, 'Agli ordini. Si va in centro: alle sei ci aspetta Ivo.');
     await K.fade(true);
@@ -11326,6 +11955,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   STORIA.capitolo('esame', async C => {
     const { K } = C;
     KK = K; CC = C;
+    prove = PROVE0(); lampiVisti = 0; if (LISTA) { LISTA.remove(); LISTA = null; }
     musiche(K);
     await C.ora('15:30', 'Doccia, vestiti buoni e di corsa alla scuola guida: oggi c\'è l\'esame di guida.');
     if (!(await aula(C))) return false;
@@ -11338,7 +11968,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
       }
       if (i < 2) await semaforo(C, i);
     }
+    await parcheggio(C);
     await motorizzazione(C);
+
   });
 })();
 
@@ -11347,11 +11979,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
 /* 05-mercatino.js */
 /* Capitolo 5 · Il mercatino — «Appuntamento alle 18» (ordine mpC0SoIeCRrN)
  * Ore 17:15. Daniele, patentato da poco, ha parcheggiato la macchina di Beatrice ai margini del centro: tra lui e
- * «Inchiostro» c'è il mercatino di Natale. Beatrice resta a pagare il parcheggio e gli affida Boris.
+ * «Inchiostro» c'è il mercatino di Natale. Beatrice viene con lui e tiene Boris al guinzaglio.
  *   1. il mercatino (stanza 20×42, la telecamera scorre): casette di legno, lucine, la giostra, il vin brulé col vapore,
  *      l'albero grande, la neve, la folla. Si attraversa fino al portico in fondo. Intralci: i passanti (ti fermano a
  *      chiacchierare), le api della bancarella del miele (inseguono, costano un ❤️; con le scarpe 👟 scappano),
- *      Boris che segue Daniele e fiuta il 🎮 nascosto (abbaia e scodinzola lì vicino). 5 🍝 + 🎮 = 6 fette.
+ *      Beatrice e Boris al guinzaglio che seguono Daniele sulla sua scia. 6 🍝 = 6 fette.
  *   2. la battaglia davanti a «Inchiostro» (piazzetta 16×17, modo «consegna»: così Mamma, il turbo e Boris stanno nello
  *      stesso schermo): Mamma con l'aspirapolvere turbo risucchia
  *      verso di sé e sputa fiocchi e palline dell'albero. Daniele raccoglie i biscotti per cani 🦴 sparsi e li porta a
@@ -12054,7 +12686,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     ',,1.....nn........,,',
     ',............o......',
     'dd..l.....2....l..ww',
-    '......vv...........?',
+    '......vv...........*',
     ',,.............1..,,',
     'nn...8.......8....,,',
     '........mmM.....kk..',
@@ -12084,7 +12716,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     ',,.o..............o,',
     'hhhhhhhh.YYYY.hhhhhh',
     '____________________',
-    '_______QB_@_________',
+    '_______Q__@_________',
     '____________________',
     '===========cccc=====',
     '--------------------'
@@ -12106,22 +12738,24 @@ canvas.pt-sprite { image-rendering: pixelated; }
     ',,.....q.u....^,',
     'l,.....~~...:.,l',
     '.+q..b.....b.q..',
-    '......hBh.......',
+    '....f.hBh.......',
     '.....:...@......',
     'o,............,o',
     '________________'
   ];
 
-  /* ---------- Boris accanto a Daniele: segue la sua scia, si siede quando lui si ferma, fiuta il 🎮 ---------- */
-  function nuovoBoris(x, y) { return { x, y, scia: [], flip: false, corre: false, fermo: 0, fiuta: false, bau: -9, detto: false }; }
+  /* ---------- Beatrice e Boris dietro a Daniele: seguono la sua scia (Boris a un passo, Beatrice col guinzaglio
+   * un passo più in là), si fermano quando lui si ferma ---------- */
+  function nuovoBoris(x, y, dist) { return { x, y, dist: dist || 1.15, scia: [], flip: false, corre: false, fermo: 0, fiuta: false, bau: -9, detto: false, vx: 0, vy: 0 }; }
   function borisSegue(b, P, dt, gioco, bonusPk, solido) {
     const ultima = b.scia[b.scia.length - 1];
     if (!ultima || Math.hypot(P.x - ultima.x, P.y - ultima.y) > 0.08) b.scia.push({ x: P.x, y: P.y });
     if (b.scia.length > 80) b.scia.shift();
-    let tx = b.scia[0].x, ty = b.scia[0].y, acc = 0;
+    let tx = b.x, ty = b.y, acc = 0; // finché Daniele non ha fatto abbastanza strada, si resta dove si è (non gli si va addosso)
+
     for (let i = b.scia.length - 1; i > 0; i--) {
       acc += Math.hypot(b.scia[i].x - b.scia[i - 1].x, b.scia[i].y - b.scia[i - 1].y);
-      if (acc >= 1.15) { tx = b.scia[i - 1].x; ty = b.scia[i - 1].y; break; }
+      if (acc >= b.dist) { tx = b.scia[i - 1].x; ty = b.scia[i - 1].y; break; }
     }
     b.fiuta = !!(gioco && bonusPk && !bonusPk.got && Math.hypot(P.x - bonusPk.x, P.y - bonusPk.y) < 3.8);
     if (b.fiuta) { tx = bonusPk.x + (bonusPk.x > 10 ? -0.85 : 0.85); ty = bonusPk.y + 0.2; } // accanto al 🎮, dalla parte della strada
@@ -12133,6 +12767,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       if (muoviBoris(b, b.x + dx / d * v, b.y + dy / d * v, b.fiuta && (b.incastro || 0) < 0.6 ? solido : null)) b.incastro = 0; else b.incastro = (b.incastro || 0) + dt;
     }
     b.corre = d > 0.18;
+    if (b.corre) { b.vx = dx; b.vy = dy; }
     if (Math.abs(dx) > 0.05) b.flip = dx < 0;
     if (b.fiuta && !b.corre) b.flip = bonusPk.x < b.x;
     b.fermo = b.corre ? 0 : b.fermo + dt;
@@ -12184,7 +12819,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     A.rect(d > 0 ? x - 4 : x + 4, y + 1, 1, 1, '#1a1024'); // il pungiglione
     if (arrabbiata && Math.floor(t * 4) % 2) A.rect(x, y - 7, 1, 3, '#FF4D5E');
   }
-  /* le cose da prendere (🍝 👟 ❤️, il 🎮 quando si vede, i biscotti 🦴) e i fiocchi 🎀 sputati dal turbo: il modulo le
+  /* le cose da prendere (🍝 👟 ❤️, i biscotti 🦴) e i fiocchi 🎀 sputati dal turbo: il modulo le
    * disegna sotto il velo blu della sera e diventano viola; qui si ridisegnano uguali sopra il velo, con i loro colori.
    * Non sopra chi gli sta davanti: se Daniele o qualcosa di alto è appena sotto, si lasciano come sono */
   function coseSopraIlVelo(A, room, T, D, kinds) {
@@ -12272,13 +12907,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
       chatter: chiacchiere,
       pickups: [
         { key: '*', e: '🍝', kind: 'cuore' }, { key: '^', e: ' ', kind: 'scudo', secs: 6 },
-        { key: '+', e: '❤️', kind: 'vita' }, { key: '?', e: '🎮', kind: 'bonus', hidden: true }
+        { key: '+', e: '❤️', kind: 'vita' }
       ],
-      npcs: [{ key: 'B', ch: LOOK.BEATRICE, view: 'side', flip: true, lines: [[PG.beatrice, 'Questo parcometro vuole solo monete. Vai pure, vi raggiungo!']], again: [[PG.beatrice, 'Ancora qui? Inchiostro è in fondo, oltre il portico!']] }],
-      under: { '@': '_', B: '_', '?': '.', '^': '°' },
+      under: { '@': '_', '^': '°' },
       intro: { x: 10, y: 38.5, hold: 1e9 }, // l'apertura guarda il parcheggio: la macchina di Beatrice, il parcometro, l'arco
       onHeart: () => C.fette(1),
-      onBonus: () => C.bonus(1),
       onPickup: pk => { if (pk.kind === 'scudo') K.toast('👟 Scarpe da ginnastica! Per 6 secondi non ti ferma niente.'); },
       hint: 'Attraversa il mercatino fino al portico in fondo · B = corri',
       after: (A, room, T) => mercatoDopo(A, room, T)
@@ -12289,11 +12922,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const dt = M.lastT == null ? 0 : clamp(room.t - M.lastT, 0, 0.1); M.lastT = room.t;
       const gioco = !K.busy && !room.done && room.t >= opz.intro.hold;
       if (!M.boris) { // la prima volta: Boris accanto a Daniele, la folla con le facce di tutti i giorni
-        M.boris = nuovoBoris(P.x + 0.9, P.y + 0.2);
+        M.boris = nuovoBoris(P.x - 0.85, P.y + 0.15, 0.95); // tutti e due alla sinistra di Daniele: il guinzaglio non gli passa davanti
+        M.bea = nuovoBoris(P.x - 1.75, P.y + 0.05, 1.95);
+
         let i = 0; D.ents.foes.forEach(f => { if ('123'.indexOf(f.key) >= 0) f.ch = PASSANTI[(i++ * 3) % PASSANTI.length]; });
       }
-      const bonusPk = D.ents.pickups.find(p => p.kind === 'bonus');
-      borisSegue(M.boris, P, gioco ? dt : 0, gioco, bonusPk, solidoM);
+      borisSegue(M.boris, P, gioco ? dt : 0, gioco, null, solidoM);
+      borisSegue(M.bea, P, gioco ? dt : 0, gioco, null, solidoM);
       coseSopraIlVelo(A, room, T, D, KM);
       // le api: girano intorno all'arnia, inseguono chi passa vicino, non si allontanano troppo; con le scarpe 👟 scappano
       D.ents.foes.forEach(f => {
@@ -12328,19 +12963,37 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const KM = PT.stanzaThemes.mercatinoPiazza.kinds;
     const solidoM = (x, y) => { const c = Math.floor(x), r = Math.floor(y); if (r < 0 || c < 0 || r >= MERCATO.length || c >= MERCATO[0].length) return true; const k = KM[MERCATO[r][c]]; return !!(k && k.solid); };
     function borisNelMercato(A, room, T) {
-      const D = stage.debug, b = M.boris; if (!D || !D.ents || !b) return;
-      const P = D.P, X = v => v * T, t = room.t, br = Math.floor(b.y), bc = Math.floor(b.x), piedi = b.y * T + 3;
-      const lista = [{ y: b.y, d: () => disegnaBorisQui(C, A, b, X, t, 0) }];
+      const D = stage.debug, b = M.boris, e = M.bea; if (!D || !D.ents || !b) return;
+      const P = D.P, X = v => v * T, t = room.t;
+      // il più in alto dei due decide che cosa va ridisegnato davanti a loro
+      const y0 = Math.min(b.y, e.y), br = Math.floor(y0), bc = Math.floor((b.x + e.x) / 2), piedi = y0 * T + 3;
+      // il guinzaglio subito dopo il più avanti dei due: sopra di loro, sotto le cose che gli stanno davanti
+      const lista = [{ y: b.y, d: () => disegnaBorisQui(C, A, b, X, t, 0) }, { y: e.y, d: () => beatriceQui(A, e, b, X, t) }, { y: Math.max(b.y, e.y) + 0.001, d: () => guinzaglio(A, e, b, X) }];
       for (let r = br + 1; r <= br + 6; r++) for (let c = bc - 5; c <= bc + 5; c++) {
         const k = KM[room.tileAt(c, r)];
         if (k && k.tall && r * T - k.tall < piedi) lista.push({ y: r + 1, d: () => k.draw(A, c * T, r * T, T, r, c, t, room) });
       }
-      D.ents.foes.forEach(f => { if (f.ch && f.y > b.y && f.y - b.y < 6 && Math.abs(f.x - b.x) < 5) lista.push({ y: f.y, d: () => personaSopra(A, f, P, X, t) }); });
-      if (P.y > b.y && P.y - b.y < 6 && Math.abs(P.x - b.x) < 5) lista.push({ y: P.y, d: () => danieleSopra(A, P, X, P.shield > 0 ? LOOK.DANIELE_SCATTO : LOOK.DANIELE) });
+      D.ents.foes.forEach(f => { if (f.ch && f.y > y0 && f.y - y0 < 6 && Math.abs(f.x - bc) < 6) lista.push({ y: f.y, d: () => personaSopra(A, f, P, X, t) }); });
+      if (P.y > y0 && P.y - y0 < 6 && Math.abs(P.x - bc) < 6) lista.push({ y: P.y, d: () => danieleSopra(A, P, X, P.shield > 0 ? LOOK.DANIELE_SCATTO : LOOK.DANIELE) });
       lista.sort((a, c) => a.y - c.y).forEach(o => o.d());
     }
+
+    // Beatrice che cammina sulla scia: di lato, di spalle o di fronte secondo dove va
+    function beatriceQui(A, e, b, X, t) {
+      const lato = Math.abs(e.vx) >= Math.abs(e.vy), view = lato ? 'side' : (e.vy < 0 ? 'back' : 'front');
+      A.avatar(LOOK.BEATRICE, Math.round(X(e.x)), Math.round(X(e.y)) + 3, { view, flip: view === 'side' && e.vx < 0, frame: e.corre ? (Math.floor(t * 8) % 2 ? 'a' : 'b') : 'stand' });
+    }
+    // il guinzaglio rosso dalla mano di Beatrice al collare di Boris: sopra la schiena del cane, teso se sono vicini
+    function guinzaglio(A, e, b, X) {
+      const x0 = Math.round(X(e.x) + (X(b.x) < X(e.x) ? -4 : 4)), y0 = Math.round(X(e.y) - 8);
+      const x1 = Math.round(X(b.x) + (b.flip ? -6 : 6)), y1 = Math.round(X(b.y) - 7), L = Math.hypot(x1 - x0, y1 - y0);
+      if (L > 70 || L < 3) return;
+      const n = Math.max(4, Math.round(L)), lento = clamp((L - 16) / 12, 0, 1) * 3;
+      for (let i = 0; i <= n; i++) { const k = i / n; A.rect(Math.round(x0 + (x1 - x0) * k), Math.round(y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * lento), 1, 1, '#D0313D'); }
+    }
+
     primaDelVelo = borisNelMercato;
-    chiSullaNeve = () => { const D = stage.debug; if (!D || !D.ents) return []; const l = [D.P].concat(D.ents.foes); if (M.boris) l.push(M.boris); return l; };
+    chiSullaNeve = () => { const D = stage.debug; if (!D || !D.ents) return []; const l = [D.P].concat(D.ents.foes); if (M.boris) l.push(M.boris, M.bea); return l; };
     vivo = (c, r) => { const D = stage.debug; return !!(D && D.ents) && (D.ents.pickups.some(p => !p.got && Math.floor(p.x) === c && Math.floor(p.y) === r) || D.ents.sources.some(s => s.c === c && s.r === r)); };
     const pMercato = PT.stanza(stage, K, opz);
     const DM = stage.debug;
@@ -12352,13 +13005,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
       await K.talk([
         [PG.beatrice, 'Primo parcheggio da patentato: storto, ma è un parcheggio. Bravo!'],
         [PG.daniele, 'Sono le cinque e un quarto. Inchiostro è in fondo al mercatino: ce la faccio.'],
-        [PG.beatrice, 'Io pago il parcheggio e vi raggiungo. Tieni il guinzaglio: Boris viene con te.'],
+        [PG.beatrice, 'Ce la facciamo. Parcheggio pagato col telefono: Boris lo tengo io, tu apri la strada.'],
         [PG.boris, 'Wof!'],
         [PG.beatrice, 'C\'è una folla… E occhio alla bancarella del miele: è piena di api.'],
         [PG.daniele, 'Api. Perfetto. Proprio quello che mi mancava oggi.']
       ]);
     } else {
-      await K.talk([[PG.beatrice, 'Riproviamo: Inchiostro è in fondo. Io pago il parcheggio, Boris va con te!']]);
+      await K.talk([[PG.beatrice, 'Riproviamo: Inchiostro è in fondo. Tu apri la strada, io e Boris ti stiamo dietro!']]);
+
     }
     opz.intro.hold = DM.S.t; // la telecamera scivola su Daniele e si parte
     const rM = await pMercato;
@@ -12393,7 +13047,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
         { key: 'n', e: ' ', kind: 'ronda', axis: 'y', speed: 0.0001, effect: 'vita' }
       ],
       pickups: [{ key: '^', e: ' ', kind: 'scudo', secs: 6 }, { key: '+', e: '❤️', kind: 'vita' }], // 👟: le disegna coseSopraIlVelo
-      under: { '@': '.', q: '°', m: '.', n: '.', '^': '°', '+': '.' },
+      // Beatrice accanto alla cuccia di Boris: lo tiene lei finché non gli porti un biscotto
+      npcs: [{ key: 'f', ch: LOOK.BEATRICE, view: 'front', lines: [[PG.beatrice, 'Boris lo tengo io. Portagli i biscotti 🦴: a ogni biscotto lo lascio andare!']], again: [[PG.beatrice, 'Forza! Un biscotto alla volta, e lontano dal bocchettone!']] }],
+      under: { '@': '.', q: '°', m: '.', n: '.', '^': '°', '+': '.', f: '.' },
       intro: { x: 8, y: 6.5, hold: 1e9 },
       onPickup: pk => { if (pk.kind === 'scudo') K.toast('👟 Scarpe da ginnastica! Per 6 secondi il risucchio non ti tiene.'); },
       onDeliver: lv => {
@@ -12576,6 +13232,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         await K.talk([
           [PG.boris, 'Uuuh… Grrr…'],
           [PG.daniele, 'Boris odia l\'aspirapolvere. Ma i biscotti li ama di più… e il turbo li ha sparsi dappertutto.'],
+          [PG.beatrice, 'Io lo tengo qui, dietro la staccionata. Tu portagli i biscotti: a ogni biscotto lo lascio andare.'],
           [PG.daniele, 'Un biscotto alla volta, Boris. Vediamo chi ha più fiato, tu o quel coso.']
         ]);
       } else if (provaB > 1) await K.say(PG.daniele, 'Stavolta lontano dal bocchettone. Tre biscotti a Boris, e basta.');
@@ -12597,7 +13254,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     K.hud.show(false);
     // le battute e gli avvisi della battaglia non restano sulla scena finale
     document.querySelectorAll('.ptk-comment, .ptk-toast, .ptk-tap').forEach(e => e.remove());
-    const F = { fase: 'morso', t0: 0, polvere: 0, mano: false, beatrice: false, foglio: false, mammaSeduta: false };
+    const F = { fase: 'morso', t0: 0, polvere: 0, mano: false, beatrice: -9, foglio: false, mammaSeduta: false }; // Beatrice c'è già: era con lui
     const sc = C.scena((A, t) => disegnaFinale(C, A, t, F, LOOK));
     debug.F = F; // (per le prove)
     F.t0 = sc.t;
@@ -12630,17 +13287,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [PG.mamma, 'Che figlio testardo.'],
       [PG.daniele, 'Chissà da chi avrò preso.']
     ]);
-    F.beatrice = sc.t;
-    await K.wait(900);
     await K.talk([
-      [PG.beatrice, 'Parcheggio pagato! Mi sono persa qualcosa?'],
-      [PG.daniele, 'Niente di che. Mamma, un turbo e un cane eroe.']
+      [PG.beatrice, 'Boris, sei stato un eroe. Infangato, ma un eroe.'],
+      [PG.daniele, 'Andiamo, che Ivo ci aspetta. Ho tutto quello che mi serve.']
     ]);
     await K.wait(500);
     // alla porta di Inchiostro: niente nero automatico, Daniele ci cammina (la freccia gialla la indica); lì si entra (e il
     // capitolo dopo, che comincia dentro, salva). Mamma e Beatrice restano in piazza, Boris seduto accanto a Beatrice
     debug.fase = 'porta';
-    await C.allaPorta({ theme: 'mercatinoInchiostro', map: PIAZZETTA.map(r => r.replace(/[q^+]/g, '.').replace(/n/g, 'e')), porta: [7, 2],
+    await C.allaPorta({ theme: 'mercatinoInchiostro', map: PIAZZETTA.map(r => r.replace(/[q^+f]/g, '.').replace(/n/g, 'e')), porta: [7, 2],
+
       da: { x: 8.5, y: 9.5, face: 'back' }, hint: 'Entra da Inchiostro', under: { m: '.', e: '.' },
       npcs: [{ key: 'm', ch: LOOK.MAMMA, view: 'front' }, { key: 'e', ch: LOOK.BEATRICE, view: 'front' }],
       after: (A, room, T) => C.disegnaBoris(A, Math.round(11.3 * T), Math.round(5.95 * T), { posa: 'seduto', t: room.t }) });
@@ -12806,7 +13462,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
  * l'insegna al neon) e in fondo lo studio (pavimento a scacchi, la poltrona, le lampade, il tavolo da disegno di Ivo).
  * Daniele porta il foglio a Ivo. Poi le scene disegnate: Ivo guarda il foglio, Mamma nota il vuoto al centro e disegna il
  * cuore (C.pezzo('cuore')), l'abbraccio; il tatuaggio fuori scena (dissolvenza, poi il braccio con la pellicola);
- * alle 20:00 la cena della vigilia con tutta la famiglia [D6], la spaghettata coi piatti trovati oggi, la lettera di Mamma [D8].
+ * alle 20:00 la cena della vigilia a casa: Mamma, Daniele, Beatrice e Boris [D6], la spaghettata coi piatti trovati oggi,
+ * la lettera di Mamma [D8].
  * Fette date qui: 0 (se ne mancano, alla cena le aggiunge Mamma e G.fette arriva a 24). */
 (function () {
   'use strict';
@@ -13845,13 +14502,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
     alberoGrande(A, 112, 148, t);
     // il lampadario sopra la tavola
     A.rect(64, 0, 1, 84, '#1a1024'); A.rect(52, 84, 25, 6, '#1a1024'); A.rect(53, 85, 23, 4, '#C99A3E'); A.rect(53, 85, 23, 1, '#F0C050'); A.rect(56, 89, 17, 1, '#FFF3C4');
-    // le persone dietro la tavola: Marco, Annarita, Alessio, Beatrice
+    // dietro la tavola, al centro: Beatrice (a cena ci sono Mamma, Daniele, Beatrice e Boris)
     const fy = TOP + 18, ride = st.ride && t - st.ride < 2.6;
-    const dietro = [[LK.MARCO, 34], [LK.ANNARITA, 54], [LK.ALESSIO, 76], [LK.BEATRICE, 96]];
-    dietro.forEach(([ch, x], i) => {
-      const bx = A.avatar(ch, x, fy, { k: 2, view: 'front', mood: ride ? 'happy' : (i === 2 && st.mostra ? 'wow' : 'happy'), armsUp: ride && Math.floor(t * 4 + i) % 2 === 0 });
-      if (ch === LK.ANNARITA) fiocco(A, bx); // il cerchietto col fiocco giallo: così non si confonde con Beatrice
-    });
+    const dietro = [[LK.BEATRICE, 65]];
+    dietro.forEach(([ch, x], i) => A.avatar(ch, x, fy, { k: 2, view: 'front', mood: 'happy', armsUp: ride && Math.floor(t * 4 + i) % 2 === 0 }));
     // la tavola: la tovaglia bianca col runner rosso
     A.rect(4, TOP, W - 8, 16, '#E8E0D2'); A.rect(4, TOP, W - 8, 1, '#FFFFFF'); A.rect(4, TOP + 6, W - 8, 4, '#C8264B'); A.rect(4, TOP + 6, W - 8, 1, '#E8B84A'); A.rect(4, TOP + 9, W - 8, 1, '#E8B84A');
     A.rect(4, TOP + 16, W - 8, 12, '#F4EFE6'); A.rect(4, TOP + 16, W - 8, 1, '#D8D0C0');
@@ -13860,8 +14514,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     A.rect(4, TOP + 28, W - 8, 10, '#2A1A2E'); A.rect(8, TOP + 28, 3, 10, '#4E2E1A'); A.rect(W - 11, TOP + 28, 3, 10, '#4E2E1A'); // sotto la tavola
     A.rect(0, TOP + 38, W, H - TOP - 38, '#6B4128'); for (let x = 0; x < W; x += 8) A.rect(x, TOP + 38, 1, H, '#5A3620');
     tappetoCena(A, W, TOP + 38, H, t);
-    // i piatti di spaghetti davanti a ognuno
-    dietro.forEach(([, x]) => {
+    // i piatti di spaghetti: due per lato (Mamma e Beatrice a sinistra, Daniele e il posto di Boris a destra)
+    [34, 50, 80, 96].forEach(x => {
       A.rect(x - 7, TOP + 1, 14, 5, '#FFFFFF'); A.rect(x - 6, TOP + 5, 12, 1, '#C9CED6');
       A.rect(x - 4, TOP + 1, 8, 3, '#F2C94C'); A.rect(x - 3, TOP + 1, 1, 2, '#E0B03A'); A.rect(x + 1, TOP + 2, 2, 1, '#E0B03A'); A.rect(x - 1, TOP + 1, 3, 1, '#D64545'); A.rect(x + 2, TOP, 1, 1, '#3E9E5A');
       A.rect(x + 8, TOP, 2, 4, 'rgba(200,230,255,.7)'); // il bicchiere
@@ -13917,7 +14571,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.fade(false);
     await K.wait(500);
     await K.talk([
-      [PG.marco, 'Eccoli! Giusto in tempo: la spaghettata della vigilia è in tavola.'],
+      [PG.mamma, 'Eccoci, giusto in tempo: la spaghettata della vigilia è in tavola.'],
       [PG.daniele, 'E ci sono tutti i piatti di spaghetti che ho trovato oggi. Uno dopo l\'altro.']
     ]);
     const mie = Math.min(G.fette, OBIETTIVO);
@@ -13932,14 +14586,15 @@ canvas.pt-sprite { image-rendering: pixelated; }
     } else await K.say(PG.mamma, 'Ventiquattro piatti, come il giorno. Li hai trovati proprio tutti!');
     window.__finale.fase = 'pizza';
     await K.wait(400);
-    await K.say(PG.alessio, 'Allora, fratello? Fai vedere questo braccio.');
+    await K.say(PG.beatrice, 'Dai, fallo vedere ancora. Non mi stanco di guardarlo.');
     st.mostra = sc.t; window.__finale.fase = 'braccio';
     await K.wait(1400);
     await K.talk([
       [PG.daniele, 'Ecco qua: onda, pallone, moto, zampa. E il cuore in mezzo.'],
-      [PG.annarita, 'Che bello! E il cuore chi l\'ha disegnato?'],
-      [PG.mamma, 'Io. Per una volta mi hanno lasciato la penna.'],
-      [PG.marco, 'Quindi adesso il tatuaggio ti piace?']
+      [PG.beatrice, 'La zampa è di Boris, il cuore è della mamma. Più di famiglia di così non si può.'],
+      [PG.mamma, 'Per una volta mi hanno lasciato la penna.'],
+      [PG.daniele, 'Quindi adesso il tatuaggio ti piace, Mamma?']
+
     ]);
     st.ridaGiu = true;
     await K.say(PG.mamma, 'Mi piace. Però l\'aspirapolvere lo tengo pronto.');
