@@ -5126,8 +5126,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     mammaPulizie: { name: 'Mamma', look: MAMMA_PULIZIE, col: '#ffd84a' },
     mammaPortiere: { name: 'Mamma', look: MAMMA_PORTIERE, col: '#ffd84a' },
     boris: { name: 'Boris', emoji: '🐶', col: '#8f88a8', pic: size => ritrattoBoris(size) },
-    ivo: { name: 'Ivo', look: IVO, col: '#7fd18a' },
-    messaggio: { name: 'Messaggio di Ivo', look: IVO, col: '#7fd18a' }, // (la cucina ora mostra la chat sul telefono in primo piano)
+    ivo: { name: 'Tatuatore', look: IVO, col: '#7fd18a' },
+    messaggio: { name: 'Messaggio del tatuatore', look: IVO, col: '#7fd18a' }, // (la cucina ora mostra la chat sul telefono in primo piano)
     galli: { name: 'Sig. Galli', look: GALLI, col: '#c9bfe0' },
     marco: { name: 'Marco', look: MARCO, col: '#7cc6e8' },
     alessio: { name: 'Alessio', look: ALESSIO, col: '#e0a060' },
@@ -5953,7 +5953,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const sp = PT.el('div', 'ptf-spunte');
       PEZZI.filter(k => k !== 'cuore' || G.pezzi.indexOf('cuore') >= 0).forEach(k => {
         const has = G.pezzi.indexOf(k) >= 0, c = PT.el('div', 'ptf-spunta' + (has ? ' presa' : '') + (o.nuovo === k ? ' nuova' : ''));
-        if (has) c.append(pezzoGrande(k, 2)); else c.append(PT.el('b', '', '?'));
+        if (has) { const sp0 = pezzoTela(k); c.append(pezzoGrande(k, Math.min(2, 33 / Math.max(sp0.width, sp0.height)))); } else c.append(PT.el('b', '', '?')); // il pezzo sta dentro il suo riquadro
         sp.append(c);
       });
       card.append(sp);
@@ -6223,7 +6223,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     return pr;
   }
   function contesto() {
-    return { stage, K, G, LOOK, PG, OBIETTIVO, PEZZI, turbo: modo.turbo, tatuaggio, disegnaTatuaggio, pezzoTela, freccia, allaPorta, ciSonoTutti, fette, bonus, pezzo, foglio, titolo: titoloGioco, manuale: fn => { manualeCorrente = fn || null; }, luce, entrataCattivo, disegnaAspirapolvere, disegnaAspirapolverino, aspirino, aspirine, disegnaBoris, presaDaMamma, mammaMusica, scena, TILE, ora, INK, hash, clamp, PROVA, scritta: STORIA_SCRITTE.scritta, larghezzaScritta: STORIA_SCRITTE.larghezzaScritta };
+    return { stage, K, G, LOOK, PG, OBIETTIVO, PEZZI, turbo: modo.turbo, tatuaggio, disegnaTatuaggio, pezzoTela, freccia, allaPorta, ciSonoTutti, fette, bonus, pezzo, foglio, titolo: titoloGioco, manuale: fn => { manualeCorrente = fn || null; }, luce, entrataCattivo, disegnaAspirapolvere, disegnaAspirapolverino, aspirino, aspirine, disegnaBoris, presaDaMamma, mammaMusica, scena, TILE, ora, INK, hash, clamp, PROVA, LENTO, scritta: STORIA_SCRITTE.scritta, larghezzaScritta: STORIA_SCRITTE.larghezzaScritta };
   }
 
   /* ---------- il dopo-gioco: le tappe da rigiocare, le stelle, le foto di Boris, la modalità Mamma Turbo ----------
@@ -7639,7 +7639,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const w = PT.el('div', 'tel-primo'), corpo = PT.el('div', 'tel-corpo'), schermo = PT.el('div', 'tel-schermo');
       const testa = PT.el('div', 'tel-testa'), chat = PT.el('div', 'tel-chat'), chi = PT.el('div');
       try { testa.append(PT.avatarCanvas(LOOK.IVO, 34, { mood: 'happy' })); } catch (e) { /* niente */ }
-      chi.append(PT.el('b', '', 'Ivo · Inchiostro'), PT.el('small', '', 'tatuatore'));
+      chi.append(PT.el('b', '', 'Inchiostro'), PT.el('small', '', 'il tuo tatuatore'));
       testa.append(chi);
       const msg = (cls, txt, ora) => { const m = PT.el('div', 'tel-msg ' + cls, txt); m.append(PT.el('i', '', ora)); chat.append(m); };
       msg('lui', testo, '8:01');
@@ -7793,11 +7793,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const pxs = Math.round(W * 0.56 + t * 30); // passa una volta sola, all'inizio, verso destra (Daniele poi corre a sinistra)
     if (pxs < W + 16) A.avatar(PASSANTE, pxs, gy + 7, { view: 'side', k: 2, frame: Math.floor(t * 6) % 2 ? 'a' : 'b' });
     // la strada bagnata e le macchine parcheggiate con la neve sul tetto
-    const sotto = Math.max(gy + 50, H - 10);
+    const sotto = Math.max(gy + 66, H - 10);
     A.rect(0, gy + 22, W, sotto - gy - 22, '#55526C'); A.rect(0, gy + 22, W, 2, '#C9D4EA'); A.rect(0, gy + 24, W, 1, '#47445E');
     [gy + 33, gy + 37].forEach(y => A.rect(0, y, W, 1, '#64617C'));
     for (let i = 0; i < 30; i++) { const hh = Math.round(Math.sin(i / 30 * Math.PI) * 6 + (i % 3 === 0 ? 1 : 0)); A.rect(i, gy + 24 - hh, 1, hh + 1, i % 4 ? '#F4F8FF' : '#DCE5F5'); }
-    const macchina = (mx, my, col, chiaro) => {
+    const doppio = (ox, oy) => ({ rect: (x, y, w, h, c) => A.rect(ox + (x - ox) * 2, oy + (y - oy) * 2, w * 2, h * 2, c) }); // pixel doppi attorno a (ox, oy)
+    const macchina = (mx, my, col, chiaro) => { // (mx, my) = in basso a sinistra; disegnata a pixel doppi
+      const A = doppio(mx, my);
       A.rect(mx + 4, my + 1, 48, 2, 'rgba(26,16,36,.3)');
       A.rect(mx, my - 9, 52, 9, OUT); A.rect(mx + 1, my - 8, 50, 7, col); A.rect(mx + 1, my - 8, 50, 1, chiaro);
       A.rect(mx + 10, my - 17, 30, 9, OUT); A.rect(mx + 11, my - 16, 28, 8, col);
@@ -7806,7 +7808,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       A.rect(mx + 48, my - 6, 3, 2, '#FFF3B0'); A.rect(mx + 1, my - 6, 2, 2, '#D64545');
       [mx + 8, mx + 38].forEach(wx => { A.rect(wx, my - 3, 8, 6, OUT); A.rect(wx + 2, my - 1, 4, 2, '#5D6270'); });
     };
-    macchina(W - 58, gy + 44, '#3A6FB0', '#5C8CD0'); macchina(-30, gy + 44, '#C8264B', '#E0506E');
+    macchina(W - 62, gy + 60, '#3A6FB0', '#5C8CD0'); macchina(-52, gy + 60, '#C8264B', '#E0506E');
     A.rect(0, sotto, W, H - sotto, '#E6EDF9'); A.rect(0, sotto, W, 2, '#C9D4EA');
     // il lampione
     A.rect(W - 6, gy - 60, 2, 62, '#2A2E40'); A.rect(W - 9, gy - 66, 8, 6, '#2A2E40'); A.rect(W - 8, gy - 65, 6, 4, '#FFE7A0');
@@ -7898,9 +7900,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
       r(0, 94, VW, 8, '#D9A98A');
       // Boris che salta dentro l'inquadratura, scodinzola e lecca lo schermo
       if (borisDa != null) {
-        const k = t - borisDa, sal = k < 0.5 ? k / 0.5 : 1, y = VH + 18 - sal * 22 - Math.sin(Math.min(1, k / 0.5) * Math.PI) * 10 - (k > 0.5 ? Math.abs(Math.sin(k * 7)) * 2 : 0); // salta su da sotto e resta con le zampe sul bordo
-        try { const sb = PTAnimali.sprite('cane_boris', { posa: 'in_piedi', fotogramma: 0, specchio: true }), kb = Math.min(1.4, 22 / sb.width); g.drawImage(sb, 0, 0, sb.width, sb.height, Math.round(VW - 1 - sb.width * kb), Math.round(y - sb.height * kb), Math.round(sb.width * kb), Math.round(sb.height * kb)); } catch (e) { /* niente */ }
-        if (k > 0.6) for (let i = 0; i < 2; i++) { const u = ((k - 0.6) * 0.8 + i * 0.5) % 1; r(VW - 16 + i * 7, 76 - u * 16, 3, 2, '#FF3D7F'); r(VW - 17 + i * 7, 75 - u * 16, 1, 1, '#FF3D7F'); r(VW - 14 + i * 7, 75 - u * 16, 1, 1, '#FF3D7F'); }
+        const k = t - borisDa, sal = k < 0.5 ? k / 0.5 : 1; // salta su da sotto, grande (è vicino al telefono) e resta col muso e le zampe sul bordo
+        try {
+          const sb = PTAnimali.sprite('cane_boris', { posa: 'in_piedi', fotogramma: 0, specchio: true }), kb = 2, bw = sb.width * kb, bh = sb.height * kb;
+          const y = VH - 6 + (1 - sal) * bh - Math.sin(Math.min(1, k / 0.5) * Math.PI) * 8 - (k > 0.5 ? Math.abs(Math.sin(k * 7)) * 2 : 0);
+          g.drawImage(sb, 0, 0, sb.width, sb.height, Math.round(VW + 2 - bw), Math.round(y - bh), bw, bh);
+        } catch (e) { /* niente */ }
+        if (k > 0.6) for (let i = 0; i < 2; i++) { const u = ((k - 0.6) * 0.8 + i * 0.5) % 1; r(VW - 22 + i * 9, 50 - u * 16, 3, 2, '#FF3D7F'); r(VW - 23 + i * 9, 49 - u * 16, 1, 1, '#FF3D7F'); r(VW - 20 + i * 9, 49 - u * 16, 1, 1, '#FF3D7F'); }
       }
       // il riquadro piccolo con Daniele sotto la neve
       r(VW - 17, 12, 15, 21, '#FFFFFF'); r(VW - 16, 13, 13, 19, '#9DB4E4'); g.drawImage(sprD, 0, 0, 16, 14, VW - 17, 17, 15, 13); r(VW - 16, 30, 13, 2, '#E6EDF9');
@@ -8204,7 +8210,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.talk([
       [PG.telefono, 'Buongiorno! Già fuori? Alle dieci hai il turno in piscina.'],
       [PG.daniele, 'Fuori per miracolo: Mamma voleva aspirarmi i vestiti.'],
-      [PG.telefono, 'Tipico. E Ivo? Avete deciso il disegno?'],
+      [PG.telefono, 'Tipico. E il tatuatore? Avete deciso il disegno?'],
       [PG.daniele, 'Vuole cose mie: quello che amo, i posti dove mi sento io. Qualcosa troverò.'
 ]
     ]);
@@ -8971,7 +8977,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
     A.rect(bx - 2, by - 5, bw + 4, 6, '#FFFFFF'); for (let i = bx; i < bx + bw; i += 7) A.rect(i + 2, by + 1, 2, 2 + (i % 3), '#FFFFFF'); // la neve sul tetto
     for (let i = bx; i < bx + bw; i += 4) A.rect(i + 1, by + 3, 1, 1, Math.sin(t * 3 + i * 0.7) > 0 ? LUCINE[(i >> 2) % 4] : '#2F7A3E');
     A.rect(bx, by + 9, bw, 3, '#2A8ED4'); A.rect(bx, by + 12, bw, 1, '#FFFFFF'); A.rect(bx, by + 15, bw, 1, '#2A8ED4'); // la fascia blu del centro sportivo
-    insegnaTetto(A, W, by - 5, t); // l'insegna: le lettere grandi di EMPIRE sul tetto, con le lampadine
     // la vetrata: dentro si vede la vasca, con chi nuota
     const gx = bx + 5, gy = by + 26, gw = bw - 10, gh = 46;
     A.rect(gx - 1, gy - 1, gw + 2, gh + 2, '#9FB0BE');
@@ -8988,8 +8993,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
     A.rect(dx, dy, 13, FY - dy, '#9ED3EE'); A.rect(dx + 15, dy, 13, FY - dy, '#9ED3EE'); A.rect(dx + 2, dy + 2, 2, 20, 'rgba(255,255,255,.4)'); A.rect(dx + 17, dy + 2, 2, 20, 'rgba(255,255,255,.4)');
     A.rect(dx + 11, dy + 20, 1, 8, '#C8CCD8'); A.rect(dx + 16, dy + 20, 1, 8, '#C8CCD8');
     ghirlanda(A, dx + 14, dy + 13, 6, t, 1); // la ghirlanda sulla porta a vetri
-    A.rect(dx - 3, dy - 12, 34, 9, INK); A.rect(dx - 2, dy - 11, 32, 7, '#1E4E86'); A.rect(dx - 2, dy - 11, 32, 1, '#3D7BD9'); // la targa sopra la porta
-    A.text('PISCINA', W / 2, dy - 7.5, { size: 4.4, color: '#FFFFFF', shadow: false });
+    { // l'insegna EMPIRE sopra la porta, con le lampadine (prima: la targhetta PISCINA e le lettere sul tetto, troppo in alto)
+      const lw = STORIA.larghezzaScritta('EMPIRE', {}), iw = Math.max(46, lw + 14), ix = Math.round(W / 2 - iw / 2), iy = dy - 17;
+      A.rect(ix - 1, iy - 1, iw + 2, 16, INK); A.rect(ix, iy, iw, 14, '#1E4E86'); A.rect(ix, iy, iw, 1, '#3D7BD9'); A.rect(ix, iy + 13, iw, 1, '#163A66');
+      for (let i = 2; i < iw - 1; i += 4) { const on = Math.floor(t * 4 + i / 4) % 3 !== 0; A.rect(ix + i, iy + 2, 1, 1, on ? '#FFE7A0' : '#4A6A98'); A.rect(ix + i, iy + 11, 1, 1, on ? '#FFE7A0' : '#4A6A98'); }
+      STORIA.scritta(A, 'EMPIRE', Math.round(W / 2), iy + 4, { col: '#FFD84A', ombra: '#7A4A10' });
+      A.rect(ix + 3, iy - 3, iw - 6, 2, '#FFFFFF'); // la neve sopra l'insegna
+    }
     // il lampione con il nastro rosso
     [[8, '#3A3F55'], [W - 9, '#3A3F55']].forEach(([lx, cc]) => {
       A.rect(lx, 128, 2, FY - 128, cc); A.rect(lx - 3, 124, 8, 4, cc); A.rect(lx - 2, 128, 6, 2, '#FFE7A0');
@@ -9046,7 +9056,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     // Franco, Daniele e Mamma sul bordo
     A.avatar(FRANCO, 20, DY - 7, { view: 'front', k: 2, mood: 'happy' });
     const guarda = st.guarda;
-    A.avatar(STORIA.LOOK.DANIELE_BAGNINO, 66, DY - 7, { view: guarda ? 'back' : 'front', k: 2, mood: 'happy' });
+    A.avatar(STORIA.LOOK.DANIELE_BAGNINO, 66, DY - 7, { view: guarda && (st.bea == null || st.foto != null) ? 'back' : 'front', k: 2, mood: 'happy' }); // quando arriva Beatrice si gira verso di lei (di spalle solo per guardare l'acqua e per la foto)
     if (st.bea != null) { // Beatrice entra da sinistra e si ferma accanto a Daniele
       const kb = clamp((t - st.bea) / 1.0, 0, 1), bx = Math.round(-14 + (45 + 14) * kb);
       A.avatar(STORIA.LOOK.BEATRICE, bx, DY - 7 - (kb < 1 ? Math.round(Math.abs(Math.sin(t * 12))) : 0), { view: 'front', k: 2, mood: 'happy' });
@@ -9475,7 +9485,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       await K.wait(650);
       K.busy = false;
       await K.talk([
-        [PG.beatrice, 'Ehi, bagnino! Siamo venuti a vederti. Cioè: io e Boris.'],
+        [PG.beatrice, 'Siamo venuti a vederti, bagnino! Cioè: io e Boris.'],
         [PG.boris, 'Wof! Wof!'],
         [PG.beatrice, 'Boris dice che gli manchi. Da stamattina guarda la porta e sospira.'],
         [danB, 'Mi manchi anche tu, Boris. Stasera recuperiamo, promesso.']
@@ -9697,6 +9707,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
       // i «Grazie!» che salgono
       T0.grazie = T0.grazie.filter(g => t - g.t < 1.6);
       T0.grazie.forEach(g => { const k = t - g.t; if (k < 0) return; A.text(g.testo, X(g.x), X(g.y) - 22 - k * 10, { size: 5, color: k > 1.2 && Math.floor(k * 10) % 2 ? '#FFB3C7' : '#FFFFFF' }); });
+      // il «!» sopra Daniele, quando Beatrice lo chiama da fuori
+      if (T0.esclama && t - T0.esclama < 1.8) {
+        const k = t - T0.esclama, su = Math.round(Math.max(0, 1 - k * 6) * 6), ex = Math.round(X(D.P.x)), ey = Math.round(X(D.P.y)) - 34 - su;
+        A.rect(ex - 5, ey - 1, 11, 14, INK); A.rect(ex - 4, ey, 9, 12, '#FFFFFF'); A.rect(ex - 1, ey + 13, 3, 2, INK); A.rect(ex, ey + 12, 1, 2, '#FFFFFF');
+        A.rect(ex - 1, ey + 2, 3, 6, '#E03A3A'); A.rect(ex - 1, ey + 9, 3, 2, '#E03A3A');
+      }
       // Beatrice e Boris in primo piano, sopra a tutto
       if (T0.vetrata) {
         const v = T0.vetrata, k = v.esce ? 1 - clamp((t - v.esce) / 0.45, 0, 1) : clamp((t - v.t0) / 0.5, 0, 1);
@@ -9721,12 +9737,19 @@ canvas.pt-sprite { image-rendering: pixelated; }
         [franco, 'Prendi il salvagente alla rastrelliera, vai sul bordo e premi A. Premi di nuovo quando il mirino è verde.'],
         [danB, 'Sei salvataggi, una paga. Ricevuto, capo!']
       ]);
-      // la telecamera va al finestrone: fuori ci sono Beatrice e Boris
+      // qualcuno chiama da fuori: Daniele si gira («!»), la telecamera va al finestrone, e lì ci sono Beatrice e Boris
+      opz.intro.x = D.P.x; opz.intro.y = D.P.y; // prima la telecamera va su Daniele, così si vede chi si gira
+      await K.wait(C.PROVA && !C.LENTO ? 300 : 1200);
+      await K.say(PG.beatrice, 'EEEEIIII!');
+      T0.esclama = D.S.t; PT.sfx('msg'); D.P.face = 'back'; D.P.flip = false;
+      await K.wait(C.PROVA && !C.LENTO ? 300 : 1100);
       opz.intro.x = 21.5; opz.intro.y = 2.5;
-      await K.wait(C.PROVA ? 400 : 1500);
+      await K.wait(C.PROVA && !C.LENTO ? 400 : 1400);
+      T0.evviva = D.S.t; // Beatrice salta e saluta, Boris abbaia: il tempo di vederli prima del primo piano
+      await K.wait(C.PROVA && !C.LENTO ? 300 : 1600);
       await vetrata();
       opz.intro.x = D.P.x; opz.intro.y = D.P.y;
-      await K.wait(C.PROVA ? 300 : 1100);
+      await K.wait(C.PROVA && !C.LENTO ? 300 : 1100);
       await apriManuale();
     }
     cart = cartellinoPiscina(stage, apriManuale);
@@ -9776,7 +9799,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.wait(C.PROVA ? 400 : 1200);
     await K.talk([
       [PG.beatrice, 'Sei lì a fissare l\'acqua da un minuto. A cosa pensi?'],
-      [danB, 'Al disegno per Ivo. Vuole qualcosa che dica chi sono, e io non so da dove cominciare.'],
+      [danB, 'Al disegno per il tatuaggio. Il tatuatore vuole qualcosa che dica chi sono, e io non so da dove cominciare.'],
       [PG.beatrice, 'Oggi hai tirato fuori dall\'acqua sei persone. Se c\'è un posto dove sei davvero tu, è questo.'],
       [danB, 'È vero. In acqua non ho mai paura: so sempre cosa fare.'],
       [danB, 'Un\'onda. Calma come adesso, ma pronta a muoversi. Quello sono io.'],
@@ -9789,7 +9812,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     st.foto = null; st.guarda = false;
     await K.talk([
       [danB, 'E adesso di corsa: all\'una c\'è la partita!'],
-      [PG.beatrice, 'Vengo anch\'io: ai Blu manca sempre qualcuno. Boris fa il tifo dalla panchina.']
+      [PG.beatrice, 'Vengo anch\'io: oggi gioco coi Blu! Boris fa il tifo dalla panchina.']
     ]);
     await K.wait(300);
     await K.fade(true);
@@ -9933,6 +9956,18 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const img = (A, cv, x, y) => A.ctx.drawImage(cv, Math.round(x), Math.round(y));
   function anello(A, cx, cy, rx, ry, col, n) { for (let i = 0; i < (n || 14); i++) { const a = i / (n || 14) * Math.PI * 2; A.rect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1, col); } }
   /** il pallone in pixel: bianco con le toppe scure che girano quando rotola */
+  /* il pallone fermo a centrocampo lo disegna la stanza, in ordine con chi gli passa vicino (davanti o dietro), come le
+   * altre cose per terra: la stanza disegna la «emoji» della sorgente, e questa emoji speciale è il pallone a pixel.
+   * Quando il pallone non è lì (tra i piedi, in volo, a Boris) la stanza non disegna niente. */
+  const PALLA_FERMA = '\u2060⚽';
+  let pallaFerma = true;
+  (function () {
+    const base = PT.emoji, vuota = document.createElement('canvas'), tela = document.createElement('canvas');
+    vuota.width = vuota.height = tela.width = tela.height = 15;
+    const g = tela.getContext('2d');
+    palla({ rect: (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); } }, 7, 10, 2, 0); // come prima: 3 pixel sotto il centro
+    PT.emoji = function (ch, size, P) { return ch === PALLA_FERMA ? (pallaFerma ? tela : vuota) : base.apply(this, arguments); };
+  })();
   function palla(A, x, y, r, rot) {
     x = Math.round(x); y = Math.round(y);
     for (let dy = -r - 1; dy <= r + 1; dy++) { const w = Math.round(Math.sqrt(Math.max(0, (r + 1) * (r + 1) - dy * dy))); A.rect(x - w, y + dy, w * 2 + 1, 1, '#1a1024'); }
@@ -10338,7 +10373,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
     const opz = {
       theme: 'partitaCampo', hero: LOOK.DANIELE_CALCIO, mode: 'consegna', map: CAMPO, tile: C.TILE(),
-      sources: [{ key: 's', e: ' ', name: 'il pallone', action: 'Palla!' }],
+      sources: [{ key: 's', e: PALLA_FERMA, name: 'il pallone', action: 'Palla!' }],
       target: { key: 'B', need: 3, action: 'Tira!', draw: disegnaCampo },
       foes: [
         { key: 'q', ch: PORTIERE_LORO, kind: 'ronda', speed: 1.7, effect: 'lascia', range: [9.3, 12.7] },
@@ -10429,6 +10464,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const cam = room.cam;
       // il pallone: in volo, tra le zampe di Boris, tra i piedi di Daniele o al centro del campo
       const tr = ST.tiro;
+      pallaFerma = false;
       if (tr && ST.t - tr.t0 < 0.42) {
         const q = (ST.t - tr.t0) / 0.42, x = tr.x0 + (tr.x1 - tr.x0) * q, y = tr.y0 + (tr.y1 + 1.3 - tr.y0) * q;
         palla(A, X(x), X(y) - Math.sin(q * Math.PI) * 10, 2, q * 9);
@@ -10442,7 +10478,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         else if (P.face === 'back') { bx += 0.3; by = P.y - 0.05 - Math.abs(mov) * 0.06; }
         else by += Math.abs(mov) * 0.08;
         palla(A, X(bx), X(by), 2, P.phase * 1.5);
-      } else if (D.ents.sources.length) { const s = D.ents.sources[0]; palla(A, X(s.x), X(s.y) + 1, 2, 0); }
+      } else if (D.ents.sources.length) pallaFerma = true; // al centro del campo: lo disegna la stanza (vedi PALLA_FERMA)
       disegniPalla(A, room, X, P);
       // le scarpe da ginnastica 👟 (lo scudo): bianche, che saltellano come gli altri oggetti, con un luccichio
       D.ents.pickups.forEach(pk => {
@@ -10711,8 +10747,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.wait(900);
     await K.talk([
       [dani, 'Dal turno in piscina al campetto. E piove: oggi l\'acqua non mi molla.'],
-      [bea, 'Eccoti! Gioco anch\'io coi Blu, ma siamo sotto tre a zero.'],
-      [dani, 'Tre a zero in mezz\'ora? Siete un disastro bellissimo.'],
+      [bea, 'Eccoti! Ma come ci siamo finiti sotto tre a zero???'],
+      [dani, 'Tranquilla, adesso ci penso io.'],
       [bea, 'Prendi la palla a centrocampo con A. Vicino alla loro porta premi A: la freccia va da un palo all\'altro. Ripremi A e tiri, lontano dal portiere!'],
       [bea, 'Se perdi palla la prende il Mastino: rubagliela con A, da dietro o di lato. E non uscire dal campo!'],
       [PG.boris, 'Wof!']
@@ -11059,7 +11095,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.talk([
       [W.bea, 'Danì, il pallone è tuo: chi segna l\'ultimo gol se lo porta a casa. È la tradizione.'],
       [W.dani, 'La partita della vigilia, sotto la pioggia, con tutti voi…'],
-      [W.bea, 'Ivo voleva le cose che ami. Questa la ami di sicuro.'],
+      [W.bea, 'Il tatuatore voleva le cose che ami. Questa la ami di sicuro.'],
       [W.dani, 'Il pallone. Ecco il secondo pezzo!']
     ]);
     C.pezzo('pallone');
@@ -12716,7 +12752,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [PG.daniele, 'Un giorno ne avrò una così. E ci porto anche te.'],
       [PG.beatrice, 'E Boris dove lo metti?'],
       [PG.daniele, 'Davanti, col casco. Lui sì che ci starebbe bene.'],
-      [PG.beatrice, 'Allora fotografala. Ivo voleva le cose che ami, no?']
+      [PG.beatrice, 'Allora fotografala. Il tatuatore voleva le cose che ami, no?']
     ]);
     st.patente = null; muovi(st.dan, 0.33, 0.4, sc.t); await K.wait(550);
     st.foto = true; await K.wait(500); st.flash = 0.45; K.music.sfx('pick'); await K.wait(500); st.foto = false;
@@ -12734,7 +12770,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.say(PG.beatrice, 'Per ora accontentati della mia. Guidi tu, patentato.');
 
     await K.wait(400);
-    await K.say(PG.daniele, 'Agli ordini. Si va in centro: alle sei ci aspetta Ivo.');
+    await K.say(PG.daniele, 'Agli ordini. Si va in centro: alle sei ci aspetta il tatuatore.');
     await K.fade(true);
   }
 
@@ -14562,7 +14598,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     ]);
     await K.talk([
       [PG.beatrice, 'Boris, sei stato un eroe. Infangato, ma un eroe.'],
-      [PG.daniele, 'Andiamo, che Ivo ci aspetta. Ho tutto quello che mi serve.']
+      [PG.daniele, 'Andiamo, che il tatuatore ci aspetta. Ho tutto quello che mi serve.']
     ]);
     await K.wait(500);
     // alla porta di Inchiostro: niente nero automatico, Daniele ci cammina (la freccia gialla la indica); lì si entra (e il
@@ -15513,7 +15549,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       // la freccia gialla sopra Ivo (I, una casella a sinistra e tre in su dell'arrivo X, davanti al tavolo), non sul pavimento
       freccia: (A, x, y, dir, t) => C.freccia(A, dir === 'giu' ? x - C.TILE() : x, dir === 'giu' ? y - 3 * C.TILE() - 12 : y, dir, t),
 
-      goal: { key: 'X', label: 'Porta il foglio a Ivo', action: 'Dai il foglio' },
+      goal: { key: 'X', label: 'Porta il foglio al tatuatore', action: 'Dai il foglio' },
       under: { '@': '_', 'x': 'B' }, // la cliente è seduta sulla panca
       npcs: [
         { key: 'I', ch: LOOK.IVO, view: 'front' },
@@ -15521,10 +15557,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
           lines: [[PG.mamma, 'Serpenti, teschi, pugnali… Oh, guarda: un gattino! Ecco, una cosa così sì.'], [PG.daniele, 'Mamma, il disegno lo porto io. Tu continua pure coi gattini.']],
           again: [[PG.mamma, 'Io resto qui a guardare. Non mi muovo. Quasi.']] },
         { key: 'e', ch: LOOK.BEATRICE, view: 'front',
-          lines: [[PG.beatrice, 'Io resto qui con Boris: è ancora pieno di fango e quel divano è di velluto.'], [PG.boris, 'Wof!'], [PG.beatrice, 'Vai, che Ivo ti aspetta. Il foglio ce l\'hai, no?']],
+          lines: [[PG.beatrice, 'Io resto qui con Boris: è ancora pieno di fango e quel divano è di velluto.'], [PG.boris, 'Wof!'], [PG.beatrice, 'Vai, che il tatuatore ti aspetta. Il foglio ce l\'hai, no?']],
           again: [[PG.beatrice, 'Vai! Noi ti aspettiamo qui.']] },
         { key: 'l', ch: LIA, view: 'front',
-          lines: [[pgLia, 'Ciao! Io sono Lia, l\'apprendista. Ivo ti aspetta in fondo, al tavolo da disegno.'], [pgLia, 'E quell\'aspirapolvere all\'ingresso… di chi è? Fa ancora «pfff».']],
+          lines: [[pgLia, 'Ciao! Io sono Lia, l\'apprendista. Il tatuatore ti aspetta in fondo, al tavolo da disegno.'], [pgLia, 'E quell\'aspirapolvere all\'ingresso… di chi è? Fa ancora «pfff».']],
           again: [[pgLia, 'In fondo a sinistra, dove c\'è il tavolo che si illumina.']] },
         { key: 'x', ch: CLIENTE, view: 'front',
           lines: [[pgCliente, 'Anche tu alle sei? Io vengo dopo di te. È il mio primo tatuaggio e ho già le gambe molli.'], [PG.daniele, 'Anche il mio. Tranquilla: oggi ho visto cose molto più paurose.']],
@@ -15544,7 +15580,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [PG.daniele, 'Ce l\'ho in tasca. Tutta la giornata in un foglio.']
     ]);
     intro.hold = D.S.t; // la telecamera scivola su Daniele e si comincia a camminare
-    const un = K.tapHint('Porta il foglio a Ivo'); setTimeout(un, 4200);
+    const un = K.tapHint('Porta il foglio al tatuatore'); setTimeout(un, 4200);
     const r = await p;
     if (!r.ok) return false;
     await K.fade(true);
@@ -15693,7 +15729,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.wait(700);
     st.mMood = 'happy';
     await K.talk([
-      [PG.mamma, 'Mi presta la penna, Ivo?'],
+      [PG.mamma, 'Mi presta la penna?'],
       [PG.ivo, 'Prego, signora. Il foglio è tutto suo.']
     ]);
     // Mamma disegna il cuore al centro
