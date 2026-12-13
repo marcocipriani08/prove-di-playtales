@@ -2097,6 +2097,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
   PT.unlockAudio = function () {
     try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { /* no audio */ }
   };
+  /** un audio nuovo al posto del vecchio (lo usa il kit dopo il blocco schermo dell'iPhone, se il gioco lo chiede) */
+  PT.rifaiAudio = function () {
+    try { if (actx) actx.close(); } catch (e) { /* niente */ }
+    actx = null; PT.unlockAudio();
+  };
   function tone(freq, dur, type, vol, slide, delay) {
     if (!actx || PT.muted) return;
     const t0 = actx.currentTime + (delay || 0);
@@ -2602,7 +2607,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const tr = TRACKS[cur]; if (!tr) return;
     const sd = 60 / tr.bpm / 2 / velo;
     // al ritorno nella pagina (timer fermi mentre era nascosta) le note perse si saltano: si riparte da adesso
-    if (nextT < ac.currentTime - 0.2) nextT = ac.currentTime + 0.05;
+    if (PT.rifaiAudioAlRitorno && nextT < ac.currentTime - 0.2) nextT = ac.currentTime + 0.05;
     while (nextT < ac.currentTime + 0.12) {
       const i = step, n = tr.lead.length, l = tr.lead[i % n];
       if (l && l !== '.') {
@@ -2633,6 +2638,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     get track() { return cur; },
     unlock() { if (ensure() && ac.state === 'suspended') ac.resume(); PT.unlockAudio(); },
     mute(m) { if (mg) mg.gain.value = m ? 0 : 1; },
+    /** una nota sola, suonata adesso (per chi suona nei giochi): K.music.nota('E5', 0.3) */
+    nota(n, dur, vol, type) { if (!ac || PT.muted) return; tone(typeof n === 'number' ? n : freq(n), ac.currentTime, dur || 0.3, type || 'square', vol || 0.05); },
     /** effetti in più rispetto a PT.sfx */
     sfx(name) {
       if (!ac || PT.muted) return;
@@ -2655,7 +2662,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* ---------- l'audio si riaccende da solo ----------
    * Uscendo dal browser (o cambiando app) il telefono sospende l'audio; al ritorno la musica restava muta perché si
    * provava a riaccenderla solo alla pressione del dito (pointerdown), che sul telefono non vale come gesto.
-   * Qui si riaccende quando la pagina torna visibile e a ogni tocco finito, clic o tasto, anche se lo stato è
+   * Con PT.rifaiAudioAlRitorno = true si riaccende quando la pagina torna visibile e a ogni tocco finito, clic o tasto, anche se lo stato è
    * «interrupted» (iPhone) e non solo «suspended»; la musica e gli effetti del motore insieme. */
   function riaccendi() {
     try {
@@ -2665,9 +2672,22 @@ canvas.pt-sprite { image-rendering: pixelated; }
     try { PT.unlockAudio && PT.unlockAudio(); } catch (e) { /* niente */ }
   }
   if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) riaccendi(); });
-    window.addEventListener('pageshow', riaccendi);
-    ['touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, riaccendi, { capture: true, passive: true }));
+    /* PT.rifaiAudioAlRitorno = true (di base spento): dopo il blocco schermo dell'iPhone il vecchio audio a volte resta
+     * muto anche se dice «running»; allora al primo tocco dopo il ritorno se ne fa uno nuovo e la musica riprende da lì */
+    let rifare = false;
+    function ricrea() {
+      try {
+        const vecchio = ac; ac = null; noiseBuf = null;
+        if (vecchio) { ensure(); if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); nextT = ac.currentTime + 0.06; } try { vecchio.close(); } catch (e) { /* niente */ } }
+      } catch (e) { /* niente audio */ }
+      try { if (PT.rifaiAudio) PT.rifaiAudio(); else if (PT.unlockAudio) PT.unlockAudio(); } catch (e) { /* niente */ }
+    }
+    // tutto spento di base: si accende solo nei giochi che mettono PT.rifaiAudioAlRitorno = true (gli altri restano identici)
+    function alTocco() { if (!PT.rifaiAudioAlRitorno) return; if (rifare) { rifare = false; ricrea(); } else riaccendi(); }
+    document.addEventListener('visibilitychange', () => { if (!PT.rifaiAudioAlRitorno) return; if (document.hidden) rifare = true; else riaccendi(); });
+    window.addEventListener('pagehide', () => { rifare = true; });
+    window.addEventListener('pageshow', () => { if (PT.rifaiAudioAlRitorno) riaccendi(); });
+    ['touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, alTocco, { capture: true, passive: true }));
   }
 
   /* ---------- disegno in pixel dell'arte ----------
@@ -3043,11 +3063,35 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *     trattore: true → a metà strada un trattore lento col rimorchio di fieno (si sorpassa, o si suona il clacson)
  *     semaforo: true → un incrocio col semaforo verde, le macchine ferme sulla traversa e i pedoni che aspettano (città)
  *     ghiaccio: quante lastre di ghiaccio (larghe due corsie): sopra non si sterza, si va dritti finché non finisce
+ *     accelera: 0.3 → la tua velocità sale lungo il viaggio, fino a +30% in fondo (il percorso fattibile ne tiene conto)
+ *     infittisce: 0.4 → il traffico si fa più fitto lungo il viaggio (in fondo le macchine sono il 40% più vicine)
+ *     cuoriObbligatori: true → non si arriva finché non hai preso tutti i cuori: se ne perdi uno la strada continua,
+ *              col traffico, e il cuore ripassa più avanti (l'arco compare solo dopo l'ultimo)
+ *     motorini: true → nel traffico anche i motorini, più svelti delle macchine
+ *     fermate: 2 → autobus fermi alla fermata (con le quattro frecce), nelle corsie di lato
+ *     lavori: 2 → corsie chiuse per lavori in corso (transenna e coni)
+ *     frane: 2 → sassi caduti che chiudono una corsia (strada di montagna)
+ *     strisce: 2 → strisce pedonali con le persone che attraversano (se le prendi è come un urto)
+ *     contromano: 3 → trattori che scendono in senso contrario nella corsia di sinistra
+ *     puntini: false → niente «…» sulla macchina che non può spostarsi col clacson
  *     night:    0…1 quanto è sera;   lightsAt: a che punto del viaggio (0…1) si accendono le luci (con night)
  *     snow:     true se nevica
  *     comments: [{ at: 0…1, who: { name, look }, text }]   battute durante il viaggio
  *     hint:     testo all'inizio;   finish: { label: 'Teatro', emoji: '🎭' } il cartello all'arrivo
  *     onHeart(n), onBonus(), onHit() → per il contatore della storia; le vite sono quelle di K.hud
+ *     — opzioni aggiunte dopo, tutte spente di base (chi non le chiede ha la strada di sempre) —
+ *     forme: { nome: righe } → sagome in più per i veicoli (righe intere, già specchiate), da usare in vehicle.model
+ *     inseguitore: { model, color, primo: 0.3, ritardo: 0.6, ogni: [5, 8], lampo: 0.5, disegna(A, x, yMuso, M) }
+ *              → un veicolo che ti sta dietro, sulla strada vera (la tua macchina sale un po' per fargli posto): segue
+ *              le tue corsie in ritardo, schiva il traffico; ogni tanto lampeggia coi fari e dopo «lampo» secondi
+ *              scatta nella corsia dov'eri: se sei ancora lì è un urto (−1 vita). Da primo (0…1 del viaggio) in poi.
+ *              onInseguitore('arriva' | 'lampeggia' | 'colpo' | 'schivato')
+ *     precedenze: [{ at: 0…1, tipo: 'pedone' | 'giallo' }] → le prove dell'esame: un pedone che attraversa sulle strisce
+ *              o un semaforo che diventa giallo. Tenendo B ci si ferma alla linea (e si resta fermi finché il pedone
+ *              è passato o torna il verde); se si passa senza fermarsi non è un urto, ma la prova non è riuscita.
+ *              Lì intorno niente traffico. onPrecedenza(tipo, 'attivo' | 'fermo' | 'passato');
+ *              disegnaPedone(A, x, y, p) → per disegnare chi attraversa (di base 🚶)
+ *     cambiano: 0…1 → quante macchine del traffico cambiano corsia da sole, con la freccia che lampeggia prima
  *   }
  * Se finiscono le vite ritorna { ok: false }: la storia decide se far ripartire il tratto. */
 (function () {
@@ -3092,6 +3136,18 @@ canvas.pt-sprite { image-rendering: pixelated; }
       'obbbbbbbbb', 'orbbbbbbbb', 'oooooooooo'
     ])
   };
+  Object.assign(SHAPES, {
+    motorino: mirror([ // 8×12: il faro, il manubrio, il casco di chi guida
+      '...o', '..oy', '..ob', 'oooo', '..ob', '.obb', '.oww', '.oww', '.obb', '..ob', '..or', '...o'
+    ]),
+    lavori: mirror([ // 18×20: la transenna a strisce e i coni
+      'ooooooooo', 'orcrcrcrc', 'orcrcrcrc', 'ooooooooo', '.t.....t.', '.........', '....ob...', '...obbo..', '...occo..', '..obbbbo.',
+      '.........', '..ob.....', '.obbo....', '.occo....', 'obbbbo...', '.........', '....ob...', '...obbo..', '...occo..', '..obbbbo.'
+    ]),
+    frana: mirror([ // 18×11: i sassi caduti dal monte
+      '....oooo.', '..oobbbbo', '.obbllbbo', 'obbbbbbdo', 'obdbbbddo', '.oobbddo.', '...oooo..', '.oo......', 'obbo.....', 'oddo.....', '.oo......'
+    ])
+  });
   const HEART = [
     '.ooo...ooo.',
     'orrro.orrro',
@@ -3179,6 +3235,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
   PT.strada = function (stage, K, opts) {
     opts = Object.assign({ vehicle: { model: 'utilitaria', color: '#4D7CFE' }, theme: 'campagna', duration: 45, lanes: 3, traffic: 0.4, hearts: 8, night: 0, comments: [] }, opts || {});
+    if (opts.forme) Object.assign(SHAPES, opts.forme);
     const th = THEMES[opts.theme] || THEMES.campagna;
     const me = vehicleSprite(K, opts.vehicle.model, opts.vehicle.color);
     const heart = K.pixmap(HEART, { o: INK, r: '#FF3D7F', w: '#FFFFFF' }, 'heart11');
@@ -3193,7 +3250,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         laneW = clamp(Math.floor(A.W * 0.23), 24, 32);
         roadW = laneW * lanesN;
         roadX = Math.round((A.W - roadW) / 2);
-        carY = Math.round(A.H - K.pad.bottom() - 10);
+        carY = Math.round(A.H - K.pad.bottom() - 10 - (opts.inseguitore ? 34 : 0)); // con l'inseguitore si sale: dietro c'è lui
         if (!S.x) S.x = laneX(S.lane);
       }
       const laneX = i => roadX + laneW * i + laneW / 2;
@@ -3207,13 +3264,15 @@ canvas.pt-sprite { image-rendering: pixelated; }
        * Prima di partire si prova il viaggio a velocità piena su una griglia (tempo × corsia): una macchina che chiuderebbe
        * ogni passaggio non si mette; i cuori e il 🎮 vanno solo dove ci si arriva davvero, uno dopo l'altro, e da lì
        * si arriva comunque al traguardo. Frenare o prendere una botta cambia i tempi: resta fattibile, solo diverso. */
-      const total = Math.round(S.vmax * opts.duration);
+      let total = Math.round(S.vmax * opts.duration);
+      const total0 = total, ACC = opts.accelera || 0;
+      const vtop = d => S.vmax * (1 + ACC * clamp(d / total0, 0, 1)); // la tua velocità piena in quel punto
       const VT = 0.42;                 // la velocità del traffico, rispetto alla tua
       const STEP = 0.05, CAMBIO = 7;   // la griglia: 50 ms; cambiare corsia vuole 0,35 s con tutte e due le corsie libere
       const gap = clamp(195 - opts.traffic * 125, 65, 210);
       const ch = me.height;
       // il viaggio a velocità piena, come in update(): dove sei al passo k
-      const Dk = []; { let d = 0, v = 0; for (let k = 0; d < total + 200 && k < 20000; k++) { Dk.push(d); for (let i = 0; i < 3; i++) { v += (S.vmax - v) * Math.min(1, STEP / 3 * 1.4); d += v * STEP / 3; } } }
+      const Dk = []; { let d = 0, v = 0; for (let k = 0; d < total + 200 && k < 20000; k++) { Dk.push(d); for (let i = 0; i < 3; i++) { v += (vtop(d) - v) * Math.min(1, STEP / 3 * 1.4); d += v * STEP / 3; } } }
       const NK = Dk.length;
       const kAt = d => { let lo = 0, hi = NK - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (Dk[m] < d) lo = m + 1; else hi = m; } return lo; };
       const blocked = []; for (let k = 0; k < NK; k++) blocked.push(new Int16Array(lanesN));
@@ -3271,8 +3330,29 @@ canvas.pt-sprite { image-rendering: pixelated; }
         const m = Math.round(total * 0.42), first = Math.floor(Math.random() * lanesN);
         for (let i = 0; i < lanesN && !place(m, (first + i) % lanesN, 'trattoreFieno', '#3E9E4F', 0.2); i++);
       }
-      for (let m = 340; m < total - 280; m += gap * (0.7 + Math.random() * 0.6)) {
-        const model = th.traffic[Math.floor(Math.random() * th.traffic.length)];
+      const fermi = []; // dove stanno fermate, lavori e frane (per disegnare il cartello o il segnale)
+      const fermo = (n, model, color, lanes, extra) => { for (let i = 0; i < n; i++) { const m = Math.round(total * (0.22 + 0.62 * (n > 1 ? i / (n - 1) : 0.5)) + (Math.random() - 0.5) * 120); const ls = lanes.slice().sort(() => Math.random() - 0.5); for (const l of ls) if (place(m, l, model, color, 0)) { cars[cars.length - 1].fermo = extra; fermi.push({ m, lane: l, extra }); break; } } };
+      if (opts.fermate) fermo(opts.fermate, 'autobus', '#4D7CFE', [0, lanesN - 1], 'fermata');
+      if (opts.lavori) fermo(opts.lavori, 'lavori', '#FF7A1F', [...Array(lanesN).keys()], 'lavori');
+      if (opts.frane) fermo(opts.frane, 'frana', '#8A8278', [...Array(lanesN).keys()], 'frana');
+      if (opts.contromano) for (let i = 0; i < opts.contromano; i++) { const m = Math.round(total * (0.18 + 0.7 * (opts.contromano > 1 ? i / (opts.contromano - 1) : 0.5))); if (place(m, 0, 'trattore', i % 2 ? '#D64545' : '#3E9E4F', -0.22)) cars[cars.length - 1].giu = true; }
+      // le strisce pedonali: chi attraversa occupa una corsia dopo l'altra; si mette solo se resta un passaggio
+      const PED = [];
+      for (let i = 0; i < (opts.strisce || 0); i++) {
+        const m = Math.round(total * (0.3 + 0.5 * (opts.strisce > 1 ? i / (opts.strisce - 1) : 0.5))), km = kAt(m - ch / 2), dir = i % 2 ? -1 : 1, vel = 1.15; // corsie al secondo
+        const p = { m, dir, vel, t0: km * STEP - (lanesN / vel) * (0.25 + Math.random() * 0.4), e: ['🚶', '🚶‍♀️'][i % 2] };
+        const lane = t => { const q = (t - p.t0) * vel; return q < 0 || q >= lanesN ? -1 : dir > 0 ? Math.floor(q) : lanesN - 1 - Math.floor(q); };
+        const ks = []; for (let k = 0; k < NK; k++) { if (Math.abs(m - (Dk[k] + ch / 2)) < ch / 2 + 8) { const l = lane(k * STEP); if (l >= 0) ks.push([k, l]); } else if (Dk[k] > m + ch) break; }
+        ks.forEach(([k, l]) => blocked[k][l]++);
+        if (!arriva(reach(0, [startLane]))) { ks.forEach(([k, l]) => blocked[k][l]--); continue; }
+        PED.push(p);
+      }
+      const INF = opts.infittisce || 0, mix = th.traffic.concat(opts.motorini ? ['motorino', 'motorino'] : []);
+      const PREC = (opts.precedenze || []).map(p => ({ tipo: p.tipo, L: Math.round(total * p.at), stato: 'lontano', t: 0, px: null }));
+      for (let m = 340; m < total - 280; m += gap * (1 - INF * m / total) * (0.7 + Math.random() * 0.6)) {
+        if (PREC.length && PREC.some(p => Math.abs(m - p.L) < 430)) continue; // vicino alle prove dell'esame, strada sgombra
+        const model = mix[Math.floor(Math.random() * mix.length)];
+        if (model === 'motorino') { place(m, Math.floor(Math.random() * lanesN), 'motorino', TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)], 0.55); continue; }
         place(m, Math.floor(Math.random() * lanesN), model, model === 'trattore' ? (Math.random() < 0.5 ? '#3E9E4F' : '#D64545') : TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)], VT);
       }
       cars.sort((a, b) => a.f - b.f);
@@ -3370,13 +3450,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
       function update(dt) {
         S.t += dt;
         S.braking = !S.done && K.pad.held('b');
-        const target = S.done ? Math.max(0, S.vmax * (1 - S.end * 0.9)) : S.vmax * (S.slow > 0 ? 0.45 : S.braking ? 0.38 : 1);
+        let target = S.done ? Math.max(0, S.vmax * (1 - S.end * 0.9)) : vtop(S.d) * (S.slow > 0 ? 0.45 : S.braking ? 0.38 : 1);
+        if (PREC.length) target = precedenze(target);
         S.v += (target - S.v) * Math.min(1, dt * (S.slow > 0 || S.braking ? 6 : 1.4));
         S.honkCd = Math.max(0, S.honkCd - dt); S.honk = Math.max(0, S.honk - dt); S.slide = Math.max(0, (S.slide || 0) - dt);
         const st = K.stick();
         if (Math.abs(st.x) > 0.55) { if (armed) { move(st.x < 0 ? -1 : 1); armed = false; } } else if (Math.abs(st.x) < 0.3) armed = true;
         if (K.pad.take('a')) honk();
+        const d0 = S.d;
         S.d += S.v * dt;
+        if (PREC.length) precedenzeDopo(d0);
         S.inv = Math.max(0, S.inv - dt); S.slow = Math.max(0, S.slow - dt);
         S.x += (laneX(S.lane) - S.x) * Math.min(1, dt * 11);
         S.tilt *= Math.pow(0.02, dt);
@@ -3386,7 +3469,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         // cosa entra in scena
         for (const e of cars) if (!e.in && e.f + e.vt * S.vmax * S.t < S.d + carY + 40) {
           e.in = true; const spr = vehicleSprite(K, e.model, e.color);
-          live.push({ type: 'car', wy: e.f + e.vt * S.vmax * S.t, x: laneX(e.lane), lane: e.lane, model: e.model, color: e.color, vt: e.vt, spr, w: spr.width, h: spr.height });
+          live.push({ type: 'car', wy: e.f + e.vt * S.vmax * S.t, x: laneX(e.lane), lane: e.lane, model: e.model, color: e.color, vt: e.vt, spr, w: spr.width, h: spr.height, fermo: e.fermo, giu: e.giu });
         }
         while (next < events.length && events[next].at < S.d + carY + 40) {
           const e = events[next++];
@@ -3394,6 +3477,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         }
         live.forEach(o => {
           if (o.type === 'car') { o.wy += o.vt * S.vmax * dt; if (o.tx != null) o.x += (o.tx - o.x) * Math.min(1, dt * 3.5); o.blink = Math.max(0, (o.blink || 0) - dt); o.nope = Math.max(0, (o.nope || 0) - dt); }
+          if (opts.cambiano && o.type === 'car' && !o.fermo && !o.giu) cambia(o);
           const y = sy(o.wy);
           if (y > A.H + 60) o.dead = true;
           if (o.got || S.done && o.type === 'car') return;
@@ -3408,12 +3492,162 @@ canvas.pt-sprite { image-rendering: pixelated; }
             else { S.bonus++; K.music.sfx('bonus'); burst(o.x, y, '#FFD23F', 16); opts.onBonus && opts.onBonus(); }
           }
         });
+        PED.forEach(p => { // chi attraversa: se lo prendi è come un urto (e lui fa un salto indietro)
+          const q = (S.t - p.t0) * p.vel; p.x = p.dir > 0 ? roadX - 6 + q * laneW : roadX + roadW + 6 - q * laneW;
+          if (p.hit || S.done || S.inv > 0) return;
+          const y = sy(p.m) - 4, cy = carY - me.height / 2;
+          if (Math.abs(p.x - S.x) < me.width / 2 + 2 && Math.abs(y - cy) < me.height / 2 + 3) { p.hit = true; p.t0 -= 0.6 / p.vel; crash({ wy: 0 }); }
+        });
+        if (opts.cuoriObbligatori && !S.done) { // i cuori persi ripassano più avanti: la strada continua finché non li hai tutti
+          live.forEach(o => { if (o.type === 'heart' && !o.got && o.dead && !o.contato) { o.contato = true; S.persi = (S.persi || 0) + 1; } });
+          const avanti = live.filter(o => o.type === 'heart' && !o.got && !o.dead).length + events.slice(next).filter(e => e.type === 'heart').length;
+          const mancano = opts.hearts - S.got - avanti;
+          if (mancano > 0 && S.d > total - 420) estendi(mancano);
+          if (S.got >= opts.hearts && S.esteso && total > S.d + 470) total = Math.round(S.d + 470);
+        }
+        if (INS) inseguitore(dt);
         for (let i = live.length - 1; i >= 0; i--) if (live[i].dead) live.splice(i, 1);
         parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.g) { p.vy += p.g * dt; p.vx *= 1 - dt * 1.5; } });
         for (let i = parts.length - 1; i >= 0; i--) if (parts[i].life <= 0) parts.splice(i, 1);
         // arrivo
         if (!S.done && S.d >= total) { S.done = true; K.music.sfx('clacson'); if (opts.finish) confetti(); }
         if (S.done) { S.end += dt * 0.7; if (S.end >= 1.4) finish(true); }
+      }
+      /** la strada continua: altri metri col traffico (a file, sempre con una corsia libera) e i cuori che mancano */
+      function estendi(n) {
+        const a = total; total += 420 + n * 400; S.esteso = true;
+        K.toast(n > 1 ? 'Ne mancano ' + n + ' ❤️: si continua!' : 'Ne manca 1 ❤️: si continua!');
+        const cuori = []; for (let i = 0; i < n; i++) { const d = a + 300 + i * 400, lane = Math.floor(Math.random() * lanesN); cuori.push({ d, lane }); events.push({ at: d, type: 'heart', lane, k: -1 }); }
+        const vv = vtop(S.d);
+        for (let m = a + 140; m < total - 120; m += 150 + Math.random() * 70) {
+          const vietate = cuori.filter(c => Math.abs(c.d - m) < 140).map(c => c.lane), libere = [...Array(lanesN).keys()].filter(l => !vietate.includes(l));
+          const quante = Math.min(libere.length - (vietate.length ? 0 : 1), Math.random() < 0.35 ? 2 : 1); if (quante <= 0) continue;
+          libere.sort(() => Math.random() - 0.5).slice(0, quante).forEach(l => {
+            const model = th.traffic[Math.floor(Math.random() * th.traffic.length)], tArr = S.t + (m - S.d) / Math.max(60, vv), h = vehicleSprite(K, model, '#888888').height;
+            cars.push({ f: Math.round(m - VT * S.vmax * tArr), lane: l, model, h, vt: VT, color: TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)], ks: [] });
+          });
+        }
+      }
+      /* ---------- le macchine che cambiano corsia da sole (opts.cambiano): prima la freccia, poi si spostano ---------- */
+      function cambia(o) {
+        if (o.deciso) { if (o.cambio && S.t >= o.cambio.at) { o.lane = o.cambio.lane; o.tx = laneX(o.lane); o.cambio = null; } return; }
+        const y = sy(o.wy);
+        if (y < 24 || y > carY - me.height - 150) return;
+        o.deciso = true;
+        if (o.hit || o.moved || Math.random() > opts.cambiano) return;
+        const ls = [o.lane - 1, o.lane + 1].filter(l => l >= 0 && l < lanesN && !live.some(q => q !== o && q.type === 'car' && (q.lane === l || (q.cambio && q.cambio.lane === l)) && Math.abs(q.wy - o.wy) < (o.h + q.h) / 2 + 40));
+        if (!ls.length) return;
+        o.cambio = { lane: ls[Math.floor(Math.random() * ls.length)], at: S.t + 0.9 }; o.blink = 1.7; o.moved = true;
+      }
+      /* ---------- le prove dell'esame (opts.precedenze): il pedone sulle strisce, il semaforo giallo ---------- */
+      const lineaDi = p => p.L - ch; // dove si ferma il muso della macchina
+      function precedenze(target) {
+        for (const p of PREC) {
+          const linea = lineaDi(p);
+          if (p.stato === 'lontano' && !S.done && linea - S.d < 330) { p.stato = 'attivo'; p.t = S.t; K.music.sfx('lane'); opts.onPrecedenza && opts.onPrecedenza(p.tipo, 'attivo'); }
+          if (p.stato === 'attivo' && S.braking) {
+            target = Math.min(target, Math.max(0, (linea - 3 - S.d) * 2.2));
+            if (S.v < 6 && linea - S.d < 60) { p.stato = 'fermo'; p.tf = S.t; opts.onPrecedenza && opts.onPrecedenza(p.tipo, 'fermo'); }
+          }
+          if (p.stato === 'fermo') {
+            target = 0; S.v = Math.min(S.v, 2);
+            if (p.tipo === 'giallo' ? S.t - p.tf > 1.9 : p.px != null && p.px > roadX + roadW + 6) p.stato = 'via';
+          }
+        }
+        return target;
+      }
+      function precedenzeDopo(d0) {
+        for (const p of PREC) {
+          const linea = lineaDi(p);
+          if (p.stato === 'fermo' || (p.stato === 'attivo' && S.braking)) { if (d0 <= linea - 2 && S.d > linea - 2) S.d = linea - 2; }
+          if (p.stato === 'attivo' && S.d > linea + 2) {
+            if (p.tipo === 'pedone' && p.px != null && p.px > roadX + roadW + 4) p.stato = 'via'; // era già passato: tutto a posto
+            else { p.stato = 'passato'; p.tp = S.t; opts.onPrecedenza && opts.onPrecedenza(p.tipo, 'passato'); }
+          }
+          if (p.tipo === 'pedone' && p.stato !== 'lontano') { // chi attraversa: 4,5 secondi da un marciapiede all'altro (senza frenare
+            // ci arrivi mentre è ancora a metà); se passi, torna indietro di corsa
+            if (p.stato === 'passato') p.px += (roadX - 12 - p.px) * 0.4;
+            else p.px = roadX - 10 + (roadW + 22) / 4.5 * Math.max(0, S.t - p.t - 0.3);
+
+          }
+        }
+      }
+      const statoGiallo = p => p.stato === 'lontano' || p.stato === 'via' ? 'verde' : p.stato === 'attivo' && S.t - p.t < 1.3 ? 'giallo' : 'rosso';
+      function disegnaPrecedenze() {
+        PREC.forEach(p => {
+          const y = Math.round(sy(p.L)); if (y < -30 || y > A.H + 30) return;
+          if (p.tipo === 'pedone') {
+            for (let x = roadX + 3; x < roadX + roadW - 3; x += 6) A.rect(x, y - 12, 3, 12, '#F3F0FF');
+            const px = p.px == null ? roadX - 10 : p.px, py = y - 3, salta = p.stato === 'passato' && S.t - p.tp < 0.5 ? -3 : 0;
+            if (px > -12 && px < A.W + 12) {
+              if (opts.disegnaPedone) opts.disegnaPedone(A, Math.round(px), py + salta, p);
+              else A.emoji('🚶', px, py - 6 + salta, 10);
+              if (p.stato === 'passato' && S.t - p.tp < 1.6) A.text('!', px, py - 20, { size: 8, color: '#FF3D3D' });
+            }
+          } else {
+            const st = statoGiallo(p), x = roadX + roadW + 6;
+            A.rect(roadX + 1, y - 2, roadW - 2, 2, '#F3F0FF'); // la linea d'arresto
+            A.rect(x, y - 22, 1, 22, '#3A3F55'); A.rect(x - 3, y - 36, 7, 16, INK); A.rect(x - 2, y - 35, 5, 14, '#1F2233');
+            A.rect(x - 1, y - 34, 3, 3, st === 'rosso' ? '#FF3D3D' : '#4A2020'); A.rect(x - 1, y - 30, 3, 3, st === 'giallo' ? '#FFC21F' : '#4A3A18'); A.rect(x - 1, y - 26, 3, 3, st === 'verde' ? '#3DFF7A' : '#1F3A28');
+            glow(x, st === 'rosso' ? y - 33 : st === 'giallo' ? y - 29 : y - 25, 7, st === 'rosso' ? '255,80,80' : st === 'giallo' ? '255,200,60' : '80,255,140');
+            if (st !== 'verde') { A.ctx.globalAlpha = 0.35; A.rect(x - 4, y - 37, 9, 18, st === 'rosso' ? '#FF3D3D' : '#FFC21F'); A.ctx.globalAlpha = 1; }
+          }
+          if (p.stato === 'attivo' && !S.braking && Math.floor(S.t * 4) % 2) A.text('B: frena!', roadX + roadW / 2, y - 18, { size: 6, color: '#FFD23F' });
+        });
+      }
+      /* ---------- chi ti sta dietro (opts.inseguitore) ---------- */
+      const INS = opts.inseguitore ? Object.assign({ model: 'maggiolino', color: '#5FA8EC', primo: 0.3, ritardo: 0.6, ogni: [5, 8], lampo: 0.5 }, opts.inseguitore) : null;
+      const mspr = INS ? vehicleSprite(K, INS.model, INS.color) : null;
+      let M = null;
+      const BASE = 6; // quanti pixel fra il nostro paraurti e il suo muso
+      const ingombro = (l, y0, y1) => live.some(o => o.type === 'car' && !o.dead && (o.lane === l || Math.abs(o.x - laneX(l)) < laneW * 0.7) && sy(o.wy) > y0 && sy(o.wy) - o.h < y1);
+      function inseguitore(dt) {
+        const avvisa = e => INS.on && INS.on(e) || (opts.onInseguitore && opts.onInseguitore(e));
+        if (!M) {
+          if (S.d / total < INS.primo || S.done) return;
+          M = { lane: S.lane, x: laneX(S.lane), dist: A.H - carY + 10, fase: 'arriva', t: S.t, storia: [], prossimo: S.t + 3.5, colpi: 0 };
+          avvisa('arriva');
+        }
+        M.storia.push({ t: S.t, lane: S.lane }); while (M.storia.length > 2 && M.storia[1].t <= S.t - INS.ritardo) M.storia.shift();
+        const mh = mspr.height, y0 = carY + M.dist - 6, y1 = carY + M.dist + mh + 6;
+        if (M.fase === 'arriva' || M.fase === 'segue' || M.fase === 'torna') {
+          const vuole = M.storia[0].lane;
+          if (!ingombro(vuole, y0, y1)) M.lane = vuole;
+          else if (ingombro(M.lane, y0, y1)) { const l = [...Array(lanesN).keys()].find(l => !ingombro(l, y0, y1)); if (l != null) M.lane = l; }
+          const chiuso = ingombro(M.lane, y0, y1);
+          M.dist += chiuso ? 110 * dt : (BASE - M.dist) * Math.min(1, dt * 2.2);
+          if (M.fase === 'arriva' && Math.abs(M.dist - BASE) < 2) M.fase = 'segue';
+          if (M.fase === 'torna' && Math.abs(M.dist - BASE) < 2) { M.fase = 'segue'; M.prossimo = S.t + INS.ogni[0] + Math.random() * (INS.ogni[1] - INS.ogni[0]); }
+          const libera = l => l >= 0 && l < lanesN && !ingombro(l, carY - me.height - 46, carY + 10) && !iceAt(S.d, S.lane);
+          const pronte = !PREC.some(p => p.stato === 'attivo' || p.stato === 'fermo') && !(INS.pausa && INS.pausa());
+          if (M.fase === 'segue' && !S.done && S.t >= M.prossimo && S.inv <= 0 && pronte && M.lane === S.lane && Math.abs(M.x - laneX(S.lane)) < 2 && Math.abs(M.dist - BASE) < 3 && (libera(S.lane - 1) || libera(S.lane + 1))) {
+            M.fase = 'lampeggia'; M.t = S.t; M.bersaglio = S.lane; K.music.sfx('clacson'); avvisa('lampeggia');
+          }
+        } else if (M.fase === 'lampeggia') {
+          if (S.t - M.t >= INS.lampo) { M.fase = 'scatto'; M.t = S.t; K.music.sfx('motore'); }
+        } else if (M.fase === 'scatto') {
+          M.lane = M.bersaglio;
+          M.dist -= 300 * dt;
+          if (S.lane === M.bersaglio && Math.abs(S.x - laneX(M.bersaglio)) < laneW * 0.6 && M.dist <= 1 && S.inv <= 0 && !S.done) { M.colpi++; crash({ wy: 0 }); avvisa('colpo'); M.fase = 'torna'; }
+          else if (M.dist <= -me.height * 0.55) { avvisa('schivato'); M.fase = 'torna'; }
+        }
+        M.x += (laneX(M.lane) - M.x) * Math.min(1, dt * (M.fase === 'scatto' ? 10 : 5));
+      }
+      function disegnaInseguitore() {
+        if (!M) return;
+        const yb = Math.round(carY + M.dist + mspr.height), x = Math.round(M.x), muso = yb - mspr.height;
+        if (muso > A.H + 4) return;
+        if (M.fase === 'scatto') for (let i = 0; i < 4; i++) A.rect(x - 7 + i * 4, yb + 2 + (i % 2) * 3, 1, 6, 'rgba(255,255,255,.55)'); // le righe della velocità
+        A.rect(x - mspr.width / 2 + 2, muso + 3, mspr.width, mspr.height, 'rgba(36,18,74,.25)');
+        A.sprite(mspr, x, yb);
+        if (INS.disegna) INS.disegna(A, x, muso, M);
+        const lampa = M.fase === 'lampeggia' && Math.floor((S.t - M.t) * 12) % 2 === 0;
+        if (lampa) { // i fari: due lampi gialli e il fascio di luce in avanti
+          A.ctx.globalAlpha = 0.28; for (let i = 0; i < 16; i++) A.rect(x - 4 - Math.round(i * 0.4), muso - i, 9 + Math.round(i * 0.8), 1, '#FFF3B0'); A.ctx.globalAlpha = 1;
+          A.rect(x - 6, muso + 2, 3, 2, '#FFFFFF'); A.rect(x + 4, muso + 2, 3, 2, '#FFFFFF');
+          glow(x - 5, muso + 3, 6, '255,240,170'); glow(x + 5, muso + 3, 6, '255,240,170');
+        }
+        if (lightsOn()) lamp(x, muso, -1);
       }
       function crash(o) {
         S.hits++; S.inv = 1.6; S.slow = 0.7;
@@ -3430,7 +3664,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if (finished) return; finished = true;
         stage.onResize = prevResize;
         K.input(null); K.pad.hide();
-        resolve({ ok, hearts: S.got, hits: S.hits, bonus: S.bonus });
+        resolve({ ok, hearts: S.got, hits: S.hits, bonus: S.bonus, persi: S.persi || 0 });
       }
 
       /* ---------- disegno ---------- */
@@ -3565,12 +3799,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
         sideDecor(0, 0, roadX - 4);
         sideDecor(1, roadX + roadW + 4, A.W);
         if (opts.finish) finishGround(); // la linea a scacchi per terra: le macchine ci passano sopra
+        if (PREC.length) disegnaPrecedenze();
         // cuori, bonus, traffico
         live.forEach(o => {
           const y = sy(o.wy);
-          if (o.type === 'car') { A.rect(o.x - o.w / 2 + 1, y - o.h + 2, o.w, o.h, 'rgba(36,18,74,.25)'); A.sprite(o.spr, o.x, y);
-            if (o.blink > 0 && Math.floor(o.blink * 6) % 2) { const sx = o.tx > o.x - 0.5 ? o.x + o.w / 2 - 2 : o.x - o.w / 2; A.rect(sx, y - o.h + 3, 2, 2, '#FFB020'); A.rect(sx, y - 4, 2, 2, '#FFB020'); }
-            if (o.nope > 0) A.text('…', o.x, y - o.h - 4, { size: 6, color: '#FFFFFF' }); if (lightsOn()) { lamp(o.x, y - o.h, -1); glow(o.x - 4, y - 1, 5, '255,80,80'); glow(o.x + 4, y - 1, 5, '255,80,80'); } }
+          if (o.type === 'car') { A.rect(o.x - o.w / 2 + 1, y - o.h + 2, o.w, o.h, 'rgba(36,18,74,.25)'); A.sprite(o.spr, o.x, y, { flipY: !!o.giu });
+            if (o.fermo === 'fermata' && Math.floor(S.t * 3) % 2) { [o.x - o.w / 2, o.x + o.w / 2 - 2].forEach(fx => { A.rect(fx, y - o.h + 3, 2, 2, '#FFB020'); A.rect(fx, y - 4, 2, 2, '#FFB020'); }); }
+            if (o.fermo === 'fermata') { const sx = o.lane === 0 ? roadX - 8 : roadX + roadW + 7, s0 = y - o.h + 6; A.rect(sx, s0, 1, 14, '#5D6270'); A.rect(sx - 4, s0 - 6, 9, 7, INK); A.rect(sx - 3, s0 - 5, 7, 5, '#4D7CFE'); A.rect(sx - 2, s0 - 4, 5, 1, '#FFFFFF'); A.rect(sx - 2, s0 - 2, 5, 1, '#FFFFFF'); }
+            if (o.fermo === 'lavori' && Math.floor(S.t * 4) % 2) { A.rect(o.x - 6, y - o.h - 2, 2, 2, '#FFB020'); A.rect(o.x + 4, y - o.h - 2, 2, 2, '#FFB020'); }
+            if (o.blink > 0 && Math.floor(o.blink * 6) % 2) { const destra = o.cambio ? o.cambio.lane > o.lane : o.tx > o.x - 0.5, sx = destra ? o.x + o.w / 2 - 2 : o.x - o.w / 2; A.rect(sx, y - o.h + 3, 2, 2, '#FFB020'); A.rect(sx, y - 4, 2, 2, '#FFB020'); }
+            if (o.nope > 0 && opts.puntini !== false) A.text('…', o.x, y - o.h - 4, { size: 6, color: '#FFFFFF' }); if (lightsOn()) { lamp(o.x, y - o.h, -1); glow(o.x - 4, y - 1, 5, '255,80,80'); glow(o.x + 4, y - 1, 5, '255,80,80'); } }
           else if (!o.got) {
             const bob = Math.round(Math.sin(S.t * 5 + o.at) * 1.5);
             if (o.type === 'heart') A.sprite(heart, o.x, y + bob);
@@ -3578,6 +3816,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
             if (lightsOn()) glow(o.x, y - 4, 8, '255,120,170');
           }
         });
+        PED.forEach(p => { // le strisce e chi attraversa
+          const y = Math.round(sy(p.m)); if (y < -14 || y > A.H + 14) return;
+          for (let x = roadX + 3; x < roadX + roadW - 3; x += 6) A.rect(x, y - 12, 3, 12, '#F3F0FF');
+          if (p.x > -10 && p.x < A.W + 10) A.emoji(p.e, p.x, y - 6 + Math.round(Math.abs(Math.sin(S.t * 8)) * -1), 10);
+        });
+        if (INS) disegnaInseguitore();
         // la nostra macchina
         const blink = S.inv > 0 && Math.floor(S.inv * 10) % 2 === 0;
         const shakeY = Math.round(Math.sin(S.t * 30) * (S.v > 10 ? 0.5 : 0));
@@ -3689,7 +3933,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
       function lamp(x, y) { beams.push({ x, y }); glow(x - 3, y + 1, 4); glow(x + 3, y + 1, 4); }
 
       stage.loop(update, draw);
-      stage.debug = { S, live, cars, events, ICE, route, kAt, laneX, sy, total, lanes: lanesN, get carY() { return carY; }, get laneW() { return laneW; } }; // per le prove automatiche
+      stage.debug = { S, live, cars, events, ICE, route, kAt, laneX, sy, total, lanes: lanesN, get carY() { return carY; }, get laneW() { return laneW; }, PREC, get ins() { return M; }, get roadX() { return roadX; }, get roadW() { return roadW; } }; // per le prove automatiche
+
       K.music.sfx('motore');
     });
   };
@@ -3731,9 +3976,20 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *     passo: 4.6, corsa: 1.35 → velocità del passo (caselle al secondo, di base 3.4) e quanto più svelti si va con B (di base 1.6)
  *     freccia: (A, x, y, dir, t) => … → disegna lei la freccia gialla dell’arrivo (dir: 'giu' sopra l’arrivo, 'su'/'giu' sul bordo); di base quella piccola
  *     foes[].morbido: true (con effect 'lascia') → l'urto è leggero: rimbalzo, «ops!», niente lampo rosso (f.ops: la frase)
+ *     cosa: (A, x, y, t, it) => … → disegna lei le cose da prendere (items visibili; (x, y) = la casella in pixel). Di base spenta
+ *     raccolta: (A, x, y, t, p) => … → disegna lei gli oggetti da raccogliere (pickups non nascosti; (x, y) = la casella in pixel);
+ *              di base l'emoji che saltella
  *     solidi: ['squilla'] → i nemici di quel tipo (fermi) non si attraversano: ci sbatti contro
  *     puntini: false → niente fumetti coi tre puntini (chi deve parlare lo fa da solo, con npcs[].auto) e il tasto A
  *              senza «…» quando non c'è niente da fare (di base acceso: niente cambia)
+ *     trappole: [{ key: 'u', kind: 'botola' | 'sacco', period: 3.2, open: 1.1, warn: 0.7 }] → caselle che ogni tanto fanno male:
+ *              la botola trema e poi si apre (se ci sei sopra perdi una vita); il sacco di sabbia (sul pavimento la croce
+ *              di nastro) fa prima l'ombra e poi cade (di base nessuna trappola)
+ *     perdiCose: true → quando perdi una vita, le cose già raccolte (items) ti cadono intorno e vanno riprese; onDrop(n);
+ *              testoCaduta: n => '…' la scritta (di base «Ti sono cadute n cose!»)
+ *     foes[].largo: 0.95 → chi porta qualcosa di largo (una scenografia) ti colpisce fino a quella distanza di lato
+ *     silenzioso: true → prendendo le cose (items) niente scritta «Preso…», solo il suono (di base la scritta c'è)
+ *     foes[].disegno: (A, x, y, t, f) => … → disegno in più sopra chi si muove (le borse della spesa, la scenografia in mano…)
  *     personeSolide: true → le persone ferme (npcs) non si attraversano: ci giri intorno (di base spento: niente cambia)
  *     bordoPieno: '#' → come true, ma sotto si ripete sempre quella casella (es. il muro), non le porte dell'ultima fila
  *     bordoPieno: true → sotto l'ultima fila della mappa (dietro i comandi) si ripete l'ultima fila, invece del buio con
@@ -3744,7 +4000,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *     timer, timerLabel,  energy: true (energia che cala mentre porti le cose; il cornetto la riempie)
  *     under: { 'm': '.' } il pavimento sotto le lettere delle cose (di base quello del tema),
  *     onItem(item, n), onDeliver(level, need), onHeart(), onBonus(), onPickup(p), hint
+ *     tastoA(P, S, { consegna }): facoltativo, a ogni fotogramma; se dà { label, go } quella è l'azione del tasto A (prima di
+ *              tutte le altre); consegna() segna una consegna al bersaglio come il tasto A vicino al bersaglio. Di base spento.
  *   } */
+
 (function () {
   'use strict';
   const { hash, clamp } = PT.util;
@@ -3950,7 +4209,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     opts = Object.assign({ mode: 'raccogli', items: [], pickups: [], foes: [], npcs: [], sources: [] }, opts || {});
     const TH = THEMES[opts.theme] || THEMES.base;
     const map = opts.map, ROWS = map.length, COLS = Math.max(...map.map(r => r.length));
-    const ents = { items: [], pickups: [], foes: [], npcs: [], sources: [], target: [], goal: [], rings: [] };
+    const ents = { items: [], pickups: [], foes: [], npcs: [], sources: [], target: [], goal: [], rings: [], traps: [] };
     const tiles = [];
     let spawn = null;
     const byKey = (list, ch) => list.find(x => x.key === ch);
@@ -3965,6 +4224,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if ((def = byKey(opts.items, ch))) ents.items.push(Object.assign({ x: cx, y: cy, got: false }, def));
         else if ((def = byKey(opts.pickups, ch))) ents.pickups.push(Object.assign({ x: cx, y: cy, got: false }, def));
         else if ((def = byKey(opts.foes, ch))) ents.foes.push(Object.assign({ x: cx, y: cy, x0: cx, y0: cy, ph: hash(r * 7 + c) * 3, vx: 0, vy: 0 }, def));
+        else if ((def = byKey(opts.trappole || [], ch))) ents.traps.push(Object.assign({ x: cx, y: cy, r, c, ph: hash(r * 13 + c * 7) * (def.period || 3.2) }, def));
         else if ((def = byKey(opts.npcs, ch))) ents.npcs.push(Object.assign({ x: cx, y: cy, talked: false }, def));
         else if ((def = byKey(opts.sources, ch))) ents.sources.push(Object.assign({ x: cx, y: cy, r, c }, def));
         else if (opts.target && ch === opts.target.key) ents.target.push({ x: cx, y: cy, r, c });
@@ -4027,7 +4287,15 @@ canvas.pt-sprite { image-rendering: pixelated; }
         burst(P.x, P.y - 0.8, '#FF3D7F', 10);
         if (f && f.effect === 'lascia') { if (P.carry) { K.toast('Ti è caduto ' + P.carry.name + '!'); P.carry = null; } if (S.energy != null) S.energy = Math.max(0, S.energy - 0.25); K.hud.set({ energy: S.energy }); return; }
         K.hud.set({ lives: Math.max(0, K.hud.state.lives - 1) });
-        if (K.hud.state.lives <= 0) end(false, 'vite');
+        if (K.hud.state.lives <= 0) return end(false, 'vite');
+        if (opts.perdiCose) { // le cose raccolte cadono intorno: vanno riprese
+          const prese = ents.items.filter(i => i.got);
+          prese.forEach((it, k) => {
+            for (let tent = 0; tent < 30; tent++) { const a = (k / prese.length) * Math.PI * 2 + tent * 0.7, d = 1.4 + (tent % 5) * 0.5, nx = P.x + Math.cos(a) * d, ny = P.y + Math.sin(a) * d; if (!blocked(nx, ny) && nx > 0.5 && ny > 0.5 && nx < COLS - 0.5 && ny < ROWS - 0.5) { it.x = nx; it.y = ny; break; } }
+            it.got = false; it.hidden = false; burst(it.x, it.y, '#FF3D7F', 6);
+          });
+          if (prese.length) { S.got -= prese.length; if (S.goalOn && opts.mode === 'raccogli') S.goalOn = false; K.toast(opts.testoCaduta ? opts.testoCaduta(prese.length) : prese.length > 1 ? 'Ti sono cadute ' + prese.length + ' cose!' : 'Ti è caduta una cosa!'); opts.onDrop && opts.onDrop(prese.length, prese); }
+        }
       }
       function end(ok, reason) {
         if (S.done) return; S.done = true;
@@ -4035,7 +4303,15 @@ canvas.pt-sprite { image-rendering: pixelated; }
         K.pad.label(null);
         setTimeout(() => { stage.onResize = prevResize; K.input(null); K.pad.hide(); resolve({ ok, hits: S.hits, reason, silenced: S.silenced }); }, ok ? 500 : 800);
       }
+      function consegnaOra() { // una consegna al bersaglio (il tasto A vicino al bersaglio, o opts.tastoA)
+        const tgo = opts.target || {};
+        S.level++; const box = targetBox(); burst(box.cx, box.cy, '#4DC9FF', 16); PT.sfx('match');
+        P.carry = null;
+        opts.onDeliver && opts.onDeliver(S.level, tgo.need);
+        if (S.level >= (tgo.need || 1)) openGoal();
+      }
       function openGoal() {
+
         S.goalOn = true; PT.sfx('match');
         if (!ents.goal.length) return end(true);
         if (opts.goal && opts.goal.label) K.toast(opts.goal.label);
@@ -4100,7 +4376,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
         const tgo = opts.mode === 'consegna' ? (opts.target || {}) : null, want = tgo && tgo.order ? tgo.order[S.level] : null;
         const tgt = tgo && P.carry && ents.target.some(t => near(t, 1.5));
         const src = tgo && !P.carry && S.level < (tgo.need || 1) && ents.sources.find(s => near(s, 1.15));
-        if (rg) act = { label: opts.rings.action || 'Shh!', go: () => {
+        // opts.tastoA (facoltativo): un'azione del gioco che viene prima di tutte le altre; riceve { consegna } per segnare una consegna
+        const extra = opts.tastoA ? opts.tastoA(P, S, { consegna: consegnaOra }) : null;
+        if (extra) act = extra;
+        else if (rg) act = { label: opts.rings.action || 'Shh!', go: () => {
           rg.ringing = 0; rg.done = true; rg.shh = 1.6; S.silenced++;
           burst(rg.x, rg.y - 1, '#FF3D7F', 12); K.music.sfx('heart');
           const tot = ents.rings.length;
@@ -4110,10 +4389,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         else if (gl) act = { label: opts.goal.action, go: () => { if (opts.goal.enter) { P.gone = true; PT.sfx('bounce'); } end(true); } };
         else if (tgt) act = { label: tgo.action || 'Metti', go: () => {
           if (want && P.carry.e !== want) { K.toast('Adesso serve ' + want); return; }
-          S.level++; const box = targetBox(); burst(box.cx, box.cy, '#4DC9FF', 16); PT.sfx('match');
-          P.carry = null;
-          opts.onDeliver && opts.onDeliver(S.level, tgo.need);
-          if (S.level >= (tgo.need || 1)) openGoal();
+          consegnaOra();
         } };
         else if (src) act = { label: src.action || 'Prendi', go: () => {
           if (want && src.e !== want) { K.toast('Adesso serve ' + want); return; }
@@ -4127,7 +4403,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
           if (it.got || !near(it, 0.7)) return;
           it.got = true; S.got++; K.music.sfx('pick'); burst(it.x, it.y, '#FFD23F', 12);
           const left = ents.items.filter(i => !i.got).length;
-          K.toast(`${it.e} Preso ${it.name}!` + (left ? ` Ne manca ${left}` : ''));
+          if (!opts.silenzioso) K.toast(`${it.e} Preso ${it.name}!` + (left ? ` Ne manca ${left}` : ''));
           opts.onItem && opts.onItem(it, S.got);
           if (!left) setTimeout(openGoal, 600);
         });
@@ -4144,6 +4420,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
         });
         // l'arrivo
         if (S.goalOn && !(opts.goal && opts.goal.action) && ents.goal.some(g => near(g, 0.6))) end(true);
+        // le trappole: la botola trema e si apre, il sacco fa l'ombra e cade
+        ents.traps.forEach(tr => {
+          const per = tr.period || 3.2, open = tr.open || 1.1, warn = tr.warn || 0.7, ph = (S.t + tr.ph) % per;
+          tr.state = ph < per - open - warn ? 'calma' : ph < per - open ? 'avviso' : 'pericolo';
+          tr.k = tr.state === 'pericolo' ? (ph - (per - open)) / open : tr.state === 'avviso' ? (ph - (per - open - warn)) / warn : 0;
+          if (tr.state === 'pericolo' && !tr.suono) { tr.suono = true; if (Math.hypot(P.x - tr.x, P.y - tr.y) < 5) PT.sfx(tr.kind === 'sacco' ? 'bounce' : 'flip'); }
+          if (tr.state !== 'pericolo') tr.suono = false;
+          const sopra = Math.abs(P.x - tr.x) < 0.5 && Math.abs(P.y - tr.y) < 0.5;
+          if (sopra && tr.state === 'pericolo' && (tr.kind !== 'sacco' || tr.k < 0.3)) hurt(tr.x, tr.y - 0.3, { effect: 'vita' });
+        });
         // i nemici
         ents.foes.forEach(f => {
           const sp = f.speed || 1.4;
@@ -4161,7 +4447,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
           const nx = f.x + f.vx * dt, ny = f.y + f.vy * dt;
           if (blocked(nx, f.y)) f.vx *= -1; else f.x = nx;
           if (blocked(f.x, ny)) f.vy *= -1; else f.y = ny;
-          if (Math.hypot(P.x - f.x, P.y - f.y) < 0.55) hurt(f.x, f.y, f);
+          if (f.largo ? Math.abs(P.x - f.x) < f.largo && Math.abs(P.y - f.y) < 0.5 : Math.hypot(P.x - f.x, P.y - f.y) < 0.55) hurt(f.x, f.y, f);
         });
         // la telecamera segue
         const ct = camTarget();
@@ -4218,14 +4504,42 @@ canvas.pt-sprite { image-rendering: pixelated; }
         ents.items.forEach(it => { if (it.got) return; list.push({ y: it.y, d: () => {
           const show = !it.hidden || near(it, 2.2);
           const bob = Math.round(Math.sin(S.t * 4 + it.x) * 1.5);
+          if (show && opts.cosa) { opts.cosa(A, X(it.x), Y(it.y), S.t, it); return; }
           if (show) { A.rect(X(it.x) - 3, Y(it.y) + 3, 7, 1, 'rgba(36,18,74,.3)'); A.emoji(it.e, X(it.x), Y(it.y) - 2 + bob, 11); }
           if (!show || Math.floor(S.t * 3 + it.x) % 4 === 0) { A.rect(X(it.x) + 3, Y(it.y) - 7 + bob, 1, 3, '#fff'); A.rect(X(it.x) + 2, Y(it.y) - 6 + bob, 3, 1, '#fff'); }
         } }); });
         ents.pickups.forEach(p => { if (p.got) return; list.push({ y: p.y, d: () => {
           if (p.hidden && !near(p, 2)) { if (Math.floor(S.t * 2 + p.x) % 3 === 0) A.rect(X(p.x), Y(p.y) - 2, 1, 1, '#fff'); return; }
-          A.emoji(p.e, X(p.x), Y(p.y) - 2 + Math.round(Math.sin(S.t * 4 + p.y) * 1.5), 10);
+          if (opts.raccolta) opts.raccolta(A, X(p.x), Y(p.y), S.t, p);
+          else A.emoji(p.e, X(p.x), Y(p.y) - 2 + Math.round(Math.sin(S.t * 4 + p.y) * 1.5), 10);
         } }); });
         ents.sources.forEach(s => list.push({ y: s.y, d: () => { A.rect(X(s.x) - 5, Y(s.y) + 2, 10, 2, 'rgba(36,18,74,.3)'); A.emoji(s.e, X(s.x), Y(s.y) - 2, 11); if (!P.carry && !S.done) A.rect(X(s.x) - 1, Y(s.y) - 11 + Math.round(Math.sin(S.t * 5)), 3, 2, '#FFD23F'); } }));
+        ents.traps.forEach(tr => list.push({ y: tr.kind === 'sacco' ? tr.y + 0.2 : tr.y - 0.49, d: () => {
+          const x0 = X(tr.x) - T / 2, y0 = Y(tr.y) - T / 2;
+          if (tr.kind === 'botola') {
+            const sh = tr.state === 'avviso' ? Math.round(Math.sin(S.t * 60)) : 0;
+            if (tr.state === 'pericolo') { // aperta: il buco nero, lo sportello ribaltato
+              A.rect(x0 + 1, y0 + 1, T - 2, T - 2, '#0C0814'); A.rect(x0 + 2, y0 + 2, T - 4, 2, '#1E1530');
+              A.rect(x0 + 1, y0 - 3, T - 2, 4, '#7A5236'); A.rect(x0 + 1, y0 - 3, T - 2, 1, '#9A6E4A');
+            } else {
+              A.rect(x0 + 1 + sh, y0 + 1, T - 2, T - 2, '#5A3A26'); for (let j = 3; j < T - 1; j += 3) A.rect(x0 + 1 + sh, y0 + j, T - 2, 1, '#4A2E1E');
+              A.rect(x0 + 1 + sh, y0 + 1, T - 2, 1, '#3A2418'); A.rect(x0 + 2 + sh, y0 + Math.floor(T / 2), 2, 2, '#C9A24C'); A.rect(x0 + T - 4 + sh, y0 + Math.floor(T / 2), 2, 2, '#C9A24C');
+              if (tr.state === 'avviso' && Math.floor(S.t * 10) % 2) A.rect(x0 + 1, y0 + 1, T - 2, T - 2, 'rgba(255,90,60,.25)');
+            }
+            return;
+          }
+          // il sacco di sabbia: la croce di nastro per terra; nell'avviso l'ombra e il sacco che scende; poi giù, e risale
+          const cx = X(tr.x), cy = Y(tr.y);
+          for (let i = -3; i <= 3; i++) { A.rect(cx + i, cy + i, 2, 1, '#E8E0C8'); A.rect(cx + i, cy - i, 2, 1, '#E8E0C8'); }
+          let h = null; // quanto è alto il sacco (in pixel sopra il pavimento)
+          if (tr.state === 'avviso') h = Math.round((1 - tr.k) * 46 + 6);
+          else if (tr.state === 'pericolo') h = tr.k < 0.55 ? 0 : Math.round((tr.k - 0.55) / 0.45 * 52);
+          if (h == null) return;
+          const sw = Math.max(2, Math.round(9 - h / 8)); A.rect(cx - sw, cy - 1, sw * 2 + 1, 3, 'rgba(18,10,38,' + (0.5 - h / 140).toFixed(2) + ')'); // l'ombra
+          const by = cy - 9 - h; A.rect(cx, by - 40, 1, 40, '#8A7458'); // la corda
+          A.rect(cx - 4, by, 9, 9, '#B8956A'); A.rect(cx - 3, by - 1, 7, 1, '#B8956A'); A.rect(cx - 4, by, 9, 1, '#D2B488'); A.rect(cx - 1, by - 2, 3, 2, '#6B4A2E'); A.rect(cx - 2, by + 4, 5, 1, '#8A6A44');
+          if (tr.state === 'pericolo' && tr.k < 0.3) for (let i = 0; i < 5; i++) A.rect(cx - 8 + i * 4, cy - 2 - Math.round(tr.k * 20) - (i % 2) * 2, 2, 2, 'rgba(232,224,200,.8)'); // la polvere
+        } }));
         ents.npcs.forEach(n => list.push({ y: n.y, d: () => {
           A.avatar(n.ch, X(n.x), Y(n.y) + 3, { view: n.view || 'front', mood: 'happy', flip: n.flip });
           if (!n.talked && n.lines && opts.puntini !== false) { // fumetto in pixel con i puntini
@@ -4242,11 +4556,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
             const view = still ? (Math.abs(P.x - f.x) > Math.abs(P.y - f.y) ? 'side' : (P.y < f.y ? 'back' : 'front')) : side ? 'side' : (f.vy < 0 ? 'back' : 'front');
             const flip = still ? P.x < f.x : f.vx < 0, s = still ? 0 : Math.sin(S.t * 11 + f.ph * 5);
             A.avatar(f.ch, X(f.x), Y(f.y) + 3, { view, flip: view === 'side' && flip, frame: opts.fluida ? passo(true, S.t * 12 + (f.ph || 0)) : s > 0.3 ? 'a' : s < -0.3 ? 'b' : 'stand' });
+            if (f.disegno) f.disegno(A, X(f.x), Y(f.y), S.t, f, view, flip);
             if (still && opts.puntini !== false) { const bx = X(f.x) + 6, by = Y(f.y) - 27; A.rect(bx - 6, by - 4, 13, 8, '#FFFFFF'); A.rect(bx - 6, by + 4, 13, 1, INK); A.rect(bx - 3, by + 4, 2, 2, '#FFFFFF'); for (let i = 0; i < 3; i++) A.rect(bx - 3 + i * 3, by, 1, 1, Math.floor(S.t * 4) % 3 === i ? '#FF3D7F' : INK); }
             return;
           }
           A.rect(fx - 3, Y(f.y) + 3, 7, 1, 'rgba(36,18,74,.3)');
-          A.emoji(f.e, fx, fy, 10);
+          A.emoji(f.e, fx, fy, 10); if (f.disegno) f.disegno(A, fx, fy, S.t, f);
           if (f.state === 'trema') A.text('!', fx + 6, fy - 7, { size: 8, color: '#FFD23F' });
           if (f.wave > 0) { const rr = Math.round(f.wave * T); ring(A, X(f.x), Y(f.y), rr, '#FF3D7F'); if (rr > 4) ring(A, X(f.x), Y(f.y), rr - 3, 'rgba(255,61,127,.5)'); }
         } }));
@@ -4701,7 +5016,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   function titoloGioco() {
     if (PROVA) return K.wait(30);
     const c = nodo('div', 'titolo-gioco'), dentro = nodo('div');
-    dentro.append(nodo('span', 'stella', '⭐'), nodo('small', '', 'Alessio e Annarita'), nodo('h1', '', 'L’avventura di Alessio'));
+    dentro.append(nodo('small', '', 'Alessio e Annarita'), nodo('h1', '', 'L’avventura di Alessio'));
     c.append(dentro);
     PT.sfx('win');
     return sulNero(K, c, trucco('veloci') ? 700 : 4200, trucco('veloci') ? 300 : 900);
@@ -6747,6 +7062,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.say({ name: 'Annarita (dalla cucina)', look: LOOK.ANNARITA, col: PG.annarita.col }, 'ALESSIO! Vieni subito in cucina!');
     st.P.mood = 'wow';
     await K.say(PG.alessio, 'Arrivo, arrivo…');
+    // il gel: lo dice ancora in camera, prima di uscire
+    await ritoGel(C);
     // verso la porta, ancora mezzo addormentato
     st.P.mood = ''; st.P.face = 'front';
     fuoco = st.P;
@@ -6758,6 +7075,51 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.fade(true);
   }
 
+  /* il rito del gel: in camera, prima di uscire, davanti allo specchio. Il gioco si ferma, si vede Alessio nello specchio, il barattolo
+   * si avvicina, sciuff sciuff, i capelli brillano e il cartello spiega cosa fa il gel nel gioco */
+  async function ritoGel(C) {
+    const { K, stage, PG, LOOK } = C, io = PG.alessio;
+    const sisCucina = { name: 'Annarita (dalla cucina)', look: LOOK.ANNARITA, col: PG.annarita.col };
+    const v = C.PROVA ? 0.03 : 1, eraPausa = stage.paused;
+    K.busy = true; stage.paused = true;
+    await K.say(io, 'Aspetta… senza gel non esco mica!');
+    K.busy = true;
+    await K.fade(true);
+    const o = document.createElement('div'); o.className = 'rito-gel';
+    const sp = document.createElement('div'); sp.className = 'rito-specchio';
+    const viso = document.createElement('div'); viso.className = 'rito-viso';
+    try { viso.append(PT.avatarCanvas(LOOK.ALESSIO, 150, { mood: 'happy' })); } catch (e) { /* niente */ }
+    const luce = document.createElement('div'); luce.className = 'rito-luce';
+    sp.append(viso, luce);
+    const gel = document.createElement('div'); gel.className = 'rito-barattolo';
+    try { const c = PT.emoji('🧴', 72); c.style.width = c.style.height = '72px'; c.style.imageRendering = 'pixelated'; gel.append(c); } catch (e) { gel.textContent = '🧴'; }
+    const scritte = document.createElement('div'); scritte.className = 'rito-scritte';
+    const carta = document.createElement('div'); carta.className = 'rito-carta';
+    carta.innerHTML = '<small>Il tesoro di Alessio</small><b>IL GEL</b><i>Pettinatura perfetta: per qualche secondo niente ti ferma.</i>';
+    o.append(sp, gel, scritte, carta); stage.root.append(o);
+    await K.fade(false);
+    await K.wait(700 * v);
+    gel.classList.add('su');                       // il barattolo sale verso i capelli
+    await K.wait(600 * v);
+    for (const w of ['SCIUFF!', 'SCIUFF!']) {       // due passate di gel
+      const t = document.createElement('span'); t.textContent = w; t.style.left = (w === scritte.lastChild?.textContent ? 58 : 18) + '%';
+      scritte.append(t); PT.sfx('flip'); viso.classList.remove('pettina'); void viso.offsetWidth; viso.classList.add('pettina');
+      await K.wait(520 * v);
+    }
+    gel.classList.remove('su'); gel.classList.add('giu');
+    luce.classList.add('on'); o.classList.add('bling'); PT.sfx('win');   // i capelli brillano
+    await K.wait(900 * v);
+    carta.classList.add('on');
+    await K.wait(2600 * v);
+    await K.say(io, 'Perfetti. Come sempre.');
+    await K.say(sisCucina, 'Alessio! Ancora col gel? È mezz’ora che ti aspetto! Vieni in cucina!');
+    await K.say(io, 'Arrivo! La perfezione richiede tempo.');
+    K.busy = true;
+    await K.fade(true);
+    o.remove();
+    await K.fade(false);
+    stage.paused = eraPausa; K.busy = false;
+  }
   /* =====================================================================
    * IL CAPITOLO
    * ===================================================================== */
@@ -6851,49 +7213,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
       if (!detto.cucina && P.y < 11.6) { detto.cucina = 1; K.comment(sis, 'Eccoti, finalmente! Vieni qui, al frigo.'); anna.view = 'side'; anna.flip = false; setTimeout(() => { anna.view = 'back'; }, 2200); }
       if (!detto.scia && P.y < 17.2 && P.x > 10 && P.y > 15) { detto.scia = 1; K.comment(io, 'Che è questa scia di polvere? Va dappertutto.'); }
     }
-    /* il rito del gel: in bagno, davanti allo specchio. Il gioco si ferma, si vede Alessio nello specchio, il barattolo
-     * si avvicina, sciuff sciuff, i capelli brillano e il cartello spiega cosa fa il gel nel gioco */
-    async function ritoGel() {
-      const v = C.PROVA ? 0.03 : 1, eraPausa = stage.paused;
-      K.busy = true; stage.paused = true;
-      await K.say(io, 'Aspetta… senza gel non esco mica!');
-      K.busy = true;
-      await K.fade(true);
-      const o = document.createElement('div'); o.className = 'rito-gel';
-      const sp = document.createElement('div'); sp.className = 'rito-specchio';
-      const viso = document.createElement('div'); viso.className = 'rito-viso';
-      try { viso.append(PT.avatarCanvas(LOOK.ALESSIO, 150, { mood: 'happy' })); } catch (e) { /* niente */ }
-      const luce = document.createElement('div'); luce.className = 'rito-luce';
-      sp.append(viso, luce);
-      const gel = document.createElement('div'); gel.className = 'rito-barattolo';
-      try { const c = PT.emoji('🧴', 72); c.style.width = c.style.height = '72px'; c.style.imageRendering = 'pixelated'; gel.append(c); } catch (e) { gel.textContent = '🧴'; }
-      const scritte = document.createElement('div'); scritte.className = 'rito-scritte';
-      const carta = document.createElement('div'); carta.className = 'rito-carta';
-      carta.innerHTML = '<small>Il tesoro di Alessio</small><b>IL GEL</b><i>Pettinatura perfetta: per qualche secondo niente ti ferma.</i>';
-      o.append(sp, gel, scritte, carta); stage.root.append(o);
-      await K.fade(false);
-      await K.wait(700 * v);
-      gel.classList.add('su');                       // il barattolo sale verso i capelli
-      await K.wait(600 * v);
-      for (const w of ['SCIUFF!', 'SCIUFF!']) {       // due passate di gel
-        const t = document.createElement('span'); t.textContent = w; t.style.left = (w === scritte.lastChild?.textContent ? 58 : 18) + '%';
-        scritte.append(t); PT.sfx('flip'); viso.classList.remove('pettina'); void viso.offsetWidth; viso.classList.add('pettina');
-        await K.wait(520 * v);
-      }
-      gel.classList.remove('su'); gel.classList.add('giu');
-      luce.classList.add('on'); o.classList.add('bling'); PT.sfx('win');   // i capelli brillano
-      await K.wait(900 * v);
-      carta.classList.add('on');
-      await K.wait(2600 * v);
-      await K.say(io, 'Perfetti. Come sempre.');
-      await K.say(sisCucina, 'Alessio! Ancora col gel? Sei in bagno da mezz’ora! Vieni in cucina!');
-      await K.say(io, 'Arrivo! La perfezione richiede tempo.');
-      K.busy = true;
-      await K.fade(true);
-      o.remove();
-      await K.fade(false);
-      stage.paused = eraPausa; K.busy = false;
-    }
     const padLabel = K.pad.label, padTake = K.pad.take;
     K.pad.label = function (text, active) {
       suaAzione = !!active; mia = null;
@@ -6910,8 +7229,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
     try {
       await K.fade(false);
       K.banner('Prologo', 'A casa');
-      await K.wait(C.PROVA ? 50 : 1300);
-      await ritoGel(); // chiamato in cucina, ma prima il gel
       r = await pr;
     } finally {
       K.pad.label = padLabel; K.pad.take = padTake;
