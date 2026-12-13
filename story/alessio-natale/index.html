@@ -360,6 +360,39 @@ canvas.pt-sprite { image-rendering: pixelated; }
     #app .festa-tutti { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-family: 'Pixelify Sans', monospace; font-size: 38px; color: #FFD23F; text-shadow: 0 3px 0 #24124A, 0 0 18px rgba(255,210,63,.8); animation: tutti-entra .7s cubic-bezier(.2,1.8,.4,1) both, tutti-pulsa 1.2s ease-in-out .7s infinite; }
     @keyframes tutti-entra { 0% { transform: scale(0) rotate(-12deg); } 100% { transform: none; } }
     @keyframes tutti-pulsa { 50% { transform: scale(1.08); } }
+    /* l'avviso grande e giallo (non ferma il gioco) */
+    #app .avviso-grande { position: absolute; left: 50%; top: 17%; z-index: 8; transform: translateX(-50%); width: max-content; max-width: 86%; box-sizing: border-box; padding: 12px 16px; border: 3px solid #24124A; border-radius: 14px; background: #FFD23F; color: #24124A; box-shadow: 0 5px 0 #24124A, 0 0 0 6px rgba(255,210,63,.25); font: 700 17px/1.3 "Atkinson Hyperlegible", system-ui, sans-serif; text-align: center; pointer-events: none; animation: avviso-entra .45s cubic-bezier(.2,1.6,.4,1) both, avviso-pulsa 1.6s ease-in-out .5s infinite; transition: opacity .4s, transform .4s; }
+    #app .avviso-grande.via { opacity: 0; transform: translateX(-50%) translateY(-10px); animation: none; }
+    #app .avviso-grande .tasto-a { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 6px; border: 2px solid #24124A; border-radius: 50%; background: #fff; font-size: 14px; vertical-align: middle; }
+    @keyframes avviso-entra { 0% { transform: translateX(-50%) scale(.4); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
+    @keyframes avviso-pulsa { 50% { box-shadow: 0 5px 0 #24124A, 0 0 0 12px rgba(255,210,63,.0); } }
+    /* il foglio delle istruzioni */
+    #app .foglio-istr { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 16px; background: rgba(12,8,28,.7); animation: ptk-in .25s both; transition: opacity .3s; }
+    #app .foglio-istr.via { opacity: 0; }
+    #app .foglio-istr .carta { width: min(340px, 92%); box-sizing: border-box; padding: 16px 16px 14px; border: 3px solid #24124A; border-radius: 14px; background: #FFF8E6 repeating-linear-gradient(transparent 0 33px, rgba(36,18,74,.07) 33px 34px); color: #24124A; box-shadow: 0 6px 0 #24124A; transform: rotate(-1deg); animation: festa-entra .5s cubic-bezier(.2,1.5,.4,1) both; }
+    #app .foglio-istr h3 { margin: 0 0 10px; text-align: center; font: 700 22px/1.1 "Pixelify Sans", monospace; color: #C0392B; }
+    #app .foglio-istr ul { margin: 0; padding: 0; list-style: none; }
+    #app .foglio-istr li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: center; margin: 8px 0; font: 400 15px/1.3 "Atkinson Hyperlegible", system-ui, sans-serif; }
+    #app .foglio-istr li .ic { font-size: 22px; text-align: center; }
+    #app .foglio-istr button { display: block; width: 100%; margin-top: 12px; padding: 11px; border: 3px solid #24124A; border-radius: 12px; background: #FFD23F; color: #24124A; font: 700 17px "Pixelify Sans", monospace; box-shadow: 0 4px 0 #24124A; cursor: pointer; }
+    /* durante l'arrivo da film spariscono comandi e indicatori */
+    .ptk-hud, .ptk-pad { transition: opacity .6s; }
+    .bande-cinema .ptk-hud, .bande-cinema .ptk-pad { opacity: 0 !important; }
+    .bande-cinema.via .ptk-hud, .bande-cinema.via .ptk-pad { opacity: 1 !important; }
+    /* le bande nere del cinema (l'arrivo nel mondo capovolto) */
+    .bande-cinema::before, .bande-cinema::after { content: ''; position: absolute; left: 0; right: 0; height: 11%; background: #000; z-index: 11; pointer-events: none; animation: bande-entra .6s ease-out both; }
+    .bande-cinema::before { top: 0; } .bande-cinema::after { bottom: 0; }
+    .bande-cinema.via::before, .bande-cinema.via::after { animation: bande-esce .7s ease-in both; }
+    @keyframes bande-entra { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes bande-esce { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+    .bande-cinema::before { transform-origin: top; } .bande-cinema::after { transform-origin: bottom; }
+    #app .crepa-tunnel { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+    #app .crepa-tunnel .vignetta { position: absolute; inset: -20%; background: radial-gradient(circle at var(--cx) var(--cy), rgba(255,61,127,0) 0%, rgba(255,61,127,0) 18%, rgba(40,6,30,.85) 55%, #0a0210 80%); opacity: 0; animation: tunnel-chiude 1.9s ease-in forwards; }
+    #app .crepa-tunnel .lampo { position: absolute; inset: 0; background: radial-gradient(circle at var(--cx) var(--cy), #fff 0%, #ffd6e6 30%, #ff3d7f 70%); opacity: 0; animation: tunnel-lampo .7s 1.55s ease-in forwards; }
+    #app .crepa-tunnel i { position: absolute; left: var(--cx); top: var(--cy); width: 3px; height: 3px; border-radius: 1px; background: #ffd6e6; box-shadow: 0 0 6px #ff3d7f; opacity: 0; animation: tunnel-scia 1.1s ease-in forwards; }
+    @keyframes tunnel-chiude { 0% { opacity: 0; transform: scale(1.6); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes tunnel-lampo { 0% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes tunnel-scia { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.4, .6) rotate(var(--r)); } }
   </style>
 </head>
 <body>
@@ -4916,6 +4949,36 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.fade(false);
     return pr;
   }
+  /* un avviso grande e giallo in alto (non ferma il gioco): per le cose da sapere subito, che un toast farebbe perdere */
+  function avviso(html, ms) {
+    ms = ms || 6000;
+    stage.root.querySelectorAll('.avviso-grande').forEach(e => e.remove());
+    const o = nodo('div', 'avviso-grande'); o.innerHTML = html; stage.root.append(o);
+    setTimeout(() => o.classList.add('via'), PROVA ? 30 : ms);
+    setTimeout(() => o.remove(), (PROVA ? 30 : ms) + 450);
+    return o;
+  }
+  /* il foglio delle istruzioni: breve, si legge una volta prima di giocare e si chiude con un tocco */
+  function istruzioni(titolo, righe) {
+    if (PROVA) return Promise.resolve();
+    const eraPausa = stage.paused, eraBusy = K.busy;
+    stage.paused = true; K.busy = true;
+    const o = nodo('div', 'foglio-istr'), carta = nodo('div', 'carta');
+    carta.append(nodo('h3', '', titolo));
+    const ul = nodo('ul');
+    righe.forEach(([ic, testo]) => { const li = nodo('li'); li.append(nodo('span', 'ic', ic)); const t = nodo('span'); t.innerHTML = testo; li.append(t); ul.append(li); });
+    const ok = nodo('button', '', 'Ho capito, si gioca!'); ok.type = 'button';
+    carta.append(ul, ok); o.append(carta); stage.root.append(o);
+    return new Promise(res => {
+      let pronto = false, fatto = false;
+      setTimeout(() => { pronto = true; }, 700);
+      const chiudi = e => { if (e) { e.preventDefault(); e.stopPropagation(); } if (!pronto || fatto) return; fatto = true; PT.sfx('flip'); o.classList.add('via'); window.removeEventListener('keydown', tasto, true); setTimeout(() => { o.remove(); stage.paused = eraPausa; K.busy = eraBusy; res(); }, 300); };
+      const tasto = e => { if (['KeyZ', 'Space', 'Enter'].includes(e.code)) chiudi(e); };
+      o.addEventListener('pointerdown', e => e.stopPropagation());
+      o.addEventListener('click', chiudi);
+      window.addEventListener('keydown', tasto, true);
+    });
+  }
   function nodo(tag, cls, testo) { const n = document.createElement(tag); if (cls) n.className = cls; if (testo != null) n.textContent = testo; return n; }
   function sulNero(K, el, ms, dopo) {
     return new Promise(resolve => {
@@ -5219,7 +5282,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const ora = (h, testo) => K.caption('Ore ' + h, testo || '');
 
   function contesto() {
-    return { stage, K, G, LOOK, PG, OBIETTIVO, freccia, allaPorta, fette, bonus, ingrediente, scena, TILE, ora, titolo: titoloGioco, pixel, INK, hash, clamp, PROVA };
+    return { stage, K, G, LOOK, PG, OBIETTIVO, freccia, allaPorta, avviso, istruzioni, fette, bonus, ingrediente, scena, TILE, ora, titolo: titoloGioco, pixel, INK, hash, clamp, PROVA };
   }
 
   /* ---------- la partita: capitolo dopo capitolo, si riparte dall'ultimo raggiunto ---------- */
@@ -7209,7 +7272,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       } };
     }
     function logica() {
-      if (!detto.aiuto && azione()) { detto.aiuto = 1; K.toast('Vicino alle cose: premi A per guardare'); }
+      if (!detto.aiuto && azione()) { detto.aiuto = 1; C.avviso('<b class="tasto-a">A</b> Vicino alle cose: premi <b>A</b> per guardarle', 6500); }
       if (!detto.cucina && P.y < 11.6) { detto.cucina = 1; K.comment(sis, 'Eccoti, finalmente! Vieni qui, al frigo.'); anna.view = 'side'; anna.flip = false; setTimeout(() => { anna.view = 'back'; }, 2200); }
       if (!detto.scia && P.y < 17.2 && P.x > 10 && P.y > 15) { detto.scia = 1; K.comment(io, 'Che è questa scia di polvere? Va dappertutto.'); }
     }
@@ -8190,8 +8253,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const i = ST.ents.sources.indexOf(o); if (i >= 0) ST.ents.sources.splice(i, 1);
       ST.inMano = o; ST.P.carry = { e: '', name: 'tutto di mano' };
       K.music.sfx('pick');
-      if (o.id === '8' && !ST.detto.saetta) { ST.detto.saetta = 1; ST.detto['p' + o.cat] = 1; K.comment(io, SAETTA); ST.ultimo = ST.room.t; }
-      else if (!ST.detto['p' + o.cat]) { ST.detto['p' + o.cat] = 1; K.comment(io, PRIME[o.cat]); ST.ultimo = ST.room.t; }
+      if (o.id === '8' && !ST.detto.saetta) { ST.detto.saetta = 1; ST.detto['p' + o.cat] = 1; K.toast('🚗 ' + SAETTA); }
+      else if (!ST.detto['p' + o.cat]) { ST.detto['p' + o.cat] = 1; void PRIME; } // dove va lo dice la striscia in alto e la freccia: niente battuta
     }
     function metti(o) {
       const d = DEST[o.cat];
@@ -8199,7 +8262,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       PT.sfx('match'); burst((d.x0 + d.x1) / 2, d.y0 + 0.4, '#4DC9FF', 16);
       if (o.cat === 'macchinine') ST.auto.push({ col: o.col, v: 0.06 + ST.auto.length * 0.018, s0: PARTENZA / PISTA.length, t0: ST.room.t });
       aggiornaChip();
-      if (ST.cons[o.cat] >= d.tot) { K.music.sfx('bonus'); K.comment(io, FATTO[o.cat]); }
+      if (ST.cons[o.cat] >= d.tot) { K.music.sfx('bonus'); K.toast('✅ ' + FATTO[o.cat]); }
       else K.toast(o.em + ' ' + ST.cons[o.cat] + '/' + d.tot + ' · ' + d.posto);
       controlla();
     }
@@ -8245,22 +8308,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const P = ST.P, H = K.hud.state;
       if (ST.inMano && !P.carry) { // un aspirapolvere te l'ha fatto cadere: resta per terra lì dove eri
         const o = ST.inMano; ST.inMano = null; o.x = P.x; o.y = P.y; ST.ents.sources.push(o);
-        if (!ST.detto.caduto) { ST.detto.caduto = 1; K.comment(io, 'Ehi! Quell’aspirapolvere mi ha fatto cadere tutto!'); }
+        if (!ST.detto.caduto) { ST.detto.caduto = 1; K.toast('🧹 L’aspirapolvere ti ha fatto cadere tutto! Riprendilo.'); }
       }
-      if (H.lives < ST.vite && !ST.detto.sveglia) { ST.detto.sveglia = 1; K.comment(io, 'DRIIN! Mi ha preso: un formaggio in meno. Odio le sveglie.'); ST.ultimo = ST.room.t; }
+      if (H.lives < ST.vite && !ST.detto.sveglia) { ST.detto.sveglia = 1; K.toast('⏰ DRIIN! Un formaggio in meno: stai lontano dalle sveglie che tremano.'); }
       ST.vite = H.lives;
-      if (ST.room.t - (ST.ultimo || 0) > 4.5) {
-        const vicino = (o, r) => Math.hypot(o.x - P.x, o.y - P.y) < r, dì = (k, testo) => { ST.detto[k] = 1; ST.ultimo = ST.room.t; K.comment(io, testo, 3800); };
-        if (!ST.detto.vac && ST.vac.some(f => vicino(f, 3.6))) dì('vac', 'Un aspirapolvere che gira da solo! Se mi tocca, mi cade quello che ho in mano. Alla larga.');
-        else if (!ST.detto.sveglia && !ST.detto.svegliaVista && ST.ents.foes.some(f => f.kind === 'squilla' && vicino(f, 3.4))) dì('svegliaVista', 'Una sveglia… quando trema sta per suonare. Se squilla mentre le sono vicino, perdo un formaggio.');
-        else if (!ST.detto.gel && ST.ents.pickups.some(q => !q.got && q.kind === 'scudo' && vicino(q, 3))) dì('gel', 'Il mio gel! Pettinatura perfetta: per qualche secondo niente mi ferma.');
-        else if (!ST.detto.pizza && ST.ents.pickups.some(q => !q.got && q.kind === 'cuore' && vicino(q, 2.6))) dì('pizza', 'Una fetta della pizza di ieri sera! Me le riprendo tutte.');
-      }
+      // (aspirapolvere, sveglie, gel e fette si spiegano nel foglio delle istruzioni, prima di cominciare)
     }
     function controlla() {
       if (ST.fine) return;
       const tutto = Object.keys(DEST).every(k => ST.cons[k] >= DEST[k].tot);
-      if (tutto && !ST.pasta) { if (!ST.detto.manca) { ST.detto.manca = 1; K.comment(io, 'Camera quasi in ordine. Manca solo sotto il letto: lì non guardo mai…'); } return; }
+      if (tutto && !ST.pasta) { if (!ST.detto.manca) { ST.detto.manca = 1; C.avviso('Camera quasi in ordine! Manca solo <b>sotto il letto</b>…', 5000); } return; }
       if (tutto && ST.pasta) finale();
     }
     /* la telecamera nelle scene: finché K.busy è vero la stanza non la muove, la porta il capitolo */
@@ -8327,6 +8384,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
         [io, 'Vista da sveglio è ancora peggio. Le mie Nike per terra, Saetta fuori pista… sembra passato un tornado!'],
         [sisCucina, 'Rimetti tutto a posto: vestiti nell’armadio, Nike sulla scarpiera, macchinine sulla pista.'],
         [sisCucina, 'Una cosa alla volta: ti avvicini, premi A per prenderla e la porti dove indica la freccia gialla.']
+      ]);
+      await C.istruzioni('Rimetti a posto la camera', [
+        ['🕹️', '<b>Levetta</b> per camminare, <b>B</b> per correre'],
+        ['🅰️', 'Vicino a una cosa premi <b>A</b> per prenderla, poi portala dove indica la <b>freccia gialla</b>'],
+        ['👕', 'Vestiti → <b>armadio</b> · Nike → <b>scarpiera</b> · Macchinine → <b>pista</b>'],
+        ['⏰', 'Le <b>sveglie</b> che tremano stanno per suonare: stai lontano, se no perdi un 🧀'],
+        ['🧹', 'Se un <b>aspirapolvere</b> ti tocca, ti cade quello che hai in mano'],
+        ['🧴', 'Il <b>gel</b>: per qualche secondo niente ti ferma · 🍕 le <b>fette</b> sono l’antipasto di stasera']
       ]);
       guidaAccesa = true;
       r = await pr;
@@ -11487,7 +11552,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         x = Math.round(ox + 74 + (crx - ox - 74) * e); y = Math.round(feet + (fy + 10 - feet) * e); view = 'back';
         if (u < 1 && (!st.manuale || st.cammina)) frame = Math.floor(t * 8) % 2 ? 'a' : 'b';
       }
-      if (st.manuale && st.u < 1 && FRECCIA) FRECCIA(A, crx, fy - 52, 'giu', t);
+      if (st.attesa && FRECCIA) FRECCIA(A, crx, fy - 52, 'giu', t);
       // il fascio della torcia verso la crepa
       if (st.torcia) {
         A.ctx.globalCompositeOperation = 'lighter';
@@ -11590,68 +11655,94 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
   /* Il passaggio nella crepa: la scena ruota a testa in giù rimpicciolendo, il colore vira al rosso, un suono che
    * scende di tono; poi il nero (sotto il nero la scena torna dritta). */
-  /* verso la crepa: il giocatore tiene premuto (dito sullo schermo, levetta, frecce o A) e Alessio cammina fino alla crepa */
-  let FRECCIA = null;
+  /* verso la crepa: basta un tocco (o A), poi Alessio ci cammina dentro da solo */
+  let FRECCIA = null, arrivoCapovolto = false;
   function versoLaCrepa(C, st) {
     const { K, stage } = C; FRECCIA = C.freccia;
-    st.vistaB = 'back'; st.manuale = true; st.u = 0; st.cammina = false;
-    if (C.PROVA) { st.u = 1; st.manuale = false; st.passoT0 = -9; return K.wait(60); }
-    const un = K.tapHint('Tieni premuto per entrare nella crepa');
-    let giu = false;
-    const su = () => { giu = false; }, preme = e => { if (e.target && e.target.closest && e.target.closest('button')) return; giu = true; };
-    const tasti = e => { if (['ArrowUp', 'ArrowRight', 'KeyZ', 'Space', 'Enter', 'KeyW'].includes(e.code)) giu = e.type === 'keydown'; };
-    stage.root.addEventListener('pointerdown', preme); window.addEventListener('pointerup', su); window.addEventListener('pointercancel', su);
-    window.addEventListener('keydown', tasti); window.addEventListener('keyup', tasti);
+    st.vistaB = 'back'; st.manuale = true; st.u = 0; st.cammina = false; st.attesa = true;
+    if (C.PROVA) { st.u = 1; st.manuale = false; st.attesa = false; st.passoT0 = -9; return K.wait(60); }
+    const un = K.tapHint('Tocca per entrare nella crepa');
     return new Promise(res => {
-      let ult = performance.now();
-      (function giro(ora) {
-        const dt = Math.min(0.05, ((ora || ult) - ult) / 1000); ult = ora || ult;
-        st.cammina = giu; if (giu) st.u = Math.min(1, st.u + dt / 1.8);
-        if (st.u < 1) return requestAnimationFrame(giro);
-        un(); stage.root.removeEventListener('pointerdown', preme); window.removeEventListener('pointerup', su); window.removeEventListener('pointercancel', su);
-        window.removeEventListener('keydown', tasti); window.removeEventListener('keyup', tasti);
-        st.cammina = false; res();
-      })();
+      const via = e => {
+        if (e && e.target && e.target.closest && e.target.closest('button')) return;
+        if (e && e.type === 'keydown' && !['KeyZ', 'Space', 'Enter', 'ArrowUp', 'KeyW'].includes(e.code)) return;
+        stage.root.removeEventListener('pointerdown', via); window.removeEventListener('keydown', via);
+        un(); st.attesa = false; st.cammina = true; PT.sfx('jump');
+        let ult = performance.now();
+        (function giro(ora) { // da qui cammina da solo fino alla crepa
+          const dt = Math.min(0.05, ((ora || ult) - ult) / 1000); ult = ora || ult;
+          st.u = Math.min(1, st.u + dt / 1.6);
+          if (st.u < 1) return requestAnimationFrame(giro);
+          st.cammina = false; res();
+        })();
+      };
+      setTimeout(() => { stage.root.addEventListener('pointerdown', via); window.addEventListener('keydown', via); }, 300);
     });
   }
-  function capovolgi(C) {
-    const { K, stage } = C, v = C.PROVA ? 0.03 : 1, cv = stage.canvas;
-    if (!PT.muted) try {
-      const ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
-      o.type = 'sawtooth'; o2.type = 'triangle'; o2.detune.value = 14;
-      const t = ac.currentTime, d = 1.9 * v;
-      [o, o2].forEach(x => { x.frequency.setValueAtTime(520, t); x.frequency.exponentialRampToValueAtTime(42, t + d); x.connect(g); x.start(t); x.stop(t + d + 0.1); });
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      g.connect(ac.destination); setTimeout(() => ac.close(), (d + 0.5) * 1000);
+  /* il suono del passaggio: un soffio che sale (entrando) o un rombo basso che scende (arrivando) */
+  function soffio(sale, durata) {
+    if (PT.muted) return;
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)(), t = ac.currentTime, d = durata;
+      const g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass';
+      f.frequency.setValueAtTime(sale ? 300 : 1200, t); f.frequency.exponentialRampToValueAtTime(sale ? 3200 : 180, t + d);
+      [['sawtooth', 0], ['triangle', 9]].forEach(([tipo, det]) => {
+        const o = ac.createOscillator(); o.type = tipo; o.detune.value = det;
+        o.frequency.setValueAtTime(sale ? 60 : 320, t); o.frequency.exponentialRampToValueAtTime(sale ? 640 : 38, t + d);
+        o.connect(f); o.start(t); o.stop(t + d + 0.2);
+      });
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.15);
+      f.connect(g); g.connect(ac.destination); setTimeout(() => ac.close(), (d + 0.6) * 1000);
     } catch (e) { /* niente audio */ }
-    if (!document.getElementById('capovolgi-css')) {
-      const css = document.createElement('style'); css.id = 'capovolgi-css';
-      css.textContent = '.capo-fx{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}' +
-        '.capo-fx svg{position:absolute;inset:0;width:100%;height:100%}' +
-        '.capo-fx polyline{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:bevel;filter:drop-shadow(0 0 4px #ff3d7f);stroke-dasharray:1400;stroke-dashoffset:1400;animation:capo-crepa .55s ease-out forwards}' +
-        '.capo-fx .lampo{position:absolute;inset:0;background:#ff2d55;opacity:0;animation:capo-lampo .9s .5s ease-out}' +
-        '.capo-fx i{position:absolute;width:6px;height:6px;background:#ffd6e6;box-shadow:0 0 6px #ff3d7f;animation:capo-su 1.6s ease-in forwards}' +
-        '@keyframes capo-crepa{to{stroke-dashoffset:0}}@keyframes capo-lampo{0%{opacity:0}15%{opacity:.75}100%{opacity:0}}' +
-        '@keyframes capo-su{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-120vh);opacity:.2}}';
-      document.head.append(css);
+  }
+  /* entrando: la telecamera vola dentro la crepa (lo schermo si ingrandisce proprio sulla crepa), il buio si chiude
+   * tutto intorno, le scintille corrono verso di noi, poi un lampo rosa e il nero */
+  function capovolgi(C) {
+    const { K, stage } = C, v = C.PROVA ? 0.03 : 1;
+    const A = K.art(), W = A.W, H = A.H, ox = Math.round((W - 130) / 2), fy = Math.round(H * 0.46);
+    const px = ((ox + 102) / W * 100).toFixed(1) + '%', py = ((fy * 0.55) / H * 100).toFixed(1) + '%';
+    const tele = [stage.canvas, stage.root.querySelector('.ptk-text-layer')].filter(Boolean);
+    const fx = document.createElement('div'); fx.className = 'crepa-tunnel';
+    fx.style.setProperty('--cx', px); fx.style.setProperty('--cy', py);
+    fx.innerHTML = '<div class="vignetta"></div><div class="lampo"></div>';
+    for (let i = 0; i < 36; i++) { // le scintille che vengono incontro: partono dalla crepa e scappano verso i bordi
+      const p = document.createElement('i'), a = Math.random() * Math.PI * 2, r = 260 + Math.random() * 260;
+      p.style.setProperty('--dx', Math.round(Math.cos(a) * r) + 'px'); p.style.setProperty('--dy', Math.round(Math.sin(a) * r) + 'px'); p.style.setProperty('--r', Math.round(a * 57) + 'deg');
+      p.style.animationDelay = (0.3 + Math.random() * 1.3) * v + 's'; fx.append(p);
     }
-    const fx = document.createElement('div'); fx.className = 'capo-fx';
-    const pts = [], W = 400, H = 800; let x = 200, y = 380; for (let i = 0; i < 9; i++) { pts.push(x + ',' + y); x += (i % 2 ? 1 : -1) * (30 + Math.random() * 50); y += (i < 4 ? -1 : 1) * (60 + Math.random() * 40); if (i === 4) { x = 200; y = 380; pts.push('200,380'); } }
-    fx.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><polyline points="' + pts.join(' ') + '"/></svg><div class="lampo"></div>';
-    for (let i = 0; i < 28; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.top = 60 + Math.random() * 45 + '%'; p.style.animationDelay = (0.5 + Math.random() * 0.8) * v + 's'; fx.append(p); }
     if (v < 1) fx.querySelectorAll('*').forEach(e => { e.style.animationDuration = '0.05s'; e.style.animationDelay = '0s'; });
     stage.root.append(fx);
-    stage.shake(0.5);
-    cv.style.transformOrigin = '50% 50%';
-    const an = cv.animate([
-      { transform: 'rotate(0deg) scale(1)', filter: 'none' },
-      { transform: 'rotate(-8deg) scale(1.04)', filter: 'saturate(1.4)', offset: 0.28 },
-      { transform: 'rotate(205deg) scale(.78)', filter: 'hue-rotate(-40deg) saturate(1.8) drop-shadow(4px 0 #ff2d55) drop-shadow(-4px 0 #3ee8ff)', offset: 0.72 },
-      { transform: 'rotate(172deg) scale(.82)', filter: 'hue-rotate(-40deg) saturate(1.6) brightness(.85)', offset: 0.86 },
-      { transform: 'rotate(180deg) scale(.8)', filter: 'hue-rotate(-40deg) saturate(1.6) brightness(.75)' }
-    ], { duration: 2300 * v, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
-    setTimeout(() => stage.shake(0.9), 900 * v);
-    return K.wait(2100 * v).then(() => K.fade(true)).then(() => { an.cancel(); fx.remove(); cv.style.transform = ''; cv.style.filter = ''; });
+    soffio(true, 2.1 * v);
+    const an = tele.map(e => { e.style.transformOrigin = px + ' ' + py; return e.animate([
+      { transform: 'scale(1)', filter: 'none' },
+      { transform: 'scale(1.6)', filter: 'saturate(1.2)', offset: 0.35 },
+      { transform: 'scale(9)', filter: 'brightness(1.5) saturate(1.7)' }
+    ], { duration: 2100 * v, easing: 'cubic-bezier(.55,0,.85,.35)', fill: 'forwards' }); });
+    return K.wait(2050 * v).then(() => K.fade(true)).then(() => { an.forEach(a => a.cancel()); tele.forEach(e => { e.style.transformOrigin = ''; }); fx.remove(); });
+  }
+  /* arrivando: bande nere da cinema, il mondo capovolto appare sottosopra e sfocato e gira piano piano fino a mettersi dritto */
+  async function arrivoGirando(C) {
+    const { K, stage } = C, v = C.PROVA ? 0.03 : 1;
+    const tele = [stage.canvas, stage.root.querySelector('.ptk-text-layer')].filter(Boolean);
+    const da = { transform: 'rotate(180deg) scale(1.5)', filter: 'blur(5px) brightness(.45) saturate(1.8) hue-rotate(-25deg)' };
+    const eraBusy = K.busy; K.busy = true;
+    stage.root.classList.add('bande-cinema');
+    tele.forEach(e => { e.style.transformOrigin = '50% 50%'; e.style.transform = da.transform; e.style.filter = da.filter; });
+    await K.fade(false);
+    soffio(false, 3.4 * v);
+    const an = tele.map(e => e.animate([
+      da,
+      { transform: 'rotate(120deg) scale(1.38)', filter: 'blur(3px) brightness(.6) saturate(1.6) hue-rotate(-18deg)', offset: 0.4 },
+      { transform: 'rotate(25deg) scale(1.1)', filter: 'blur(1px) brightness(.85) saturate(1.2) hue-rotate(-5deg)', offset: 0.8 },
+      { transform: 'rotate(0deg) scale(1)', filter: 'none' }
+    ], { duration: 3800 * v, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' }));
+    await Promise.all(an.map(a => a.finished.catch(() => {})));
+    tele.forEach(e => { e.style.transform = ''; e.style.filter = ''; e.style.transformOrigin = ''; });
+    an.forEach(a => a.cancel());
+    stage.root.classList.add('via');
+    await K.wait(700 * v);
+    stage.root.classList.remove('bande-cinema', 'via');
+    K.busy = eraBusy;
   }
 
   /* L'interrogazione a sorpresa. La lavagna (DOM, sopra la scuola ferma) fa tre domande sulla carbonara: si risponde
@@ -11779,7 +11870,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     st.vistaA = 'side'; st.flipA = false;
     await K.say(sisWow, 'Alessio? … Alessio!');
     K.music.stop();
-    await capovolgi(C); // il mondo si gira: lo schermo ruota, il suono scende, poi il nero
+    await capovolgi(C); // la telecamera entra nella crepa (poi, dall'altra parte, il mondo gira piano)
+    arrivoCapovolto = true;
     entrato = true;
     await K.caption('Nel mondo capovolto', 'Dall’altra parte della crepa, tutto è al contrario.');
     }
@@ -11815,7 +11907,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const D = stage.debug;
       ST.P = D.P; ST.ents = D.ents; ST.room = D.S; ST.T = () => D.T; ST.t = () => D.S.t;
       D.scuola = ST; // per le prove automatiche
-      await K.fade(false);
+      if (arrivoCapovolto) { arrivoCapovolto = false; await arrivoGirando(C); } else await K.fade(false);
       K.banner('Tappa 4', 'La scuola capovolta');
       await K.wait(900);
       if (tentativi++ > 0) await K.talk([[walkie, 'Alessio! Tutto bene? Sei di nuovo nella tua classe. Riproviamo: ti guido io.'], [io, 'Ricevuto. Stavolta corro.']]);
