@@ -6139,6 +6139,66 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* l'orologio del racconto: una didascalia sul nero con l'ora del giorno */
   const ora = (h, testo) => K.caption('Ore ' + h, testo || '');
 
+  /* presi da Mamma (casa, piscina): una scena corta — l'aspirapolvere risucchia Daniele, che gira e rimpicciolisce fino a
+   * sparire nel bocchettone; il sacchetto si gonfia, «SLURP!», Mamma alza le braccia — poi una frase sul blu e la stanza
+   * riparte subito, senza altre scritte. o = { eroe: il look di Daniele com'era, mamma: il look di Mamma,
+   * pavimento, muro: i colori della stanza } */
+  const FRASI_PRESO = ['Dove pensavi di andare?', 'Presooo! Da Mamma non si scappa.', 'E tu volevi uscire? Ritenta!'];
+  let volteEPreso = 0;
+  async function presaDaMamma(o) {
+    o = o || {};
+    stage.root.querySelectorAll('.ptk-toast, .ptk-comment').forEach(e => e.remove());
+    await K.fade(true);
+    K.hud.show(false);
+    const DUR = PROVA && !LENTO ? 0.5 : 2.4;
+    let botto = false;
+    const sc = scena((A, t) => {
+      const W = A.W, H = A.H, gy = Math.round(H * 0.6), s = 2;
+      A.rect(0, 0, W, H, o.muro || '#E9D8BC');
+      A.rect(0, gy - 34, W, H, o.pavimento || '#C8945A');
+      A.rect(0, gy - 34, W, 2, 'rgba(36,18,74,.25)');
+      for (let i = 0; i < 6; i++) A.rect(0, gy - 20 + i * 14, W, 1, 'rgba(36,18,74,.10)'); // le assi (o le piastrelle)
+      const mx = Math.round(W * 0.24), vx = mx + 24, bx = vx + 16 * s, by = gy - 2 * s; // Mamma, l'aspirapolvere, il bocchettone
+      const p = clamp((t - 0.35) / 1.0, 0, 1), e = p * p;
+      const fine = p >= 1;
+      A.avatar(o.mamma || LOOK.MAMMA, mx, gy, { k: 2, armsUp: fine && Math.floor(t * 4) % 2 === 0, mood: fine ? 'happy' : '' });
+      disegnaAspirapolvere(A, vx, gy, { scala: s, aspira: !fine || t < 1.6, turbo: true, t });
+      if (fine) { // il sacchetto gonfio, che trema
+        const g = 1 + Math.min(1, (t - 1.35) * 4) * 0.3, j = Math.round(Math.sin(t * 40));
+        const cx = vx - 1 * s + j, cy = gy - 13 * s, r = Math.round(4.5 * s * g);
+        A.ctx.fillStyle = '#1a1024'; A.ctx.beginPath(); A.ctx.arc(cx, cy, r + 1, 0, Math.PI * 2); A.ctx.fill();
+        A.ctx.fillStyle = '#9CA3AF'; A.ctx.beginPath(); A.ctx.arc(cx, cy, r, 0, Math.PI * 2); A.ctx.fill();
+        A.rect(cx - Math.round(r * 0.5), cy - Math.round(r * 0.6), 3, 2, '#C9CED6');
+      }
+      // le righe del risucchio, lunghe, verso il bocchettone
+      if (!fine) for (let i = 0; i < 7; i++) {
+        const k = (t * 1.6 + i / 7) % 1, d = (W - bx) * (1 - k), yy = by - 14 + ((i * 11) % 26);
+        A.rect(bx + 4 + d, Math.round(yy + (by - yy) * k), Math.max(2, Math.round(9 * (1 - k))), 1, 'rgba(255,255,255,' + (0.25 + 0.5 * k).toFixed(2) + ')');
+      }
+      if (!fine) { // Daniele: tirato, gira su sé stesso e si rimpicciolisce
+        const x0 = Math.round(W * 0.8), cx = x0 + (bx + 3 - x0) * e, cy = gy - 4 * e - Math.abs(Math.sin(t * 9)) * 2 * (1 - e);
+        const spr = PTAvatar.sprite(o.eroe || LOOK.DANIELE, { view: 'front', mood: 'wow', frame: 'stand', armsUp: p > 0.15 });
+        const k = 2 * (1 - e) + 0.15, w = spr.width * k, h = spr.height * k;
+        A.ctx.save(); A.ctx.translate(cx, cy - h / 2); A.ctx.rotate(-e * e * 7); A.ctx.drawImage(spr, -w / 2, -h / 2, w, h); A.ctx.restore();
+        if (p < 0.2) STORIA_SCRITTE.scritta(A, 'EH?!', Math.round(x0), gy - 56, { k: 1, col: '#FFFFFF', ombra: '#24124A' });
+      } else {
+        const j = Math.round(Math.sin(t * 30) * 1.5);
+        STORIA_SCRITTE.scritta(A, 'SLURP!', Math.round(W / 2) + j, Math.round(H * 0.18), { k: 3, col: '#FFD84A', ombra: '#7A3A10' });
+        for (let i = 0; i < 5; i++) { const a = t * 2 + i * 1.26; A.rect(Math.round(vx - 2 + Math.cos(a) * 26), Math.round(gy - 24 + Math.sin(a) * 9), 2, 2, i % 2 ? '#FFD84A' : '#FFFFFF'); } // le stelline del capogiro
+      }
+    }, (dt, s) => {
+      if (!botto && s.t > 1.35) { botto = true; PT.sfx('hit'); stage.shake && stage.shake(0.5); }
+    });
+    PT.sfx('wrong');
+    await K.fade(false);
+    await K.wait(DUR * 1000);
+    await K.fade(true);
+    const frase = FRASI_PRESO[volteEPreso++ % FRASI_PRESO.length];
+    await K.caption('', frase, PROVA ? undefined : 2600);
+    K.hud.show(true);
+    return sc;
+  }
+
   /* allaPorta: finita una stanza, Daniele non sparisce col nero ma cammina fino alla porta indicata dalla freccia gialla;
    * quando ci arriva il capitolo finisce (il nero e il salvataggio li fa il capitolo dopo, che riparte da lì).
    * o = { theme, map, porta: [colonna, riga] (la casella davanti alla porta), da: { x, y, face, flip }, hint, under, npcs, after, pav } */
@@ -6163,7 +6223,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     return pr;
   }
   function contesto() {
-    return { stage, K, G, LOOK, PG, OBIETTIVO, PEZZI, turbo: modo.turbo, tatuaggio, disegnaTatuaggio, pezzoTela, freccia, allaPorta, ciSonoTutti, fette, bonus, pezzo, foglio, titolo: titoloGioco, manuale: fn => { manualeCorrente = fn || null; }, luce, entrataCattivo, disegnaAspirapolvere, disegnaAspirapolverino, aspirino, aspirine, disegnaBoris, mammaMusica, scena, TILE, ora, INK, hash, clamp, PROVA, scritta: STORIA_SCRITTE.scritta, larghezzaScritta: STORIA_SCRITTE.larghezzaScritta };
+    return { stage, K, G, LOOK, PG, OBIETTIVO, PEZZI, turbo: modo.turbo, tatuaggio, disegnaTatuaggio, pezzoTela, freccia, allaPorta, ciSonoTutti, fette, bonus, pezzo, foglio, titolo: titoloGioco, manuale: fn => { manualeCorrente = fn || null; }, luce, entrataCattivo, disegnaAspirapolvere, disegnaAspirapolverino, aspirino, aspirine, disegnaBoris, presaDaMamma, mammaMusica, scena, TILE, ora, INK, hash, clamp, PROVA, scritta: STORIA_SCRITTE.scritta, larghezzaScritta: STORIA_SCRITTE.larghezzaScritta };
   }
 
   /* ---------- il dopo-gioco: le tappe da rigiocare, le stelle, le foto di Boris, la modalità Mamma Turbo ----------
@@ -7351,17 +7411,17 @@ canvas.pt-sprite { image-rendering: pixelated; }
 .manuale-casa .mc-sotto { margin: 4px 0 10px; text-align: center; font: 700 12px/1 "Pixelify Sans", monospace; letter-spacing: .14em; text-transform: uppercase; color: #8a5a2e; }
 .manuale-casa h3 { margin: 10px 0 4px; font: 700 15px/1 "Pixelify Sans", "Courier New", monospace; color: #6b3fa0; }
 .manuale-casa p { margin: 0; }
-.manuale-casa .mc-cose { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-top: 2px; }
+.manuale-casa .mc-cose { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-top: 10px; }
 .manuale-casa .mc-cosa { display: flex; gap: 7px; align-items: center; min-width: 0; }
 .manuale-casa .mc-cosa > div:last-child { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
-.manuale-casa .mc-nota { margin-top: 7px; }
+.manuale-casa .mc-nota { margin-top: 12px; }
 .manuale-casa .mc-ic { flex: none; width: 38px; height: 32px; display: grid; place-items: center; background: #f3ead8; border: 2px solid #2a1a2e; border-radius: 7px; }
 .manuale-casa .mc-ic canvas { max-width: 32px; max-height: 26px; image-rendering: pixelated; }
 .manuale-casa .mc-cose b { font-weight: 700; }
 .manuale-casa .mc-cose small { color: #6b5a7a; font-size: 12px; }
-.manuale-casa .mc-tasti { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.manuale-casa .mc-tasti { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 2px dashed #e2d5bd; } /* la riga dei comandi, staccata dalle cose da prendere */
 .manuale-casa .mc-k { white-space: nowrap; }
-.manuale-casa .mc-tasto { min-width: 30px; padding: 3px 7px; text-align: center; border: 2px solid #2a1a2e; border-radius: 999px; font: 700 13px/1.1 "Pixelify Sans", monospace; background: #fff; }
+.manuale-casa .mc-tasto { display: inline-block; min-width: 30px; padding: 3px 7px; text-align: center; border: 2px solid #2a1a2e; border-radius: 999px; font: 700 13px/1.1 "Pixelify Sans", monospace; background: #fff; }
 .manuale-casa .mc-tasto.a { background: #7BE07B; } .manuale-casa .mc-tasto.b { background: #FF8A7A; }
 .manuale-casa button { display: block; margin: 14px auto 0; padding: 12px 22px; border: 3px solid #2a1a2e; border-radius: 12px; background: #ffd84a; color: #2a1a2e; font: 700 18px "Pixelify Sans", monospace; box-shadow: 0 4px 0 #2a1a2e; cursor: pointer; }
 .manuale-casa button:active { transform: translateY(3px); box-shadow: 0 1px 0 #2a1a2e; }`;
@@ -7410,7 +7470,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const tasti = PT.el('div', 'mc-tasti');
       [['Levetta', '', 'cammina'], ['B', 'b', 'corri'], ['A', 'a', 'esci']].forEach(([t, c, d]) => { const k = PT.el('span', 'mc-k'); k.append(PT.el('span', 'mc-tasto ' + c, t), document.createTextNode(' ' + d)); tasti.append(k); });
       f.append(tasti);
-      f.append(PT.el('p', 'mc-nota', 'Se Mamma ti prende, ricominci. Le aspirapolverine tolgono un ❤️.'));
+      f.append(PT.el('p', 'mc-nota', 'Se Mamma ti prende, hai perso. Le aspirapolverine tolgono un ❤️.'));
       const b = PT.el('button', '', 'Ho capito, si parte!'); b.type = 'button';
       const chiudi = () => { if (!w.isConnected) return; w.remove(); stage.paused = eraPausa; resolve(); };
       b.addEventListener('click', e => { e.stopPropagation(); chiudi(); });
@@ -7931,10 +7991,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.wait(800);
     await K.fade(true);
     await C.titolo(); // il titolo del gioco su nero, come nei film: dopo la scena della cucina, prima della fuga per casa
-    } else {
-      await K.caption('', 'Di nuovo in pigiama, e Mamma ha già riacceso l\'aspirapolvere…', 0);
-      C.mammaMusica(); // la musica di Mamma, come la prima volta
-    }
+    } else C.mammaMusica(); // dopo una sconfitta si riparte e basta: la musica di Mamma, come la prima volta
 
     /* ---------- 2. la casa: si gioca ----------
      * Cinque cose da prendere passandoci sopra (i tre vestiti si indossano subito, chiavi e portafoglio in tasca), poi la
@@ -8106,7 +8163,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
     ST = null;
     if (!r.ok) {
       rifaiCasa = true;
-      await K.caption('', gioco.presa ? 'Mamma ti ha preso con l\'aspirapolvere… Riproviamo!' : 'Troppe aspirapolverine addosso… Riproviamo!', 0);
+      if (gioco.presa) await C.presaDaMamma({ eroe, mamma: LOOK.MAMMA, pavimento: '#C8945A', muro: '#EADCC2' }); // l'aspirapolvere lo risucchia, una frase sul blu
+      else await K.caption('', 'Troppe aspirapolverine addosso… Riproviamo!', 0);
       return false;
     }
 
@@ -9085,7 +9143,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const tasti = PT.el('div', 'mc-tasti');
       [['Levetta', '', 'cammina'], ['B', 'b', 'corri'], ['A', 'a', 'mira e lancia']].forEach(([t, c, d]) => { const k = PT.el('span', 'mc-k'); k.append(PT.el('span', 'mc-tasto ' + c, t), document.createTextNode(' ' + d)); tasti.append(k); });
       f.append(tasti);
-      f.append(PT.el('p', 'mc-nota', 'Se Mamma ti prende, ricominci. Pozze e aspirapolverine: −1 ❤️.'));
+      f.append(PT.el('p', 'mc-nota', 'Se Mamma ti prende, hai perso. Pozze e aspirapolverine: −1 ❤️.'));
       const b = PT.el('button', '', 'Ho capito, al lavoro!'); b.type = 'button';
       const chiudi = () => { if (!w.isConnected) return; w.remove(); stage.paused = eraPausa; resolve(); };
       b.addEventListener('click', e => { e.stopPropagation(); chiudi(); });
@@ -9393,9 +9451,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       PT.sfx('hit');
       opz.intro.x = 4.5; opz.intro.y = 11.5; opz.intro.hold = D.S.t + 1.3;
       await K.wait(1300);
-      if (ripeti) { // dopo una sconfitta niente presentazione: una battuta e si riparte
-        dici(mamma, 'Rieccomi! E stavolta sei finito!', 2400);
-      } else await K.talk([
+      if (!ripeti) await K.talk([ // dopo una sconfitta niente presentazione: si riparte e basta
         [mamma, 'Permesso, permesso! Pulizie straordinarie del bordo vasca!'],
         [danW, 'Mamma?! Ma quei vestiti sono tuoi? E la bandana?'],
         [mamma, 'Mai vista prima. Sono la signora… Pulita. Nuova assunta.'],
@@ -9672,8 +9728,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
       opz.intro.x = D.P.x; opz.intro.y = D.P.y;
       await K.wait(C.PROVA ? 300 : 1100);
       await apriManuale();
-    } else {
-      await K.talk([[franco, 'Si ricomincia, bagnino: sei salvataggi! E occhio alla signora delle pulizie.']]);
     }
     cart = cartellinoPiscina(stage, apriManuale);
     C.manuale(apriManuale); // anche dal menu di pausa: «Come si gioca»
@@ -9687,7 +9741,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const presa = T0.presa;
       turno = null; mammaFuori = false; francoTorre = true;
       rifaiPiscina = true;
-      await K.caption('', presa ? 'Mamma ti ha preso con l\'aspirapolvere… Il turno ricomincia!' : 'Troppi scivoloni e aspirapolverine… Il turno ricomincia!', 0);
+      if (presa) await C.presaDaMamma({ eroe: LOOK.DANIELE_BAGNINO, mamma: PG.mammaPulizie.look, pavimento: '#D9E4EC', muro: '#8FC3DE' }); // l'aspirapolvere lo risucchia, una frase sul blu
+      else await K.caption('', 'Troppi scivoloni e aspirapolverine… Riproviamo!', 0);
       return false;
     }
 
