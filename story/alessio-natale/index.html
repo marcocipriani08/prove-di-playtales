@@ -13055,7 +13055,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     ':::f:::v....m.pppp.s', //  3
     ':4::::fv....m.p5pp.m', //  4
     '::f:8::v....m.pppp.s', //  5
-    'f:::::.v..6.m......m', //  6
+    'f:::::.v....m...6..m', //  6
     'v..b...v....m..2..sm', //  7
     'vv.....v....m..m...s', //  8
     'v..6...vaaaam.....mm', //  9
@@ -13888,12 +13888,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const muovi = (dx, dy) => { if (!bloccato(P.x + dx, P.y)) P.x += dx; if (!bloccato(P.x, P.y + dy)) P.y += dy; };
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     const scintille = (x, y, col, n, v) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = (v || 1) * (1 + Math.random() * 2.5); S.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, life: 0.35 + Math.random() * 0.4, col }); } };
-    const una = (k, fn) => { if (!ST.detto[k]) { ST.detto[k] = true; fn(); } };
     function vai(stato) {
       ST.stato = stato; ST.tt = 0; ST.sputato = false;
-      if (stato === 'carica') { K.music.sfx('motore'); una('carica', () => K.comment(walkie, 'Che cos’è quel rumore? Sembra che prenda fiato! Passo.', 2400)); }
-      if (stato === 'risucchio') { K.music.sfx('sipario'); una('risucchio', () => K.comment(io, 'Tira! Corro col tasto B, o mi riparo dietro un mucchio!', 2800)); }
-      if (false && stato === 'sputa') una('sputa', () => setTimeout(() => { if (ST && ST.battaglia) K.comment(io, 'Mi tira addosso la mia roba! Che maleducato.', 2400); }, 500));
+      if (stato === 'carica') K.music.sfx('motore');
+      if (stato === 'risucchio') K.music.sfx('sipario');
     }
 
     function sputa(n, v) {
@@ -13930,14 +13928,34 @@ canvas.pt-sprite { image-rendering: pixelated; }
       K.toast(`🔌 Spina staccata! ${ST.fase}/3 · +1 🍕`);
       if (ST.fase >= 3) { vittoria(); return; }
       vai('scossa'); setTimeout(() => K.music.sfx('crash'), 450);
-      if (ST.fase === 1) K.comment(io, 'Una! Gli è andata via un po’ di corrente. Ne mancano due.', 2600);
-      else K.comment(walkie, 'Ancora una, Alessio! Il ronzio si sente fin qui. Passo.', 2600);
     }
     function prendi() {
       ST.preso = true; P.carry = { e: ' ', name: 'l’aspirapolvere' }; S.goalOn = true;
       K.music.sfx('pick');
       K.comment(io, 'Vieni qui, piccoletto. Si torna a casa.', 2400);
       setTimeout(() => K.toast('Torna alla crepa e premi A'), 600);
+    }
+
+    /* ---------- gli ingombri, a ogni fotogramma ----------
+     * - finché l'Aspiratutto è grande, le aspirapolverine non entrano nel suo disegno (dal manico alle ruote: x 7–13,
+     *   y 4–11.9 in caselle): se ci finiscono dentro inseguendo Alessio, vengono rimesse sul bordo più vicino;
+     * - quando torna piccolo (e finché Alessio non lo prende) è un ostacolo: Alessio non gli passa attraverso. */
+    const GRANDE = { x0: 7, x1: 13, y0: 4, y1: 11.9 };
+    const PICCOLO = { x: BASE.x, y: BASE.y - 0.1, rx: 0.85, ry: 0.95 };
+    function ingombri() {
+      if (ST.k > 1) ents.foes.forEach(f => {
+        if (f.tipo !== 'aspirino' || f.x <= GRANDE.x0 || f.x >= GRANDE.x1 || f.y <= GRANDE.y0 || f.y >= GRANDE.y1) return;
+        const vie = [[f.x - GRANDE.x0, 'sx'], [GRANDE.x1 - f.x, 'dx'], [GRANDE.y1 - f.y, 'giu'], [f.y - GRANDE.y0, 'su']].sort((a, b) => a[0] - b[0]);
+        const via = vie[0][1];
+        if (via === 'sx') { f.x = GRANDE.x0 - 0.01; f.vx = Math.min(0, f.vx); }
+        else if (via === 'dx') { f.x = GRANDE.x1 + 0.01; f.vx = Math.max(0, f.vx); }
+        else if (via === 'giu') { f.y = GRANDE.y1 + 0.01; f.vy = Math.max(0, f.vy); }
+        else { f.y = GRANDE.y0 - 0.01; f.vy = Math.min(0, f.vy); }
+      });
+      if (ST.k <= 1.4 && !ST.preso && !P.gone) {
+        const dx = (P.x - PICCOLO.x) / PICCOLO.rx, dy = (P.y - PICCOLO.y) / PICCOLO.ry, d = Math.hypot(dx, dy);
+        if (d < 1) { const u = d > 0.001 ? 1 / d : 1, ux = d > 0.001 ? dx : 0, uy = d > 0.001 ? dy : 1; P.x = PICCOLO.x + ux * u * PICCOLO.rx; P.y = PICCOLO.y + uy * u * PICCOLO.ry; }
+      }
     }
 
     /* ---------- la logica di ogni fotogramma ---------- */
@@ -14009,6 +14027,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const inVista = (x, y, pad) => x > camx - pad && x < camx + A.W + pad && y > camy - pad && y < camy + A.H + pad;
       R.passo(dt);
       logica(dt);
+      ingombri();
       const X = BASE.x * T, Yb = BASE.y * T, kpx = ST.k * T / 13;
       const allarme = ST.battaglia && (ST.stato === 'carica' || ST.stato === 'risucchio');
 
@@ -14227,10 +14246,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
       azione = calcolaAzione();
       if (!K.busy && !S.done && !P.gone) {
         if (ST.stato === 'dorme' && !ST.svegliando && P.y < 21.6) { ST.svegliando = true; risveglio(); }
-        if (ST.battaglia) {
-          const sp = ST.spine.find(q => !q.staccata && dist(P, q.stand) < 2.6);
-          if (sp) una('presa' + sp.i, () => { if (!ST.detto.primaPresa) { ST.detto.primaPresa = 1; K.comment(io, 'Eccola, la presa! Mi metto davanti e premo A.', 2200); } });
-        }
       }
     };
     agganciato = dopo;
@@ -14251,11 +14266,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
         [io, 'Altro che aspirapolvere: questo è un Aspiratutto. Si è mangiato mezza casa!'],
         [walkie, 'E come si spegne un coso così? Passo.'],
         [io, 'Vedo tre cavi che vanno a tre prese, lontane. Se stacco tutte e tre le spine, si spegne!'],
-        [walkie, 'Alessio… stai attento, ti prego. Io resto qui alla crepa. Passo.']
+        [walkie, 'Stai attento! Quando prende fiato e tira, corri con B o riparati dietro un mucchio. Io resto qui alla crepa. Passo.']
       ]);
       else await K.talk([
         [io, 'Eccoti di nuovo, Aspiratutto. Stavolta le spine le stacco tutte e tre.'],
-        [walkie, 'Ti guardo le spalle. Quando tira, corri! Passo.']
+        [walkie, 'Ti guardo le spalle. Quando tira, corri con B! Passo.']
       ]);
       K.busy = true;
       await R.cam(camSuAlessio, null, 0.9);
