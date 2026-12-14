@@ -5523,9 +5523,34 @@ canvas.pt-sprite { image-rendering: pixelated; }
     });
     return scelta || 'marriott';
   }
+  /* il foglietto con le regole: appare appena si entra in una delle tre porte, prima che il gioco cominci */
+  const REGOLE = {
+    marriott: ['Il pranzo di Natale al Marriott', [
+      ['⏱', 'Hai <b>90 secondi</b>: più piatti servi, più alto è il record sul frigo.'],
+      ['🍝', 'Prendi i piatti pronti dal <b>passavivande</b> con <b>A</b>.'],
+      ['💬', 'Le nuvolette sui tavoli dicono cosa vogliono: vai lì accanto e premi <b>A</b> per servire.'],
+      ['💥', 'Se urti chi gira per la sala ti cade il piatto: Gino te ne rifà un altro.'],
+      ['✂️', 'Alla larga da <b>Tonino</b>: le sue forbici costano un 🧀.'],
+      ['🚪', 'Finito il tempo, torna da Gino dalla porta della cucina. <b>B</b> per correre.']
+    ]],
+    pattini: ['La pista di pattinaggio', [
+      ['⏱', 'Hai <b>60 secondi</b> sul ghiaccio: più regali prendi, più alto è il record.'],
+      ['🕹️', 'Ti spingi con la levetta: sul ghiaccio si scivola e si rimbalza sul bordo.'],
+      ['🎁', 'Passa sopra ai regali per prenderli. Quello <b>d’oro</b> vale 3, ma sparisce presto.'],
+      ['⛸️', 'Occhio ai bambini che sfrecciano: se ti prendono fai una giravolta e perdi un regalo.']
+    ]],
+    capovolto: ['La crepa, a tempo', [
+      ['⏱', 'Il cronometro corre: più sei veloce, migliore è il record.'],
+      ['🥚', 'Trova le <b>uova</b> e il <b>pepe</b>: nel buio si vedono solo da vicino.'],
+      ['🏠', 'Poi corri al <b>portone di casa</b>.'],
+      ['⏰', 'Sveglie e aspirapolvere costano un 🧀; le ombre chiacchierone ti fermano.'],
+      ['🏃', '<b>B</b> per correre. Se finisci i 🧀, si riprova.']
+    ]]
+  };
   async function attivita(id) {
     G.dopo = id;
     K.hud.set({ lives: 5, maxLives: 5, goal: null });
+    if (REGOLE[id]) await istruzioni(REGOLE[id][0], REGOLE[id][1]);
     let r = null;
     try {
       if (id === 'marriott') r = await registro.ristorante(contesto());
