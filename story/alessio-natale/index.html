@@ -11967,6 +11967,27 @@ canvas.pt-sprite { image-rendering: pixelated; }
     o.classList.add('via'); await K.wait(400 * v); o.remove();
   }
 
+  /* dopo l'interrogazione Alessio cammina fin dentro il portone (al centro delle due caselle X) e sparisce.
+   * A stanza finita stanza.js rimette P.moving a false a ogni giro: per il tempo della camminata «moving» resta vero */
+  async function esceDalPortone(C, P) {
+    const { K } = C, x0 = P.x, y0 = P.y, x1 = 9, y1 = 2.05;
+    const ms = C.PROVA ? 30 : Math.max(500, Math.hypot(x1 - x0, y1 - y0) / 3.4 * 1000);
+    P.face = 'back';
+    Object.defineProperty(P, 'moving', { configurable: true, get: () => true, set: () => {} });
+    await new Promise(res => {
+      const t0 = performance.now(); let ult = t0;
+      (function passo(ora) {
+        ora = ora || performance.now();
+        const u = Math.min(1, (ora - t0) / ms);
+        P.x = x0 + (x1 - x0) * u; P.y = y0 + (y1 - y0) * u; P.phase += (ora - ult) / 1000 * 12; ult = ora;
+        if (u < 1) requestAnimationFrame(passo); else res();
+      })();
+    });
+    delete P.moving; P.moving = false;
+    P.gone = true; PT.sfx('bounce');
+    await K.wait(C.PROVA ? 30 : 450);
+  }
+
   /* =====================================================================
    * IL CAPITOLO
    * ===================================================================== */
@@ -12076,18 +12097,24 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const un = K.tapHint('Trova il portone · B per correre'); setTimeout(un, 4200);
       r = await pr;
     } finally {
-      K.art = artOrig;
       stage.root.querySelectorAll('.ptk-comment').forEach(e => e.remove());
+      if (!r || !r.ok) K.art = artOrig;
     }
     if (!r.ok) {
       ST = null;
       await K.caption('', 'La scuola ha vinto questo giro: Alessio torna di corsa alla crepa… Riproviamo!', 0);
       return false;
     }
-    ST = null;
 
-    /* ---------- l'interrogazione: davanti al portone la lavagna si accende e fa tre domande sulla carbonara ---------- */
-    await interrogazione(C, io, ioWow, walkie);
+    /* ---------- l'interrogazione: davanti al portone la lavagna si accende e fa tre domande sulla carbonara ----------
+     * Alessio resta lì davanti al portone (la stanza l'aveva fatto sparire premendo A) e la scuola resta disegnata com'è;
+     * esce dal portone solo dopo l'ultima risposta */
+    const D = stage.debug;
+    D.P.gone = false; D.P.face = 'back'; D.P.inv = 0; D.P.shield = 0; D.S.goalOn = false;
+    try {
+      await interrogazione(C, io, ioWow, walkie);
+      await esceDalPortone(C, D.P);
+    } finally { K.art = artOrig; ST = null; }
 
     /* ---------- fuori: dal portone alla strada ---------- */
     await K.fade(true);
