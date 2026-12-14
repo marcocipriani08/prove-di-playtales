@@ -3119,12 +3119,24 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *              le tue corsie in ritardo, schiva il traffico; ogni tanto lampeggia coi fari e dopo «lampo» secondi
  *              scatta nella corsia dov'eri: se sei ancora lì è un urto (−1 vita). Da primo (0…1 del viaggio) in poi.
  *              onInseguitore('arriva' | 'lampeggia' | 'colpo' | 'schivato')
+ *              sorpasso: true → (spento di base) non ti colpisce mai da dietro: dopo il lampeggio ti sorpassa nella corsia
+ *              accanto, ti taglia la strada con la freccia, frena un attimo e se ne va; se sei ancora nella sua corsia
+ *              quando frena è un urto (−1 vita). Poi torna da dietro.
  *     precedenze: [{ at: 0…1, tipo: 'pedone' | 'giallo' }] → le prove dell'esame: un pedone che attraversa sulle strisce
  *              o un semaforo che diventa giallo. Tenendo B ci si ferma alla linea (e si resta fermi finché il pedone
  *              è passato o torna il verde); se si passa senza fermarsi non è un urto, ma la prova non è riuscita.
  *              Lì intorno niente traffico. onPrecedenza(tipo, 'attivo' | 'fermo' | 'passato');
  *              disegnaPedone(A, x, y, p) → per disegnare chi attraversa (di base 🚶)
  *     cambiano: 0…1 → quante macchine del traffico cambiano corsia da sole, con la freccia che lampeggia prima
+ *     prudenti: true → il traffico non passa mai attraverso gli altri: si cambia corsia (da soli o col clacson) solo se
+ *              la corsia nuova resta libera per un po', contando la velocità di tutti; chi si trova davanti un ostacolo,
+ *              una macchina più lenta o un trattore contromano mette la freccia e lo scansa, o se non può frena e fa la
+ *              coda (con gli stop accesi; il trattore che aspetta lampeggia coi fari). Il clacson non sposta lavori,
+ *              frane, fermate né chi viene contromano.
+ *     testacoda: true → quando finiscono le vite: un attimo al rallentatore, il lampo, la macchina fa un testacoda e
+ *              finisce fuori strada col fumo dal cofano; da lì non si prende più niente, e dopo circa 3 s finisce
+ *     fluida: true → niente striscia del viaggio a destra e niente avviso «Ne mancano…» quando, con cuoriObbligatori,
+ *              la strada si allunga: si continua senza che si noti (il traguardo si sposta quando è ancora fuori schermo)
  *   }
  * Se finiscono le vite ritorna { ok: false }: la storia decide se far ripartire il tratto. */
 (function () {
@@ -3468,10 +3480,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
       function honk() {
         if (S.honkCd > 0 || S.done) return;
         S.honkCd = 1.1; S.honk = 0.7; K.music.sfx('clacson');
-        const ahead = live.filter(o => o.type === 'car' && !o.moved && Math.abs(o.x - laneX(S.lane)) < laneW / 2 && sy(o.wy) < carY - me.height && sy(o.wy) > carY - 170).sort((p, q) => q.wy - p.wy)[0];
+        const ahead = live.filter(o => o.type === 'car' && !o.moved && !(opts.prudenti && (o.fermo || o.giu)) && Math.abs(o.x - laneX(S.lane)) < laneW / 2 && sy(o.wy) < carY - me.height && sy(o.wy) > carY - 170).sort((p, q) => q.wy - p.wy)[0];
         if (!ahead) return;
         ahead.moved = true;
-        const opts2 = [ahead.lane - 1, ahead.lane + 1].filter(l => l >= 0 && l < lanesN && !live.some(o => o !== ahead && o.type === 'car' && o.lane === l && Math.abs(o.wy - ahead.wy) < ahead.h + 34));
+        const opts2 = [ahead.lane - 1, ahead.lane + 1].filter(l => l >= 0 && l < lanesN && !live.some(o => o !== ahead && o.type === 'car' && o.lane === l && Math.abs(o.wy - ahead.wy) < ahead.h + 34) && (!opts.prudenti || liberaPer(ahead, l, 2.5)));
         if (!opts2.length) { ahead.nope = 0.8; return; }
         ahead.lane = opts2[Math.floor(Math.random() * opts2.length)]; ahead.tx = laneX(ahead.lane); ahead.blink = 1.2;
       }
@@ -3481,10 +3493,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
       function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 20 + Math.random() * 50; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.4 + Math.random() * 0.3, col }); } }
 
       function update(dt) {
+        if (S.spin && S.spin.t < 0.25) dt *= 0.35; // il rallentatore, appena dopo la botta
         S.t += dt;
         S.braking = !S.done && K.pad.held('b');
         let target = S.done ? Math.max(0, S.vmax * (1 - S.end * 0.9)) : vtop(S.d) * (S.slow > 0 ? 0.45 : S.braking ? 0.38 : 1);
         if (PREC.length) target = precedenze(target);
+        if (S.spin) target = 0; // il testacoda: la strada si ferma piano
         S.v += (target - S.v) * Math.min(1, dt * (S.slow > 0 || S.braking ? 6 : 1.4));
         S.honkCd = Math.max(0, S.honkCd - dt); S.honk = Math.max(0, S.honk - dt); S.slide = Math.max(0, (S.slide || 0) - dt);
         const st = K.stick();
@@ -3494,7 +3508,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         S.d += S.v * dt;
         if (PREC.length) precedenzeDopo(d0);
         S.inv = Math.max(0, S.inv - dt); S.slow = Math.max(0, S.slow - dt);
-        S.x += (laneX(S.lane) - S.x) * Math.min(1, dt * 11);
+        if (!S.spin) S.x += (laneX(S.lane) - S.x) * Math.min(1, dt * 11);
         S.tilt *= Math.pow(0.02, dt);
         const prog = S.d / total;
         // le battute di chi viaggia con te
@@ -3508,12 +3522,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
           const e = events[next++];
           live.push(Object.assign({ wy: e.at, x: laneX(e.lane) }, e));
         }
+        if (opts.prudenti) prudenza(dt);
         live.forEach(o => {
           if (o.type === 'car') { o.wy += o.vt * S.vmax * dt; if (o.tx != null) o.x += (o.tx - o.x) * Math.min(1, dt * 3.5); o.blink = Math.max(0, (o.blink || 0) - dt); o.nope = Math.max(0, (o.nope || 0) - dt); }
           if (opts.cambiano && o.type === 'car' && !o.fermo && !o.giu) cambia(o);
           const y = sy(o.wy);
           if (y > A.H + 60) o.dead = true;
-          if (o.got || S.done && o.type === 'car') return;
+          if (o.got || S.done && (o.type === 'car' || opts.testacoda)) return;
           // urti
           const cy = carY - me.height / 2, ch = me.height, cw = me.width - 4;
           if (o.type === 'car') {
@@ -3535,8 +3550,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
           live.forEach(o => { if (o.type === 'heart' && !o.got && o.dead && !o.contato) { o.contato = true; S.persi = (S.persi || 0) + 1; } });
           const avanti = live.filter(o => o.type === 'heart' && !o.got && !o.dead).length + events.slice(next).filter(e => e.type === 'heart').length;
           const mancano = opts.hearts - S.got - avanti;
-          if (mancano > 0 && S.d > total - 420) estendi(mancano);
-          if (S.got >= opts.hearts && S.esteso && total > S.d + 470) total = Math.round(S.d + 470);
+          const fuori = opts.fluida ? carY + 140 : 0; // con «fluida» il traguardo si sposta sempre quando è ancora fuori dallo schermo
+          if (mancano > 0 && S.d > total - Math.max(420, fuori)) estendi(mancano);
+          if (S.got >= opts.hearts && S.esteso && total > S.d + Math.max(470, fuori)) total = Math.round(S.d + Math.max(470, fuori));
         }
         if (INS) inseguitore(dt);
         for (let i = live.length - 1; i >= 0; i--) if (live[i].dead) live.splice(i, 1);
@@ -3544,12 +3560,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
         for (let i = parts.length - 1; i >= 0; i--) if (parts[i].life <= 0) parts.splice(i, 1);
         // arrivo
         if (!S.done && S.d >= total) { S.done = true; K.music.sfx('clacson'); if (opts.finish) confetti(); }
-        if (S.done) { S.end += dt * 0.7; if (S.end >= 1.4) finish(true); }
+        if (S.done && !S.spin) { S.end += dt * 0.7; if (S.end >= 1.4) finish(true); }
+        if (S.spin) testacoda(dt);
       }
       /** la strada continua: altri metri col traffico (a file, sempre con una corsia libera) e i cuori che mancano */
       function estendi(n) {
         const a = total; total += 420 + n * 400; S.esteso = true;
-        K.toast(n > 1 ? 'Ne mancano ' + n + ' ❤️: si continua!' : 'Ne manca 1 ❤️: si continua!');
+        if (!opts.fluida) K.toast(n > 1 ? 'Ne mancano ' + n + ' ❤️: si continua!' : 'Ne manca 1 ❤️: si continua!');
         const cuori = []; for (let i = 0; i < n; i++) { const d = a + 300 + i * 400, lane = Math.floor(Math.random() * lanesN); cuori.push({ d, lane }); events.push({ at: d, type: 'heart', lane, k: -1 }); }
         const vv = vtop(S.d);
         for (let m = a + 140; m < total - 120; m += 150 + Math.random() * 70) {
@@ -3561,14 +3578,79 @@ canvas.pt-sprite { image-rendering: pixelated; }
           });
         }
       }
+      /* ---------- il traffico prudente (opts.prudenti): nessuno passa attraverso gli altri ---------- */
+      // dove sarà fra t secondi, per chi è in scena (con la velocità di adesso) e per chi deve ancora entrare
+      const fra = (q, t) => q.wy + q.vt * S.vmax * t;
+      const daEntrare = () => cars.filter(e => !e.in).map(e => ({ wy: e.f + e.vt * S.vmax * S.t, vt: e.vt, h: e.h, lane: e.lane }));
+      /** la corsia l resta libera per o nei prossimi secondi? (e resta sempre almeno una corsia libera lì intorno) */
+      function liberaPer(o, l, secs) {
+        const altri = live.filter(q => q !== o && q.type === 'car' && !q.dead).concat(daEntrare());
+        const inL = altri.filter(q => q.lane === l || (q.cambio && q.cambio.lane === l));
+        for (let t = 0; t <= secs; t += 0.1) {
+          const a = fra(o, t);
+          if (inL.some(q => { const b = fra(q, t); return a < b + q.h + 10 && b < a + o.h + 10; })) return false;
+        }
+        const piene = new Set([l]); // non chiudere l'ultimo passaggio
+        altri.forEach(q => { if (q.wy < o.wy + o.h + 70 && q.wy + q.h > o.wy - 70) piene.add(q.cambio ? q.cambio.lane : q.lane); });
+        return piene.size < lanesN;
+      }
+      /** chi c'è davanti a o nella sua corsia, nel suo senso di marcia: { q, gap, chiude } (chiude = quanto si avvicinano al secondo) */
+      function davanti(o) {
+        const dir = o.vt < 0 || o.giu ? -1 : 1; let best = null;
+        live.forEach(q => {
+          if (q === o || q.type !== 'car' || q.dead || q.lane !== o.lane) return;
+          const gap = dir > 0 ? q.wy - (o.wy + o.h) : o.wy - (q.wy + q.h);
+          if (gap < -Math.min(o.h, q.h) / 2) return; // è dietro
+          if (!best || gap < best.gap) best = { q, gap, chiude: dir * (o.vt - q.vt) * S.vmax };
+        });
+        return best;
+      }
+      function prudenza(dt) {
+        live.forEach(o => {
+          if (o.type !== 'car' || o.fermo || o.dead) return;
+          if (o.vt0 == null) o.vt0 = o.vt;
+          live.forEach(q => { // se sono entrati in scena già uno dentro l'altro (succede se hai frenato tanto), si separano
+            if (q === o || q.type !== 'car' || q.dead || q.lane !== o.lane) return;
+            const ov = Math.min(o.wy + o.h, q.wy + q.h) - Math.max(o.wy, q.wy);
+            if (ov > -2) o.wy += (o.wy + o.h / 2 >= q.wy + q.h / 2 ? 1 : -1) * (ov + 3) * (q.fermo ? 1 : 0.5);
+          });
+          if (o.cambio && o.prudente && S.t >= o.cambio.at) { o.lane = o.cambio.lane; o.tx = laneX(o.lane); o.cambio = null; o.prudente = false; }
+          const d = davanti(o), dir = o.vt0 < 0 ? -1 : 1;
+          const pericolo = d && (d.gap < 26 || (d.chiude > 0 && d.gap < d.chiude * 1.8 + 16));
+          if (pericolo && !o.cambio && !o.giu && S.t >= (o.riprova || 0)) { // prima prova a scansarlo, con la freccia
+            o.riprova = S.t + 0.8;
+            const ls = [o.lane - 1, o.lane + 1].filter(l => l >= 0 && l < lanesN && liberaPer(o, l, 2.2));
+            if (ls.length) { o.cambio = { lane: ls[Math.floor(Math.random() * ls.length)], at: S.t + 0.45 }; o.prudente = true; o.blink = 1.1; o.moved = true; }
+          }
+          // se non si scansa: frena fino alla velocità di chi ha davanti (o si ferma, se quello viene dall'altra parte)
+          let vt = o.vt0;
+          if (pericolo && !(o.cambio && o.prudente)) vt = Math.sign(d.q.vt) === dir || d.q.vt === 0 ? d.q.vt * (d.gap < 14 ? 0.9 : 1) : 0;
+          if (vt * dir < o.vt * dir) o.vt = vt * dir > o.vt * dir - dt * 2.4 ? vt : o.vt - dir * dt * 2.4; // frena svelto
+          else o.vt += (vt - o.vt) * Math.min(1, dt * 0.8); // riparte piano
+          o.frena = (o.vt0 - o.vt) * dir > 0.03;
+          if (d && d.gap < 3) { o.wy -= dir * (3 - d.gap); if (dir * (o.vt - d.q.vt) > 0) o.vt = d.q.vt * dir >= 0 ? d.q.vt : 0; } // mai uno dentro l'altro
+        });
+      }
+      /* ---------- il testacoda (opts.testacoda): quando finiscono le vite, fuori strada ---------- */
+      function testacoda(dt) {
+        const P = S.spin; P.t += dt;
+        const u = clamp(P.t / 1.25, 0, 1), e = 1 - Math.pow(1 - u, 3);
+        P.a = P.dir * e * Math.PI * 3.25; // un giro e mezzo e un po'
+        S.x = P.x0 + (P.xt - P.x0) * e;
+        if (u < 1 && Math.random() < 0.7) parts.push({ x: S.x + (Math.random() - 0.5) * 10, y: carY - 4, vx: (Math.random() - 0.5) * 40 - P.dir * 30, vy: -10 - Math.random() * 30, life: 0.5, col: '#FFFFFF', g: 60 });
+        if (u >= 1 && Math.random() < dt * 12) P.fumo.push({ x: S.x + (Math.random() - 0.5) * 5, y: carY - me.height / 2 - 4, r: 2.5, life: 1.6 });
+        P.fumo.forEach(f => { f.y -= dt * 14; f.x += dt * 5; f.r += dt * 3; f.life -= dt; });
+        P.fumo = P.fumo.filter(f => f.life > 0);
+        if (P.t > 2.2) finish(false);
+      }
       /* ---------- le macchine che cambiano corsia da sole (opts.cambiano): prima la freccia, poi si spostano ---------- */
       function cambia(o) {
-        if (o.deciso) { if (o.cambio && S.t >= o.cambio.at) { o.lane = o.cambio.lane; o.tx = laneX(o.lane); o.cambio = null; } return; }
+        if (o.deciso) { if (o.cambio && !o.prudente && S.t >= o.cambio.at) { o.lane = o.cambio.lane; o.tx = laneX(o.lane); o.cambio = null; } return; }
         const y = sy(o.wy);
         if (y < 24 || y > carY - me.height - 150) return;
         o.deciso = true;
         if (o.hit || o.moved || Math.random() > opts.cambiano) return;
-        const ls = [o.lane - 1, o.lane + 1].filter(l => l >= 0 && l < lanesN && !live.some(q => q !== o && q.type === 'car' && (q.lane === l || (q.cambio && q.cambio.lane === l)) && Math.abs(q.wy - o.wy) < (o.h + q.h) / 2 + 40));
+        const ls = [o.lane - 1, o.lane + 1].filter(l => l >= 0 && l < lanesN && !live.some(q => q !== o && q.type === 'car' && (q.lane === l || (q.cambio && q.cambio.lane === l)) && Math.abs(q.wy - o.wy) < (o.h + q.h) / 2 + 40) && (!opts.prudenti || liberaPer(o, l, 2.5)));
         if (!ls.length) return;
         o.cambio = { lane: ls[Math.floor(Math.random() * ls.length)], at: S.t + 0.9 }; o.blink = 1.7; o.moved = true;
       }
@@ -3631,13 +3713,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
       /* ---------- chi ti sta dietro (opts.inseguitore) ---------- */
       const INS = opts.inseguitore ? Object.assign({ model: 'maggiolino', color: '#5FA8EC', primo: 0.3, ritardo: 0.6, ogni: [5, 8], lampo: 0.5 }, opts.inseguitore) : null;
       const mspr = INS ? vehicleSprite(K, INS.model, INS.color) : null;
-      let M = null;
+      let M = null, ritornoIns = 0;
       const BASE = 6; // quanti pixel fra il nostro paraurti e il suo muso
       const ingombro = (l, y0, y1) => live.some(o => o.type === 'car' && !o.dead && (o.lane === l || Math.abs(o.x - laneX(l)) < laneW * 0.7) && sy(o.wy) > y0 && sy(o.wy) - o.h < y1);
       function inseguitore(dt) {
         const avvisa = e => INS.on && INS.on(e) || (opts.onInseguitore && opts.onInseguitore(e));
         if (!M) {
-          if (S.d / total < INS.primo || S.done) return;
+          if (S.d / total < INS.primo || S.done || S.t < ritornoIns) return;
           M = { lane: S.lane, x: laneX(S.lane), dist: A.H - carY + 10, fase: 'arriva', t: S.t, storia: [], prossimo: S.t + 3.5, colpi: 0 };
           avvisa('arriva');
         }
@@ -3657,7 +3739,24 @@ canvas.pt-sprite { image-rendering: pixelated; }
             M.fase = 'lampeggia'; M.t = S.t; M.bersaglio = S.lane; K.music.sfx('clacson'); avvisa('lampeggia');
           }
         } else if (M.fase === 'lampeggia') {
-          if (S.t - M.t >= INS.lampo) { M.fase = 'scatto'; M.t = S.t; K.music.sfx('motore'); }
+          if (S.t - M.t >= INS.lampo && INS.sorpasso) { // ti sorpassa nella corsia accanto (da dietro non ti colpisce)
+            const tutta = l => l >= 0 && l < lanesN && !ingombro(l, carY - me.height - mh - 30, carY + M.dist + mh + 6);
+            const l = tutta(S.lane - 1) ? S.lane - 1 : tutta(S.lane + 1) ? S.lane + 1 : null;
+            if (l == null) { M.fase = 'torna'; } else { M.fase = 'sorpasso'; M.lane = l; M.t = S.t; K.music.sfx('motore'); }
+          } else if (S.t - M.t >= INS.lampo) { M.fase = 'scatto'; M.t = S.t; K.music.sfx('motore'); }
+        } else if (M.fase === 'sorpasso') {
+          M.dist -= 140 * dt;
+          if (M.dist <= -(me.height + mh + 14)) { M.fase = 'taglia'; M.t = S.t; M.bersaglio = S.lane; }
+        } else if (M.fase === 'taglia') { // la freccia e poi dentro, davanti a te
+          if (S.t - M.t >= 0.35) M.lane = M.bersaglio;
+          if (S.t - M.t >= 0.75) { M.fase = 'frena'; M.t = S.t; }
+        } else if (M.fase === 'frena') {
+          M.dist += 24 * dt;
+          if (S.inv <= 0 && !S.done && Math.abs(S.x - M.x) < laneW * 0.6 && M.dist + mh >= -me.height - 1) { M.colpi++; crash({ wy: 0 }); avvisa('colpo'); M.fase = 'via'; }
+          else if (S.t - M.t > 0.9) { avvisa('schivato'); M.fase = 'via'; }
+        } else if (M.fase === 'via') { // accelera e se ne va in avanti; poi tornerà da dietro
+          M.dist -= 170 * dt;
+          if (carY + M.dist < -mh - 20) { M = null; ritornoIns = S.t + 2.5; return; }
         } else if (M.fase === 'scatto') {
           M.lane = M.bersaglio;
           M.dist -= 300 * dt;
@@ -3670,7 +3769,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if (!M) return;
         const yb = Math.round(carY + M.dist + mspr.height), x = Math.round(M.x), muso = yb - mspr.height;
         if (muso > A.H + 4) return;
-        if (M.fase === 'scatto') for (let i = 0; i < 4; i++) A.rect(x - 7 + i * 4, yb + 2 + (i % 2) * 3, 1, 6, 'rgba(255,255,255,.55)'); // le righe della velocità
+        if (M.fase === 'scatto' || M.fase === 'sorpasso' || M.fase === 'via') for (let i = 0; i < 4; i++) A.rect(x - 7 + i * 4, yb + 2 + (i % 2) * 3, 1, 6, 'rgba(255,255,255,.55)'); // le righe della velocità
         A.rect(x - mspr.width / 2 + 2, muso + 3, mspr.width, mspr.height, 'rgba(36,18,74,.25)');
         A.sprite(mspr, x, yb);
         if (INS.disegna) INS.disegna(A, x, muso, M);
@@ -3681,6 +3780,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
           glow(x - 5, muso + 3, 6, '255,240,170'); glow(x + 5, muso + 3, 6, '255,240,170');
         }
         if (lightsOn()) lamp(x, muso, -1);
+        if (M.fase === 'taglia' && Math.floor((S.t - M.t) * 6) % 2 === 0) { // la freccia, dalla parte dove entra
+          const lato = Math.sign(laneX(M.bersaglio) - x) || 1, fx = Math.round(x + lato * (mspr.width / 2 - 2));
+          A.rect(fx - 1, muso + 1, 3, 2, '#FFB020'); A.rect(fx - 1, yb - 3, 3, 2, '#FFB020'); glow(fx, yb - 2, 5, '255,176,32');
+        }
+        if (M.fase === 'frena') { // gli stop accesi
+          A.rect(x - Math.round(mspr.width / 2) + 2, yb - 3, 3, 2, '#FF3030'); A.rect(x + Math.round(mspr.width / 2) - 5, yb - 3, 3, 2, '#FF3030');
+          glow(x - mspr.width / 2 + 3, yb - 2, 6, '255,48,48'); glow(x + mspr.width / 2 - 4, yb - 2, 6, '255,48,48');
+        }
       }
       function crash(o) {
         S.hits++; S.inv = 1.6; S.slow = 0.7;
@@ -3690,7 +3797,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
         const H = K.hud.state;
         K.hud.set({ lives: Math.max(0, H.lives - 1) });
         opts.onHit && opts.onHit();
-        if (K.hud.state.lives <= 0) { S.done = true; setTimeout(() => finish(false), 700); }
+        if (K.hud.state.lives <= 0 && opts.testacoda) { // fuori strada, dalla parte più vicina
+          S.done = true; S.inv = 0; S.slow = 0;
+          const dir = S.x < roadX + roadW / 2 ? -1 : 1;
+          S.spin = { t: 0, a: 0, dir, x0: S.x, xt: dir < 0 ? roadX - 20 : roadX + roadW + 20, fumo: [], lampo: 0.18 };
+          setTimeout(() => K.music.sfx('motore'), 900); // il motore che si spegne
+        } else if (K.hud.state.lives <= 0) { S.done = true; setTimeout(() => finish(false), 700); }
       }
       let finished = false;
       function finish(ok) {
@@ -3841,6 +3953,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
             if (o.fermo === 'fermata') { const sx = o.lane === 0 ? roadX - 8 : roadX + roadW + 7, s0 = y - o.h + 6; A.rect(sx, s0, 1, 14, '#5D6270'); A.rect(sx - 4, s0 - 6, 9, 7, INK); A.rect(sx - 3, s0 - 5, 7, 5, '#4D7CFE'); A.rect(sx - 2, s0 - 4, 5, 1, '#FFFFFF'); A.rect(sx - 2, s0 - 2, 5, 1, '#FFFFFF'); }
             if (o.fermo === 'lavori' && Math.floor(S.t * 4) % 2) { A.rect(o.x - 6, y - o.h - 2, 2, 2, '#FFB020'); A.rect(o.x + 4, y - o.h - 2, 2, 2, '#FFB020'); }
             if (o.blink > 0 && Math.floor(o.blink * 6) % 2) { const destra = o.cambio ? o.cambio.lane > o.lane : o.tx > o.x - 0.5, sx = destra ? o.x + o.w / 2 - 2 : o.x - o.w / 2; A.rect(sx, y - o.h + 3, 2, 2, '#FFB020'); A.rect(sx, y - 4, 2, 2, '#FFB020'); }
+            if (o.frena && !o.giu) { A.rect(o.x - o.w / 2 + 1, y - 3, 3, 2, '#FF3D3D'); A.rect(o.x + o.w / 2 - 4, y - 3, 3, 2, '#FF3D3D'); }
+            if (o.frena && o.giu && Math.floor(S.t * 5) % 2) { A.rect(o.x - o.w / 2 + 1, y - 3, 3, 2, '#FFF3B0'); A.rect(o.x + o.w / 2 - 4, y - 3, 3, 2, '#FFF3B0'); }
             if (o.nope > 0 && opts.puntini !== false) A.text('…', o.x, y - o.h - 4, { size: 6, color: '#FFFFFF' }); if (lightsOn()) { lamp(o.x, y - o.h, -1); glow(o.x - 4, y - 1, 5, '255,80,80'); glow(o.x + 4, y - 1, 5, '255,80,80'); } }
           else if (!o.got) {
             const bob = Math.round(Math.sin(S.t * 5 + o.at) * 1.5);
@@ -3858,17 +3972,24 @@ canvas.pt-sprite { image-rendering: pixelated; }
         // la nostra macchina
         const blink = S.inv > 0 && Math.floor(S.inv * 10) % 2 === 0;
         const shakeY = Math.round(Math.sin(S.t * 30) * (S.v > 10 ? 0.5 : 0));
-        A.rect(S.x - me.width / 2 + 2, carY - me.height + 3, me.width, me.height, 'rgba(36,18,74,.28)');
+        if (!S.spin) A.rect(S.x - me.width / 2 + 2, carY - me.height + 3, me.width, me.height, 'rgba(36,18,74,.28)');
         if (!blink) {
           A.ctx.save(); A.ctx.translate(Math.round(S.x), carY);
           const ice = onIce();
+          if (S.spin) { A.ctx.translate(0, -me.height / 2); A.ctx.rotate(S.spin.a); A.rect(-me.width / 2 + 2, -me.height / 2 + 3, me.width, me.height, 'rgba(36,18,74,.28)'); A.sprite(me, 0, 0, { center: true }); }
+          else {
           A.ctx.rotate(clamp((laneX(S.lane) - S.x) / laneW, -1, 1) * 0.22 + (ice ? Math.sin(S.t * 9) * 0.06 : 0) + (S.slide > 0 ? Math.sin(S.t * 30) * 0.08 : 0));
           A.sprite(me, 0, shakeY);
+          }
           A.ctx.restore();
         }
         if (lightsOn()) { lamp(S.x, carY - me.height, -1); glow(S.x - 4, carY - 1, 5, '255,80,80'); glow(S.x + 4, carY - 1, 5, '255,80,80'); }
         if (S.braking && !blink) { A.rect(Math.round(S.x) - 6, carY - 3, 3, 2, '#FF3D3D'); A.rect(Math.round(S.x) + 3, carY - 3, 3, 2, '#FF3D3D'); A.rect(Math.round(S.x) - 7, carY - 1, 5, 1, 'rgba(255,61,61,.5)'); A.rect(Math.round(S.x) + 2, carY - 1, 5, 1, 'rgba(255,61,61,.5)'); }
         if (onIce()) A.text(S.slide > 0 ? 'Si scivola!' : 'Ghiaccio', S.x, carY - me.height - 6, { size: 5.5, color: '#C4E8FF' });
+        if (S.spin) {
+          S.spin.fumo.forEach(f => { const r = Math.round(f.r); A.rect(f.x - r, f.y - r, r * 2, r * 2, `rgba(92,88,104,${Math.min(0.85, f.life * 0.7)})`); A.rect(f.x - r + 1, f.y - r + 1, Math.max(1, r - 1), Math.max(1, r - 1), `rgba(170,166,180,${Math.min(0.6, f.life * 0.5)})`); });
+          if (S.spin.t < S.spin.lampo) { A.ctx.fillStyle = `rgba(255,255,255,${0.75 * (1 - S.spin.t / S.spin.lampo)})`; A.ctx.fillRect(0, 0, A.W, A.H); }
+        }
         if (S.honk > 0) A.text('BEEP!', S.x, carY - me.height - 7 - Math.round((0.7 - S.honk) * 10), { size: 6, color: '#FFD23F' });
         // fumo dello scappamento
         if (Math.floor(S.t * 8) % 3 === 0) A.rect(S.x + 2 + (Math.floor(S.t * 8) % 2), carY + 1 + Math.floor(S.t * 8) % 4, 2, 2, 'rgba(255,255,255,.55)');
@@ -3891,12 +4012,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
           if (f.y > 1) { f.y = 0; f.x = Math.random(); }
           A.rect(((f.x % 1) + 1) % 1 * A.W, f.y * A.H, f.s > 0.9 ? 2 : 1, f.s > 0.9 ? 2 : 1, '#fff');
         });
-        // dove siamo del viaggio: una striscia a destra
-        const bx = A.W - 5, by0 = 26, by1 = A.H - K.pad.bottom() - 12;
-        A.rect(bx, by0, 2, by1 - by0, 'rgba(36,18,74,.45)');
-        const py = by1 - (by1 - by0) * clamp(S.d / total, 0, 1);
-        A.rect(bx - 1, py - 2, 4, 4, opts.vehicle.color); A.rect(bx - 1, py - 2, 4, 1, INK);
-        if (opts.finish && opts.finish.emoji) A.emoji(opts.finish.emoji, bx + 1, by0 - 6, 9);
+        // dove siamo del viaggio: una striscia a destra (non con «fluida»)
+        if (!opts.fluida) {
+          const bx = A.W - 5, by0 = 26, by1 = A.H - K.pad.bottom() - 12;
+          A.rect(bx, by0, 2, by1 - by0, 'rgba(36,18,74,.45)');
+          const py = by1 - (by1 - by0) * clamp(S.d / total, 0, 1);
+          A.rect(bx - 1, py - 2, 4, 4, opts.vehicle.color); A.rect(bx - 1, py - 2, 4, 1, INK);
+          if (opts.finish && opts.finish.emoji) A.emoji(opts.finish.emoji, bx + 1, by0 - 6, 9);
+        }
         A.end();
       }
       /* ---------- il traguardo: scacchi per terra, e sopra un arco con lo striscione, le bandierine e i palloncini ---------- */
@@ -9577,6 +9700,38 @@ canvas.pt-sprite { image-rendering: pixelated; }
       stage.paused = eraPausa;
     }
 
+    /* Tonino segue Alessio per le vie fino al Marriott: a ogni passo va verso la casella vicina più corta per
+     * arrivare ad Alessio (le distanze si ricalcolano quando Alessio cambia casella). Vicino va al suo passo (2,35);
+     * più resta indietro più accelera, fino a 3,8 caselle al secondo: sempre meno di Alessio che cammina (4,6). */
+    const PASSA = '.,:=-X@1234567890', RIGHE = MAPPA.length, COL = MAPPA[0].length, VICINI = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const libera = (c, r) => r >= 0 && c >= 0 && r < RIGHE && c < COL && PASSA.indexOf(MAPPA[r][c]) >= 0;
+    let mappaDist = null, daDove = '', urlo = 0, nUrlo = 0;
+    const URLI = ['Aspetta! Solo una spuntatina!', 'Cinque minuti, giovanotto! Offre Tonino!', 'Quel ciuffo grida aiuto!',
+      'Le forbici sono già calde!', 'Non scappare! Ti faccio il prezzo di Natale!'];
+    function distanze(c0, r0) {
+      const D = new Int16Array(RIGHE * COL).fill(-1), q = [r0 * COL + c0]; D[q[0]] = 0;
+      for (let i = 0; i < q.length; i++) {
+        const k = q[i], c = k % COL, r = (k - c) / COL;
+        VICINI.forEach(([dc, dr]) => { const nc = c + dc, nr = r + dr, nk = nr * COL + nc; if (libera(nc, nr) && D[nk] < 0) { D[nk] = D[k] + 1; q.push(nk); } });
+      }
+      return D;
+    }
+    function guidaTonino(d) {
+      const pc = Math.floor(P.x), pr = Math.floor(P.y);
+      if (daDove !== pc + ',' + pr && libera(pc, pr)) { daDove = pc + ',' + pr; mappaDist = distanze(pc, pr); }
+      const sp = 2.35 + Math.min(1, Math.max(0, (d - 4) / 5)) * 1.45;
+      const tc = Math.floor(tn.x), tr = Math.floor(tn.y);
+      let gx = P.x, gy = P.y;
+      if (mappaDist && (tc !== pc || tr !== pr)) {
+        const qui = libera(tc, tr) ? mappaDist[tr * COL + tc] : -1;
+        let meglio = null, bv = qui >= 0 ? qui : 1e9;
+        VICINI.forEach(([dc, dr]) => { const nc = tc + dc, nr = tr + dr; if (!libera(nc, nr)) return; const v = mappaDist[nr * COL + nc]; if (v >= 0 && v < bv) { bv = v; meglio = [nc, nr]; } });
+        if (meglio) { gx = meglio[0] + 0.5; gy = meglio[1] + 0.5; }
+      }
+      const a = Math.atan2(gy - tn.y, gx - tn.x);
+      tn.vx = Math.cos(a) * sp; tn.vy = Math.sin(a) * sp;
+    }
+
     // le cose che succedono per strada (si controllano a ogni giro, insieme al disegno)
     const dopo = (A, room, T) => {
       if (S.done) return;
@@ -9586,7 +9741,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       // Tonino esce dalla bottega quando Alessio ci passa davanti
       if (!busy && statoT === 'dentro' && P.y > porta.y - 0.6 && P.y < porta.y + 4.8 && Math.abs(P.x - porta.x) < 4.6) {
         statoT = 'fuori'; tn.x = porta.x; tn.y = porta.y; tn.pause = 1e9;
-        entrataTonino().then(() => { tn.pause = 0.5; statoT = 'insegue'; if (P.shield <= 0) K.toast('🧴 Col gel in testa Tonino non ti prende!'); });
+        entrataTonino().then(() => { tn.pause = 0.5; tn.sight = 1e-4; statoT = 'insegue'; urlo = room.t; if (P.shield <= 0) K.toast('🧴 Col gel in testa Tonino non ti prende!'); });
       }
       // il buio intorno a Tonino mentre entra in scena (un buco di luce su di lui)
       if (spot > 0) {
@@ -9597,14 +9752,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
         g.restore();
         if (luccica) forbici(A, cx + 10, cy - 8, Math.floor(performance.now() / 120) % 2 === 0);
       }
-      if (statoT === 'insegue') {
-        const d = Math.hypot(P.x - tn.x, P.y - tn.y);
-        if (P.y < 38.3 || d > 8.5) { // Alessio è scappato: Tonino torna in bottega
-          statoT = 'arreso'; tn.x = -40; tn.y = -40; tn.pause = 1e9; K.music.play('citta_vie');
-          K.comment(tonino, 'Torna quando vuoi! Le forbici sono sempre affilate!', 2600);
-        }
+      if (statoT === 'insegue' && !busy) {
+        // Tonino non molla: segue Alessio per le vie fino al Marriott
+        guidaTonino(Math.hypot(P.x - tn.x, P.y - tn.y));
+        if (room.t - urlo > 8) { urlo = room.t; K.comment(tonino, URLI[nUrlo++ % URLI.length], 2200); }
         // le forbici che fanno zac zac
-        else if (!busy) forbici(A, Math.round(tn.x * T) + (P.x < tn.x ? -9 : 9), Math.round(tn.y * T) - 12, Math.floor(room.t * 8) % 2 === 0);
+        forbici(A, Math.round(tn.x * T) + (P.x < tn.x ? -9 : 9), Math.round(tn.y * T) - 12, Math.floor(room.t * 8) % 2 === 0);
       }
       // una vita persa: chi è stato?
       const ora = K.hud.state.lives;
@@ -9634,6 +9787,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
       await K.caption('', 'Troppi intoppi per strada… Si riparte dal portone!', 0);
       return false;
     }
+    if (statoT === 'insegue') await K.talk([
+      [tonino, 'Uff… che fiato! E va bene, giovanotto: hai vinto tu.'],
+      [tonino, 'Ma le forbici di Tonino non dimenticano!']
+    ]);
     await K.talk([[PG.alessio, 'Eccomi, in orario! Chef Gino? È arrivato il suo cameriere preferito!']]);
     await K.fade(true);
   });
@@ -9795,7 +9952,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
       if (chi) {
         const tv = TURNO && TURNO.tavoloDi(c, r + 1), felice = tv && tv.stato === 'mangia';
         const spr = felice ? chi.happy : chi.front, kid = chi.ch.height === 'kid';
-        A.ctx.drawImage(spr, 0, 0, 16, 16, m - 8, y - (kid ? 6 : 9) + (felice ? Math.round(Math.sin(t * 6 + c) * 0.6) : 0), 16, 16);
+        // il busto scende fin sotto il bordo della tovaglia (che comincia 4 pixel sopra la casella del tavolo e lo copre):
+        // tagliato a 16 righe restava una striscia di pavimento fra la pancia e il tavolo
+        const su = kid ? 6 : 9, righe = Math.min(spr.height, T + 2 - 4 + su);
+        A.ctx.drawImage(spr, 0, 0, 16, righe, m - 8, y - su + (felice ? Math.round(Math.sin(t * 6 + c) * 0.6) : 0), 16, righe);
       } else { A.rect(m - 4, y + 2, 8, 4, '#C8264B'); A.rect(m - 4, y + 2, 8, 1, '#E0506E'); }
     } else {
       if (chi) { const kid = chi.ch.height === 'kid'; A.ctx.drawImage(chi.back, 0, 0, 16, 15, m - 8, y - (kid ? 7 : 10), 16, 15); }
