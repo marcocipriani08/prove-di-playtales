@@ -13083,12 +13083,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
         [PG.mamma, 'Un tatuaggio è per sempre! Come la mamma!']
       ]);
       st.specchio.urla = false; st.guarda = false;
-      // (14/12) le regole del secondo tratto, prima di ripartire (mentre si guida Galli non parla)
-      await K.talk([
-        [PG.galli, 'Nel prossimo tratto c\'è un semaforo: se diventa giallo, B e ti fermi sulla linea bianca.'],
-        ...(prove.pedone === 'no' ? [[PG.galli, 'E il pedone sulle strisce te lo rifaccio: stavolta fermati.']] : []),
-        [PG.galli, 'Ah, mi dicono che in centro gira un trattore col fieno. La vigilia.']
-      ]);
+      // (14/12) niente anticipi sul secondo tratto (semaforo giallo e trattore: «spoiler inutile», Marco). Resta solo,
+      // se il pedone è andato male, l'avviso che lo si rifà
+      if (prove.pedone === 'no') await K.talk([[PG.galli, 'Il pedone sulle strisce te lo rifaccio: stavolta fermati.']]);
       st.sem = 'verde'; K.music.sfx('lane');
       await K.say(PG.galli, 'Verde. Si riparte: piano, che c\'è neve.');
     } else {
