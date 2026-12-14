@@ -15336,7 +15336,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
  * scacchi, la poltrona, le lampade, il tavolo da disegno di Ivo; la freccia indica Ivo).
  * Daniele porta il foglio a Ivo. Poi le scene disegnate, tutte col tatuaggio unico a pixel (STORIA.tatuaggio: onda dietro,
  * pallone, moto, zampa, nastro e scintille; i pezzi che mancano sono a matita): al tavolo il disegno ha un vuoto al centro
- * che lampeggia, Mamma ci disegna il cuore (C.pezzo('cuore')), i cuoricini scoppiano, l'abbraccio col cuore grande e
+ * che lampeggia, Mamma ci disegna il cuore (C.pezzo('cuore')), i cuoricini scoppiano, l'abbraccio (senza il cuore grande) e
  * Beatrice e Boris che sbirciano; il tatuaggio fuori scena (dissolvenza, poi il braccio con la pellicola).
  * Alle 20:00 la cena della vigilia a casa, inquadrata larga (il camino, la credenza, l'albero, la ghirlanda «BUON NATALE»):
  * Mamma, Daniele, Beatrice e Boris [D6], la spaghettata coi piatti trovati oggi; Mamma confessa che i piatti li aveva
@@ -16144,14 +16144,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     alone(A, 65, 80, 22, '255,210,140', 0.35);
     // i cuoricini dell'abbraccio (e quelli che saltano fuori dal foglio quando il cuore è finito)
     st.cuori.forEach(q => cuoricino(A, Math.round(q.x), Math.round(q.y), q.life > 0.5 ? '#FF3D7F' : '#FF9EC4'));
-    // sopra l'abbraccio, il cuore grande che batte
-    if (st.abbr) {
-      const v = clamp((t - st.abbr) / 0.6, 0, 1), cx = Math.round((st.m + st.d) / 2), cy = 58 - Math.round(v * 6), batte = Math.floor(t * 2.4) % 2 === 0;
-      alone(A, cx, cy, batte ? 20 : 15, '255,90,140', 0.35 * v);
-      const c = STORIA.pezzoTela('cuore'); A.ctx.globalAlpha = v; A.ctx.imageSmoothingEnabled = false;
-      A.ctx.drawImage(c, cx - Math.floor(c.width / 2), cy - Math.floor(c.height / 2) - (batte ? 1 : 0)); A.ctx.globalAlpha = 1;
-      if (Math.floor(t * 3) % 3 === 0) { const sx = cx + 9, sy = cy - 9; A.rect(sx, sy - 2, 1, 5, '#FFFFFF'); A.rect(sx - 2, sy, 5, 1, '#FFFFFF'); }
-    }
+    // (14/12) niente più cuore grande che batte sopra l'abbraccio (tolto da Marco): restano i cuoricini
     if (su) A.ctx.restore();
   }
   function aggiornaTavolo(dt, sc, st) {
