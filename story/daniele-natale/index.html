@@ -9173,39 +9173,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
   let STORIA_C = null; // il contesto del capitolo (per C.disegnaBoris dentro i disegni del tema)
 
   /* ---------- la scena d'apertura: davanti alla piscina comunale, sotto la neve ---------- */
-  /* le lettere di EMPIRE in piedi sul tetto: lettere gialle col bordo scuro, una lampadina per ogni quadretto (si accendono
-   * in fila), la neve sopra, i pali che le reggono; a sinistra l'onda del logo. tetto = la riga del tetto */
-  const LETTERE = {
-    E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
-    M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
-    P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
-    I: ['###', '.#.', '.#.', '.#.', '.#.', '.#.', '###'],
-    R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#']
-  };
-  function insegnaTetto(A, W, tetto, t) {
-    const q = 3, gap = 3, parola = 'EMPIRE', logo = 13;
-    const larg = parola.split('').reduce((a, ch) => a + LETTERE[ch][0].length * q, 0) + gap * (parola.length - 1);
-    let x = Math.round((W - larg - logo - 5) / 2) + logo + 5;
-    const y0 = tetto - 7 * q - 6;
-    // l'onda del logo, in un cerchio
-    const lx = x - logo - 5 + 6, ly = y0 + 10;
-    for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) { const d = Math.hypot(dx, dy); if (d > 7.2) continue; A.rect(lx + dx, ly + dy, 1, 1, d > 6.1 ? INK : dy < Math.round(Math.sin((dx + t * 4) * 0.8) * 1.5) ? '#8FD3F5' : '#1E6FBF'); }
-    for (let dx = -5; dx <= 5; dx++) A.rect(lx + dx, ly + Math.round(Math.sin((dx + t * 4) * 0.8) * 1.5), 1, 1, '#FFFFFF');
-    A.rect(lx, ly + 7, 1, tetto - ly - 7, '#5D6270');
-    let n = 0;
-    parola.split('').forEach(ch => {
-      const G = LETTERE[ch], w = G[0].length * q, on = (c, r) => r >= 0 && r < 7 && c >= 0 && c < G[0].length && G[r][c] === '#';
-      A.rect(x + 2, y0 + 7 * q, 1, tetto - y0 - 7 * q, '#5D6270'); A.rect(x + w - 3, y0 + 7 * q, 1, tetto - y0 - 7 * q, '#5D6270'); // i pali
-      for (let r = 0; r < 7; r++) for (let c = 0; c < G[0].length; c++) if (on(c, r)) A.rect(x + c * q - 1, y0 + r * q - 1, q + 2, q + 2, INK);
-      for (let r = 0; r < 7; r++) for (let c = 0; c < G[0].length; c++) if (on(c, r)) {
-        const px = x + c * q, py = y0 + r * q; n++;
-        A.rect(px, py, q, q, '#FFD84A'); A.rect(px, py + q - 1, q, 1, '#E0A92A');
-        A.rect(px + 1, py + 1, 1, 1, (n + Math.floor(t * 7)) % 5 === 0 ? '#FFFFFF' : '#FFF3B0');
-        if (r === 0) A.rect(px - 1, py - 2, q + 2, 2, '#FFFFFF'); // la neve sopra (solo in cima alle lettere)
-      }
-      x += w + gap;
-    });
-  }
   function disegnaFacciata(A, t, st) {
     const W = A.W, H = A.H, FY = 199;
     // chi parla resta tutto sopra il riquadro delle battute, su ogni telefono: la scena sale quanto serve (il cielo continua sopra)
