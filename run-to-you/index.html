@@ -1080,8 +1080,8 @@ button:focus-visible { outline: 2px solid var(--lemon); outline-offset: 2px; }
 <script>
 /* ordine: viaggettino */
 window.ORDINE = {"codice":"viaggettino","occasione":"birthday","regalo":{"per":"a","da":"b"},"protagonisti":{"a":{"nome":"El Falcon","soprannome":"Falcotto","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"curly","hairColor":"#F2C94C","body":"soft","height":"short","top":"jacket","outfit":"#D64545","legs":"pants","pants":"#2F5FB8","shoes":"#3A2A2A","facialHair":"none","blush":"on","eyeShape":"dots","mouth":"closed","brows":"none"}},"b":{"nome":"Il Crocco","soprannome":"Crocchetta","personaggio":{"v":2,"skin":"#F1C7A1","hairStyle":"short","hairColor":"#2B2020","body":"athletic","height":"normal","top":"hoodie","outfit":"#4D7CFE","legs":"pants","pants":"#3A3F55","shoes":"#3A2A2A","facialHair":"stubble","brows":"thick","eyeShape":"dots","mouth":"closed","blush":"off"}}},"tappe":[{"ambiente":"santorini","luogo":{"titolo":"Santorini","frase":"Cupole blu, tramonti sulla caldera e un vento che ha spettinato anche le cupole.","disegno":"t_santorini","sottotitolo":"Il tramonto di Oia"},"ricordi":[{"titolo":"El Falcon","frase":"Ricci biondi, giacca rossa e un Album pieno di biglietti dei viaggi sognati.","disegno":"falcon"},{"titolo":"Il Crocco","frase":"Libero tutti i weekend. Compagno di viaggio a tempo pieno, ladro di penne a fenicottero.","disegno":"crocco"}],"costume":"oia","punti":[{"disegno":"faro","at":0.3},{"disegno":"gatto","at":0.55}]},{"ambiente":"ios","luogo":{"titolo":"Ios","frase":"Panorami infiniti, girati in quad prima del tramonto. Il custode non aveva mai visto guidare così. Il Crocco nemmeno, e si è tenuto forte.","disegno":"t_ios","sottotitolo":"In quad prima del tramonto"},"ricordi":[{"titolo":"Sporadi","frase":"Gyros a pranzo e a cena, tuffi con Pirati e il SUP fino ad Alonissos. Chi ha mangiato più gyros? Pirati. Quasi.","disegno":"t_sporadi"},{"titolo":"Pirati","frase":"Il cane del Capitano. Giudica tutti dal fondo del molo e mangia più gyros di voi. Quasi.","disegno":"pirati"}],"costume":"pilota","viaggio":"boat"},{"ambiente":"berlino","luogo":{"titolo":"Berlino","frase":"Il Muro, la Porta di Brandeburgo e una notte al Tresor. L'hotel «centralissimo» era a sei chilometri.","disegno":"t_berlino","sottotitolo":"Sei chilometri dal centro"},"ricordi":[{"titolo":"Praga","frase":"Il ponte Carlo, la torre dell'orologio e un trdelník alla cannella. Gli apostoli puntuali, il Crocco un po' meno.","disegno":"t_praga"},{"titolo":"Strasburgo","frase":"La cattedrale rosa, la Petite France e un éclair che ha fatto un viaggio difficile.","disegno":"t_strasburgo"}],"costume":"tresor","viaggio":"plane","punti":[{"disegno":"gatto","at":0.4}]},{"ambiente":"vienna","luogo":{"titolo":"Vienna","frase":"Capodanno sotto il Duomo, dopo aver scavalcato le transenne. Al valzer il Crocco ha pestato i piedi solo due volte.","disegno":"t_vienna","sottotitolo":"Capodanno sotto il Duomo"},"ricordi":[{"titolo":"Salisburgo","frase":"Neve, montagne e un fantasma molto educato. Il bus preso per un pelo, dopo il «penultimo» giro di pista.","disegno":"t_salisburgo"},{"titolo":"Il fantasma di Mozart","frase":"Salisburgo: neve, montagne e un fantasma molto educato che incanta chi lo ascolta.","disegno":"mozart"}],"costume":"valzer","viaggio":"train"}],"cibo":{"singolare":"salamino al tartufo","plurale":"salamini al tartufo","articolo":"i","disegno":"salamino"},"antagonista":{"nome":"Il Dott. Valore Aggiunto","presentazione":"Consulente di Valore Aggiunto","ingresso":"Il valore si crea alla scrivania, anche a Capodanno.","sconfitta":"Il valore… era… nei weekend…","aspetto":"vaBoss","proiettile":"note"},"scagnozzi":{"nome":"i Consulenti Grigi","singolare":"Consulente Grigio","divisa":"#8E929E","grida":["La call inizia tra cinque minuti!","Chi firma il report?!","Dobbiamo creare valore!"],"consegne":["Ecco il report del weekend. Sì, era sabato, ma il valore non va mica in vacanza.","Altre slide da rivedere! Le ferie? Le mettiamo in agenda dopo la prossima riunione.","Il piano ferie, approvato: zero giorni. Ottimizzato per creare valore."],"cappello":"tophat"},"lettera":{"testo":"Tanti auguri Falconcino. Affrontare questa avventura insieme a te mi ha fatto venire voglia di viverne altre mille, e di affrontarle insieme come se fossero un gioco. Ma nel frattempo mangiamoci un salamino e festeggiamo!","firma":"Il Crocco"}};
-window.VERSIONE = "3712a81";
-window.SALVATAGGIO = "rty_viaggettino_3712a81_";
+window.VERSIONE = "b074bff";
+window.SALVATAGGIO = "rty_viaggettino_b074bff_";
 window.MODALITA = "prova";
 </script>
 <script>
@@ -3184,6 +3184,35 @@ const BOSS_DISEGNI = {
     ],
     walk: ['...PPPP..OOOOO..', '..OOOOO.........', '..OOOOO.........'],
     map: { k: '#1a1024', H: '#2B1A12', S: '#E8AE7E', s: '#C88E62', b: '#1a1024', e: '#2A1A2E', m: '#8a3a3a', C: '#3a3a48', M: '#26222e', W: '#9CC8F0', w: '#6A9AC8', L: '#D64545', Y: '#F6F2EA', P: '#2E3446', O: '#3A2A2A', N: '#FFE14D', n: '#E8C030' }
+  }  ,
+  // la Trix (ordine sara-napoli, 14 dicembre 2026: la compagna di università che a Sara stava antipatica): i capelli
+  // rossi lunghi con il cerchietto verde, gli occhi azzurri, il sorrisetto, il cardigan verde sulla camicia bianca, la
+  // gonna a pieghe blu; una mano sempre alzata («Prof, lo faccio io!») e i libri sotto l'altro braccio
+  trix: {
+    rows: [
+      '.ss..kkkkkk.....',
+      '.ss.kRRRRRRk....',
+      '.CCkRRRRRRRRk...',
+      '.CCkAAAAAAAAk...',
+      '.CCkRSSSSSSRk...',
+      '.CCkRbbSSbbRk...',
+      '.CCkReESSeERk...',
+      '.CCkRSSSSSSRRk..',
+      '.CCkRSSSmmSRRk..',
+      '.CCkRRSSSSRRRk..',
+      '.CCCRRRWWRRRCC..',
+      '..CCCCRWWRCCCC..',
+      '..CCCCCWWCCCCBB.',
+      '..CCCCCWWCCCCBB.',
+      '..CCCCCWWCCCsBB.',
+      '..GGGGGGGGGGGG..',
+      '..GgGGgGGgGGgG..',
+      '...SSS....SSS...',
+      '...TTT....TTT...',
+      '..kkkk...kkkk...'
+    ],
+    walk: ['...SSS.....SSS..', '..kkkk.....TTT..', '..........kkkk..'],
+    map: { k: '#1a1024', R: '#D2502A', A: '#3F9A5A', S: '#F6D2B4', s: '#F6D2B4', b: '#A8401E', e: '#FFFFFF', E: '#2F7FD8', m: '#D87A7A', C: '#3F8A5A', W: '#F6F2EA', B: '#2F5FB8', G: '#26304A', g: '#3A4466', T: '#F6D2B4' }
   }
 };
 const PROIETTILI = {
@@ -3226,6 +3255,14 @@ const PROIETTILI = {
       ['....hh..', '...h..h.', '...h....', '..PPP...', '.PP.PP..', 'PP...PP.', 'PPPPPPPp']
     ],
     pal: { h: '#4a4e5a', P: '#ff3d7f', p: '#c02a60' }
+  }  ,
+  // l'evidenziatore giallo della Trix, con il tappo verde, che gira (tre colori, perché due erano pochi)
+  evidenziatore: {
+    frames: [
+      ['......GG', '.....YYG', '....YYY.', '...YYY..', '..YYY...', '.yYY....', 'yy......'],
+      ['........', '........', 'yyYYYYGG', 'yYYYYYYG', '........', '........', '........']
+    ],
+    pal: { Y: '#FFE14D', y: '#E0B830', G: '#3F9A5A' }
   }
 };
 // the drawn bosses become «looks» like the others: humanoidSprite draws them from their rows (with the steps)
@@ -3289,6 +3326,14 @@ const CIBI = {
     pal: { k: '#2a1a12', B: '#8a6236', b: '#a87a48', G: '#7cc040', W: '#f6f2c8', d: '#1a1a12' },
     grande: { rows: ['..kkkk...kkk..', '.kBbBBk.kGGGk.', 'kBBBbBBkGdGdGk', 'kbBBBBbkdWWWdk', 'kBBbBBBkGdWdGk', 'kBBBBbBkGGdGGk', '.kBbBBk.kGGGk.', '..kkkk...kkk..'],
       map: { k: '#2a1a12', B: '#8a6236', b: '#a87a48', G: '#7cc040', W: '#f6f2c8', d: '#1a1a12' } }
+  }  ,
+  // la pita gyros (ordine sara-napoli): il pane arrotolato nella carta bianca, la carne, il pomodoro, le patatine che
+  // escono dall'alto
+  pita: {
+    icona: ['..YkYkYk....', '.kYYYYYYk...', 'kBMrMBMrBk..', 'kBBBBBBBBk..', '.kWWWWWWk...', '..kWWWWk....'],
+    pal: { k: '#2a1a12', Y: '#ffd84a', B: '#e8c890', M: '#a8643a', r: '#d64545', W: '#f6f2ea' },
+    grande: { rows: ['..Y.Y.YY.Y...', '..YYYYYYYY...', '.kYYYYYYYYk..', 'kBMrMBgMrBBk.', 'kBBMBBMBBMBk.', '.kBBBBBBBBk..', '.kWWWWWWWWk..', '..kWWwWWWk...', '...kWWWWk....', '....kWWk.....'],
+      map: { k: '#2a1a12', Y: '#ffd84a', B: '#e8c890', M: '#a8643a', r: '#d64545', g: '#4a9a3a', W: '#f6f2ea', w: '#d8d2c4' } }
   }
 };
 // the big ones become items (VG.item) like the others
@@ -4141,6 +4186,26 @@ const LUOGHI = (() => {
       R(c, 54, 34, 24, 14, '#f6f0e4'); R(c, 54, 33, 24, 1, '#ffffff'); R(c, 58, 40, 5, 8, '#2f6fc0'); R(c, 68, 37, 5, 5, '#2a3a4a'); R(c, 78, 38, 16, 10, '#e8c890'); for (let y = 41; y < 48; y += 3) R(c, 78, y, 16, 1, '#d0ac74'); R(c, 84, 42, 4, 6, '#2f6fc0');
       bici(c, 12, 62, '#d64545');
       for (const [dx, dy] of [[40, 44], [44, 40], [36, 40], [40, 36]]) { R(c, dx, dy, 5, 6, '#5a9a4a'); R(c, dx + 2, dy - 1, 2, 1, '#e8643a'); }
+    } },
+    // ordine sara-napoli (14 dicembre 2026). Napoli dal lungomare, nel pomeriggio: il Vesuvio grande sul golfo con il
+    // Somma accanto, Castel dell'Ovo sul suo isolotto, una barca a vela, il pino marittimo a fare da cornice, la ringhiera
+    t_napoli: { name: 'Napoli', cap: 'Il golfo, il Vesuvio e una città che ti abbraccia.', draw(c) {
+      sky(c, ['#4a90e0', '#6aa6e6', '#90bcea', '#bcd6ee', '#e8dcd0'], 34);
+      for (let x = 0; x < W; x++) { const u = (x - 66) / 30, top = Math.round(Math.max(0, 22 * (1 - Math.abs(u) * 0.95)) + (x > 70 && x < 96 ? 6 * Math.max(0, 1 - Math.abs(x - 84) / 10) : 0)); if (top > 0) R(c, x, 34 - top, 1, top, hsh4(x) > 0.5 ? '#7a7090' : '#706684'); }
+      R(c, 60, 12, 12, 1, '#5e5674'); R(c, 0, 33, W, 1, '#e8eef6');
+      R(c, 0, 34, W, 16, '#2878b8'); for (let k = 0; k < 16; k++) R(c, (k * 19) % 96, 36 + (k % 4) * 3, 7, 1, '#4a98d4');
+      // Castel dell'Ovo: the rock, the long walls, the square tower, the flag
+      R(c, 14, 36, 34, 4, '#8a7a5a'); R(c, 16, 30, 30, 7, '#d8c49a'); R(c, 16, 30, 30, 1, '#ece0bc'); for (let k = 0; k < 30; k += 3) R(c, 16 + k, 29, 2, 1, '#d8c49a');
+      R(c, 22, 24, 9, 7, '#cdb88c'); R(c, 22, 24, 9, 1, '#e4d4a8'); for (let k = 0; k < 9; k += 3) R(c, 22 + k, 23, 2, 1, '#cdb88c'); R(c, 38, 26, 6, 5, '#cdb88c');
+      for (let k = 0; k < 5; k++) R(c, 18 + k * 6, 33, 2, 2, '#5a4a3a'); R(c, 26, 18, 1, 6, '#5a4a3a'); R(c, 27, 18, 4, 3, '#12A0D7');
+      R(c, 72, 40, 1, 6, '#f6f2ea'); for (let k = 0; k < 6; k++) R(c, 73, 40 + k, 5 - k, 1, '#ffffff'); R(c, 70, 46, 9, 2, '#d64545');
+      // the lungomare: the stone, the railing, the lamp
+      R(c, 0, 50, W, 14, '#c8b898'); R(c, 0, 50, W, 2, '#8a8070'); for (let y = 54; y < 64; y += 4) for (let x = (y % 8); x < 96; x += 8) R(c, x, y, 6, 1, '#b4a280');
+      R(c, 0, 46, W, 1, '#3a3a48'); for (let x = 2; x < 96; x += 6) R(c, x, 46, 1, 4, '#3a3a48');
+      R(c, 86, 24, 2, 26, '#22202c'); R(c, 84, 20, 6, 4, '#22202c'); R(c, 85, 21, 4, 2, '#fff0b8');
+      // the stone pine on the left, its trunk leaning in
+      for (let k = 0; k < 26; k++) R(c, 6 + Math.round(k * 0.25), 50 - k, 2, 1, '#6b4a2e');
+      for (const [x, y, r] of [[4, 18, 8], [14, 16, 9], [24, 19, 6], [10, 22, 6]]) { disc(c, x, y, r, '#2e5a3a'); disc(c, x - 1, y - 2, r - 3, '#3f7a4a'); }
     } }
 
   };
@@ -4192,7 +4257,15 @@ window.COSTUMI_MONDI = {
   // Madonna di Campiglio: la giacca a vento verde acqua, il berretto bianco con il pompon, la maschera da sci
   campiglio: { name: 'Après-ski al Grostè', look: { top: 'jacket', outfit: '#22D3A6', legs: 'pants', pants: '#26222E', shoes: '#26222E', accessories: { head: 'none', face: 'none', neck: 'scarf' }, extra: { hat: 'skihat', hatColor: '#FFFFFF', goggles: true } } },
   // Favignana: la canottiera bianca, i pantaloncini color sabbia, il cappello di paglia e gli occhiali da sole
-  favignana: { name: 'In bici a Favignana', look: { top: 'tank', outfit: '#FFFFFF', legs: 'shorts', pants: '#B08A5A', shoes: '#D9C29A', accessories: { head: 'strawhat', face: 'sunglasses', neck: 'none' } } }
+  favignana: { name: 'In bici a Favignana', look: { top: 'tank', outfit: '#FFFFFF', legs: 'shorts', pants: '#B08A5A', shoes: '#D9C29A', accessories: { head: 'strawhat', face: 'sunglasses', neck: 'none' } } }  ,
+  // ordine sara-napoli (14 dicembre 2026). Economia: lo stesso completo del dottore, al femminile
+  economia: { name: 'Dottoressa in Economia', look: { top: 'jacket', outfit: '#26222E', legs: 'pants', pants: '#26222E', shoes: '#3A2A2A', accessories: { head: 'none', face: 'none', neck: 'tie' } } },
+  // Sporadi: la canottiera bianca, i pantaloncini blu, il cappello di paglia e gli occhiali da sole
+  skopelos: { name: 'Estate a Skopelos', look: { top: 'tank', outfit: '#FFFFFF', legs: 'shorts', pants: '#2F5FB8', shoes: '#FFFFFF', accessories: { head: 'strawhat', face: 'sunglasses', neck: 'none' } } },
+  // Viale Ippocrate: il vestitino nero da aperitivo, la collana e gli orecchini
+  ippocrate: { name: 'Aperitivo in Viale', look: { top: 'dress', outfit: '#26222E', shoes: '#C0392B', accessories: { head: 'none', face: 'none', ears: 'earrings', neck: 'necklace' } } },
+  // Napoli: la maglia azzurra, i pantaloncini bianchi, la sciarpa
+  azzurra: { name: 'Azzurra', look: { top: 'plain', outfit: '#12A0D7', legs: 'shorts', pants: '#FFFFFF', shoes: '#FFFFFF', accessories: { head: 'none', face: 'none', neck: 'scarf' } } }
 };
 
 /* «Unisciti a loro», il costume segreto (3 stelle in tutte le tappe): vestiti come il boss dell'ordine. Uno per boss,
@@ -4211,7 +4284,9 @@ window.COSTUMI_BOSS = {
   // il Cartonato: la maglia a righe blu, i calzoncini neri, il berretto color cartone
   cartonato: { look: { top: 'stripes', outfit: '#1F4FB0', legs: 'shorts', pants: '#1A1A1A', shoes: '#1A1A1A', accessories: { head: 'none', face: 'none', neck: 'none' }, extra: { hat: 'skihat', hatColor: '#C8945A' } } },
   // Sebi: la camicia azzurra, i pantaloni scuri, la cuffia con il microfono delle call
-  sebi: { look: { top: 'collar', outfit: '#9CC8F0', legs: 'pants', pants: '#2E3446', shoes: '#3A2A2A', accessories: { head: 'headphones', face: 'none', neck: 'none' } } }
+  sebi: { look: { top: 'collar', outfit: '#9CC8F0', legs: 'pants', pants: '#2E3446', shoes: '#3A2A2A', accessories: { head: 'headphones', face: 'none', neck: 'none' } } }  ,
+  // la Trix: il cardigan verde, la gonna a pieghe blu, le ballerine, i capelli rossi con il fiocco
+  trix: { look: { top: 'sweater', outfit: '#3F8A5A', legs: 'skirt', pants: '#26304A', shoes: '#1A1024', hairColor: '#C2410C', accessories: { head: 'bow', face: 'none', neck: 'none' } } }
 };
 </script>
 <script>
@@ -5315,10 +5390,108 @@ const PUNTI = (() => {
     calarossa: { strato: 'vicino', w: 46, draw(c, X, b) {
       const S = PEZZI.scena(c, b);
       S.libero(X + 20, 3, (c, x, su) => { R(c, x, su - 24, 3, 24, '#6b4426'); R(c, x - 20, su - 36, 42, 12, '#f6f2ea'); R(c, x - 19, su - 35, 40, 10, '#c0442a'); R(c, x + 21, su - 34, 3, 7, '#c0442a'); scritta(c, 'CALA ROSSA', x + 1 - larg('CALA ROSSA') / 2, su - 33, '#ffffff'); }, { nome: 'cartello di Cala Rossa' });
-    } }
+    } },
 
-
-
+    // ---------------------------------------------------------------- ordine «sara-napoli» (14 dicembre 2026)
+    // Sporadi: la taverna sul mare, bianca con la porta e le persiane blu, l'insegna, i tavolini blu con le sedie di
+    // paglia, le casse di Mythos impilate fuori e la bouganville sul pergolato
+    taverna: { strato: 'mezzo', w: 120, draw(c, X, b) {
+      const S = PEZZI.scena(c, b);
+      S.libero(X, 120, (c, x, su) => {
+        R(c, x + 10, su - 44, 74, 44, '#f6f2ea'); R(c, x + 10, su - 44, 74, 1, '#ffffff'); R(c, x + 82, su - 44, 2, 44, '#d8d2c4'); R(c, x + 8, su - 47, 78, 3, '#f6f2ea');
+        R(c, x + 40, su - 26, 14, 26, '#2f6fc0'); R(c, x + 41, su - 25, 12, 1, '#5a8ad8'); R(c, x + 46, su - 26, 1, 26, '#24549a');
+        for (const wx of [18, 64]) { R(c, x + wx, su - 34, 12, 12, '#2a3a4a'); R(c, x + wx - 4, su - 34, 4, 12, '#2f6fc0'); R(c, x + wx + 12, su - 34, 4, 12, '#2f6fc0'); }
+        R(c, x + 26, su - 43, 42, 8, '#2f6fc0'); scritta(c, 'TAVERNA', x + 47 - larg('TAVERNA') / 2, su - 41, '#ffffff');
+        R(c, x + 84, su - 34, 36, 2, '#8a6a44'); R(c, x + 117, su - 34, 2, 34, '#8a6a44'); for (const [bx, by, r] of [[88, 36, 4], [96, 37, 5], [106, 35, 4], [114, 37, 4], [100, 33, 3]]) { disc(c, x + bx, su - by, r, '#d8307a'); disc(c, x + bx - 1, su - by - 1, r - 2, '#f0509a'); }
+        for (const tx of [88, 104]) { R(c, x + tx, su - 10, 12, 2, '#2f6fc0'); R(c, x + tx + 1, su - 8, 1, 8, '#24549a'); R(c, x + tx + 10, su - 8, 1, 8, '#24549a'); R(c, x + tx + 4, su - 14, 2, 4, '#2e7a38'); R(c, x + tx + 4, su - 15, 2, 1, '#e9b52a'); R(c, x + tx - 4, su - 7, 3, 7, '#c8a060'); }
+        for (let s = 0; s < 3; s++) { R(c, x, su - 6 - s * 6, 9, 6, '#2e7a38'); R(c, x, su - 6 - s * 6, 9, 1, '#4a9a52'); R(c, x + 2, su - 4 - s * 6, 5, 2, '#f6f2ea'); }
+      }, { nome: 'taverna' });
+    } },
+    // Sporadi: la chiesetta bianca con la cupola blu e il campanile a vela, sulla collina tra i pini
+    chiesetta: { strato: 'dietro', w: 70, draw(c, X, b) {
+      const S = PEZZI.scena(c, b);
+      const t = S.libero(X, 70, (c, x, su) => { for (let k = 0; k < 70; k++) { const h = Math.round(30 * Math.sin(k / 70 * Math.PI)); R(c, x + k, su - h, 1, h, k % 5 ? '#6a9a4a' : '#5a8a3e'); } }, { nome: 'collina', appoggio: 28 });
+      S.libero(X + 20, 30, (c, x, su) => {
+        R(c, x, su - 18, 30, 18, '#f6f2ea'); R(c, x, su - 18, 30, 1, '#ffffff'); R(c, x + 12, su - 10, 6, 10, '#2f6fc0');
+        c.fillStyle = '#2f6fc0'; c.beginPath(); c.arc(x + 15, su - 18, 9, Math.PI, 0); c.fill(); R(c, x + 14, su - 30, 2, 4, '#f6f2ea'); R(c, x + 13, su - 29, 4, 1, '#f6f2ea');
+        R(c, x + 24, su - 30, 6, 12, '#f6f2ea'); R(c, x + 26, su - 27, 2, 4, '#2a3a4a');
+      }, { su: t, nome: 'chiesetta' });
+    } },
+    // Viale Ippocrate: il Fallo Carico la sera, l'insegna accesa, la vetrina calda, Salim sulla porta, il tavolino giallo
+    fallocarico: { strato: 'mezzo', w: 110, draw(c, X, b, t) {
+      const S = PEZZI.scena(c, b);
+      S.libero(X, 110, (c, x, su) => {
+        R(c, x, su - 56, 110, 56, '#c88a5a'); R(c, x, su - 56, 110, 2, '#d89a6a'); for (let r = 0; r < 2; r++) for (let k = 0; k < 5; k++) R(c, x + 6 + k * 21, su - 52 + r * 12, 8, 8, (r + k) % 3 ? '#ffd88a' : '#3a2a3a');
+        R(c, x + 4, su - 28, 102, 28, '#2a1a24'); R(c, x + 10, su - 24, 46, 20, '#ffcf7a'); R(c, x + 10, su - 24, 46, 2, '#ffe6b0'); for (let k = 0; k < 6; k++) R(c, x + 12 + k * 7, su - 16, 4, 6, ['#2e7a38', '#d64545', '#e9b52a'][k % 3]);
+        R(c, x + 62, su - 24, 14, 24, '#4a2a2a'); R(c, x + 63, su - 23, 12, 1, '#6a3a3a');
+        const on = Math.floor((t || 0) * 2) % 6 !== 0;
+        R(c, x + 18, su - 38, 74, 9, '#120e1a'); scritta(c, 'FALLO CARICO', x + 55 - larg('FALLO CARICO') / 2, su - 36, on ? '#ff6b8a' : '#a84a6a');
+        R(c, x + 82, su - 10, 14, 2, '#f2c94c'); R(c, x + 83, su - 8, 1, 8, '#c99a2e'); R(c, x + 94, su - 8, 1, 8, '#c99a2e'); R(c, x + 86, su - 14, 2, 4, '#ffb03a'); R(c, x + 90, su - 13, 2, 3, '#ffffff');
+        const img = gente('salim', { skin: '#C98B5A', hairStyle: 'short', hairColor: '#2B1A12', facialHair: 'beard', body: 'athletic', top: 'plain', outfit: '#26222E', legs: 'pants', pants: '#26222E', shoes: '#26222E', mouth: 'teeth' });
+        c.drawImage(img, x + 61, su - img.height);
+      }, { nome: 'Fallo Carico' });
+    } },
+    // Viale Ippocrate: la targa di marmo della via sul muro, come a Roma: «VIALE IPPOCRATE»
+    targaippocrate: { strato: 'vicino', w: 60, draw(c, X, b) {
+      const S = PEZZI.scena(c, b);
+      S.libero(X, 60, (c, x, su) => {
+        R(c, x, su - 16, 60, 16, '#8a6a5a'); R(c, x, su - 16, 60, 1, '#a88a7a');
+        R(c, x + 3, su - 40, 54, 20, '#5a5e6a'); R(c, x + 4, su - 39, 52, 18, '#f2ece0'); R(c, x + 5, su - 38, 50, 16, '#e8e0d0');
+        scritta(c, 'VIALE', x + 30 - larg('VIALE') / 2, su - 36, '#2a2a3a'); scritta(c, 'IPPOCRATE', x + 30 - larg('IPPOCRATE') / 2, su - 29, '#2a2a3a');
+        R(c, x + 28, su - 20, 4, 4, '#5a5e6a');
+      }, { nome: 'targa' });
+    } },
+    // Napoli: Castel dell'Ovo sul suo isolotto, lontano sul golfo, con le mura lunghe e la torre
+    casteldellovo: { strato: 'lontano', w: 110, draw(c, X, b) {
+      const col = '#c8b48e', lt = '#dccaa6', dk = '#a89470';
+      R(c, X, b - 31, 110, 3, '#6a6a5a'); R(c, X + 6, b - 46, 98, 16, col); R(c, X + 6, b - 46, 98, 1, lt); for (let k = 0; k < 98; k += 4) R(c, X + 6 + k, b - 48, 2, 2, col);
+      R(c, X + 24, b - 62, 26, 16, col); R(c, X + 24, b - 62, 26, 1, lt); for (let k = 0; k < 26; k += 4) R(c, X + 24 + k, b - 64, 2, 2, col); R(c, X + 70, b - 56, 18, 10, col); R(c, X + 70, b - 56, 18, 1, lt);
+      for (let k = 0; k < 8; k++) R(c, X + 12 + k * 12, b - 40, 3, 4, dk); R(c, X + 30, b - 56, 3, 4, dk); R(c, X + 40, b - 56, 3, 4, dk); R(c, X + 36, b - 74, 1, 10, '#5a4a3a'); R(c, X + 37, b - 74, 6, 4, '#12A0D7');
+    } },
+    // Napoli: lo stadio Maradona dietro i palazzi, con la copertura e i fari accesi
+    stadio: { strato: 'dietro', w: 150, draw(c, X, b) {
+      const S = PEZZI.scena(c, b);
+      S.libero(X, 150, (c, x, su) => {
+        for (let k = 0; k < 150; k++) { const h = 44 + Math.round(6 * Math.sin(k / 150 * Math.PI)); R(c, x + k, su - h, 1, h, '#b8bcc8'); R(c, x + k, su - h, 1, 3, '#8a8f9c'); }
+        for (let k = 4; k < 150; k += 6) R(c, x + k, su - 40, 2, 40, '#9a9eac'); for (let y = 28; y < 44; y += 6) R(c, x, su - y, 150, 2, '#12A0D7');
+        for (const fx of [8, 138]) { R(c, x + fx + 2, su - 70, 2, 26, '#5a5e6a'); R(c, x + fx - 2, su - 76, 10, 6, '#3a3a48'); for (let k = 0; k < 4; k++) R(c, x + fx - 1 + k * 2, su - 75, 1, 4, '#fff6c0'); }
+      }, { nome: 'stadio' });
+    } },
+    // Napoli: il murale azzurro sul muro del vicolo, la maglia numero 10 con le stelle, e un altarino con il lumino
+    murale: { strato: 'mezzo', w: 90, draw(c, X, b) {
+      const S = PEZZI.scena(c, b);
+      S.libero(X, 90, (c, x, su) => {
+        R(c, x, su - 60, 90, 60, '#e8a860'); R(c, x, su - 60, 90, 2, '#f0c080'); R(c, x + 88, su - 60, 2, 60, '#c8884a');
+        R(c, x + 8, su - 54, 60, 46, '#12A0D7'); R(c, x + 8, su - 54, 60, 2, '#4ac0ee'); for (let k = 0; k < 7; k++) R(c, x + 12 + k * 8, su - 48 + (k % 2) * 4, 2, 2, '#fff6c0');
+        R(c, x + 22, su - 40, 32, 28, '#0c7cb0'); R(c, x + 14, su - 40, 8, 10, '#0c7cb0'); R(c, x + 54, su - 40, 8, 10, '#0c7cb0'); R(c, x + 34, su - 40, 8, 3, '#12A0D7');
+        scritta(c, '1', x + 33, su - 30, '#ffffff'); R(c, x + 37, su - 30, 3, 5, '#ffffff'); R(c, x + 38, su - 29, 1, 3, '#0c7cb0');
+        R(c, x + 72, su - 34, 12, 14, '#f6f2ea'); R(c, x + 74, su - 32, 8, 8, '#2f6fc0'); R(c, x + 77, su - 30, 2, 4, '#ffe14d'); R(c, x + 72, su - 20, 12, 2, '#c8b898');
+      }, { nome: 'murale' });
+    } },
+    // Napoli: la pizzeria con il forno a legna acceso dietro la vetrina, l'insegna, il pizzaiolo e la fila fuori
+    pizzeria: { strato: 'mezzo', w: 100, draw(c, X, b, t) {
+      const S = PEZZI.scena(c, b);
+      S.libero(X, 100, (c, x, su) => {
+        R(c, x, su - 50, 100, 50, '#f6e0b0'); R(c, x, su - 50, 100, 2, '#fff0c8'); R(c, x + 98, su - 50, 2, 50, '#d8c090');
+        R(c, x + 10, su - 44, 80, 10, '#d64545'); scritta(c, 'PIZZERIA', x + 50 - larg('PIZZERIA') / 2, su - 42, '#ffffff');
+        R(c, x + 10, su - 30, 50, 22, '#3a2420'); disc(c, x + 35, su - 14, 10, '#8a4a2a'); disc(c, x + 35, su - 14, 6, Math.floor((t || 0) * 4) % 2 ? '#ffb03a' : '#ff8a2a'); R(c, x + 10, su - 30, 50, 2, '#5a3a30');
+        R(c, x + 66, su - 30, 16, 30, '#5a3a2a'); R(c, x + 67, su - 29, 14, 1, '#7a4a3a');
+        for (const [dx, oc] of [[84, '#9B6BFF'], [92, '#22D3A6']]) { const img = gente('fila' + dx, { hairStyle: dx > 88 ? 'ponytail' : 'short', hairColor: '#2B1A12', top: 'plain', outfit: oc, legs: 'pants', pants: '#3A3F55' }); c.drawImage(img, x + dx - 6, su - img.height); }
+      }, { nome: 'pizzeria' });
+    } },
+    // Napoli: la bancarella di San Gregorio Armeno, con il tendone azzurro, i cornetti rossi portafortuna appesi, i
+    // pastori del presepe in fila sul banco e il pulcinella
+    bancarella: { strato: 'vicino', w: 56, draw(c, X, b, t) {
+      const S = PEZZI.scena(c, b);
+      S.libero(X, 56, (c, x, su) => {
+        R(c, x + 2, su - 40, 2, 40, '#6b4a2e'); R(c, x + 52, su - 40, 2, 40, '#6b4a2e');
+        for (let k = 0; k < 56; k++) R(c, x + k, su - 44 + (k % 8 < 4 ? 0 : 1), 1, 6, Math.floor(k / 7) % 2 ? '#ffffff' : '#12A0D7');
+        for (let k = 0; k < 7; k++) { const cx = x + 7 + k * 7, sw = Math.round(Math.sin((t || 0) * 3 + k)); R(c, cx, su - 38, 1, 3, '#3a3a48'); R(c, cx - 1 + sw, su - 35, 3, 2, '#d42a2a'); R(c, cx + sw, su - 33, 2, 2, '#d42a2a'); R(c, cx + 1 + sw, su - 31, 1, 2, '#e9b52a'); }
+        R(c, x, su - 16, 56, 16, '#8a5a32'); R(c, x, su - 16, 56, 2, '#a8743e'); for (let k = 4; k < 56; k += 10) R(c, x + k, su - 12, 6, 10, '#7a4a2a');
+        for (let k = 0; k < 6; k++) { const px = x + 5 + k * 8, col = ['#d64545', '#2f6fc0', '#e9b52a', '#3f8a5a', '#9b6bff', '#f6f2ea'][k]; R(c, px, su - 24, 4, 8, col); R(c, px, su - 27, 4, 3, '#f2c8a0'); R(c, px, su - 28, 4, 1, '#3a2a2a'); }
+        R(c, x + 44, su - 30, 6, 14, '#ffffff'); R(c, x + 44, su - 34, 6, 4, '#ffffff'); R(c, x + 45, su - 33, 4, 2, '#1a1024'); R(c, x + 45, su - 37, 4, 3, '#ffffff');
+      }, { nome: 'bancarella' });
+    } },
   };
 })();
 </script>
@@ -6158,6 +6331,17 @@ const CARTE = (() => {
   // Doriana e Matteo (ordine doriana-yq4l), come li ha fatti il cliente
   const DOR = { v: 2, skin: '#E8AE7E', eyes: '#2A1A2E', eyeShape: 'smile', mouth: 'closed', brows: 'none', blush: 'off', freckles: 'off', hairStyle: 'long', hairColor: '#2B1A12', facialHair: 'none', body: 'soft', height: 'normal', top: 'dress', outfit: '#9B6BFF', legs: 'pants', pants: '#343A52', shoes: '#3A2A2A', accessories: { head: 'none', face: 'none', ears: 'none', neck: 'none' }, glassesColor: '#2A1A2E' };
   const MAT = { v: 2, skin: '#F6C9A2', eyes: '#2A1A2E', eyeShape: 'dots', mouth: 'closed', brows: 'none', blush: 'off', freckles: 'off', hairStyle: 'undercut', hairColor: '#5A3520', facialHair: 'stubble', body: 'athletic', height: 'normal', top: 'plain', outfit: '#FF7A59', legs: 'pants', pants: '#FFFFFF', shoes: '#3A2A2A', accessories: { head: 'none', face: 'none', ears: 'none', neck: 'none' }, glassesColor: '#2A1A2E' };
+  // Sara e Marco (ordine sara-napoli, 14 dicembre 2026), come li ha fatti Marco nel builder; un font minuscolo (5 righe)
+  // per le scritte sulle carte
+  const SNA = { v: 2, skin: '#E8AE7E', eyes: '#2A1A2E', eyeShape: 'dots', mouth: 'smile', brows: 'thick', blush: 'on', freckles: 'off', hairStyle: 'long', hairColor: '#2B1A12', facialHair: 'none', body: 'soft', height: 'short', top: 'stripes', outfit: '#FF7A59', legs: 'pants', pants: '#3A3F55', shoes: '#6B6F7A', accessories: { head: 'none', face: 'none', ears: 'none', neck: 'none' }, glassesColor: '#2A1A2E' };
+  const MCN = { v: 2, skin: '#E8AE7E', eyes: '#24124A', eyeShape: 'dots', mouth: 'closed', brows: 'thick', blush: 'on', freckles: 'off', hairStyle: 'middle', hairColor: '#2B1A12', facialHair: 'none', body: 'soft', height: 'normal', top: 'plaid', outfit: '#9B6BFF', legs: 'pants', pants: '#26222E', shoes: '#F2C94C', accessories: { head: 'none', face: 'none', ears: 'earrings', neck: 'none' }, glassesColor: '#2A1A2E' };
+  const FNT = { A: ['.#.', '#.#', '###', '#.#', '#.#'], C: ['.##', '#..', '#..', '#..', '.##'], F: ['###', '#..', '##.', '#..', '#..'], I: ['###', '.#.', '.#.', '.#.', '###'],
+    L: ['#..', '#..', '#..', '#..', '###'], N: ['#..#', '##.#', '#.##', '#..#', '#..#'], O: ['.#.', '#.#', '#.#', '#.#', '.#.'], R: ['##.', '#.#', '##.', '#.#', '#.#'],
+    S: ['.##', '#..', '.#.', '..#', '##.'], T: ['###', '.#.', '.#.', '.#.', '.#.'], 0: ['###', '#.#', '#.#', '#.#', '###'], 2: ['##.', '..#', '.#.', '#..', '###'],
+    5: ['###', '#..', '##.', '..#', '##.'], '!': ['#', '#', '#', '.', '#'], ' ': ['.', '.', '.', '.', '.'],
+    M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'], E: ['###', '#..', '##.', '#..', '###'] };
+  const scrivi = (c, s, x, y, col, z = 1) => { let cx = Math.round(x); for (const ch of s) { const g = FNT[ch] || FNT[' ']; g.forEach((r, yy) => [...r].forEach((p, xx) => { if (p === '#') R(c, cx + xx * z, y + yy * z, z, z, col); })); cx += (g[0].length + 1) * z; } return cx - x - z; };
+  const avt = (cfg, o) => PTAvatar.sprite(PTAvatar.normalize(cfg), o || {});
   return {
     falcon(c) { scene(c, ['#ff9a6b', '#ffb36b', '#ffd08a'], '#e9c46a'); R(c, 60, 34, 18, 13, '#c0392b'); R(c, 61, 35, 16, 11, '#d64545'); R(c, 68, 35, 1, 11, '#9e2f3a'); c.drawImage(VG.item('ticket'), 62, 38); bigS(c, VG.falcon('down'), 40, 58); },
     crocco(c) { scene(c, ['#7cc6e8', '#a8d2f2', '#c8e2f4'], '#4a6cc0'); bigS(c, VG.crocco('down'), 46, 58); R(c, 64, 24, 2, 14, '#f2a3b0'); R(c, 62, 20, 5, 5, '#f2a3b0'); R(c, 66, 19, 2, 2, '#1a1024'); R(c, 63, 38, 2, 4, '#1a1024'); },
@@ -6919,8 +7103,129 @@ const CARTE = (() => {
       for (let k = 0; k < 96; k += 14) { R(c, k, 38, 8, 6, '#d8c8a0'); R(c, k, 38, 8, 1, '#efe2c0'); }
       bigS(c, PTAvatar.sprite(PTAvatar.normalize(DOR), { view: 'front', mood: 'happy' }), 40, 60, 1.4); bigS(c, PTAvatar.sprite(PTAvatar.normalize(MAT), { view: 'front', mood: 'happy' }), 54, 60, 1.4);
       for (const [x, y] of [[30, 12], [46, 6], [62, 10], [70, 4]]) { R(c, x, y, 2, 2, '#1a1024'); R(c, x + 2, y - 5, 1, 6, '#1a1024'); R(c, x + 2, y - 5, 2, 1, '#1a1024'); }
-    }
+    },
 
+    // ---------------------------------------------------------------- ordine «sara-napoli» (14 dicembre 2026)
+    // Economia: Pietro Vito alla cattedra, magrissimo e pallido, la lavagna piena di «COSTS» e il fumetto che lo ridice
+    pietrovito(c) {
+      R(c, 0, 0, 96, 64, '#cfe0ee'); R(c, 0, 0, 96, 3, '#b8cce0');
+      R(c, 3, 5, 56, 33, '#8a5a32'); R(c, 4, 6, 54, 31, '#2f4a3a'); R(c, 4, 6, 54, 1, '#3a5a48');
+      scrivi(c, 'COSTS', 8, 10, '#e8f0e8'); scrivi(c, 'COSTS', 32, 9, '#cfe0cf'); scrivi(c, 'COSTS', 12, 19, '#cfe0cf');
+      scrivi(c, 'COSTS!', 33, 19, '#ffffff'); R(c, 33, 25, 22, 1, '#ffffff'); scrivi(c, 'COSTS', 8, 28, '#e8f0e8'); scrivi(c, 'COSTS', 30, 29, '#b8ccb8');
+      c.globalAlpha = 0.35; R(c, 40, 30, 14, 5, '#e8f0e8'); c.globalAlpha = 1;   // a bit rubbed out with the duster
+      R(c, 3, 38, 56, 2, '#a8743e'); R(c, 10, 37, 4, 1, '#ffffff'); R(c, 16, 37, 3, 1, '#f2c94c'); R(c, 46, 36, 7, 2, '#5a4a3a');
+      R(c, 0, 50, 96, 14, '#a8743e'); for (let x = 0; x < 96; x += 12) R(c, x, 50, 1, 14, '#8a5a32'); R(c, 0, 50, 96, 1, '#c8945a');
+      R(c, 6, 44, 46, 3, '#9a6a3a'); R(c, 8, 47, 42, 11, '#7a4a2a'); R(c, 8, 47, 42, 1, '#5a3420');   // the desk
+      R(c, 14, 40, 10, 4, '#f6f2ea'); R(c, 14, 40, 10, 1, '#d64545'); R(c, 38, 41, 4, 3, '#ffffff'); R(c, 42, 42, 1, 1, '#ffffff');   // the papers, the coffee
+      bigS(c, avt({ skin: '#ECE6DA', eyes: '#24124A', eyeShape: 'dots', mouth: 'teeth', brows: 'thin', hairStyle: 'side', hairColor: '#5A3520', body: 'soft', top: 'jacket', outfit: '#4A4E5E', legs: 'pants', pants: '#3A3F55', shoes: '#26222E', accessories: { neck: 'tie' } }), 76, 62, 2);
+      R(c, 62, 2, 32, 11, '#1a1024'); R(c, 63, 3, 30, 9, '#ffffff'); R(c, 72, 13, 3, 1, '#1a1024'); R(c, 73, 12, 2, 1, '#ffffff'); R(c, 73, 14, 1, 1, '#1a1024');
+      scrivi(c, 'COSTS!', 66, 5, '#1a1024');
+    },
+    // Economia: la partitella contro la prima fila. Il campetto la sera, due della prima fila in camicia e occhiali, Marco
+    // che tira, la porticina; in tribuna Sara capo ultrà con la sciarpa, il megafono e la bandiera
+    partitella(c) {
+      VG.bands(c, 96, 26, ['#3a3a7a', '#5a4a8a', '#8a5a8a', '#c07a7a']);
+      R(c, 0, 26, 96, 38, '#3f9a4a'); for (let x = 0; x < 96; x += 16) R(c, x, 26, 8, 38, '#4aa856'); R(c, 0, 26, 96, 1, '#f6f2ea'); R(c, 40, 26, 1, 38, 'rgba(246,242,234,.7)');
+      R(c, 2, 30, 1, 16, '#ffffff'); R(c, 2, 30, 12, 1, '#ffffff'); R(c, 13, 30, 1, 16, '#ffffff'); for (let y = 32; y < 46; y += 2) R(c, 3, y, 10, 1, 'rgba(255,255,255,.35)');
+      for (const x of [6, 52]) { R(c, x, 4, 2, 22, '#3a3a48'); R(c, x - 2, 2, 6, 3, '#fff6c0'); }
+      const nerd = (outfit, hair) => avt({ skin: '#F6C9A2', hairStyle: hair, hairColor: '#2B1A12', body: 'soft', top: 'collar', outfit, legs: 'shorts', pants: '#26222E', shoes: '#FFFFFF', mouth: 'teeth', accessories: { face: 'glasses', neck: 'tie' } }, { view: 'side', frame: 'b' });
+      c.drawImage(nerd('#FFFFFF', 'side'), 16, 32); c.drawImage(nerd('#E8E4FF', 'short'), 28, 36);
+      c.drawImage(flipC(avt(Object.assign({}, MCN, { legs: 'shorts' }), { view: 'side', frame: 'a' })), 40, 34);
+      R(c, 13, 51, 3, 3, '#ffffff'); R(c, 14, 52, 1, 1, '#1a1024'); for (let k = 0; k < 3; k++) R(c, 17 + k * 3, 52, 2, 1, 'rgba(255,255,255,.6)');
+      for (let s = 0; s < 4; s++) { R(c, 58, 28 + s * 9, 38, 9, s % 2 ? '#8a8f9c' : '#a8acb8'); R(c, 58, 28 + s * 9, 38, 1, '#c8ccd4'); }
+      bigS(c, avt(Object.assign({}, SNA, { mouth: 'teeth', accessories: { neck: 'scarf' } }), { armsUp: true, mood: 'wow' }), 78, 60, 2);
+      R(c, 90, 14, 2, 3, '#f2c94c'); R(c, 92, 12, 3, 7, '#f2c94c'); R(c, 95, 11, 1, 9, '#d64545');
+      R(c, 62, 4, 1, 26, '#5a4a3a'); R(c, 63, 4, 12, 8, '#ffffff'); R(c, 63, 4, 12, 2, '#4dd7ff'); R(c, 63, 10, 12, 2, '#4dd7ff');
+      for (const [x, y] of [[86, 6], [70, 16], [88, 24]]) { R(c, x, y, 3, 1, '#ffffff'); R(c, x + 1, y - 1, 1, 3, '#ffffff'); }
+    },
+    // Sporadi: pita e Mythos sul tavolo blu della taverna. Il muro bianco, le persiane blu, la bouganville; la pita gyros
+    // nella carta con le patatine che escono, la bottiglia verde piena e due già vuote
+    pitamythos(c) {
+      R(c, 0, 0, 96, 40, '#f6f2ea'); R(c, 0, 0, 96, 1, '#ffffff'); R(c, 4, 6, 18, 28, '#2f6fc0'); for (let y = 8; y < 34; y += 3) R(c, 5, y, 16, 1, '#24549a'); R(c, 12, 6, 2, 28, '#24549a');
+      for (const [x, y, r] of [[80, 4, 7], [90, 9, 6], [70, 2, 5], [86, 16, 4], [94, 0, 5]]) { disc4(c, x, y, r, '#d8307a'); disc4(c, x - 1, y - 1, r - 2, '#f0509a'); }
+      R(c, 74, 0, 2, 22, '#3f7a3a');
+      R(c, 0, 40, 96, 3, '#2f6fc0'); R(c, 0, 43, 96, 21, '#24549a'); for (let x = 0; x < 96; x += 14) R(c, x, 43, 1, 21, '#1a3a7a'); R(c, 0, 40, 96, 1, '#5a8ad8');
+      // the pita gyros: the soft bread folded round, the filling on top, the paper wrapped round the bottom
+      for (let k = 0; k < 7; k++) R(c, 27 + k * 3, 6 + (k % 3) * 2, 2, 12 - (k % 3) * 2, k % 2 ? '#ffd84a' : '#f6c63a');
+      disc4(c, 38, 18, 9, '#f6f2ea'); R(c, 30, 14, 17, 3, '#a8643a'); R(c, 31, 13, 3, 2, '#8a4a2a'); R(c, 39, 12, 4, 2, '#8a4a2a');
+      R(c, 32, 11, 3, 3, '#d64545'); R(c, 40, 10, 3, 3, '#d64545'); R(c, 36, 12, 3, 2, '#f6f2ea'); R(c, 44, 12, 2, 2, '#4a9a3a'); R(c, 34, 16, 8, 2, '#ffffff');
+      for (let y = 15; y < 30; y++) { const w = Math.round(26 - (y - 15) * 0.7); R(c, 38 - w / 2, y, w, 1, y < 17 ? '#f0d4a0' : '#e8c890'); } R(c, 26, 16, 2, 6, '#d8b070'); R(c, 48, 16, 2, 6, '#d8b070');
+      for (let y = 24; y < 40; y++) { const w = Math.round(22 - (y - 24) * 0.9); R(c, 38 - w / 2, y, w, 1, (y % 4 < 2) ? '#ffffff' : '#ece6da'); }
+      R(c, 30, 28, 16, 2, '#2f6fc0'); R(c, 37, 39, 2, 1, '#ece6da');
+      R(c, 60, 20, 12, 20, '#2e7a38'); R(c, 61, 20, 2, 20, '#4a9a52'); R(c, 63, 10, 6, 10, '#2e7a38'); R(c, 63, 7, 6, 3, '#e9b52a');
+      R(c, 60, 24, 12, 8, '#f6f2ea'); R(c, 60, 27, 12, 2, '#d64545'); R(c, 65, 25, 2, 1, '#e9b52a');
+      for (const [x, t] of [[80, 0], [88, 1]]) { R(c, x, 26 + t * 2, 6, 14 - t * 2, '#5aa062'); R(c, x + 1, 26 + t * 2, 1, 14 - t * 2, '#8ac890'); R(c, x + 1, 20 + t * 2, 4, 6, '#5aa062'); R(c, x + 1, 19 + t * 2, 4, 1, '#c99a2e'); }
+    },
+    // Sporadi: la preghiera prima di mangiare. Nella taverna, la sera, i cinque in piedi dietro il tavolo blu, mano nella
+    // mano e occhi chiusi: un'amica mora e riccia, Daniele, Sara, Marco ed El Falcon; sul tavolo la pita e le Mythos
+    preghiera(c) {
+      R(c, 0, 0, 96, 64, '#f2e6d4'); R(c, 0, 0, 96, 2, '#fff6e6');
+      for (const sx of [0, 84]) { R(c, sx, 14, 12, 22, '#2f6fc0'); for (let y = 16; y < 36; y += 3) R(c, sx + 1, y, 10, 1, '#24549a'); }
+      for (const [x, y, r] of [[4, 4, 5], [12, 2, 4], [88, 3, 5], [80, 1, 4], [94, 9, 3]]) { disc4(c, x, y, r, '#d8307a'); disc4(c, x - 1, y - 1, r - 2, '#f0509a'); }
+      for (let x = 14; x < 82; x++) { const y = 7 + Math.round(4 * Math.sin((x - 14) / 68 * Math.PI)); R(c, x, y, 1, 1, '#5a4a3a'); if (x % 7 === 3) { R(c, x - 1, y + 1, 3, 2, '#ffd27a'); c.globalAlpha = 0.25; disc4(c, x, y + 2, 3, '#fff0b8'); c.globalAlpha = 1; } }
+      const chiusi = o => avt(Object.assign({}, o, { eyeShape: 'smile', mouth: 'closed' }));
+      const riccia = { skin: '#F6C9A2', eyes: '#2A1A2E', brows: 'none', blush: 'on', hairStyle: 'curly', hairColor: '#2B1A12', body: 'soft', height: 'normal', top: 'tank', outfit: '#22D3A6', legs: 'pants', pants: '#3A3F55', shoes: '#FFFFFF' };
+      const falcon = outlineCanvas(rowsToCanvas([...FALCON_HEAD_DOWN, ...LEGS_FRONT.stand], null));
+      const tutti = [[chiusi(riccia), '#F6C9A2'], [chiusi(DA), '#F6C9A2'], [chiusi(SNA), '#E8AE7E'], [chiusi(MCN), '#E8AE7E'], [falcon, '#F1C7A1']];
+      tutti.forEach(([img, pelle], k) => { const x = 8 + k * 17; c.drawImage(img, x, 64 - img.height); });
+      for (let k = 0; k < 4; k++) { const x = 8 + k * 17; R(c, x + 13, 54, 7, 2, '#E8AE7E'); R(c, x + 13, 56, 7, 1, '#c8885a'); }   // the hands, held
+      c.globalAlpha = 0.18; disc4(c, 48, 44, 30, '#fff0b8'); c.globalAlpha = 1;
+      R(c, 34, 17, 28, 11, '#1a1024'); R(c, 35, 18, 26, 9, '#ffffff'); R(c, 46, 28, 4, 1, '#1a1024'); R(c, 47, 27, 2, 1, '#ffffff'); R(c, 47, 29, 2, 1, '#1a1024'); scrivi(c, 'AMEN!', 38, 20, '#1a1024');
+      R(c, 0, 58, 96, 6, '#2f6fc0'); R(c, 0, 58, 96, 1, '#5a8ad8'); for (let x = 0; x < 96; x += 12) R(c, x, 59, 1, 5, '#24549a');
+      for (const px of [16, 33, 50, 67, 84]) { R(c, px - 4, 59, 8, 2, '#ffffff'); R(c, px - 2, 58, 4, 1, '#e8c890'); }
+      for (const bx of [2, 91]) { R(c, bx, 46, 3, 12, '#2e7a38'); R(c, bx, 46, 1, 12, '#4a9a52'); R(c, bx + 1, 43, 1, 3, '#2e7a38'); R(c, bx, 50, 3, 3, '#f6f2ea'); }
+    },
+    // Viale Ippocrate: Salim dietro il bancone del Fallo Carico, l'insegna accesa, le bottiglie, il cocktail al mango
+    salim(c) {
+      R(c, 0, 0, 96, 64, '#e0905a'); for (let x = 0; x < 96; x += 8) R(c, x, 0, 1, 44, '#d07c48');
+      R(c, 14, 2, 68, 9, '#2a1a24'); R(c, 15, 3, 66, 7, '#3a1030'); scrivi(c, 'FALLO CARICO', 22, 4, '#ff6b8a');
+      for (const sx of [2, 66]) { R(c, sx, 26, 28, 2, '#6a3a2a'); for (let k = 0; k < 5; k++) { const col = ['#2e7a38', '#d64545', '#e9b52a', '#f6f2ea', '#4dd7ff', '#9b6bff'][(k + sx) % 6]; R(c, sx + 2 + k * 5, 19, 3, 7, col); R(c, sx + 3 + k * 5, 17, 1, 2, col); } }
+      for (let k = 0; k < 6; k++) { R(c, 10 + k * 15, 12, 1, 3, '#3a2a2a'); disc4(c, 10 + k * 15, 16, 2, '#fff0a8'); }
+      bigS(c, avt({ skin: '#C98B5A', eyes: '#24124A', eyeShape: 'dots', mouth: 'teeth', brows: 'thick', hairStyle: 'short', hairColor: '#2B1A12', facialHair: 'beard', body: 'athletic', top: 'plain', outfit: '#26222E', legs: 'pants', pants: '#26222E', shoes: '#26222E' }), 46, 66, 2);
+      R(c, 0, 46, 96, 18, '#6a3a2a'); R(c, 0, 46, 96, 3, '#a8743e'); R(c, 0, 46, 96, 1, '#c8945a'); for (let x = 6; x < 96; x += 16) R(c, x, 50, 1, 14, '#5a2e20');
+      R(c, 66, 35, 8, 1, '#ffffff'); R(c, 67, 36, 6, 6, '#ffb03a'); R(c, 67, 36, 6, 2, '#ffd27a'); R(c, 69, 42, 2, 3, '#ffffff'); R(c, 67, 45, 6, 1, '#ffffff'); R(c, 72, 31, 1, 6, '#ff6b8a');
+      R(c, 78, 38, 12, 8, '#f2c94c'); R(c, 78, 38, 12, 1, '#fff0a8');
+    },
+    // Viale Ippocrate: «i 2005». In cantina, sotto i mattoni, la bottiglia d'annata illuminata, con l'etichetta «2005»
+    annata2005(c) {
+      R(c, 0, 0, 96, 64, '#2a1418'); for (let y = 0; y < 64; y += 4) for (let x = ((y / 4) % 2) * 6; x < 96; x += 12) R(c, x, y, 11, 3, '#3a1c20');
+      for (const ax of [0, 64]) { for (let x = 0; x < 32; x++) { const h = Math.round(10 * Math.sin(x / 32 * Math.PI)); R(c, ax + x, 0, 1, 12 - h, '#5a3428'); } }
+      for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) { for (const side of [4, 70]) { disc4(c, side + k * 4, 20 + r * 10, 2, '#1a3a20'); R(c, side + k * 4 - 1, 19 + r * 10, 1, 1, '#4a8a52'); } }
+      c.globalAlpha = 0.12; disc4(c, 48, 36, 24, '#fff0c0'); disc4(c, 48, 36, 16, '#fff0c0'); c.globalAlpha = 1;
+      R(c, 37, 26, 22, 34, '#4a1a2a'); R(c, 39, 26, 3, 34, '#6a2a3a'); R(c, 43, 12, 10, 14, '#4a1a2a'); R(c, 44, 12, 2, 14, '#6a2a3a'); R(c, 42, 6, 12, 7, '#c0392b'); R(c, 42, 6, 12, 1, '#e05a4a'); R(c, 42, 11, 12, 1, '#e9b52a');
+      R(c, 37, 34, 22, 20, '#e9b52a'); R(c, 38, 35, 20, 18, '#f6eedc');
+      R(c, 45, 37, 6, 1, '#7a2a3a'); R(c, 46, 38, 4, 1, '#7a2a3a'); R(c, 47, 39, 2, 1, '#7a2a3a');
+      scrivi(c, '2005', 41, 42, '#7a2a3a'); R(c, 41, 49, 15, 1, '#e9b52a');
+      R(c, 32, 60, 32, 4, '#1a0c10');
+      for (const [x, y] of [[30, 14], [64, 10], [26, 38], [68, 44], [58, 4]]) { R(c, x, y - 2, 1, 5, '#fff6c0'); R(c, x - 2, y, 5, 1, '#fff6c0'); }
+    },
+    // Napoli: lo stadio Maradona di sera, la curva tutta azzurra, i fari; in campo il numero 22 con un cuoricino sopra,
+    // e in primo piano Sara con la maglia azzurra e la sciarpa, le braccia al cielo
+    maradona(c) {
+      VG.bands(c, 96, 16, ['#0e1430', '#16204a', '#1e2c60']);
+      for (let y = 10; y < 40; y++) for (let x = 0; x < 96; x++) { const arc = 10 + Math.round(6 * (1 - Math.sin(x / 96 * Math.PI))); if (y >= arc) R(c, x, y, 1, 1, ((x * 7 + y * 13) % 5 === 0) ? '#ffffff' : ((x + y) % 3 ? '#12A0D7' : '#0c7cb0')); }
+      for (let y = 18; y < 40; y += 5) R(c, 0, y, 96, 1, 'rgba(255,255,255,.25)');
+      for (const x of [4, 86]) { R(c, x + 2, 0, 2, 12, '#5a5e6a'); R(c, x, 0, 6, 4, '#ffffff'); c.globalAlpha = 0.2; disc4(c, x + 3, 2, 8, '#ffffff'); c.globalAlpha = 1; }
+      R(c, 0, 40, 96, 24, '#2e8a3a'); for (let x = 0; x < 96; x += 12) R(c, x, 40, 6, 24, '#3a9a46'); R(c, 0, 40, 96, 1, '#f6f2ea');
+      const p = avt({ skin: '#F6C9A2', hairStyle: 'short', hairColor: '#2B1A12', body: 'athletic', top: 'plain', outfit: '#12A0D7', legs: 'shorts', pants: '#FFFFFF', shoes: '#FFFFFF' }, { view: 'back' });
+      c.drawImage(p, 70, 36); scrivi(c, '22', 73, 47, '#ffffff');
+      for (const [dx, dy] of [[0, 1], [1, 0], [2, 1], [3, 0], [4, 1]]) R(c, 73 + dx, 30 + dy, 1, 1, '#ff6b8a'); R(c, 74, 31, 3, 2, '#ff6b8a'); R(c, 75, 33, 1, 1, '#ff6b8a');
+      bigS(c, avt(Object.assign({}, SNA, { top: 'plain', outfit: '#12A0D7', mouth: 'teeth', accessories: { neck: 'scarf' } }), { armsUp: true }), 32, 64, 2);
+    },
+    // Napoli: il Vesuvio. Il vulcano grande sul golfo con una nuvoletta innocente; Marco con il binocolo e i popcorn che
+    // aspetta, Sara con il cartello «NO»
+    vesuvio(c) {
+      VG.bands(c, 96, 36, ['#6a4a8a', '#a85a8a', '#e0786a', '#f6a060', '#ffc878']);
+      for (let x = 0; x < 96; x++) { const u = (x - 50) / 40, top = Math.round(30 * Math.max(0, 1 - Math.abs(u) * 1.1) + (x < 40 ? 4 * Math.max(0, 1 - Math.abs(x - 28) / 14) : 0)); if (top > 0) R(c, x, 36 - top, 1, top, x % 7 ? '#5a3a5a' : '#4e3450'); }
+      R(c, 46, 6, 9, 1, '#3e2a44'); for (let k = 0; k < 9; k++) { const r = 2 + k * 0.7; disc4(c, 51 + k * 2.2, 4 - k * 0.6, r, k % 2 ? '#6a6070' : '#7e7486'); } disc4(c, 51, 6, 2, '#ff8a3a'); R(c, 49, 6, 1, 5, '#ff6a2a'); R(c, 53, 6, 1, 4, '#ff6a2a'); R(c, 52, 9, 1, 3, '#ff8a3a');
+      R(c, 0, 34, 96, 8, '#7a5a9a'); for (let k = 0; k < 10; k++) R(c, (k * 23) % 96, 36 + (k % 3) * 2, 6, 1, '#f6a060');
+      R(c, 0, 42, 96, 22, '#c8b898'); for (let y = 45; y < 64; y += 4) for (let x = (y % 8); x < 96; x += 8) R(c, x, y, 6, 1, '#b4a280'); R(c, 0, 42, 96, 2, '#8a8070');
+      bigS(c, avt(MCN, { view: 'side', frame: 'stand' }), 22, 62, 2);
+      R(c, 27, 21, 9, 6, '#1a1024'); R(c, 34, 21, 3, 2, '#8ab8e8'); R(c, 34, 24, 3, 2, '#8ab8e8');
+      R(c, 2, 40, 10, 10, '#ffffff'); for (let k = 0; k < 10; k += 4) R(c, 2 + k, 40, 2, 10, '#d64545'); for (let k = 0; k < 5; k++) disc4(c, 3 + k * 2, 39 - (k % 2), 2, '#fff6d8');
+      bigS(c, avt(Object.assign({}, SNA, { mouth: 'closed' }), { mood: 'sad' }), 66, 62, 2);
+      R(c, 82, 18, 1, 22, '#8a5a32'); R(c, 73, 5, 22, 14, '#1a1024'); R(c, 74, 6, 20, 12, '#ffffff'); scrivi(c, 'NO', 76, 7, '#d64545', 2);
+    },
   };
 })();
 </script>
@@ -8761,6 +9066,44 @@ const AMBIENTI = (() => {
   // the cannolo of Favignana (the special of that stage): the fried shell, the ricotta at the ends, the candied cherry
   if (typeof CUSTOM !== 'undefined') CUSTOM.cannolo = { rows: ['.........WW.', '.......kBBWW', '.....kBbBBk.', '...kBBbBBk..', '.kBBbBBBk...', 'WWBbBBk.....', 'WWBBk.......', '.Rk.........'], map: { k: '#5a3418', B: '#c8843a', b: '#e8a85a', W: '#fffaf0', R: '#d64545' } };
 
+  // ---- Napoli (from the Procida one, 14 Dec 2026, order «sara-napoli»): far away the Gulf with the Vesuvio big and the
+  // Somma beside it, Capri low on the horizon, the ferries; in the middle the tall palaces of the old town in yellow,
+  // red and ochre, with balconies and the washing across, the stone pines; the ground and the rest as in Procida
+  T.napoli = {
+    ...T.procida,
+    sky: ['#3f86d8', '#5294dc', '#66a2e0', '#7cb0e4', '#94bee6', '#b0cce6', '#ccd6e2', '#e8d8cc', '#f6dcc0'],
+    far(c, W, H, b) {
+      R(c, 0, b - 31, W, 1, '#d8eaf6');
+      for (let i = 0; i < 2; i++) {   // the Vesuvio and the Somma, big and blue-violet in the haze
+        const cx = (0.3 + i * 0.5) * W;
+        for (let x = -150; x <= 150; x++) { const cone = Math.max(0, 58 - Math.abs(x + 18) * 0.62), somma = Math.max(0, 46 - Math.abs(x - 52) * 0.58), y = Math.round(Math.max(cone, somma)); if (y > 0) R(c, cx + x, b - 30 - y, 1, y, x % 9 ? '#8a86a8' : '#7e7a9c'); }
+        R(c, cx - 24, b - 88, 11, 1, '#6e6a8c'); R(c, cx - 21, b - 87, 6, 1, '#6e6a8c');
+        // awake: the glow in the crater, the lava running down, the plume of smoke billowing up and bending with the wind
+        for (let k = 0; k <= 40; k++) {
+          const t = k / 40, r = 3 + t * 15, px = cx - 18 + 80 * t * t + Math.sin(k * 0.9) * 2 * t, py = b - 90 - 70 * Math.sqrt(t);
+          c.globalAlpha = 0.92 - t * 0.45;
+          disc(c, px - r * 0.45, py + r * 0.2, r * 0.8, '#5e586a'); disc(c, px + r * 0.4, py + r * 0.1, r * 0.75, '#6a6476'); disc(c, px, py - r * 0.25, r * 0.7, '#7e788c'); disc(c, px - r * 0.2, py - r * 0.45, r * 0.35, '#948ea2');
+        }
+        c.globalAlpha = 0.3; disc(c, cx - 18, b - 89, 7, '#ff8a3a'); c.globalAlpha = 1;
+        R(c, cx - 24, b - 89, 12, 2, '#ff6a2a'); R(c, cx - 21, b - 90, 6, 1, '#ffd27a');
+        for (const [side, len, ph] of [[-1, 24, 0], [1, 30, 1.5], [1, 16, 3]]) for (let k = 0; k < len; k++) { const x = cx - 18 + side * (3 + k * 0.62) + Math.round(Math.sin(k / 3 + ph)); R(c, x, b - 88 + k, 2, 1, k < 6 ? '#ffd27a' : k < len - 5 ? '#ff6a2a' : '#b83a2a'); }
+        for (let k = 0; k < 10; k++) R(c, cx - 30 + k * 4, b - 96 - (k * 7) % 13, 1, 1, k % 2 ? '#ffb03a' : '#ff6a2a');   // a few lapilli
+        for (let k = 0; k < 40; k++) { const x = cx - 70 + k * 4, y = b - 30 - Math.max(0, Math.round(Math.max(58 - Math.abs(-70 + k * 4 + 18) * 0.62, 0))) ; if (k % 3 === 0 && y < b - 36) R(c, x, y + 3, 1, 1, '#a8a6c0'); }
+      }
+      R(c, 0, b - 30, W, H, '#2a7ab8'); for (let y = b - 29; y < H; y += 3) for (let x = (y * 7) % 17; x < W; x += 17) R(c, x, y, 6, 1, '#4a95d0');
+      for (let i = 0; i < 2; i++) { const cx = (0.62 + i * 0.5) * W; for (let x = -40; x < 40; x++) { const y = Math.round(8 * Math.sqrt(Math.max(0, 1 - (x / 40) ** 2)) + (x > 10 && x < 26 ? 3 : 0)); R(c, cx + x, b - 30 - y, 1, y, '#7a92aa'); } }
+      for (let i = 0; i < 2; i++) { const x = (0.08 + i * 0.5) * W; R(c, x, b - 29, 22, 3, '#f6f2ea'); R(c, x + 4, b - 33, 12, 4, '#f6f2ea'); R(c, x + 6, b - 32, 8, 1, '#3a6a9a'); R(c, x + 2, b - 26, 18, 1, '#12A0D7'); }
+    },
+    mid(c, W, H, b) {
+      const S = PEZZI.scena(c, b, W), walls = ['#f2c94c', '#c8643a', '#e8a860', '#f6e0b0', '#d8785a', '#f0d080', '#b8564a', '#ecc890'];
+      for (let i = 0; i < 26; i++) {
+        const x = i * 64, n = i * 7;
+        if (i % 5 === 4) { S.albero(x + 18, 'tondo', { r: 11, colore: '#2e5a3a' }); S.albero(x + 42, 'tondo', { r: 9, colore: '#3f6a3a' }); continue; }
+        S.casa(x, 30, 52 + (n % 3) * 8, { colore: walls[n % walls.length], panni: i % 2 === 0, tetto: 'tegole', tegole: '#a8543a' });
+        S.casa(x + 32, 28, 40 + ((n + 1) % 3) * 6, { colore: walls[(n + 3) % walls.length], arco: i % 3 === 0, panni: i % 2 === 1 });
+      }
+    }
+  };
   for (const k in T) T[k].id = k;
   return T;
 })();
