@@ -12716,7 +12716,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         { key: 'k', ch: ALLIEVO, view: 'front', lines: [[allievo, 'Tocca a te? In bocca al lupo. Io ripasso… cioè, mi riposo gli occhi.'], [PG.daniele, 'Crepi. Ripassa bene, allora.']], again: [[allievo, 'Sto ripassando. Con gli occhi chiusi.']] },
         { key: 'm', ch: ALLIEVA, view: 'front', lines: [[allieva, 'Io l\'ho appena fatto: promossa! Un consiglio: quando c\'è un pedone sulle strisce, frena. Galli guarda solo quello.'], [PG.daniele, 'Pedoni, freno. Grazie!']], again: [[allieva, 'Pedone sulle strisce: B, e ti fermi. In bocca al lupo!']] }
       ],
-      goal: { key: 'X', label: 'Giù in cortile: sali sulla macchina accesa, a sinistra! ⬇', action: 'Sali', enter: true },
+      goal: { key: 'X', action: 'Sali', enter: true }, // (14/12) niente scritta bianca «Giù in cortile…»: la copriva subito Galli, che dice la stessa cosa
       under: { '1': 'F', 'G': '.', 'k': '.', '@': '.', 'm': ',' },
       intro: { x: 6.5, y: 3, hold: 2.6 },
       hint: 'Prendi il foglio rosa accanto alla cattedra',
