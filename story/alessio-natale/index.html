@@ -14802,16 +14802,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await R.wait(0.3);
     ale.face = 'side'; ale.flip = true; anna.face = 'side'; anna.flip = false;
     // (il capitolo 7 finisce in camera: Annarita lo ha già riabbracciato e ha chiesto di uova e pepe)
+    // tutto quello che serve sapere per la carbonara si dice qui, in un dialogo solo: durante la raccolta niente battute
     await K.talk([
       [sisWow, 'Fermo! Quello zaino è pieno di polvere luccicante. In cucina non entra.'],
       [io, 'Va bene, lo lascio qui. Dentro ci sono le uova e il macinapepe di Mamma.'],
-      [sis, 'Sono le sette e mezza. Tua mamma torna alle otto in punto: abbiamo mezz’ora.'],
-      [io, 'Mezz’ora per una carbonara. Si può fare.']
-    ]);
-    await K.talk([
-      [sis, 'Io sto ai fornelli e mescolo. Tu mi porti le cose, una alla volta e nell’ordine giusto.'],
-      [sis, 'Guanciale e pecorino sono nel frigo, la pasta nella credenza. Uova e pepe li prendi qui, dallo zaino.'],
-      [io, 'Agli ordini, capocuoca. Vai, arrivo!']
+      [sis, 'Sono le sette e mezza, tua mamma torna alle otto. Io mescolo ai fornelli, tu mi porti le cose una alla volta.'],
+      [sis, 'Pasta nella credenza, guanciale e pecorino nel frigo, uova e pepe nello zaino. Cosa serve te lo dice la nuvoletta sopra i fornelli; se ti perdi, chiedi a me.'],
+      [io, 'Mezz’ora per una carbonara. Si può fare. Agli ordini, capocuoca!']
     ]);
     anna.ph = 0.4;
     await R.percorso(anna, [[8.5, 24.4], [8.5, 15.5]], 4.6);
@@ -14873,15 +14870,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
       'Il pecorino: è nel frigo. Quello doppio.',
       'Manca solo il pepe: il macinapepe di Mamma è nel tuo zaino.'
     ];
-    const DOPO = [
-      null,
-      [sis, 'Acqua nella pentola, fuoco acceso. Adesso la pasta: è nella credenza!'],
-      [sis, 'Pasta giù! Adesso il guanciale: è nel frigo.'],
-      [sis, 'Senti come sfrigola? Adesso le uova: sono nel tuo zaino, in corridoio.'],
-      [sis, 'Uova perfette. Adesso il pecorino, dal frigo.'],
-      [sis, 'Doppio pecorino, come dice lo chef! Manca solo il pepe: è nello zaino.'],
-      null
-    ];
     COT.liv = 0; COT.t = []; COT.servita = false; COT.zaino = true;
     let D = null;
     const opz = {
@@ -14905,7 +14893,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const P = D.P;
     if (da) { P.x = da.x; P.y = da.y; P.face = 'back'; }
     const anna = D.ents.npcs[0];
-    const detto = {};
     let commentiGiu = true;
 
     function consegnato(lv) {
@@ -14924,7 +14911,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
       else if (lv === 4) PT.sfx('bounce');
       else K.music.sfx('bonus');
       K.toast(`${lv < N ? '✅' : '🍝'} ${['', 'Acqua nella pentola!', 'Pasta giù!', 'Guanciale in padella!', 'Uova rotte!', 'Pecorino grattugiato!', 'Pepe macinato!'][lv]} ${lv}/${N}`);
-      if (DOPO[lv]) setTimeout(() => { if (!K.busy && !D.S.done) K.comment(DOPO[lv][0], DOPO[lv][1], 2800); }, 600);
     }
 
     /* la nuvoletta sopra i fornelli, le macchinine, la ricetta in alto (e l'ordine rimesso a posto per il turno dopo) */
@@ -14967,11 +14953,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if (i < N - 1) A.rect(Math.round(x0 + (i + 1) * sw), cy, 1, 1, '#7a6aa8');
       });
       A.ctx.restore();
-      // le battute che arrivano da sole
-      if (!K.busy && !S.done) {
-        const auto = D.ents.foes.find(f => f.auto && Math.hypot(P.x - f.x, P.y - f.y) < 3.2);
-        if (!detto.corridoio && P.y < 15 && S.level === 0 && S.t > 1) { detto.corridoio = 1; K.comment(sis, 'Eccoti! Prima l’acqua: il lavello è qui accanto ai fornelli.', 3200); }
-      }
     }
 
     /* il tasto A per guardare le cose di casa (quando non c'è niente da prendere o da mettere) */
@@ -15017,7 +14998,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
       K.hud.set({ maxLives: 0 }); // nel finale non si perde niente: via le vite dall'HUD
       await K.fade(false);
       K.banner('Finale', 'La carbonara');
-      setTimeout(() => { if (!D.S.done) K.talk([[PG.annarita, 'Io mescolo, tu porti. La nuvoletta sopra i fornelli ti dice cosa serve adesso. Se ti perdi, chiedi a me!']]); }, 1300);
       r = await pr;
     } finally {
       K.pad.label = padLabel; K.pad.take = padTake; K.toast = toast;
