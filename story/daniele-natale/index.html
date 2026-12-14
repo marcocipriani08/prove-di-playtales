@@ -11418,13 +11418,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *      corsie con un po' di ritardo, lampeggia coi fari per un secondo e poi scatta nella tua corsia (−1 ❤️ se sei lì).
  *      Quando lampeggia si vede bene (13/12): i fasci dei fari fino alla tua macchina, il cartello rosso «!» e la scritta
  *      «Mamma dietro! Cambia corsia». (Il sorpasso di strada.js qui è spento: Marco preferisce il tamponamento.)
- *      La prova del giallo ha un semaforo grande appeso sopra la strada e Galli che dice cosa fare (fermati, aspetta, vai).
+ *      La prova del giallo ha un semaforo grande appeso sopra la strada, con «GIALLO!» e «ROSSO: aspetta» accanto.
  *      Ai lati, finestre, neve e tegole si scelgono dalla riga del palazzo (non dallo schermo): niente sfarfallio. Le battute di passaggio in alto (fumetto) hanno lo stesso riquadro delle battute in basso.
  *      Al semaforo le braccia di Daniele partono dalle spalle e arrivano al volante.
  *      Le prove dell'esame, con la lista di Galli in alto: il pedone sulle strisce (B, ci si ferma), il semaforo giallo
  *      (B, fermo alla linea), le domande vero/falso ai due semafori rossi, il parcheggio davanti alla motorizzazione.
- *      Una prova non riuscita si rifà nel tratto dopo. Le battute in macchina sono fumetti piccoli che non fermano il
- *      gioco, al massimo due per tratto; le altre si dicono ai semafori rossi.
+ *      Una prova non riuscita si rifà nel tratto dopo. Mentre si guida Galli non parla (14/12: i fumetti in alto coprivano
+ *      la strada dove arrivano pedoni e semafori): le regole di ogni tratto le dice prima, a macchina ferma (in cortile e ai
+ *      due semafori rossi), con le battute. Resta un solo fumetto: Mamma che urla «Accosta!» quando lampeggia.
+ *      Il parcheggio parte solo dopo la frase di Galli, coi tasti rimessi da capo (14/12: un dito su «Avanti» durante la
+ *      frase restava «premuto» per sempre e la macchina andava da sola).
  *   3. il parcheggio (ultima prova), poi davanti alla motorizzazione: «Promosso!», la patente; Daniele guarda la moto,
  *      Beatrice arriva con Boris e ne parlano (🏍️ terzo pezzo del disegno), poi le chiavi: «Guidi tu, patentato».
  * Fette 🍝: 5 sulla strada (1 + 3 + 1, i cuori della strada diventano fette) = 5 (tabella della BIBBIA).
@@ -12331,7 +12334,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
         A.rect(bx - 3, by + 2 + i * 10, 7, 7, st === n ? on : off); if (st === n) { A.rect(bx - 2, by + 3 + i * 10, 2, 2, '#FFFFFF'); A.ctx.globalCompositeOperation = 'lighter'; bagliore(A.ctx, bx + 0.5, by + 5.5 + i * 10, 14, rgb, 0.6); A.ctx.globalCompositeOperation = 'source-over'; }
       });
       if (st !== 'verde' && Math.floor(S.t * 4) % 2) A.text(st === 'giallo' ? 'GIALLO!' : 'ROSSO: aspetta', bx, by - 7, { size: 5.5, color: st === 'giallo' ? '#FFC21F' : '#FF6B6B' });
-      if (p.stato === 'via' && !p.dettoVerde) { p.dettoVerde = true; if (p.tf != null) fumetto(stage, C.PG.galli, 'Verde. Riparti pure.', 2200); }
     });
     A.end();
     // i fumetti: piccoli, in alto, non fermano niente (al massimo due per tratto)
@@ -12755,6 +12757,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [PG.galli, 'Prendi il foglio rosa, accanto alla cattedra. Poi giù in cortile: la macchina ti aspetta.']
     ]);
     const r = await p;
+    // (14/12) le regole del primo tratto si dicono qui, a macchina ferma: mentre si guida Galli non parla più
+    if (r.ok) await K.talk([
+      [PG.galli, 'Specchietti, cintura, freccia. Partiamo con calma.'],
+      [PG.galli, 'Una regola sola: se un pedone attraversa sulle strisce, frena con B e fermati finché non passa.'],
+      [PG.galli, 'Mentre guidi io sto zitto e scrivo. Tu guarda la strada.']
+    ]);
     await K.fade(true);
     if (etichettaFoglio) etichettaFoglio.remove();
     return r.ok;
@@ -12770,23 +12778,18 @@ canvas.pt-sprite { image-rendering: pixelated; }
       // libera = per quanti secondi dall'inizio la corsia di partenza resta sgombra (il tempo di leggere il cartello)
       { titolo: 'Primo tratto', durata: 22, cuori: 1, traffico: 0.46, infittisce: 0.2, cambiano: 0.18, semaforo: true, musica: 'traffico', night: 0.15, incrocio: true, libera: 6.5,
         precedenze: [{ at: 0.34, tipo: 'pedone' }], insegue: 0.5,
+        // (14/12) mentre si guida niente fumetti di Galli (coprivano la strada dove arrivano pedoni e semafori): le regole
+        // le dice prima, a macchina ferma. Resta solo Mamma che urla quando lampeggia (Marco: arriva nel momento giusto)
         fumetti: [
-          { at: 0.06, who: PG.galli, text: 'Specchietti, cintura, freccia. Partiamo con calma.' },
           { evento: 'lampeggia', who: PG.mamma, text: 'DANIELE! Accosta, ti devo parlare!' }
         ],
         eventi: [{ at: 0.48, fn: C => C.mammaMusica() }] },
       { titolo: 'Secondo tratto', durata: 24, cuori: 3, traffico: 0.55, infittisce: 0.3, cambiano: 0.25, semaforo: true, musica: 'mammaInsegue', night: 0.3, trattore: true, libera: 4,
         precedenze: (rifa('pedone') ? [{ at: 0.24, tipo: 'pedone' }] : []).concat([{ at: 0.66, tipo: 'giallo' }]), insegue: 0,
-        fumetti: [
-          { at: 0.1, who: PG.mamma, text: 'Un tatuaggio è per sempre! Come la mamma!' },
-          { at: 0.36, who: PG.galli, text: 'Un trattore col fieno. In centro. La vigilia.' }
-        ] },
+        fumetti: [] }, // (14/12) le due battute di qui si dicono al primo semaforo rosso
       { titolo: 'Ultimo tratto', durata: 22, cuori: 1, traffico: 0.5, infittisce: 0.3, cambiano: 0.25, musica: 'mammaInsegue', finish: { label: 'MOTORIZZAZIONE', emoji: '🏁' }, night: 0.45, lightsAt: 0.5, ghiaccio: 1, libera: 4,
         precedenze: (rifa('pedone') ? [{ at: 0.24, tipo: 'pedone' }] : []).concat(rifa('giallo') ? [{ at: 0.8, tipo: 'giallo' }] : []), insegue: 0,
-        fumetti: [
-          { at: 0.08, who: PG.galli, text: 'Ultimo tratto: la motorizzazione è in fondo al viale.' },
-          { at: 0.42, who: PG.galli, text: 'Ghiaccio, là davanti! Lì sopra non si sterza.' }
-        ] }
+        fumetti: [] } // (14/12) le due battute di qui si dicono al secondo semaforo rosso
     ];
   }
   async function tratto(C, i) {
@@ -12817,9 +12820,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
         onInseguitore: e => {
           if (e === 'lampeggia') { lampiVisti++; (cfg.fumetti || []).forEach(f => { if (f.evento === 'lampeggia' && !f.detto) { f.detto = true; fumetto(stage, f.who, f.text); } }); }
         },
-        onPrecedenza: (tipo, esito) => {
-          if (esito === 'attivo') fumetto(stage, C.PG.galli, tipo === 'giallo' ? 'Giallo! Frena con B e fermati sulla linea bianca.' : 'Pedone sulle strisce! Frena con B e fermati.', 2600);
-          if (esito === 'fermo') { segna(stage, tipo, 'ok'); fumetto(stage, C.PG.galli, tipo === 'giallo' ? 'Bene. Ora è rosso: aspettiamo il verde.' : 'Bene. Aspettiamo che passi.', 2000); }
+        onPrecedenza: (tipo, esito) => { // (14/12) niente fumetti qui: bastano la casella che si spunta e il suono
+          if (esito === 'fermo') segna(stage, tipo, 'ok');
           else if (esito === 'passato') segna(stage, tipo, 'no');
         },
         disegnaPedone: (A, x, y, q) => A.avatar(passante, x, y, { view: q.px == null ? 'front' : 'side', flip: q.stato === 'passato', frame: q.px == null || q.stato === 'fermo' && q.px < 0 ? 'a' : Math.floor(performance.now() / 160) % 2 ? 'a' : 'b' }),
@@ -12941,7 +12943,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     }, (dt, s) => {
       const A = K.art(), g = geo(A);
       if (!st.pronta || st.x === 0) return;
-      if (st.fase === 'guida' && !K.busy) {
+      if (st.fase === 'guida' && !K.busy && st.via) {
         const v = K.stick(), avanti = K.pad.held('a') || v.y < -0.5, retro = K.pad.held('b') || v.y > 0.5;
         const vMax = avanti ? 24 : retro ? -15 : 0;
         st.v += clamp(vMax - st.v, -60 * dt, 60 * dt);
@@ -12969,6 +12971,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
     await K.fade(false);
     await K.say(PG.galli, 'Ultima prova: parcheggia nel posto con la «P». Di muso o in retromarcia, come preferisci. E non toccare il Maggiolino di tua madre.');
+    // (14/12) il bug di Marco: col dito su «Avanti» all'inizio, mentre Galli parla i tasti spariscono e non sentono il
+    // dito che si alza: per il kit il tasto restava premuto e la macchina andava avanti da sola. Ora si parte solo
+    // dopo la frase di Galli, coi tasti rimessi da capo (rilasciati): per andare avanti si preme di nuovo
+    K.pad.hide(); K.pad.show({ a: 'Avanti', b: 'Indietro', arrows: true, hint: 'sterza' });
+    stage.root.querySelectorAll('.ptk-pad .down').forEach(b => b.classList.remove('down')); // e non sembrano più premuti
+    st.via = true;
     const un = K.tapHint('◀ ▶ sterza · A avanti · B indietro');
     setTimeout(() => un && un(), 6000);
     await finito;
@@ -13019,9 +13027,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
         [PG.mamma, 'DANIELE! Accosta! Ti devo parlare!'],
         [PG.galli, 'E quella signora nello specchietto… ci sta facendo dei segni?'],
         [PG.daniele, 'Non la conosco. Davvero.'],
-        [PG.galli, 'Comunque, se ti lampeggia coi fari, spostati di corsia. Quella non frena.']
+        [PG.galli, 'Comunque, se ti lampeggia coi fari, spostati di corsia. Quella non frena.'],
+        [PG.mamma, 'Un tatuaggio è per sempre! Come la mamma!']
       ]);
       st.specchio.urla = false; st.guarda = false;
+      // (14/12) le regole del secondo tratto, prima di ripartire (mentre si guida Galli non parla)
+      await K.talk([
+        [PG.galli, 'Nel prossimo tratto c\'è un semaforo: se diventa giallo, B e ti fermi sulla linea bianca.'],
+        ...(prove.pedone === 'no' ? [[PG.galli, 'E il pedone sulle strisce te lo rifaccio: stavolta fermati.']] : []),
+        [PG.galli, 'Ah, mi dicono che in centro gira un trattore col fieno. La vigilia.']
+      ]);
       st.sem = 'verde'; K.music.sfx('lane');
       await K.say(PG.galli, 'Verde. Si riparte: piano, che c\'è neve.');
     } else {
@@ -13045,6 +13060,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
       st.domanda = false;
       await K.say(PG.galli, v === false ? 'Esatto. Il rosso è rosso, aspirapolveri o no.' : 'Falso! Neanche con dieci aspirapolveri. Però ti capisco.');
       segna(C.stage, 'domande', 'ok');
+      // (14/12) le regole dell'ultimo tratto, prima di ripartire (mentre si guida Galli non parla)
+      await K.talk([
+        [PG.galli, 'Ultimo tratto: la motorizzazione è in fondo al viale.'],
+        [PG.galli, 'Là davanti c\'è una lastra di ghiaccio: lì sopra non si sterza. Scegli la corsia prima.'],
+        ...(prove.pedone === 'no' ? [[PG.galli, 'E se trovi un pedone sulle strisce: B, e fermo.']] : []),
+        ...(prove.giallo === 'no' ? [[PG.galli, 'E se il semaforo diventa giallo: B, e fermo sulla linea.']] : [])
+      ]);
       st.sem = 'verde'; K.music.sfx('lane');
       await K.say(PG.mamma, 'Verde! Ti sto dietro, Daniele: non mi scappi!');
       await K.say(PG.galli, 'Prima, frizione, piano. E occhio ai fari.');
