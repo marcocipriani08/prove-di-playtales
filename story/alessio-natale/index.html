@@ -11591,9 +11591,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
     });
   }
   function logica(t) {
-    const K = ST.K, P = ST.P, PG = ST.PG;
+    const K = ST.K;
     if (K.busy || ST.room.done) return;
-    // le battute una dopo l'altra (non si accavallano)
+    // le battute una dopo l'altra (non si accavallano): ormai la coda resta vuota, perché le indicazioni di Annarita
+    // e le battute di Alessio si dicono tutte insieme prima di partire; durante il giro solo un avviso al primo colpo
     const now = performance.now();
     if (ST.coda.length && now > ST.libero) {
       const [who, text] = ST.coda.shift(), ms = Math.max(2600, text.length * 70);
@@ -11601,21 +11602,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
       sotto(); // la battuta non copre la strada davanti (si va sempre in su)
     }
     sveglia(t);
-    // le battute di una zona nuova prendono il posto di quelle della zona di prima, se non sono ancora state dette
-    const una = (k, righe, zona) => { if (ST.detto[k]) return; ST.detto[k] = 1; if (zona) ST.coda = ST.coda.filter(x => !x[2]); righe.forEach(r => ST.coda.push(zona ? [r[0], r[1], 1] : r)); };
-    const io = PG.alessio, ioWow = PG.alessioSorpreso, walkie = PG.walkie;
-    if (P.y < 36) una('corrA', [[walkie, 'Sei uscito dalla classe? Allora gira a destra!'], [io, 'A destra c’è un muro.'], [walkie, 'L’altra destra! Cioè… sinistra. In fondo c’è la palestra.']], 1);
-    if (P.y < 27.6) una('palestra', [[walkie, 'La palestra! Attraversala tutta: la porta giusta è in alto a destra.']], 1);
-    if (P.y < 17) una('corrB', [[walkie, 'Ora il corridoio lungo. In fondo, a sinistra, c’è l’atrio col portone.']], 1);
-    if (P.y < 9) una('atrio', [[io, 'L’atrio! E l’albero di Natale… appeso al contrario.'], [walkie, 'Il portone è lì davanti. Esci piano, eh.']], 1);
-    ST.ents.foes.forEach(f => {
-      const d = Math.hypot(f.x - P.x, f.y - P.y);
-      if (f.e === '🪑' && d < 4 && Math.hypot(f.vx, f.vy) > 0.05) una('banco', [[ioWow, 'I banchi mi inseguono?! Lo sapevo che la scuola ce l’aveva con me.']]);
-      if (f.e === '📕' && d < 3) una('libro', [[io, 'Libri che volano. Almeno oggi non tocca a me portarli.']]);
-      if (f.e === '🔔' && d < 5 && f.state === 'squilla') una('campana', [[io, 'La campanella! Pure qui? Non è neanche l’intervallo.']]);
-    });
     const vite = K.hud.state.lives;
-    if (vite < ST.vite) una('colpo', [[io, 'Ahi! Alla larga, alla larga. Con B si corre.']]);
+    if (vite < ST.vite && !ST.detto.colpo) { ST.detto.colpo = 1; K.toast('Ahi! Alla larga da banchi e libri: con B si corre.'); }
     ST.vite = vite;
   }
 
@@ -12061,8 +12049,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
           { key: '7', e: '🏀', kind: 'gira', speed: 2.1 }
         ],
         after: dopo,
-        onHeart: () => { C.fette(1); dopoToast(); K.toast('🍕 Una fetta per l’antipasto! (' + C.G.fette + ')'); if (!ST.detto.pizza) { ST.detto.pizza = 1; ST.coda.push([io, 'Una fetta di pizza a scuola. Finalmente una mensa come si deve.']); } },
-        onPickup: pk => { dopoToast(); if (pk.kind === 'scudo') { K.toast('🎧 Cuffie! Con la musica il buio fa meno paura'); if (!ST.detto.cuffie) { ST.detto.cuffie = 1; ST.coda.push([io, 'Cuffie! Metto su la mia musica: adesso i banchi possono anche ballare.']); } } }
+        onHeart: () => { C.fette(1); dopoToast(); K.toast('🍕 Una fetta per l’antipasto! (' + C.G.fette + ')'); },
+        onPickup: pk => { dopoToast(); if (pk.kind === 'scudo') K.toast('🎧 Cuffie! Con la musica il buio fa meno paura'); }
       });
       const D = stage.debug;
       ST.P = D.P; ST.ents = D.ents; ST.room = D.S; ST.T = () => D.T; ST.t = () => D.S.t;
@@ -12070,13 +12058,20 @@ canvas.pt-sprite { image-rendering: pixelated; }
       if (arrivoCapovolto) { arrivoCapovolto = false; await arrivoGirando(C); } else await K.fade(false);
       K.banner('Tappa 4', 'La scuola capovolta');
       await K.wait(900);
-      if (tentativi++ > 0) await K.talk([[walkie, 'Alessio! Tutto bene? Sei di nuovo nella tua classe. Riproviamo: ti guido io.'], [io, 'Ricevuto. Stavolta corro.']]);
+      // tutto quello che c'è da dire si dice qui, prima di partire: durante il giro il walkie sta zitto
+      if (tentativi++ > 0) await K.talk([
+        [walkie, 'Alessio! Sei di nuovo nella tua classe. Ricorda: sinistra, palestra, corridoio lungo, portone.'],
+        [io, 'Ricevuto. Stavolta corro.']
+      ]);
       else await K.talk([
-        [io, 'Ma questa… è la mia vecchia classe! I banchi, la lavagna, la cattedra…'],
-        [io, 'Però è tutto al contrario. E c’è un buio che si taglia col coltello.'],
+        [io, 'Ma questa… è la mia vecchia classe! Tutta al contrario, e c’è un buio che si taglia col coltello.'],
         [walkie, 'Alessio? Mi senti? Dove sei? Passo.'],
-        [io, 'A scuola. Nella mia vecchia classe. Capovolta. La vigilia di Natale. Passo.'],
-        [walkie, 'Ci sono andata anch’io, me la ricordo a memoria. Ti porto io fino al portone.']
+        [io, 'A scuola. Nella mia vecchia classe. Capovolta. Passo.'],
+        [walkie, 'Me la ricordo a memoria. Esci dalla classe e gira a destra!'],
+        [io, 'A destra c’è un muro.'],
+        [walkie, 'L’altra destra! Sinistra, fino alla palestra. Attraversala: la porta giusta è in alto a destra.'],
+        [walkie, 'Poi il corridoio lungo: in fondo, a sinistra, c’è l’atrio col portone. Passo.'],
+        [io, 'Sinistra, palestra, corridoio, portone. Se qualcosa si muove, corro con B. Passo e chiudo.']
       ]);
       const un = K.tapHint('Trova il portone · B per correre'); setTimeout(un, 4200);
       r = await pr;
