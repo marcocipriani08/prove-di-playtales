@@ -6327,7 +6327,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     if (document.getElementById('pt-dopo-css')) return;
     const s = document.createElement('style'); s.id = 'pt-dopo-css';
     s.textContent = `
-.tappe { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; overflow-y: auto; background: rgba(18,14,36,.94); font-family: 'Pixelify Sans', monospace; color: #FFF6E0; animation: ptk-in .3s both; }
+.tappe { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; box-sizing: border-box; background: rgba(18,14,36,.94); font-family: 'Pixelify Sans', monospace; color: #FFF6E0; animation: ptk-in .3s both; }
 .tappe h2 { margin: 4px 0 0; font-size: 26px; color: #FFD84A; text-shadow: 0 3px 0 #5A3A10; }
 .tappe .conto { margin: 0; font-size: 15px; opacity: .9; }
 .tappe .legenda { margin: -4px 0 2px; font-size: 13px; color: #c9bfe0; text-align: center; line-height: 1.35; }
@@ -6348,7 +6348,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
 .tappe .stelle { letter-spacing: 1px; font-size: 18px; white-space: nowrap; }
 .tappe .stelle i { font-style: normal; color: #FFB020; } .tappe .stelle i.no { color: #CFC3AA; }
 .tappe .fotina { font-size: 16px; opacity: .3; } .tappe .fotina.si { opacity: 1; }
-.tappe .turbo { width: min(100%, 340px); padding: 10px 12px; border: 3px dashed #FF6B57; border-radius: 12px; font-size: 15px; text-align: center; line-height: 1.3; }
+.tappe .turbo { width: min(100%, 340px); box-sizing: border-box; padding: 10px 12px; border: 3px dashed #FF6B57; border-radius: 12px; font-size: 15px; text-align: center; line-height: 1.3; }
 .tappe .turbo.on { border-style: solid; background: #E8414F; color: #FFFFFF; box-shadow: 0 4px 0 #6A1020; }
 .tappe .turbo button { margin-top: 6px; }
 .tappe .album { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(100%, 300px); }
