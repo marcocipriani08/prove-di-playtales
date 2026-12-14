@@ -8578,7 +8578,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     P.face = 'back'; anna.view = 'back';
     K.music.sfx('crash');
     await scivola(0, 1300);
-    ST.slide = 0;
+    ST.slide = 0; ST.spostato = false; // l'armadio è di nuovo davanti alla crepa: torna solido (e il posto dov'era scivolato torna libero)
     await K.wait(400);
     P.face = 'side'; P.flip = true; anna.view = 'side';
     await K.talk([
@@ -8589,7 +8589,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [io, 'Gino a Natale diventa buono. Quasi. Ci provo.'],
       [sis, 'Alle undici esci, così arrivi in orario. Io intanto sistemo il resto della casa.']
     ]);
-    await C.allaPorta({ theme: 'cameretta', map: MAPPA_STANZA, porta: [8, 24], da: { x: P.x, y: P.y, face: 'front' }, hint: 'Pronto per il turno?\nEsci dalla porta della camera' });
+    await C.allaPorta({ theme: 'cameretta', map: MAPPA_STANZA.map(r => r.replace('X', 'A')), porta: [8, 24], da: { x: P.x, y: P.y, face: 'front' }, hint: 'Pronto per il turno?\nEsci dalla porta della camera' });
     K.music.stop();
     await K.fade(true);
   });
