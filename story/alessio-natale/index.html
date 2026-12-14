@@ -5255,15 +5255,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const NOMI = ['Prologo · A casa', 'La camera', 'Le vie del centro', 'Il ristorante', 'La scuola capovolta', 'La città capovolta', 'La tana', 'La carbonara'];
       // fette e ingredienti che si hanno all'inizio di ogni capitolo, giocando tutto
       const PARTENZA = [[0, ''], [0, ''], [6, 'pasta'], [12, 'pasta'], [18, 'pasta,guanciale,pecorino,torcia'], [21, 'pasta,guanciale,pecorino,torcia'], [26, 'pasta,guanciale,pecorino,torcia,pepe,uova'], [30, 'pasta,guanciale,pecorino,torcia,pepe,uova']];
-      const vai = i => { const [f, g] = PARTENZA[i]; location.href = location.pathname + '?trucchi=1&capitolo=' + ORDINE[i] + '&fette=' + f + (g ? '&ingr=' + g : ''); };
+      const vai = i => { if (i >= ORDINE.length) { location.href = location.pathname + '?trucchi=1&dopo=1'; return; } const [f, g] = PARTENZA[i]; location.href = location.pathname + '?trucchi=1&capitolo=' + ORDINE[i] + '&fette=' + f + (g ? '&ingr=' + g : ''); };
       const t = PT.el('div', 'trucchi');
       t.append(PT.el('h3', '', 'Trucchi'));
       const sel = document.createElement('select');
       ORDINE.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + '. ' + NOMI[i]; if (i === capCorrente) o.selected = true; sel.append(o); });
+      { const o = document.createElement('option'); o.value = ORDINE.length; o.textContent = (ORDINE.length + 1) + '. Dopogioco · La casa di Natale'; if (capCorrente >= ORDINE.length) o.selected = true; sel.append(o); } // il dopogioco: le tre porte
       const tasto = (testo, fn) => { const x = PT.el('button', '', testo); x.type = 'button'; x.onclick = e => { e.stopPropagation(); fn(x); }; t.append(x); return x; };
       t.append(sel);
       tasto('Vai al capitolo scelto', () => vai(+sel.value));
-      if (capCorrente + 1 < ORDINE.length) tasto('Salta questo capitolo', () => vai(capCorrente + 1));
+      if (capCorrente < ORDINE.length) tasto('Salta questo capitolo', () => vai(capCorrente + 1));
       const interruttore = (nome, k) => {
         const scritta = () => nome + ': ' + (trucco(k) ? 'sì' : 'no');
         tasto(scritta(), x => { try { sessionStorage.setItem('pt_trucco_' + k, trucco(k) ? '0' : '1'); } catch (e) { /* niente */ } x.textContent = scritta(); x.classList.toggle('acceso', trucco(k)); }).classList.toggle('acceso', trucco(k));
