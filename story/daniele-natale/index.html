@@ -12105,7 +12105,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       'I': { solid: true, draw: (A, x, y, T, r, c, t, room) => unaVolta(A, T, room, c, r, 'I', (bx, by, w, h) => insegna(A, bx, by, w, h, t)) },
       'V': { draw: (A, x, y, T, r, c, t) => portaVetri(A, x, y, T, r, c, t) },
       'C': { solid: true, tall: 8, draw: (A, x, y, T, r, c, t, room) => unaVolta(A, T, room, c, r, 'C', (bx, by, w, h) => { linoleum(A, bx, by, T, r, c); linoleum(A, bx + T, by, T, r, c + 1); cattedra(A, bx, by, w, h, t); }) },
-      'F': { tall: 1, draw: (A, x, y, T, r, c, t) => { linoleum(A, x, y, T, r, c); if (!esameFoglioPreso) foglioRosa(A, x, y, T, t); } },
+      'F': { draw: (A, x, y, T, r, c, t) => { linoleum(A, x, y, T, r, c); if (!esameFoglioPreso) foglioRosa(A, x, y, T, t); } }, // (14/12) niente tall: era alta e copriva Daniele che ci camminava sopra
       'p': { solid: true, tall: 10, draw: (A, x, y, T, r, c, t) => { linoleum(A, x, y, T, r, c); proiettore(A, x, y, T, t); } },
       'B': { solid: true, tall: 13, draw: (A, x, y, T, r, c, t) => { linoleum(A, x, y, T, r, c); banco(A, x, y, T, r, c, t, false); } },
       'b': { solid: true, tall: 4, draw: (A, x, y, T, r, c, t) => { linoleum(A, x, y, T, r, c); banco(A, x, y, T, r, c, t, true); } },
