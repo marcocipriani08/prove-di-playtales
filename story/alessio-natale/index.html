@@ -13012,12 +13012,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
  * Intanto lui, a giro: sta quieto (guarda Alessio) → carica («VRRR…», occhi rosa, le lucine impazziscono) → risucchia
  * (tira Alessio verso il tubo: si scappa correndo con B o riparandosi dietro i mucchi; se il tubo lo prende, una 🧀 e
  * viene sputato fuori) → sputa la roba risucchiata (scarpe, jeans, macchinine, il latte…) verso di lui.
- * Più spine stacchi, più si arrabbia (gira più svelto, sputa più roba). In giro anche due aspirapolvere piccoli e una
+ * Più spine stacchi, più si arrabbia (gira più svelto, sputa più roba: 5 pezzi a ventaglio, poi 6 con una seconda raffica da 3, poi 7 + 5 + 4). In giro anche cinque aspirapolvere piccoli e una
  * macchinina che corre sulla pista. Scudo: le cuffie 🎧 (niente danni e il risucchio tira la metà). 🧀 = vita.
  * Per non perdersi: in alto a sinistra le tre prese (si spengono una alla volta); quando l'Aspiratutto è fuori schermo
  * una freccia sul bordo con la sua faccia indica dov'è (gialla/rosa quando carica, azzurra quando risucchia); intorno ad
  * Alessio le righe del vento mostrano da che parte tira. Dopo la battaglia la stessa freccia porta all'aspirapolvere e alla crepa.
- * Prova con un giocatore automatico che cammina dritto senza schivare: perde 2 🧀 circa e vince; correndo, nessuna.
+ * Prova con un giocatore automatico che cammina dritto senza schivare: perde 3 🧀 su 5 e vince (prima delle aspirapolverine e delle raffiche in più ne perdeva 2).
  * Sconfitto: si sgonfia, torna un aspirapolvere normale e sputa fuori tutto. Annarita (al walkie) ha l'idea: nel mondo
  * capovolto, accenderlo al contrario; così soffia e tutta la roba vola nella crepa, verso casa. Alessio prende
  * l'aspirapolvere e torna alla crepa (A, «Entra»). A casa, nella camera: la roba piove dal muro, Alessio esce,
@@ -13055,7 +13055,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     ':::f:::v....m.pppp.s', //  3
     ':4::::fv....m.p5pp.m', //  4
     '::f:8::v....m.pppp.s', //  5
-    'f:::::.v....m......m', //  6
+    'f:::::.v..6.m......m', //  6
     'v..b...v....m..2..sm', //  7
     'vv.....v....m..m...s', //  8
     'v..6...vaaaam.....mm', //  9
@@ -13064,11 +13064,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
     'vv.r...........6m..s', // 12
     'v##.....v....s.....m', // 13
     'vWP..b..........s..s', // 14  presa dei vestiti (col. 2)
-    'v.....3...2.....m..m', // 15
+    'v.....3...2..6..m..m', // 15
     'vv.r......s.....s##m', // 16
     'v...............sPWs', // 17  presa delle scarpe (col. 17)
     'vv..v.......s......s', // 18
-    'v...b...s....v..3..s', // 19
+    'v...b.6.s....v..3..s', // 19
     'vvv..............mmm', // 20
     'vvvv............mmmm', // 21
     '###,,,,,,,,,,,,,,###', // 22  l'androne
@@ -13900,7 +13900,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       const a0 = Math.atan2(P.y - 0.3 - BOCCA.y, P.x - BOCCA.x);
       const sx = BOCCA.x + Math.cos(a0) * 1.6, sy = Math.max(BASE.y + 0.35, BOCCA.y + Math.sin(a0) * 1.6);
       for (let i = 0; i < n; i++) {
-        const a = a0 + (i - (n - 1) / 2) * 0.34 + (Math.random() - 0.5) * 0.08;
+        const a = a0 + (i - (n - 1) / 2) * (n > 5 ? 0.27 : 0.34) + (Math.random() - 0.5) * 0.08;
         const f = { key: '~', e: ' ', kind: 'volo', tipo: 'sputo', x: sx, y: sy, x0: sx, y0: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ph: Math.random() * 6, speed: v, spr: PROIETTILI[Math.floor(Math.random() * PROIETTILI.length)], vita: 4.5 };
         f.vx0 = f.vx; f.vy0 = f.vy;
         ents.foes.push(f);
@@ -13979,7 +13979,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       });
       if (!s.battaglia || K.busy || S.done) return;
       // la macchina degli stati: quieto → carica → risucchio → sputa → quieto…
-      const F = Math.min(2, s.fase), QUIETO = [2.6, 2.2, 1.8], SUCK = [2.6, 2.9, 3.2], N = [3, 4, 5], V = [3.2, 3.5, 3.8];
+      const F = Math.min(2, s.fase), QUIETO = [2.6, 2.2, 1.8], SUCK = [2.6, 2.9, 3.2], N = [5, 6, 7], V = [3.2, 3.5, 3.8], N2 = [0, 3, 5];
       switch (s.stato) {
         case 'quieto': if (s.tt > QUIETO[F]) vai('carica'); break;
         case 'carica': if (s.tt > 1.0) vai('risucchio'); break;
@@ -13992,7 +13992,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
           if (s.tt > SUCK[F]) vai('sputa');
           break;
         }
-        case 'sputa': if (!s.sputato && s.tt > 0.15) { s.sputato = true; sputa(N[F], V[F]); if (F === 2) setTimeout(() => { if (ST === mio && ST.battaglia && !K.busy) sputa(3, V[F]); }, 450); } if (s.tt > 0.8) vai('quieto'); break;
+        case 'sputa': if (!s.sputato && s.tt > 0.15) { s.sputato = true; sputa(N[F], V[F]); if (N2[F]) setTimeout(() => { if (ST === mio && ST.battaglia && !K.busy) sputa(N2[F], V[F]); }, 450); if (F === 2) setTimeout(() => { if (ST === mio && ST.battaglia && !K.busy) sputa(4, V[F]); }, 900); } if (s.tt > 0.8) vai('quieto'); break;
         case 'tosse': if (s.tt > 1.7) vai('quieto'); break;
         case 'scossa': if (s.tt > 2.4) vai('quieto'); break;
       }
