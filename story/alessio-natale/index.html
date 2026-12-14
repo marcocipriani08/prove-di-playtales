@@ -5250,7 +5250,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       try { sessionStorage.setItem('pt_riparti_' + ID, '1'); } catch (err) { /* niente */ }
       location.reload();
     });
-    bottone('Torna al titolo', '', () => location.reload());
+    bottone('Torna al titolo', '', () => { location.href = location.pathname + (Q.get('trucchi') === '1' ? '?trucchi=1' : ''); }); // via «vai al capitolo» o «dopogioco» dall'indirizzo: si torna davvero al titolo (i trucchi restano)
     if (TRUCCHI) {
       const NOMI = ['Prologo · A casa', 'La camera', 'Le vie del centro', 'Il ristorante', 'La scuola capovolta', 'La città capovolta', 'La tana', 'La carbonara'];
       // fette e ingredienti che si hanno all'inizio di ogni capitolo, giocando tutto
