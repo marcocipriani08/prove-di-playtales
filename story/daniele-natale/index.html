@@ -5649,6 +5649,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const chiudi = () => { m.remove(); stage.paused = eraPausa; };
     bottone('Riprendi', 'primary', chiudi);
     if (manualeCorrente) { const apri = manualeCorrente; bottone('Come si gioca', '', () => { m.remove(); stage.paused = eraPausa; apri(); }); }
+    { const stl = stelleLeggi(); if (stl.finito) bottone(`⭐ Le tappe (${stelleTotali(stl)}/${ORDINE.length * 3})`, '', () => { // (14/12)
+      m.remove();
+      pannelloTappe(stage.root, {
+        scegli: (i, turbo) => { try { sessionStorage.setItem('pt_riparti_' + ID, JSON.stringify({ tappa: i, turbo: !!turbo })); } catch (err) { /* niente */ } location.reload(); },
+        chiudi: () => { stage.paused = eraPausa; }
+      });
+    }); }
     const audio = () => PT.muted ? 'Audio: spento' : 'Audio: acceso';
     bottone(audio(), '', x => {
       PT.muted = !PT.muted; K.music.mute(PT.muted);
@@ -6316,6 +6323,17 @@ canvas.pt-sprite { image-rendering: pixelated; }
 .tappe { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; overflow-y: auto; background: rgba(18,14,36,.94); font-family: 'Pixelify Sans', monospace; color: #FFF6E0; animation: ptk-in .3s both; }
 .tappe h2 { margin: 4px 0 0; font-size: 26px; color: #FFD84A; text-shadow: 0 3px 0 #5A3A10; }
 .tappe .conto { margin: 0; font-size: 15px; opacity: .9; }
+.tappe .legenda { margin: -4px 0 2px; font-size: 13px; color: #c9bfe0; text-align: center; line-height: 1.35; }
+.tappe .legenda i { font-style: normal; color: #FFB020; }
+.tappe.fine { justify-content: center; }
+.tappe .cartolina { width: min(100%, 340px); box-sizing: border-box; padding: 18px 16px 16px; border: 3px solid #2a1a2e; border-radius: 14px; background: #FFF6E0; color: #2a1a2e; box-shadow: 0 6px 0 #2a1a2e; text-align: center; }
+.tappe .cartolina h2 { margin: 0; font-size: 24px; color: #C2412E; text-shadow: none; }
+.tappe .cartolina .sotto { margin: 2px 0 14px; font-size: 19px; color: #8A5A35; }
+.tappe .cartolina ul { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.tappe .cartolina li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; font-size: 16px; line-height: 1.25; }
+.tappe .cartolina li > span:first-child { text-align: center; font-size: 17px; color: #E09A10; }
+.tappe .cartolina .ora { margin: 0 0 14px; font-size: 14px; color: #8A5A35; }
+.tappe .cartolina .bottoni { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .tappe .lista { display: flex; flex-direction: column; gap: 8px; width: min(100%, 340px); }
 .tappe .riga { display: grid; grid-template-columns: 26px 1fr auto auto; align-items: center; gap: 8px; padding: 10px 12px; border: 3px solid #2a1a2e; border-radius: 12px; background: #FFF6E0; color: #2a1a2e; font: inherit; font-size: 17px; text-align: left; box-shadow: 0 4px 0 #2a1a2e; cursor: pointer; }
 .tappe .riga b { font-size: 15px; color: #8A5A35; }
@@ -6410,18 +6428,20 @@ canvas.pt-sprite { image-rendering: pixelated; }
     });
   }
   /* il pannello delle tappe, sopra il titolo */
-  function pannelloTappe(dove) {
+  function pannelloTappe(dove, opz) {
+    opz = opz || {};
     cssDopo();
     const s = stelleLeggi(), tot = stelleTotali(s), sbl = turboSbloccato(s);
     const o = PT.el('div', 'tappe');
     o.append(PT.el('h2', '', '⭐ Le tappe'), PT.el('p', 'conto', `Stelle: ${tot} di ${ORDINE.length * 3}  ·  Foto di Boris: ${s.tappe.filter(t => t.f).length} di ${ORDINE.length}`));
+    { const lg = PT.el('p', 'legenda'); lg.innerHTML = '<i>★</i> finita · <i>★</i> tutti gli 🍝 · <i>★</i> senza perdere cuori<br>📸 in ogni tappa c’è una foto di Boris da trovare'; o.append(lg); } // (14/12) le regole sempre sotto gli occhi
     let turbo = !!s.turboAcceso && sbl;
     const lista = PT.el('div', 'lista');
     ORDINE.forEach((_, i) => {
       const t = s.tappe[i] || {}, riga = PT.el('button', 'riga'); riga.type = 'button';
       const st = PT.el('span', 'stelle'); ['c', 's', 'h'].forEach(k => st.append(PT.el('i', t[k] ? '' : 'no', '★')));
       riga.append(PT.el('b', '', String(i + 1)), PT.el('span', '', NOMI_TAPPE[i] + (t.tu ? ' 🔥' : '')), st, PT.el('span', 'fotina' + (t.f ? ' si' : ''), '📸'));
-      riga.onclick = () => { o.remove(); rigioca(i, turbo); };
+      riga.onclick = () => { o.remove(); (opz.scegli || rigioca)(i, turbo); };
       lista.append(riga);
     });
     o.append(lista);
@@ -6438,9 +6458,37 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const al = PT.el('div', 'album');
     FOTO.forEach((f, i) => { const fig = PT.el('figure'); if (s.tappe[i] && s.tappe[i].f) fig.append(polaroid(i), PT.el('figcaption', '', f.titolo)); else fig.append(PT.el('div', 'vuota', '?'), PT.el('figcaption', '', NOMI_TAPPE[i])); al.append(fig); });
     o.append(al);
-    const indietro = PT.el('button', 'btn chiaro', 'Indietro'); indietro.type = 'button'; indietro.onclick = () => o.remove();
+    const indietro = PT.el('button', 'btn chiaro', 'Indietro'); indietro.type = 'button'; indietro.onclick = () => { o.remove(); if (opz.chiudi) opz.chiudi(); };
     o.append(indietro);
+    o.addEventListener('pointerdown', e => e.stopPropagation()); // dentro il gioco: i tocchi non arrivano alla scena sotto
     dove.append(o);
+  }
+  /* (14/12) finita la storia (dopo la lettera), prima del titolo: la cartolina che spiega il dopo-gioco.
+   * Risolve 'tappe' se si sceglie «Vai alle tappe» (il titolo si apre col pannello), altrimenti niente. */
+  function cartolinaFine() {
+    return new Promise(res => {
+      cssDopo();
+      const tot = stelleTotali(stelleLeggi()), N = ORDINE.length * 3;
+      const o = PT.el('div', 'tappe fine'), c = PT.el('div', 'cartolina');
+      c.append(PT.el('h2', '', 'La storia è finita…'), PT.el('p', 'sotto', '…ma il gioco no!'));
+      const ul = PT.el('ul');
+      [['⭐', 'Ogni capitolo ora è una tappa: puoi rigiocarla quando vuoi.'],
+       ['★', 'Ogni tappa vale 3 stelle: finirla, trovare tutti gli spaghetti 🍝, non perdere cuori.'],
+       ['📸', `In ogni tappa rigiocata è nascosta una foto di Boris: trovale tutte e ${ORDINE.length === 6 ? 'sei' : ORDINE.length} per l’album.`],
+       ['🔥', `Con tutte le ${N} stelle si sblocca la modalità Mamma Turbo.`],
+       ['☰', 'Le tappe le trovi sempre nel menu ☰ in alto a destra, mentre giochi, e nella schermata del titolo.']
+      ].forEach(([ic, t]) => { const li = PT.el('li'); li.append(PT.el('span', '', ic), PT.el('span', '', t)); ul.append(li); });
+      c.append(ul, PT.el('p', 'ora', `Per ora hai ${tot} stelle su ${N}.`));
+      const bt = PT.el('div', 'bottoni');
+      const vai = PT.el('button', 'btn', '⭐ Vai alle tappe'); vai.type = 'button';
+      const dopo = PT.el('button', 'btn chiaro', 'Continua'); dopo.type = 'button';
+      const fine = r => { o.remove(); res(r); };
+      vai.onclick = () => fine('tappe'); dopo.onclick = () => fine();
+      bt.append(vai, dopo); c.append(bt); o.append(c);
+      o.addEventListener('pointerdown', e => e.stopPropagation());
+      stage.root.append(o); PT.sfx('win');
+      if (PROVA) setTimeout(() => { if (o.isConnected) dopo.click(); }, LENTO ? 4000 : 100);
+    });
   }
   function rigioca(i, turbo) {
     const pezzi = PEZZO_DI.slice(1, i).filter(Boolean), fette0 = MAX_FETTE.slice(0, i).reduce((a, b) => a + b, 0);
@@ -6504,7 +6552,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
       K.save({ ch: ORDINE.length - 1, fette: G.fette, pezzi: G.pezzi, finito: true });
       const s = stelleLeggi(); s.finito = true; stelleSalva(s); // da qui il titolo ha «⭐ Le tappe» (anche dopo una «Nuova partita»)
     }
-    const eraSola = modo.sola;
+    let eraSola = modo.sola;
+    if (!modo.sola) { K.hud.show(false); if ((await cartolinaFine()) === 'tappe') eraSola = true; } // (14/12) cosa si fa adesso
     K.music.stop();
     stage.destroy();
     modo = { sola: false, turbo: false };
