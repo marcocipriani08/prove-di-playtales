@@ -8322,7 +8322,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* =====================================================================
    * IL CAPITOLO
    * ===================================================================== */
+  let tentativi = 0; // dal secondo tentativo si riparte subito: niente titolo, panoramica, dialoghi né foglio delle istruzioni
   STORIA.capitolo('camera', async C => {
+    const primo = tentativi === 0;
+    tentativi++;
     const { K, stage, PG, LOOK } = C;
     KK = K; PX = C.pixel;
     musiche(K);
@@ -8350,7 +8353,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         { key: '%', e: '⏰', kind: 'squilla', period: 3.6, reach: 1.6 },
         { key: '&', e: ' ', kind: 'insegue', speed: 1.25, sight: 3.6, effect: 'lascia', vac: true }
       ],
-      intro: { x: 9, y: 10, hold: 2.4 },
+      intro: primo ? { x: 9, y: 10, hold: 2.4 } : null,
       after: dopo,
       onHeart: () => { C.fette(1); K.toast('🍕 Una fetta per l’antipasto! (' + C.G.fette + ')'); },
       onBonus: () => C.bonus(1),
@@ -8527,6 +8530,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     let r;
     try {
       await K.fade(false);
+      if (primo) {
       K.banner('Tappa 1', 'La camera');
       await K.wait(900);
       await K.talk([
@@ -8542,6 +8546,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         ['🧹', 'Se un <b>aspirapolvere</b> ti tocca, ti cade quello che hai in mano'],
         ['🧴', 'Il <b>gel</b>: per qualche secondo niente ti ferma · 🍕 le <b>fette</b> sono l’antipasto di stasera']
       ]);
+      } else K.toast('Si riparte: occhio alle sveglie!');
       guidaAccesa = true;
       r = await pr;
     } finally {
@@ -8550,7 +8555,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       stage.root.querySelectorAll('.ptk-comment').forEach(e => e.remove()); // nessuna battuta della stanza resta appesa dopo
     }
     if (!r.ok) {
-      await K.caption('', 'Troppe sveglie: Alessio si è rimesso a letto «per cinque minuti»… Riproviamo!', 0);
+      await K.caption('', 'Troppe sveglie: Alessio si è rimesso a letto «per cinque minuti»… Riproviamo!', C.PROVA ? 300 : 2200);
       return false;
     }
 
@@ -10504,6 +10509,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   }
 
   STORIA.GINO = GINO; // per la telefonata del giorno dopo (09-dopo.js)
+  let tentativi = 0; // dal secondo tentativo si riparte subito: niente orario, titolo né dialoghi di Gino
   STORIA.capitolo('ristorante', async C => {
     const { K, stage, PG, LOOK } = C;
     PX = C.pixel;
@@ -10513,7 +10519,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
     const INF = C.G.dopo === 'marriott'; // il servizio infinito del dopogioco
     NEED = INF ? 999 : 10;
-    if (!INF) await C.ora('13:00', 'Il ristorante del Marriott, il pranzo della vigilia');
+    const primo = INF || tentativi === 0;
+    if (!INF) tentativi++;
+    if (!INF && primo) await C.ora('13:00', 'Il ristorante del Marriott, il pranzo della vigilia');
     K.music.play('ginoTarantella');
     const turno = TURNO = nuovoTurno();
     turno.tempo = TEMPO_INFINITO; turno.scaduto = false;
@@ -10740,6 +10748,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       TURNO = null;
       return { piatti: D.S.level, ok: rr.ok };
     }
+    if (primo) {
     K.banner('Tappa 3', 'Il ristorante');
     await K.wait(900);
     await K.talk([
@@ -10752,12 +10761,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [gino, 'Ah, al tavolo vicino all\'albero c\'è Tonino il barbiere. Occhio alle forbici!'],
       [PG.alessio, 'Tonino? Di nuovo? Va bene: piatti sì, forbici no.']
     ]);
+    } else K.toast('Si ricomincia il turno: dieci piatti, e alla larga da Tonino!');
     opz.intro.hold = D.S.t; // la telecamera scende su Alessio e il turno comincia
     const un = K.tapHint('A = prendi e servi · B = corri'); setTimeout(un, 4200);
     const r = await p;
     TURNO = null;
     if (!r.ok) {
-      await K.caption('', 'Tonino ti ha preso troppe volte con le forbici… Si ricomincia il turno!', 0);
+      await K.caption('', 'Tonino ti ha preso troppe volte con le forbici… Si ricomincia il turno!', C.PROVA ? 300 : 2200);
       return false;
     }
 
@@ -12109,13 +12119,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
       ST.P = D.P; ST.ents = D.ents; ST.room = D.S; ST.T = () => D.T; ST.t = () => D.S.t;
       D.scuola = ST; // per le prove automatiche
       if (arrivoCapovolto) { arrivoCapovolto = false; await arrivoGirando(C); } else await K.fade(false);
+      const primo = tentativi++ === 0;
+      if (primo) {
       K.banner('Tappa 4', 'La scuola capovolta');
       await K.wait(900);
+      }
       // tutto quello che c'è da dire si dice qui, prima di partire: durante il giro il walkie sta zitto
-      if (tentativi++ > 0) await K.talk([
-        [walkie, 'Alessio! Sei di nuovo nella tua classe. Ricorda: sinistra, palestra, corridoio lungo, portone.'],
-        [io, 'Ricevuto. Stavolta corro.']
-      ]);
+      if (!primo) K.toast('Di nuovo in classe: sinistra, palestra, corridoio lungo, portone!');
       else await K.talk([
         [io, 'Ma questa… è la mia vecchia classe! Tutta al contrario, e c’è un buio che si taglia col coltello.'],
         [walkie, 'Alessio? Mi senti? Dove sei? Passo.'],
@@ -12126,7 +12136,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         [walkie, 'Poi il corridoio lungo: in fondo, a sinistra, c’è l’atrio col portone. Passo.'],
         [io, 'Sinistra, palestra, corridoio, portone. Se qualcosa si muove, corro con B. Passo e chiudo.']
       ]);
-      const un = K.tapHint('Trova il portone · B per correre'); setTimeout(un, 4200);
+      if (primo) { const un = K.tapHint('Trova il portone · B per correre'); setTimeout(un, 4200); }
       r = await pr;
     } finally {
       stage.root.querySelectorAll('.ptk-comment').forEach(e => e.remove());
@@ -12134,7 +12144,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     }
     if (!r.ok) {
       ST = null;
-      await K.caption('', 'La scuola ha vinto questo giro: Alessio torna di corsa alla crepa… Riproviamo!', 0);
+      await K.caption('', 'La scuola ha vinto questo giro: Alessio torna di corsa alla crepa… Riproviamo!', C.PROVA ? 300 : 2200);
       return false;
     }
 
@@ -12672,6 +12682,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
    * IL CAPITOLO
    * ===================================================================== */
   const tempoBello = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + '.' + Math.floor(t * 10 % 10);
+  let tentativi = 0; // dal secondo tentativo si riparte subito: niente titolo, panoramica né dialoghi (le battute si sono già sentite)
   STORIA.capitolo('capovolto', async C => {
     const { K, stage, PG, LOOK } = C;
     tema();
@@ -12679,6 +12690,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
     K.music.play('capo_buio');
     const INF = C.G.dopo === 'capovolto'; // il dopogioco: la stessa città, a tempo (uova, pepe e il portone di casa)
+    const primo = INF || tentativi === 0;
+    if (!INF) tentativi++;
     const crono = { t: 0, ult: null };
 
     const chiacchiere = ['«Buu!» … Niente? Uffa.', '«Scusa, hai visto la mia persona? È alta così.»', '«Buu! Ah, sei tu. Scusa.»', '«Bella torcia. Me la presti?»',
@@ -12704,7 +12717,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         { key: '7', e: ' ', kind: 'ronda', speed: 1.1, effect: 'ferma', stun: 1.4, lines: chiacchiere, tipo: 'ombra' }
       ],
       goal: { key: 'U', label: 'Segui le scie di polvere fino in fondo' },
-      intro: { x: 10, y: 27.2, hold: 2.6 },
+      intro: primo ? { x: 10, y: 27.2, hold: 2.6 } : null,
       onHeart: () => { C.fette(1); K.toast(`🍕 Una fetta! ${dbg.ents.pickups.filter(q => q.kind === 'cuore' && q.got).length}/4`); },
       onBonus: () => C.bonus(1),
       onPickup: pk => { if (pk.kind === 'scudo') { K.toast('🎧 Cuffie! Con la musica il buio non fa paura.'); K.music.play('capo_cuffie'); cuffie = true; } },
@@ -12784,7 +12797,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
     /* ---------- ogni fotogramma: buio, luci, creature, scie, e le cose che succedono ---------- */
     const fatto = {};
-    const una = (k, fn) => { if (INF) return; if (!fatto[k]) { fatto[k] = true; fn(); } };
+    const una = (k, fn) => { if (INF || !primo) return; if (!fatto[k]) { fatto[k] = true; fn(); } };
     let entra = null; // alla fine: Alessio entra nel portone
     let vite = K.hud.state.lives;
     const vicino = (x, y, d) => Math.hypot(P.x - x, P.y - y) < d;
@@ -12970,7 +12983,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
     function dopoIngrediente(it) {
       const presi = ents.items.filter(i => i.got).length;
-      if (INF) { K.toast((it.key === '8' ? '🥚 Le uova!' : '🧂 Il pepe!') + (presi < 2 ? ' Manca ancora ' + (it.key === '8' ? 'il pepe' : 'le uova') + '.' : ' Adesso corri al portone di casa!')); return; }
+      if (INF || !primo) { K.toast((it.key === '8' ? '🥚 Le uova!' : '🧂 Il pepe!') + (presi < 2 ? ' Manca ancora ' + (it.key === '8' ? 'il pepe' : 'le uova') + '.' : ' Adesso corri al portone di casa!')); return; }
       if (presi < 2) K.talk(it.key === '8' ? [
         [PG.alessio, 'Le uova! Il cartone è intero… e le uova pure. Dritte nello zaino.'],
         [PG.walkie, 'Grande! Lo zaino di scuola serve a qualcosa. Adesso manca il pepe. Passo.']
@@ -12994,6 +13007,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       return { tempo: crono.t, ok: rr.ok };
     }
     await K.fade(false);
+    if (primo) {
     K.banner('Tappa 5', 'La città capovolta');
     await K.wait(C.PROVA ? 300 : 3400);
     await K.talk([
@@ -13002,9 +13016,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [PG.alessio, 'Le insegne si leggono allo specchio, c’è una nebbia rossa e le lucine di Natale si accendono da sole.'],
       [PG.walkie, 'Brr. Tu cerca uova e pepe, io resto in ascolto. E se qualcosa ti viene dietro, corri! Passo.']
     ]);
+    } else K.toast('Si riparte: trova uova e pepe!');
     const r = await p;
     if (!r.ok) {
-      await K.caption('', 'Troppi spaventi tutti insieme… Si riparte dal portone della scuola!', 0);
+      await K.caption('', 'Troppi spaventi tutti insieme… Si riparte dal portone della scuola!', C.PROVA ? 300 : 2200);
       tavola.spegni();
       return false;
     }
@@ -13847,7 +13862,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const primo = tentativi === 0;
     tentativi++;
 
-    await K.caption('Nel mondo capovolto', primo ? 'Oltre il portone di casa: un androne buio, e un vento che tira tutto verso il fondo.' : 'Di nuovo nell’androne. Il vento tira ancora verso il fondo.');
+    if (primo) await K.caption('Nel mondo capovolto', primo ? 'Oltre il portone di casa: un androne buio, e un vento che tira tutto verso il fondo.' : 'Di nuovo nell’androne. Il vento tira ancora verso il fondo.');
     K.music.play('aspira_tana');
 
     ST = {
@@ -14284,6 +14299,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
     /* ---------- il risveglio: la telecamera va da lui, apre gli occhi, Alessio lo riconosce ---------- */
     async function risveglio() {
+      if (!primo) { // dal secondo tentativo: niente telecamera né dialoghi, si sveglia e la battaglia comincia subito
+        vai('sveglia'); K.music.sfx('motore'); K.music.play('aspira_lotta');
+        await R.wait(1.0);
+        if (!ST || ST !== mio) return;
+        ST.battaglia = true; ST.vite = K.hud.state.lives; vai('quieto');
+        return;
+      }
       K.busy = true; P.moving = false;
       await R.cam(BASE.x, BASE.y - 1.6, 1.4);
       vai('sveglia'); K.music.stop(); K.music.sfx('motore');
@@ -14378,8 +14400,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
     let r;
     try {
       await K.fade(false);
+      if (primo) {
       K.banner('Tappa 6', 'La tana');
       await K.wait(C.PROVA ? 300 : 1800);
+      }
       if (primo) await K.talk([
         [ioWow, 'Questo è l’androne di casa nostra… ma è enorme. E il vento tira tutto verso il fondo.'],
         [walkie, 'Ti sento… kzzz… Cosa vedi? Passo.'],
@@ -14387,13 +14411,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
         [io, 'E qualcosa che russa. Fortissimo.'],
         [walkie, 'Che RUSSA?! Vai piano piano. Passo.']
       ]);
-      else await K.talk([[walkie, 'Alessio! Tutto bene? Riprova: io sono qui. Passo.'], [io, 'Ricevuto. Stavolta sono pronto.']]);
+      else K.toast('Si riparte: stacca le tre spine!');
       r = await p;
     } finally {
       ripristina();
     }
     if (!r.ok) {
-      await K.caption('', 'L’Aspiratutto ha vinto questo giro: Alessio scappa nell’androne… Riproviamo!', 0);
+      await K.caption('', 'L’Aspiratutto ha vinto questo giro: Alessio scappa nell’androne… Riproviamo!', C.PROVA ? 300 : 2200);
       ST = null;
       return false;
     }
