@@ -9363,10 +9363,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const C = { O: '#2A2438', o: '#C8CCD8', c: col, k: '#2A2438', s: '#9AA0B8' };
     BICI.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch !== '.' && ch !== ' ') A.rect(x + i, y + j, 1, 1, C[ch]); } });
   }
-  function vecchiaBici(A, x, by, T, col) {
-    [x + 1, x + T - 6].forEach(wx => { for (let k = 0; k < 5; k++) { A.rect(wx + k, by - 5, 1, 1, '#2A2438'); A.rect(wx + k, by - 1, 1, 1, '#2A2438'); } A.rect(wx, by - 4, 1, 3, '#2A2438'); A.rect(wx + 4, by - 4, 1, 3, '#2A2438'); });
-    A.rect(x + 3, by - 6, T - 7, 1, col); A.rect(x + 5, by - 8, 1, 3, col); A.rect(x + 4, by - 8, 3, 1, '#2A2438');
-  }
   function cartello(dir) {
     return (A, x, y0, T, r, c, t, room) => {
       // contro una facciata il cartello è basso (il palo più corto), così non copre l'insegna del negozio dietro
@@ -12601,27 +12597,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
    * IL BUIO: un filtro in pixel su tutta la scena (colori spenti, rosso-viola, luci)
    * ===================================================================== */
   const AMB = 0.16;                                    // quanta luce c'è dove non arriva niente
-  const sprPixel = new Map();                         // i pixel degli sprite (per lasciare i colori ad Alessio e alle cose)
-  function pixelDi(canvas, key) {
-    let v = sprPixel.get(key);
-    if (v && v.c === canvas) return v.d;
-    const d = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-    sprPixel.set(key, { c: canvas, d });
-    return d;
-  }
-  /** segna nella maschera i pixel dello sprite che si vedono davvero (non coperti): lì il colore resta */
-  function maschera(mask, d, W, H, spr, sd, x0, y0, flip) {
-    const w = spr.width, h = spr.height;
-    for (let sy = 0; sy < h; sy++) {
-      const cy = y0 + sy; if (cy < 0 || cy >= H) continue;
-      for (let sx = 0; sx < w; sx++) {
-        const si = (sy * w + sx) * 4; if (sd[si + 3] < 128) continue;
-        const cx = x0 + (flip ? w - 1 - sx : sx); if (cx < 0 || cx >= W) continue;
-        const di = (cy * W + cx) * 4;
-        if (Math.abs(d[di] - sd[si]) + Math.abs(d[di + 1] - sd[si + 1]) + Math.abs(d[di + 2] - sd[si + 2]) < 9) mask[cy * W + cx] = 1;
-      }
-    }
-  }
   /* Il buio fatto dalla scheda video, senza mai rileggere i pixel dello schermo (sul telefono rileggerli a ogni
    * fotogramma faceva rallentare tutto, scritte comprese):
    *   1. colori spenti (fusione «saturation» con un grigio) e viraggio rosso-viola («multiply»);
@@ -12678,32 +12653,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
     ctx.restore();
   }
 
-  /* La stanza disegna su una tela «di lavoro» tutta in memoria (willReadFrequently): leggere i pixel della tela vera
-   * costa moltissimo (la copia dalla scheda video), da questa invece è immediato. Alla fine di ogni fotogramma
-   * (dentro K.drawStick, l'ultima cosa che la stanza disegna) la tela di lavoro si copia su quella vera.
-   * Tutto resta in questo file: stage.ctx e K.drawStick tornano com'erano alla fine del capitolo. */
-  function tavolaDiLavoro(stage, K) {
-    const vera = stage.ctx, stick0 = K.drawStick;
-    const cv = document.createElement('canvas');
-    let ctx = null;
-    try { ctx = cv.getContext('2d', { willReadFrequently: true }); } catch (e) { ctx = null; }
-    if (!ctx) return { spegni() {} };
-    function misura() {
-      const real = stage.canvas, P = stage.pixel || 1;
-      if (cv.width !== real.width || cv.height !== real.height) { cv.width = real.width; cv.height = real.height; }
-      ctx.setTransform(1 / P, 0, 0, 1 / P, 0, 0); ctx.imageSmoothingEnabled = false;
-    }
-    misura();
-    stage.ctx = ctx;
-    K.drawStick = function () {
-      stick0.apply(K, arguments);
-      const P = stage.pixel || 1;
-      vera.drawImage(cv, 0, 0, cv.width * P, cv.height * P);
-      if (cv.width !== stage.canvas.width || cv.height !== stage.canvas.height) misura();
-    };
-    return { spegni() { stage.ctx = vera; K.drawStick = stick0; } };
-  }
-
   /* =====================================================================
    * LA MUSICA: synth anni '80, cupo ma orecchiabile; e quella delle cuffie
    * ===================================================================== */
@@ -12739,7 +12688,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
       '«Ssst! Sto facendo paura a un lampione.»', '«Buuu… ho sbagliato strada.»', '«Cerco il mio padrone. Ha le scarpe grandi.»'];
     let nUova = 0;
     let agganciato = null;
-    const tavola = { spegni() {} }; // il buio non rilegge più i pixel: si disegna direttamente sulla tela vera
     const p = PT.stanza(stage, K, {
       theme: 'cittaSotto', hero: LOOK.ALESSIO, shieldLook: LOOK.ALESSIO_CUFFIE, mode: 'raccogli', map: MAPPA, tile: C.TILE(),
       items: [
@@ -13066,7 +13014,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const r = await p;
     if (!r.ok) {
       await K.caption('', 'Troppi spaventi tutti insieme… Si riparte dal portone della scuola!', C.PROVA ? 300 : 2200);
-      tavola.spegni();
       return false;
     }
     K.music.play('capo_buio');
@@ -13083,7 +13030,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
     entra = {};
     await K.wait(1700);
     await K.fade(true);
-    tavola.spegni();
   });
 })();
 
@@ -14863,11 +14809,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
   function persona(A, T, o, t) {
     const frame = o.moving ? (Math.floor((t * 12 + (o.ph || 0)) / 1.5) % 2 ? 'a' : 'b') : 'stand';
     A.avatar(o.look, Math.round(o.x * T), Math.round(o.y * T) + 3, { view: o.face || 'front', flip: o.face === 'side' && o.flip, frame, mood: o.mood || '' });
-  }
-  /* le due macchinine ferme (nelle scene) */
-  function macchinineFerme(A, T, t) {
-    macchinina(A, 4.5 * T, 17.5 * T + 2, 1, '#D64545', T, t, false);
-    macchinina(A, 14.5 * T, 24.5 * T + 2, -1, '#3E6FD8', T, t, false);
   }
 
   /* =====================================================================
