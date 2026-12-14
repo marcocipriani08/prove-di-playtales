@@ -4453,8 +4453,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
         let act = null;
         const rg = ents.rings.find(g => g.ringing > 0 && near(g, 1.6));
         const npc = ents.npcs.find(n => !n.auto && near(n, 1.35) && ((!n.talked && n.lines) || (n.talked && n.again)));
-        // opts.goal.presso: 'I' (spento di base) → l'azione si fa da tutto intorno a quel personaggio, entro goal.raggio (di base 1.45 caselle)
-        const gl = S.goalOn && opts.goal && opts.goal.action && (opts.goal.presso ? (ents.npcs.some(n => n.key === opts.goal.presso && near(n, opts.goal.raggio || 1.45)) && ents.goal[0]) : ents.goal.find(g => near(g, 0.95)));
+        // opts.goal.presso: 'I' (spento di base) → l'azione si fa anche da tutto intorno a quel personaggio, entro goal.raggio (di base 1.45 caselle), oltre che vicino a X
+        const gl = S.goalOn && opts.goal && opts.goal.action && ((opts.goal.presso && ents.npcs.some(n => n.key === opts.goal.presso && near(n, opts.goal.raggio || 1.45)) && ents.goal[0]) || ents.goal.find(g => near(g, 0.95)));
         const tgo = opts.mode === 'consegna' ? (opts.target || {}) : null, want = tgo && tgo.order ? tgo.order[S.level] : null;
         const tgt = tgo && P.carry && ents.target.some(t => near(t, 1.5));
         const src = tgo && !P.carry && S.level < (tgo.need || 1) && ents.sources.find(s => near(s, 1.15));
@@ -15479,14 +15479,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
   function cuoricino(A, x, y, col) { A.rect(x - 2, y - 1, 2, 1, col); A.rect(x + 1, y - 1, 2, 1, col); A.rect(x - 2, y, 5, 1, col); A.rect(x - 1, y + 1, 3, 1, col); A.rect(x, y + 2, 1, 1, col); }
   /* il tatuaggio finito sulla pelle (STORIA.tatuaggio: i cinque pezzi fusi, 48 × 48), centrato in (cx, cy), tagliato
    * lungo il braccio (da x0 a x1, fra sopra(x) e sotto(x)): sul braccio gira intorno, come un tatuaggio vero */
-  function tatuaggioSulBraccio(A, cx, cy, x0, x1, sopra, sotto, alfa) {
+  function tatuaggioSulBraccio(A, cx, cy, x0, x1, sopra, sotto, alfa, scala) {
     const g = A.ctx; g.save();
     g.beginPath(); g.moveTo(x0, sopra(x0));
     for (let x = x0; x <= x1; x += 2) g.lineTo(x, sopra(x));
     for (let x = x1; x >= x0; x -= 2) g.lineTo(x, sotto(x));
     g.closePath(); g.clip();
     g.globalAlpha = alfa || 0.93;
-    STORIA.disegnaTatuaggio(A, cx, cy, 1, STORIA.PEZZI);
+    STORIA.disegnaTatuaggio(A, cx, cy, scala || 1, STORIA.PEZZI);
     g.restore();
   }
   /* i numeri in lettere (per le battute: «Ne mancano cinque?») */
@@ -16296,9 +16296,11 @@ canvas.pt-sprite { image-rendering: pixelated; }
   const PELLE = { base: '#FFE0C7', luce: '#FFF0E2', ombra: '#F2C3A0', ombra2: '#E3A985', bordo: '#B97A58', unghia: '#FFE9E0' };
   function braccioCentro(cy, x) { return cy - (x - 60) * 0.06; }
   function braccioSpessore(x) {
-    if (x < 98) return 62 - (x - 18) * 0.22;     // l'avambraccio: da 62 a 44 (13/12: più robusto, il tatuaggio ci sta tutto)
-    if (x < 104) return 44 - (x - 98) * 1.65;    // il polso, più stretto
-    return 34 + Math.min(3, (x - 104) * 0.4);    // il dorso della mano
+    // (14/12, Marco: «il braccio è troppo ciccione rispetto alla mano») più snello, e la mano più grande e più lunga:
+    // l'avambraccio da 48 a 40, il polso a 35, il dorso della mano fino a 38; il disegno sul braccio è a 3/4 (intero)
+    if (x < 84) return 48 - (x - 18) * 0.12;     // l'avambraccio
+    if (x < 90) return 40 - (x - 84) * 0.8;      // il polso, più stretto
+    return 35 + Math.min(3, (x - 90) * 0.3);     // il dorso della mano
   }
   function colonnaPelle(A, x, c, s, primo, ultimo) {
     const top = Math.round(c - s / 2), h = Math.round(s);
@@ -16312,49 +16314,49 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const zk = st.zoom ? clamp((t - st.zoom) / 1.4, 0, 1) : 0, ez = zk * zk * (3 - 2 * zk), z = 1 + ez;
     if (z > 1) { // tutta la scena ingrandita intorno al cuore: il cuore va un po' sopra il centro (sotto c'è il fumetto)
       A.rect(0, 0, W, H, '#140C24');
-      const fx = 61 + (W / 2 - 61) * ez, fy = cy + (H * 0.36 - cy) * ez;
-      A.ctx.save(); A.ctx.translate(fx, fy); A.ctx.scale(z, z); A.ctx.translate(-61, -cy);
+      const fx = 52 + (W / 2 - 52) * ez, fy = cy + (H * 0.36 - cy) * ez;
+      A.ctx.save(); A.ctx.translate(fx, fy); A.ctx.scale(z, z); A.ctx.translate(-52, -cy);
     }
     pareteStudio(A, W, 84, t, true);
     scacchiScena(A, 84, H, W, 10); A.ctx.fillStyle = 'rgba(14,8,40,.62)'; A.ctx.fillRect(0, 84, W, H - 84);
     alone(A, W - 18, 8, 60, '255,210,140', 0.22); // la lampada dello studio
-    alone(A, 62, cy, 70, '255,225,180', 0.12);    // la luce sul braccio
+    alone(A, 56, cy, 66, '255,225,180', 0.12);    // la luce sul braccio
     // il bracciolo della poltrona, in pelle nera, e la carta monouso sopra
     A.rect(0, cy + 4, W, 52, '#1a1024'); A.rect(0, cy + 5, W, 50, '#2E2A3C'); A.rect(0, cy + 5, W, 2, '#4A4560');
     for (let x = 18; x < W; x += 30) A.rect(x, cy + 30, 1, 24, '#1a1024');
     A.rect(4, cy - 30, W - 8, 62, '#F2F2EE'); A.rect(4, cy + 32, W - 8, 2, '#D8D8D0'); for (let x = 10; x < W - 6; x += 7) A.rect(x, cy - 30, 1, 62, '#E8E8E2');
     // l'ombra del braccio sulla carta
-    for (let x = 20; x < 120; x++) { const c = braccioCentro(cy, x) + 4, s = braccioSpessore(x); A.rect(x, Math.round(c + s / 2) - 2, 1, 4, 'rgba(60,40,60,.18)'); }
+    for (let x = 20; x < 108; x++) { const c = braccioCentro(cy, x) + 4, s = braccioSpessore(x); A.rect(x, Math.round(c + s / 2) - 2, 1, 4, 'rgba(60,40,60,.18)'); }
     // l'avambraccio e il dorso della mano
-    for (let x = 18; x < 118; x++) colonnaPelle(A, x, braccioCentro(cy, x), braccioSpessore(x), false, x === 117);
-    A.rect(103, Math.round(braccioCentro(cy, 103) - 15), 1, 30, PELLE.ombra); // la piega del polso
+    for (let x = 18; x < 106; x++) colonnaPelle(A, x, braccioCentro(cy, x), braccioSpessore(x), false, x === 105);
+    A.rect(89, Math.round(braccioCentro(cy, 89) - 14), 1, 28, PELLE.ombra); // la piega del polso
     // le dita, di lato: indice, medio, anulare, mignolo (tutte verso destra), con le unghie
-    const cm = braccioCentro(cy, 118), lung = [10, 12, 11, 8];
+    const cm = braccioCentro(cy, 106), lung = [15, 17, 16, 12], X0 = 105;
     for (let j = 0; j < 4; j++) {
-      const fy = Math.round(cm - 16 + j * 8), L = lung[j];
-      A.rect(117, fy - 1, L + 1, 8, PELLE.bordo);
-      A.rect(117, fy, L, 6, PELLE.base); A.rect(117, fy, L, 1, PELLE.luce); A.rect(117, fy + 4, L, 2, PELLE.ombra);
-      A.rect(117 + L, fy + 1, 1, 4, PELLE.base); A.rect(117 + L - 3, fy + 1, 3, 3, PELLE.unghia); A.rect(117 + L - 3, fy + 1, 1, 3, PELLE.ombra);
-      A.rect(121, fy + 1, 1, 4, PELLE.ombra); // la nocca
+      const fy = Math.round(cm - 18 + j * 9), L = lung[j];
+      A.rect(X0, fy - 1, L + 1, 9, PELLE.bordo);
+      A.rect(X0, fy, L, 7, PELLE.base); A.rect(X0, fy, L, 1, PELLE.luce); A.rect(X0, fy + 5, L, 2, PELLE.ombra);
+      A.rect(X0 + L, fy + 1, 1, 5, PELLE.base); A.rect(X0 + L - 3, fy + 1, 3, 4, PELLE.unghia); A.rect(X0 + L - 3, fy + 1, 1, 4, PELLE.ombra);
+      A.rect(X0 + 5, fy + 1, 1, 5, PELLE.ombra); A.rect(X0 + 10, fy + 1, 1, 4, PELLE.ombra); // le nocche
     }
     // il pollice, sopra, che punta in alto a destra
     let tyFine = 0;
-    for (let x = 106; x < 117; x++) {
-      const ty = Math.round(braccioCentro(cy, x) - 21 - (x - 106) * 0.3), h = x === 116 ? 4 : 6, o = x === 116 ? 1 : 0;
+    for (let x = 91; x < 106; x++) {
+      const ty = Math.round(braccioCentro(cy, x) - 23 - (x - 91) * 0.3), h = x === 105 ? 5 : 7, o = x === 105 ? 1 : 0;
       A.rect(x, ty - 1 + o, 1, h + 2, PELLE.bordo); A.rect(x, ty + o, 1, h, PELLE.base); A.rect(x, ty + o, 1, 1, PELLE.luce); A.rect(x, ty + o + h - 1, 1, 1, PELLE.ombra);
       tyFine = ty;
     }
-    A.rect(112, tyFine + 1, 3, 3, PELLE.unghia); A.rect(106, tyFine + 5, 6, 1, PELLE.ombra); // l'unghia e la piega del pollice
+    A.rect(101, tyFine + 1, 3, 4, PELLE.unghia); A.rect(92, tyFine + 6, 7, 1, PELLE.ombra); // l'unghia e la piega del pollice
     // il polsino del maglione viola, arrotolato, con le pieghe
     const c0 = braccioCentro(cy, 10);
-    A.rect(0, Math.round(c0 - 35), 22, 70, '#1a1024'); A.rect(0, Math.round(c0 - 34), 20, 68, '#24124A'); // (13/12: più largo, come il braccio)
-    A.rect(14, Math.round(c0 - 35), 9, 70, '#1a1024'); A.rect(15, Math.round(c0 - 33), 7, 66, '#3A2466'); A.rect(15, Math.round(c0 - 33), 7, 1, '#5A3E8E'); // il giro arrotolato
-    for (let j = -30; j < 31; j += 4) A.rect(15, Math.round(c0 + j), 7, 1, '#2C1A52');
-    [[3, -24, 9], [6, -12, 7], [2, 2, 10], [7, 14, 8], [3, 23, 7]].forEach(([dx, dy, w]) => { A.rect(dx, Math.round(c0 + dy), w, 1, '#3A2466'); A.rect(dx + 1, Math.round(c0 + dy) + 1, w - 2, 1, '#160A30'); }); // le pieghe
+    A.rect(0, Math.round(c0 - 29), 22, 58, '#1a1024'); A.rect(0, Math.round(c0 - 28), 20, 56, '#24124A'); // (14/12: largo come il braccio, più snello)
+    A.rect(14, Math.round(c0 - 29), 9, 58, '#1a1024'); A.rect(15, Math.round(c0 - 27), 7, 54, '#3A2466'); A.rect(15, Math.round(c0 - 27), 7, 1, '#5A3E8E'); // il giro arrotolato
+    for (let j = -24; j < 25; j += 4) A.rect(15, Math.round(c0 + j), 7, 1, '#2C1A52');
+    [[3, -20, 9], [6, -10, 7], [2, 2, 10], [7, 12, 8], [3, 20, 7]].forEach(([dx, dy, w]) => { A.rect(dx, Math.round(c0 + dy), w, 1, '#3A2466'); A.rect(dx + 1, Math.round(c0 + dy) + 1, w - 2, 1, '#160A30'); }); // le pieghe
     // il tatuaggio: il disegno coi cinque pezzi fusi, un filo trasparente (inchiostro sulla pelle), che gira intorno al braccio
-    tatuaggioSulBraccio(A, 61, Math.round(braccioCentro(cy, 61)) - 1, 28, 96, x => braccioCentro(cy, x) - braccioSpessore(x) / 2 + 2, x => braccioCentro(cy, x) + braccioSpessore(x) / 2 - 1);
+    tatuaggioSulBraccio(A, 52, Math.round(braccioCentro(cy, 52)) - 1, 28, 82, x => braccioCentro(cy, x) - braccioSpessore(x) / 2 + 2, x => braccioCentro(cy, x) + braccioSpessore(x) / 2 - 1, 0.93, 0.75);
     // la pellicola trasparente, che segue il braccio, con i riflessi che scorrono
-    const p0 = 24, p1 = 98;
+    const p0 = 24, p1 = 82;
     for (let x = p0; x < p1; x++) {
       const c = braccioCentro(cy, x), s = braccioSpessore(x) - 6, top = Math.round(c - s / 2), h = Math.round(s);
       A.rect(x, top, 1, h, 'rgba(220,235,255,.14)'); A.rect(x, top, 1, 1, 'rgba(255,255,255,.65)'); A.rect(x, top + h - 1, 1, 1, 'rgba(255,255,255,.5)');
@@ -16372,12 +16374,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
     // le scintille quando si vede per la prima volta
     if (st.r && t - st.r < 3.2) for (let i = 0; i < 8; i++) {
       if (Math.sin(t * 7 + i * 2.3) < 0.3) continue;
-      const sx = 26 + Math.floor(hash(i * 4.1) * 76), sy = cy - 28 + Math.floor(hash(i * 6.7) * 56);
+      const sx = 30 + Math.floor(hash(i * 4.1) * 46), sy = cy - 20 + Math.floor(hash(i * 6.7) * 40);
       A.rect(sx, sy - 2, 1, 5, '#FFFFFF'); A.rect(sx - 2, sy, 5, 1, '#FFFFFF'); A.rect(sx, sy, 1, 1, '#FFD84A');
     }
     // da vicino: un luccichio che passa da un pezzo all'altro, sull'inchiostro fresco
     if (st.zoom && zk >= 1) {
-      const P5 = [[47, -10], [75, -11], [61, -2], [50, 9], [75, 10]], k = Math.floor(t * 1.6) % 5, q = (t * 1.6) % 1;
+      const P5 = [[47, -10], [75, -11], [61, -2], [50, 9], [75, 10]].map(([px, dy]) => [Math.round(52 + (px - 61) * 0.75), Math.round(dy * 0.75)]), k = Math.floor(t * 1.6) % 5, q = (t * 1.6) % 1;
       if (q < 0.6) { const [px, dy] = P5[k], sx = px + 5, sy = Math.round(braccioCentro(cy, px) + dy - 5), l = q < 0.3 ? 2 : 1;
         A.rect(sx, sy - l, 1, 2 * l + 1, '#FFFFFF'); A.rect(sx - l, sy, 2 * l + 1, 1, '#FFFFFF'); }
     }
@@ -16593,7 +16595,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
       }
       A.rect(bx + 3, by + 3, 8, bh - 6, '#24124A'); A.rect(bx + 9, by + 3, 3, bh - 6, '#3A2466');
       const cx = bx + 46, cy = by + Math.floor(bh / 2);
-      tatuaggioSulBraccio(A, cx, cy, bx + 14, bx + bw - 4, x => by + bh / 2 - (42 - (x - bx) * 0.07) / 2 + 1, x => by + bh / 2 + (42 - (x - bx) * 0.07) / 2 - 3);
+      // (14/12) il disegno a 3/4, come sul braccio dopo il tatuaggio: prima era intero (48) e il fumetto lo tagliava sotto
+      tatuaggioSulBraccio(A, cx, cy, bx + 14, bx + bw - 4, x => by + bh / 2 - (42 - (x - bx) * 0.07) / 2 + 1, x => by + bh / 2 + (42 - (x - bx) * 0.07) / 2 - 1, 0.93, 0.75);
       A.rect(bx + 15, cy - 18, 64, 1, 'rgba(255,255,255,.7)'); A.rect(bx + 15, cy + 17, 64, 1, 'rgba(255,255,255,.6)');
       const sx = bx + 15 + Math.floor((t * 16) % 64); A.rect(sx, cy - 16, 1, 32, 'rgba(255,255,255,.3)');
     }
