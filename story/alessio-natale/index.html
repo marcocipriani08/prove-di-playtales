@@ -369,6 +369,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     /* il foglio delle istruzioni */
     #app .foglio-istr { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 16px; background: rgba(12,8,28,.7); animation: ptk-in .25s both; transition: opacity .3s; }
     #app .foglio-istr.via { opacity: 0; }
+    #app .foglio-istr button.no { margin-top: 6px; padding: 7px; border-color: transparent; background: transparent; box-shadow: none; font: 700 15px "Pixelify Sans", monospace; color: #7A5C8E; text-decoration: underline; }
     #app .foglio-istr .carta { width: min(340px, 92%); box-sizing: border-box; padding: 16px 16px 14px; border: 3px solid #24124A; border-radius: 14px; background: #FFF8E6 repeating-linear-gradient(transparent 0 33px, rgba(36,18,74,.07) 33px 34px); color: #24124A; box-shadow: 0 6px 0 #24124A; transform: rotate(-1deg); animation: festa-entra .5s cubic-bezier(.2,1.5,.4,1) both; }
     #app .foglio-istr h3 { margin: 0 0 10px; text-align: center; font: 700 22px/1.1 "Pixelify Sans", monospace; color: #C0392B; }
     #app .foglio-istr ul { margin: 0; padding: 0; list-style: none; }
@@ -5070,6 +5071,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     if (D && D.P && o.da) { D.P.x = da.x; D.P.y = da.y; if (da.face) D.P.face = da.face; if (da.flip != null) D.P.flip = da.flip; }
     K.hud.show(true);
     await K.fade(false);
+    if (o.dentro) o.dentro();
     return pr;
   }
   /* un avviso grande e giallo in alto (non ferma il gioco): per le cose da sapere subito, che un toast farebbe perdere */
@@ -5082,22 +5084,26 @@ canvas.pt-sprite { image-rendering: pixelated; }
     return o;
   }
   /* il foglio delle istruzioni: breve, si legge una volta prima di giocare e si chiude con un tocco */
-  function istruzioni(titolo, righe) {
-    if (PROVA) return Promise.resolve();
+  function istruzioni(titolo, righe, opz) {
+    if (PROVA) return Promise.resolve(true);
     const eraPausa = stage.paused, eraBusy = K.busy;
     stage.paused = true; K.busy = true;
     const o = nodo('div', 'foglio-istr'), carta = nodo('div', 'carta');
     carta.append(nodo('h3', '', titolo));
     const ul = nodo('ul');
     righe.forEach(([ic, testo]) => { const li = nodo('li'); li.append(nodo('span', 'ic', ic)); const t = nodo('span'); t.innerHTML = testo; li.append(t); ul.append(li); });
-    const ok = nodo('button', '', 'Ho capito, si gioca!'); ok.type = 'button';
-    carta.append(ul, ok); o.append(carta); stage.root.append(o);
+    const ok = nodo('button', '', (opz && opz.si) || 'Ho capito, si gioca!'); ok.type = 'button';
+    carta.append(ul, ok);
+    const no = opz && opz.no ? nodo('button', 'no', opz.no) : null; // «Non adesso»: si torna indietro senza giocare
+    if (no) { no.type = 'button'; carta.append(no); }
+    o.append(carta); stage.root.append(o);
     return new Promise(res => {
       let pronto = false, fatto = false;
       setTimeout(() => { pronto = true; }, 700);
-      const chiudi = e => { if (e) { e.preventDefault(); e.stopPropagation(); } if (!pronto || fatto) return; fatto = true; PT.sfx('flip'); o.classList.add('via'); window.removeEventListener('keydown', tasto, true); setTimeout(() => { o.remove(); stage.paused = eraPausa; K.busy = eraBusy; res(); }, 300); };
-      const tasto = e => { if (['KeyZ', 'Space', 'Enter'].includes(e.code)) chiudi(e); };
+      const chiudi = (e, si = true) => { if (e) { e.preventDefault(); e.stopPropagation(); } if (!pronto || fatto) return; fatto = true; PT.sfx('flip'); o.classList.add('via'); window.removeEventListener('keydown', tasto, true); setTimeout(() => { o.remove(); stage.paused = eraPausa; K.busy = eraBusy; res(si); }, 300); };
+      const tasto = e => { if (['KeyZ', 'Space', 'Enter'].includes(e.code)) chiudi(e); else if (no && ['KeyX', 'Escape'].includes(e.code)) chiudi(e, false); };
       o.addEventListener('pointerdown', e => e.stopPropagation());
+      if (no) no.addEventListener('click', e => chiudi(e, false));
       o.addEventListener('click', chiudi);
       window.addEventListener('keydown', tasto, true);
     });
@@ -5481,7 +5487,18 @@ canvas.pt-sprite { image-rendering: pixelated; }
     { id: 'pattini', x: 14.9, y: 15.45, nome: 'Pattini' },  // il ripostiglio: dentro ci sono i pattini
     { id: 'capovolto', x: 9.0, y: 26.55, nome: 'La crepa' } // la porta della camera: la crepa è lì
   ];
-  async function casaDiNatale() {
+  /* dove si ricompare dopo «Non adesso»: un passo dentro casa, davanti alla porta da cui si stava uscendo */
+  const DAVANTI = { marriott: { x: 2.5, y: 25.2, face: 'back' }, pattini: { x: 13.6, y: 15.5, face: 'side', flip: true }, capovolto: { x: 9.0, y: 25.2, face: 'back' } };
+  const BENVENUTO_KEY = 'pt_dopo_benvenuto_' + ID; // il foglio del dopogioco si legge una volta sola
+  const BENVENUTO = ['Complimenti, avventura completata!', [
+    ['🎄', 'La carbonara è salva e Mamma ha avuto il suo Natale. Ma il gioco <b>non finisce qui</b>.'],
+    ['🏠', 'Da adesso sei nella <b>casa di Natale</b> e puoi giocare quanto vuoi.'],
+    ['🚪', 'Tre porte, tre giochi: <b>porta di casa</b> → il pranzo al Marriott · <b>ripostiglio</b> → la pista di pattinaggio · <b>camera tua</b> → la crepa, a tempo.'],
+    ['🏆', 'Ogni gioco ha il suo <b>record</b>, attaccato al <b>frigo</b>: avvicinati per leggerli e prova a batterli!'],
+    ['💾', 'Quando riapri il gioco e premi <b>Continua</b>, riparti sempre da qui.'],
+    ['💬', 'Non ricordi dove porta una porta? Chiedi ad <b>Annarita</b>.']
+  ]];
+  async function casaDiNatale(davanti) {
     const CASA = window.STORIA_CASA;
     if (!CASA) return 'marriott';
     CASA.stato = Object.assign({}, CASA.STATO0 || {}, { notte: false, ora: '12:00', giorno: 25, frigoAperto: false, frigo: 8, tavola: 'vuota', fuoco: false, vapore: false, scia: 0, luci: true });
@@ -5517,8 +5534,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
         if (Math.hypot(P.x - p.x, P.y - p.y) < 0.5) { scelta = p.id; K.fade(true); setTimeout(() => { P.x = PORTE[0].x; P.y = PORTE[0].y; }, 260); }
       });
     };
+    let letto = false; try { letto = localStorage.getItem(BENVENUTO_KEY) === '1'; } catch (e) { /* niente */ }
+    const dentro = letto ? null : () => { try { localStorage.setItem(BENVENUTO_KEY, '1'); } catch (e) { /* niente */ } istruzioni(BENVENUTO[0], BENVENUTO[1], { si: 'Si gioca!' }); };
     await allaPorta({
-      theme: CASA.tema || 'casa', map, porta: [2, 26], da: { x: 8.5, y: 20.5, face: 'front' }, under: { N: '.' }, after,
+      theme: CASA.tema || 'casa', map, porta: [2, 26], da: DAVANTI[davanti] || { x: 8.5, y: 20.5, face: 'front' }, under: { N: '.' }, after, dentro,
       npcs: [{ key: 'N', ch: LOOK.ANNARITA, view: 'side', flip: false, lines: [[PG.annarita, 'Buon Natale, chef! I record li attacco al frigo, così Mamma li vede.'], [PG.annarita, 'Porta di casa: il Marriott. Ripostiglio: i pattini. Camera tua: la crepa. Scegli tu!']] }],
       hint: 'Scegli una porta:\nMarriott, pista o crepa'
     });
@@ -5551,7 +5570,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   async function attivita(id) {
     G.dopo = id;
     K.hud.set({ lives: 5, maxLives: 5, goal: null });
-    if (REGOLE[id]) await istruzioni(REGOLE[id][0], REGOLE[id][1]);
+    if (REGOLE[id] && (await istruzioni(REGOLE[id][0], REGOLE[id][1], { no: 'Non adesso' })) === false) { G.dopo = null; return 'indietro'; }
     let r = null;
     try {
       if (id === 'marriott') r = await registro.ristorante(contesto());
@@ -5572,12 +5591,13 @@ canvas.pt-sprite { image-rendering: pixelated; }
     capCorrente = 99;
     G.ingr = RICETTA.map(r => r.key);
     K.save({ ch: ORDINE.length - 1, fette: G.fette, ingr: G.ingr, finito: true });
+    let davanti = null; // la porta davanti a cui ricomparire (dopo «Non adesso»)
     for (;;) {
       if (STORIA.musicheCucina) { STORIA.musicheCucina(K); K.music.play('natale'); }
       K.hud.set({ goal: null, maxLives: 0 });
-      const id = await casaDiNatale();
+      const id = await casaDiNatale(davanti);
       if (PROVA && window.__fermaDopo) return;
-      await attivita(id);
+      davanti = (await attivita(id)) === 'indietro' ? id : null;
     }
   }
 
@@ -10738,6 +10758,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const p = PT.stanza(stage, K, opz);
     p.then(() => { K.art = artOrig; }, () => { K.art = artOrig; });
     const D = stage.debug;
+    if (INF) for (let i = D.ents.pickups.length - 1; i >= 0; i--) if (['cuore', 'bonus'].includes(D.ents.pickups[i].kind)) D.ents.pickups.splice(i, 1); // a storia finita le fette non servono
     await K.fade(false);
     if (INF) { // il dopogioco: due parole di Gino e via
       K.banner('Servizio infinito', 'Il pranzo di Natale');
@@ -12734,6 +12755,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       }
     });
     const dbg = stage.debug, P = dbg.P, S = dbg.S, ents = dbg.ents;
+    if (INF) for (let i = ents.pickups.length - 1; i >= 0; i--) if (['cuore', 'bonus'].includes(ents.pickups[i].kind)) ents.pickups.splice(i, 1); // a storia finita le fette non servono
     let cuffie = false;
     // si arriva dalla scena «Fuori dalla scuola» (capitolo 5), dove Alessio è già uscito dal portone: qui comincia già in strada.
     // Il portone che si apre e Alessio che esce restano per le ripartenze («si riparte dal portone») e per il dopogioco.
