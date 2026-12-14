@@ -5169,6 +5169,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
 
   const app = document.getElementById('app');
   const Q = new URLSearchParams(location.search);
+  // (14/12) Marco: bloccato lo schermo e rientrato, la musica non c'era più. L'opzione del kit (spenta di base, come nel
+  // gioco di Marco): quando la pagina torna visibile l'audio si riaccende, e al primo tocco dopo il ritorno se ne fa uno nuovo
+  PT.rifaiAudioAlRitorno = true;
   const PROVA = Q.get('prova') === '1', LENTO = PROVA && Q.get('lento') === '1'; // lento=1: le prove aspettano un po' su ogni scritta (per fotografare le scene) // per le prove automatiche: dialoghi, didascalie e foglio si chiudono da soli
   let stage = null, K = null;
   let STORIA_SCRITTE = null; // (le scritte in pixel, più giù: finiscono in STORIA.scritta)
