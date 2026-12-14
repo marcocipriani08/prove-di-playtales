@@ -15050,7 +15050,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         ]);
         // l'entrata da boss, seconda volta: Mamma Turbo
         const boss = await C.entrataCattivo({ look: LOOK.MAMMA, sopra: 'Davanti a Inchiostro', nome: 'MAMMA TURBO', sotto: 'tre velocità, zero pietà', spot: v => { BT.spot = v; } });
-        await K.say(PG.mamma, 'Tram, scorciatoia e una corsetta. E stavolta l\'aspirapolvere va al massimo.');
+        await K.say(PG.mamma, 'Le mamme sanno sempre dove sei. E stavolta l\'aspirapolvere va al massimo.');
         C.mammaMusica();
         await boss.spegni();
       } else await K.say(PG.mamma, 'Ancora tu? L\'aspirapolvere è carico, io pure!');
