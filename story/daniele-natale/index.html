@@ -15063,6 +15063,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
           [PG.daniele, 'Boris odia gli aspirapolvere. Forse è lui la nostra arma segreta.']
         ]);
         await K.caption('', 'Porta i biscotti 🦴 a Boris. Quando l\'aspirapolvere si intasa, Mamma è distratta: è il momento di attaccare.', 0);
+        await K.fade(false); // (14/12) la scritta scurisce lo schermo (blu): qui si torna a vedere la battaglia (prima restava blu)
       }
       opzB.intro.hold = DB.S.t;
       { BT.hint = true; const un = K.tapHint('Biscotti 🦴 a Boris, quando l\'aspirapolvere si intasa'); setTimeout(() => { un(); BT.hint = false; }, 4200); }
