@@ -5643,19 +5643,12 @@ canvas.pt-sprite { image-rendering: pixelated; }
     stage.paused = true;
     const m = PT.el('div', 'menu-pausa'), s = PT.el('div', 'scheda');
     s.append(PT.el('h2', '', 'Pausa'));
-    s.append(PT.el('p', '', modo.sola ? `Tappa ${capCorrente + 1} di ${ORDINE.length}, rigiocata${modo.turbo ? ' in Turbo' : ''}: la partita salvata non cambia.` : `Capitolo ${capCorrente + 1} di ${ORDINE.length}. La partita si salva da sola all’inizio di ogni capitolo: con «Continua» riparti da lì.`));
+    s.append(PT.el('p', '', modo.casa ? 'A casa, la mattina di Natale. Per rigiocare le tappe accendi la TV del salotto.' : modo.sola ? `Tappa ${capCorrente + 1} di ${ORDINE.length}, rigiocata${modo.turbo ? ' in Turbo' : ''}: la partita salvata non cambia.` : `Capitolo ${capCorrente + 1} di ${ORDINE.length}. La partita si salva da sola all’inizio di ogni capitolo: con «Continua» riparti da lì.`));
     const b = PT.el('div', 'bottoni');
     const bottone = (testo, cls, fn) => { const x = PT.el('button', cls || '', testo); x.type = 'button'; x.onclick = e => { e.stopPropagation(); fn(x); }; b.append(x); return x; };
     const chiudi = () => { m.remove(); stage.paused = eraPausa; };
     bottone('Riprendi', 'primary', chiudi);
     if (manualeCorrente) { const apri = manualeCorrente; bottone('Come si gioca', '', () => { m.remove(); stage.paused = eraPausa; apri(); }); }
-    { const stl = stelleLeggi(); if (stl.finito) bottone(`⭐ Le tappe (${stelleTotali(stl)}/${ORDINE.length * 3})`, '', () => { // (14/12)
-      m.remove();
-      pannelloTappe(stage.root, {
-        scegli: (i, turbo) => { try { sessionStorage.setItem('pt_riparti_' + ID, JSON.stringify({ tappa: i, turbo: !!turbo })); } catch (err) { /* niente */ } location.reload(); },
-        chiudi: () => { stage.paused = eraPausa; }
-      });
-    }); }
     const audio = () => PT.muted ? 'Audio: spento' : 'Audio: acceso';
     bottone(audio(), '', x => {
       PT.muted = !PT.muted; K.music.mute(PT.muted);
@@ -5663,7 +5656,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       x.textContent = audio(); if (!PT.muted) K.music.unlock();
     });
     let t1 = 0;
-    bottone('Ricomincia il capitolo', '', x => {
+    if (!modo.casa) bottone('Ricomincia il capitolo', '', x => {
       if (!x.classList.contains('armed')) { x.classList.add('armed'); x.textContent = 'Sicuro? Riparti da inizio capitolo'; t1 = setTimeout(() => { x.classList.remove('armed'); x.textContent = 'Ricomincia il capitolo'; }, 4000); return; }
       clearTimeout(t1);
       try { sessionStorage.setItem('pt_riparti_' + ID, modo.sola ? JSON.stringify({ tappa: capCorrente, turbo: modo.turbo }) : '1'); } catch (err) { /* niente */ }
@@ -6326,6 +6319,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
 .tappe .legenda { margin: -4px 0 2px; font-size: 13px; color: #c9bfe0; text-align: center; line-height: 1.35; }
 .tappe .legenda i { font-style: normal; color: #FFB020; }
 .tappe.fine { justify-content: center; }
+.tappe.sopra-casa { background: rgba(18,14,36,.45); }
 .tappe .cartolina { width: min(100%, 340px); box-sizing: border-box; padding: 18px 16px 16px; border: 3px solid #2a1a2e; border-radius: 14px; background: #FFF6E0; color: #2a1a2e; box-shadow: 0 6px 0 #2a1a2e; text-align: center; }
 .tappe .cartolina h2 { margin: 0; font-size: 24px; color: #C2412E; text-shadow: none; }
 .tappe .cartolina .sotto { margin: 2px 0 14px; font-size: 19px; color: #8A5A35; }
@@ -6421,7 +6415,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         riga.append(PT.el('span', '', k < 3 ? '' : '📸'), PT.el('span', '', testo), PT.el('span'), (() => { const st = PT.el('span', 'stelle'); st.append(k < 3 ? stella(ok) : PT.el('i', ok ? '' : 'no', ok ? '✓' : '·')); return st; })());
         lista.append(riga);
       });
-      const b = PT.el('button', 'btn', 'Torna alle tappe'); b.type = 'button';
+      const b = PT.el('button', 'btn', 'Torna a casa'); b.type = 'button';
       o.append(lista, b); stage.root.append(o); PT.sfx('win');
       b.onclick = () => { o.remove(); res(); };
       if (PROVA) setTimeout(() => b.click(), LENTO ? 2500 : 100);
@@ -6458,36 +6452,34 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const al = PT.el('div', 'album');
     FOTO.forEach((f, i) => { const fig = PT.el('figure'); if (s.tappe[i] && s.tappe[i].f) fig.append(polaroid(i), PT.el('figcaption', '', f.titolo)); else fig.append(PT.el('div', 'vuota', '?'), PT.el('figcaption', '', NOMI_TAPPE[i])); al.append(fig); });
     o.append(al);
-    const indietro = PT.el('button', 'btn chiaro', 'Indietro'); indietro.type = 'button'; indietro.onclick = () => { o.remove(); if (opz.chiudi) opz.chiudi(); };
+    const indietro = PT.el('button', 'btn chiaro', opz.tv ? 'Spegni la TV' : 'Indietro'); indietro.type = 'button'; indietro.onclick = () => { o.remove(); if (opz.chiudi) opz.chiudi(); };
     o.append(indietro);
     o.addEventListener('pointerdown', e => e.stopPropagation()); // dentro il gioco: i tocchi non arrivano alla scena sotto
     dove.append(o);
   }
-  /* (14/12) finita la storia (dopo la lettera), prima del titolo: la cartolina che spiega il dopo-gioco.
-   * Risolve 'tappe' se si sceglie «Vai alle tappe» (il titolo si apre col pannello), altrimenti niente. */
-  function cartolinaFine() {
+  /* (14/12) il foglio dei complimenti: la prima volta a casa, sopra la stanza (la casa si vede dietro). Spiega il
+   * dopo-gioco e dice dove si accende: la TV del salotto. Chiuso, non torna più (pt_story_<ID>_stelle.foglio). */
+  function foglioDopo() {
     return new Promise(res => {
       cssDopo();
       const tot = stelleTotali(stelleLeggi()), N = ORDINE.length * 3;
       const o = PT.el('div', 'tappe fine'), c = PT.el('div', 'cartolina');
-      c.append(PT.el('h2', '', 'La storia è finita…'), PT.el('p', 'sotto', '…ma il gioco no!'));
+      c.append(PT.el('h2', '', 'Complimenti!'), PT.el('p', 'sotto', 'Hai finito la storia.'));
       const ul = PT.el('ul');
-      [['⭐', 'Ogni capitolo ora è una tappa: puoi rigiocarla quando vuoi.'],
+      [['⭐', 'Da adesso ogni capitolo è una tappa da rigiocare quando vuoi.'],
        ['★', 'Ogni tappa vale 3 stelle: finirla, trovare tutti gli spaghetti 🍝, non perdere cuori.'],
        ['📸', `In ogni tappa rigiocata è nascosta una foto di Boris: trovale tutte e ${ORDINE.length === 6 ? 'sei' : ORDINE.length} per l’album.`],
        ['🔥', `Con tutte le ${N} stelle si sblocca la modalità Mamma Turbo.`],
-       ['☰', 'Le tappe le trovi sempre nel menu ☰ in alto a destra, mentre giochi, e nella schermata del titolo.']
+       ['📺', 'Per rigiocare le tappe accendi la TV del salotto: segui la freccia.']
       ].forEach(([ic, t]) => { const li = PT.el('li'); li.append(PT.el('span', '', ic), PT.el('span', '', t)); ul.append(li); });
       c.append(ul, PT.el('p', 'ora', `Per ora hai ${tot} stelle su ${N}.`));
-      const bt = PT.el('div', 'bottoni');
-      const vai = PT.el('button', 'btn', '⭐ Vai alle tappe'); vai.type = 'button';
-      const dopo = PT.el('button', 'btn chiaro', 'Continua'); dopo.type = 'button';
-      const fine = r => { o.remove(); res(r); };
-      vai.onclick = () => fine('tappe'); dopo.onclick = () => fine();
-      bt.append(vai, dopo); c.append(bt); o.append(c);
+      const bt = PT.el('div', 'bottoni'), vai = PT.el('button', 'btn', 'Vai!'); vai.type = 'button';
+      bt.append(vai); c.append(bt); o.append(c);
+      o.classList.add('sopra-casa');
       o.addEventListener('pointerdown', e => e.stopPropagation());
+      vai.onclick = () => { const s2 = stelleLeggi(); s2.foglio = true; stelleSalva(s2); o.remove(); res(); };
       stage.root.append(o); PT.sfx('win');
-      if (PROVA) setTimeout(() => { if (o.isConnected) dopo.click(); }, LENTO ? 4000 : 100);
+      if (PROVA) setTimeout(() => { if (o.isConnected) vai.click(); }, LENTO ? 4000 : 100);
     });
   }
   function rigioca(i, turbo) {
@@ -6496,9 +6488,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
   }
 
   /* ---------- la partita: capitolo dopo capitolo, si riparte dall'ultimo raggiunto ---------- */
-  async function gioca(da, salvato, opz) {
+  /* il palco nuovo (partita, tappa o casa del dopo-gioco): kit, scritte, dialoghi, musica, il menu ☰ */
+  function nuovoStage() {
     app.innerHTML = '';
-    modo = { sola: !!(opz && opz.sola), turbo: !!(opz && opz.turbo) }; // una tappa sola (dal dopo-gioco), anche in Turbo
     vicina = prossimaVicina = false;
     stage = PT.createStage(app, {});
     K = PT.kit(stage, { id: ID });
@@ -6524,6 +6516,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
     }
     // il bottone in alto a destra apre il menu invece di spegnere l'audio (il kit lo ridisegna a ogni cambio della barra)
     stage.root.addEventListener('click', e => { if (e.target.closest && e.target.closest('.ptk-mute')) { e.preventDefault(); e.stopPropagation(); menuPausa(); } }, true);
+  }
+  async function gioca(da, salvato, opz) {
+    modo = { sola: !!(opz && opz.sola), turbo: !!(opz && opz.turbo) }; // una tappa sola (dal dopo-gioco), anche in Turbo
+    nuovoStage();
     G.fette = (salvato && salvato.fette) || 0;
     G.pezzi = ((salvato && salvato.pezzi) || []).slice();
     K.hud.set({ lives: 5, maxLives: 5, lifeIcon: '❤️', goal: da > 0 ? { n: G.fette, icon: '🍝' } : null });
@@ -6552,12 +6548,39 @@ canvas.pt-sprite { image-rendering: pixelated; }
       K.save({ ch: ORDINE.length - 1, fette: G.fette, pezzi: G.pezzi, finito: true });
       const s = stelleLeggi(); s.finito = true; stelleSalva(s); // da qui il titolo ha «⭐ Le tappe» (anche dopo una «Nuova partita»)
     }
-    let eraSola = modo.sola;
-    if (!modo.sola) { K.hud.show(false); if ((await cartolinaFine()) === 'tappe') eraSola = true; } // (14/12) cosa si fa adesso
+    // (14/12) finita la storia (dopo «Fine»): la mattina di Natale, a casa; la prima volta il foglio coi complimenti.
+    // Finita una tappa rigiocata: di nuovo a casa, davanti alla TV.
+    const foglio = !modo.sola && !stelleLeggi().foglio;
+    if (!modo.sola) { K.hud.show(false); await K.caption('', 'La mattina di Natale, a casa…', 3000); }
     K.music.stop();
     stage.destroy();
     modo = { sola: false, turbo: false };
-    titolo(eraSola);
+    casaDopo({ foglio });
+  }
+  /* ---------- (14/12) la casa del dopo-gioco: Daniele gira libero per casa (la stessa del capitolo 1, senza aspirapolvere),
+   * con Mamma e Boris in soggiorno; la TV del salotto apre le tappe. Ci si arriva finita la storia, da «Continua» nel
+   * titolo a gioco finito e dopo ogni tappa rigiocata. La stanza la disegna il capitolo della casa (STORIA.casaDopo). */
+  async function casaDopo(o) {
+    o = o || {};
+    modo = { sola: false, turbo: false, casa: true };
+    nuovoStage();
+    tappa = null; capCorrente = 0; manualeCorrente = null;
+    const s = stelleLeggi(), N = ORDINE.length * 3;
+    K.hud.set({ lives: 0, maxLives: 0, goal: { n: stelleTotali(s), of: N, icon: '⭐' } });
+    K.hud.show(true);
+    if (!STORIA.casaDopo) { stage.destroy(); modo = { sola: false, turbo: false }; titolo(); return; }
+    const r = await STORIA.casaDopo(contesto(), {
+      foglio: o.foglio ? foglioDopo : null,
+      tvUsata: !!s.tvUsata, stelle: stelleTotali(s), max: N,
+      apriTappe: (scegli, chiudi) => {
+        const s2 = stelleLeggi(); if (!s2.tvUsata) { s2.tvUsata = true; stelleSalva(s2); }
+        pannelloTappe(stage.root, { scegli, chiudi, tv: true });
+      }
+    });
+    K.music.stop();
+    stage.destroy();
+    modo = { sola: false, turbo: false };
+    rigioca(r.tappa, r.turbo);
   }
   async function mancante(nome) { await K.caption('Capitolo ancora da fare', nome); }
 
@@ -6573,15 +6596,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const b = PT.el('div', 'bottoni');
     const saved = (function () { try { return JSON.parse(localStorage.getItem('pt_story_' + ID)); } catch (e) { return null; } })();
     const started = !!(saved && saved.ch > 0);
-    const gioca1 = PT.el('button', 'primary', started ? (saved.finito ? 'Rivedi il finale' : 'Continua') : 'Nuova partita');
+    const gioca1 = PT.el('button', 'primary', started ? 'Continua' : 'Nuova partita');
     gioca1.type = 'button';
-    gioca1.onclick = () => started ? gioca(saved.ch, saved) : nuovaPartita();
+    gioca1.onclick = () => started ? (saved.finito ? casaDopo({ foglio: !stelleLeggi().foglio }) : gioca(saved.ch, saved)) : nuovaPartita();
     b.append(gioca1);
-    if ((saved && saved.finito) || stelleLeggi().finito) { // il dopo-gioco: le tappe da rigiocare
-      const st = stelleLeggi(), tp = PT.el('button', '', `⭐ Le tappe  (${stelleTotali(st)}/${ORDINE.length * 3})`); tp.type = 'button';
-      tp.onclick = () => pannelloTappe(s);
-      b.append(tp);
-    }
     if (started) {
       const nuovo = PT.el('button', '', 'Nuova partita'); nuovo.type = 'button';
       let timer = 0;
@@ -6597,7 +6615,6 @@ canvas.pt-sprite { image-rendering: pixelated; }
     s.append(cv, o);
     app.append(s);
     if (STORIA.sfondoTitolo) STORIA.sfondoTitolo(cv, b);
-    if (apriTappe) pannelloTappe(s);
   }
 
   /* avvio, dopo che tutti i capitoli si sono registrati (avvio.js è l'ultimo script della pagina)
@@ -6614,6 +6631,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       let sv = null; try { sv = JSON.parse(localStorage.getItem('pt_story_' + ID)); } catch (e) { /* niente */ }
       if (sv && sv.ch >= 0) { gioca(sv.ch, sv); return; }
     }
+    if (Q.get('casa')) { casaDopo({ foglio: Q.get('foglio') === '1' }); return; } // (14/12) la casa del dopo-gioco
     const c = Q.get('capitolo');
     if (c) {
       const i = isNaN(+c) ? ORDINE.indexOf(c) : +c;
@@ -8316,6 +8334,73 @@ canvas.pt-sprite { image-rendering: pixelated; }
     await K.fade(true);
     K.hud.show(true);
   });
+
+  /* ---------- (14/12) la casa del dopo-gioco: la mattina di Natale ----------
+   * La stessa casa della tappa 1, ma tranquilla: niente aspirapolverine, niente cose da prendere. Daniele (vestito) gira
+   * libero; in soggiorno Mamma (si parla) e Boris sul divano (coccole). La TV del salotto apre le tappe: sopra, la freccia
+   * gialla finché non la accendi la prima volta; sullo schermo una stella al posto del caminetto. Lo chiama storia.js
+   * (casaDopo): risolve { tappa, turbo } quando si sceglie una tappa dalla TV. */
+  const CASA_DOPO = CASA.map((riga, r) => riga.split('').map((ch, c) => {
+    if (r === 17 && c === 15) return '@';               // Daniele: in soggiorno, accanto alla lampada (la TV è lassù)
+    if (r === 17 && c === 10) return 'N';               // Mamma, accanto al divano
+    if (ch === '3') return '-';                         // le cose e i nemici della tappa 1: via
+    return '12458+*vZM@'.indexOf(ch) >= 0 ? '.' : ch;
+  }).join(''));
+  const TV = { x: 16, y: 12.4 }, BORIS = { x: 12.5, y: 16.55 }; // la TV (le caselle t, riga 12) e Boris sul divano (s, riga 16)
+  STORIA.casaDopo = async function (C, o) {
+    const { K, stage, PG, LOOK } = C;
+    let tvUsata = !!o.tvUsata, fatto = null, pronto = false;
+    const finito = new Promise(res => { fatto = res; });
+    K.music.play('natale');
+    const T = C.TILE();
+    const opz = {
+      theme: 'casaDaniele', map: CASA_DOPO, hero: LOOK.DANIELE, mode: 'raccogli', tile: T, silenzioso: true, items: [], foes: [],
+      npcs: [{ key: 'N', ch: LOOK.MAMMA, view: 'front',
+        lines: [[PG.mamma, 'Buongiorno, tatuato! L’aspirapolvere oggi riposa… a meno che tu non voglia la rivincita.']],
+        again: [[PG.mamma, 'La TV è tutta tua. Io intanto scaldo il panettone.']] }],
+      under: { '@': '.', N: '.' },
+      intro: { x: 14.5, y: 14.5, hold: 1e9 },
+      tastoA: P => {
+        if (!pronto) return null;
+        if (Math.hypot(P.x - TV.x, P.y - (TV.y + 1)) < 1.35) return { label: 'Accendi la TV', go: () => {
+          P.moving = false; P.face = 'back'; tvUsata = true; PT.sfx('flip');
+          stage.paused = true;
+          o.apriTappe((i, turbo) => { stage.paused = false; fatto({ tappa: i, turbo: !!turbo }); }, () => { stage.paused = false; });
+        } };
+        if (Math.hypot(P.x - BORIS.x, P.y - (BORIS.y + 0.9)) < 1.3) return { label: 'Coccole', go: () => {
+          P.moving = false; P.face = 'back'; K.music.sfx('heart'); K.comment(PG.boris, 'Wof! 🐾', 1600);
+        } };
+        return null;
+      },
+      after: (A, room) => {
+        const t = room.t;
+        // la TV accesa sulle tappe: una stella gialla che pulsa al posto del caminetto (sopra il disegno della TV)
+        const sx = Math.round(15 * T + 3), sw = 2 * T - 6, sy = Math.round(12 * T - 11);
+        A.rect(sx + 3, sy + 2, sw - 6, 6, '#1A1440');
+        const cx = sx + Math.floor(sw / 2), cy = sy + 5, on = Math.floor(t * 3) % 2;
+        A.rect(cx - 1, cy - 3, 3, 1, '#FFD84A'); A.rect(cx - 3, cy - 2, 7, 2, '#FFD84A'); A.rect(cx - 2, cy, 5, 1, '#FFD84A'); A.rect(cx - 3, cy + 1, 2, 1, '#FFD84A'); A.rect(cx + 2, cy + 1, 2, 1, '#FFD84A');
+        if (on) { A.rect(cx, cy - 2, 1, 1, '#FFFFFF'); }
+        // Boris seduto sul divano; se Daniele sta davanti al divano, Daniele si ridisegna sopra (lo stesso disegno del modulo)
+        C.disegnaBoris(A, Math.round(BORIS.x * T), Math.round(BORIS.y * T), { posa: 'seduto', t });
+        const P = stage.debug && stage.debug.P;
+        if (P && !P.gone && P.y > BORIS.y && Math.abs(P.x - BORIS.x) < 1.2) {
+          const frame = P.moving ? (Math.floor(P.phase / 1.5) % 2 ? 'a' : 'b') : 'stand';
+          A.avatar(LOOK.DANIELE, P.x * T, P.y * T + 3, { view: P.face, flip: P.face === 'side' && P.flip, frame });
+        }
+        // la freccia sopra la TV, finché non la accendi la prima volta
+        if (!tvUsata && pronto) C.freccia(A, Math.round(TV.x * T), Math.round(12 * T - 19), 'giu', t);
+      }
+    };
+    PT.stanza(stage, K, opz);
+    const D = stage.debug;
+    await K.fade(false);
+    if (o.foglio) { await K.wait(500); await o.foglio(); }
+    else if (!tvUsata) K.toast('📺 Accendi la TV del salotto per rigiocare le tappe');
+    else K.toast('📺 La TV del salotto: rigioca le tappe');
+    opz.intro.hold = D.S.t; pronto = true;
+    if (C.PROVA) window.__casaDopo = { opz, D, scegli: (i, turbo) => fatto({ tappa: i, turbo: !!turbo }) };
+    return finito;
+  };
 })();
 
 </script>
