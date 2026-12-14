@@ -9643,13 +9643,16 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* =====================================================================
    * IL CAPITOLO
    * ===================================================================== */
+  let tentativi = 0; // dal secondo tentativo si riparte subito dal portone: niente orario, titolo, panoramica, dialoghi né entrata di Tonino
   STORIA.capitolo('citta', async C => {
+    const primo = tentativi === 0;
+    tentativi++;
     const { K, stage, PG, LOOK } = C;
     const tonino = { name: 'Tonino', look: TONINO, col: '#ff9a8a' };
     const suonatore = { name: 'Il suonatore', look: SUONATORE, col: '#ffd84a' };
     musica(K);
 
-    await C.ora('11:00', 'Alessio esce di casa: a mezzogiorno comincia il suo turno al ristorante del Marriott, in piazza.');
+    if (primo) await C.ora('11:00', 'Alessio esce di casa: a mezzogiorno comincia il suo turno al ristorante del Marriott, in piazza.');
     K.music.play('citta_vie');
 
     const vicino = { people: true, effect: 'ferma', stun: 1.5, speed: 1.5 };
@@ -9679,7 +9682,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       chatter: ['«Alessio! Come sei cresciuto!»', '«Salutami tanto la mamma!»', '«E il lavoro? Tutto bene?»', '«Ma che bei capelli! Sempre così?»',
         '«Hai visto che freddo stamattina?»', '«Ti ricordi di me? Ti tenevo in braccio!»', '«Il mio gatto è scappato di nuovo…»', '«Già fatti i regali?»',
         '«Buona vigilia! Come sta la tua ragazza?»', '«Aspetta, ti racconto una cosa…»'],
-      intro: { x: 8.5, y: 3, hold: 2.6 },
+      intro: primo ? { x: 8.5, y: 3, hold: 2.6 } : null,
       onHeart: () => { preseFette++; C.fette(1); K.toast(`🍕 Una fetta! ${preseFette}/5`); },
       onBonus: () => C.bonus(1),
       onPickup: pk => { if (pk.kind === 'scudo') K.toast('🧴 Gel! Pettinatura perfetta: per 6 secondi niente ti ferma.'); },
@@ -9693,6 +9696,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     const fatto = {};
     let vite = K.hud.state.lives, statoT = 'dentro';
     const una = (k, fn) => { if (!fatto[k]) { fatto[k] = true; fn(); } };
+    if (!primo) fatto.scarpe = fatto.scuola = fatto.piazza = true; // le battute per strada si sono già sentite
 
     /* Tonino entra in scena come un boss: tutto si ferma, buio, la porta sbatte, zac zac, il cartello col nome */
     let spot = 0, luccica = false;
@@ -9767,7 +9771,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       // Tonino esce dalla bottega quando Alessio ci passa davanti
       if (!busy && statoT === 'dentro' && P.y > porta.y - 0.6 && P.y < porta.y + 4.8 && Math.abs(P.x - porta.x) < 4.6) {
         statoT = 'fuori'; tn.x = porta.x; tn.y = porta.y; tn.pause = 1e9;
-        entrataTonino().then(() => { tn.pause = 0.5; tn.sight = 1e-4; statoT = 'insegue'; urlo = room.t; if (P.shield <= 0) K.toast('🧴 Col gel in testa Tonino non ti prende!'); });
+        (primo ? entrataTonino() : Promise.resolve(K.music.play('tonino_caccia')).then(() => K.comment(tonino, 'Di nuovo tu, giovanotto! Stavolta le forbici sono pronte!', 2200))).then(() => { tn.pause = 0.5; tn.sight = 1e-4; statoT = 'insegue'; urlo = room.t; if (P.shield <= 0) K.toast('🧴 Col gel in testa Tonino non ti prende!'); });
       }
       // il buio intorno a Tonino mentre entra in scena (un buco di luce su di lui)
       if (spot > 0) {
@@ -9801,6 +9805,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     agganciato = dopo;
 
     await K.fade(false);
+    if (primo) {
     K.banner('Tappa 2', 'Le vie del centro');
     await K.wait(C.PROVA ? 300 : 4200);
     await K.talk([
@@ -9808,9 +9813,10 @@ canvas.pt-sprite { image-rendering: pixelated; }
       [PG.alessio, 'Alla vigilia il centro è un formicaio. Se un vicino mi attacca bottone, non mi molla più.'],
       [PG.alessio, 'E alla vigilia le pizzerie offrono assaggi per strada: ogni fetta 🍕 che trovo è mia.']
     ]);
+    } else K.toast('Si riparte dal portone: occhio a Tonino!');
     const r = await p;
     if (!r.ok) {
-      await K.caption('', 'Troppi intoppi per strada… Si riparte dal portone!', 0);
+      await K.caption('', 'Troppi intoppi per strada… Si riparte dal portone!', C.PROVA ? 300 : 2200);
       return false;
     }
     if (statoT === 'insegue') await K.talk([
