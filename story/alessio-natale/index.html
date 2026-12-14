@@ -15179,7 +15179,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
     }, dt => { R.step(dt); const A = K.art(), ct = inquadra(A, room, T, fuoco.x, fuoco.y); room.cam.x += (ct.x - room.cam.x) * Math.min(1, dt * 3.2); room.cam.y += (ct.y - room.cam.y) * Math.min(1, dt * 3.2); });
     { const A = K.art(), ct = inquadra(A, room, T, fuoco.x, fuoco.y); room.cam.x = ct.x; room.cam.y = ct.y; }
     K.hud.show(false);
-    // la carbonara è pronta
+    // la carbonara è pronta: si torna in cucina. Il tocco dello chef finisce al nero, quindi qui lo schermo va riacceso
+    // (senza questa dissolvenza la scena andava avanti sotto il nero e si vedeva solo lo schermo blu scuro)
+    await K.fade(false);
     // Alessio si sposta di lato, così si vede la padella con la carbonara pronta
     await R.wait(0.3);
     await R.va(ale, 7.0, 3.9, 2.6);
