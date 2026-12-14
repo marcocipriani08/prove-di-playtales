@@ -4046,6 +4046,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *     rings:   { keys: 'z', e: '📱', action: 'Shh!', every: [2, 4.5], lasts: 7, near: 7, max: 2, onSilence(n, tot) }
  *              persone col telefono che squilla ogni tanto (vicino a chi gioca): ci vai accanto e premi A per spegnerlo
  *     goal:    { key: 'X', label: 'Vai al centro del palco', action: 'In scena!' }   con action si entra premendo A
+ *              presso: 'I', raggio: 1.45 → (spento di base) l'azione si fa da tutto intorno al personaggio I, non solo dalla casella X
  *              enter: true → premuto A il protagonista sparisce (sale in macchina, entra da una porta)
  *     camTop:  spazio libero in alto per la barra (38 di solito; meno = la scena arriva sotto la barra)
  *     tile:    grandezza fissa delle caselle in pixel (di solito si adatta alla larghezza: così una mappa larga scorre di lato)
@@ -4452,7 +4453,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
         let act = null;
         const rg = ents.rings.find(g => g.ringing > 0 && near(g, 1.6));
         const npc = ents.npcs.find(n => !n.auto && near(n, 1.35) && ((!n.talked && n.lines) || (n.talked && n.again)));
-        const gl = S.goalOn && opts.goal && opts.goal.action && ents.goal.find(g => near(g, 0.95));
+        // opts.goal.presso: 'I' (spento di base) → l'azione si fa da tutto intorno a quel personaggio, entro goal.raggio (di base 1.45 caselle)
+        const gl = S.goalOn && opts.goal && opts.goal.action && (opts.goal.presso ? (ents.npcs.some(n => n.key === opts.goal.presso && near(n, opts.goal.raggio || 1.45)) && ents.goal[0]) : ents.goal.find(g => near(g, 0.95)));
         const tgo = opts.mode === 'consegna' ? (opts.target || {}) : null, want = tgo && tgo.order ? tgo.order[S.level] : null;
         const tgt = tgo && P.carry && ents.target.some(t => near(t, 1.5));
         const src = tgo && !P.carry && S.level < (tgo.need || 1) && ents.sources.find(s => near(s, 1.15));
@@ -16083,7 +16085,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       // la freccia gialla sopra Ivo (I, una casella a sinistra dell'arrivo X: «Dai il foglio» compare proprio accanto a lui)
       freccia: (A, x, y, dir, t) => C.freccia(A, dir === 'giu' ? x - C.TILE() : x, dir === 'giu' ? y - 12 : y, dir, t),
 
-      goal: { key: 'X', label: 'Porta il foglio al tatuatore', action: 'Dai il foglio' },
+      goal: { key: 'X', label: 'Porta il foglio al tatuatore', action: 'Dai il foglio', presso: 'I' }, // (14/12) il foglio si dà da tutto intorno a Ivo (prima solo dalla casella a destra: da sinistra, attaccato a lui, non si poteva)
       under: { '@': '_', 'x': 'B' }, // la cliente è seduta sulla panca
       npcs: [
         { key: 'I', ch: LOOK.IVO, view: 'front' },
