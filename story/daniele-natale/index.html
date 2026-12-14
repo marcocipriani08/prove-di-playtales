@@ -3059,6 +3059,8 @@ canvas.pt-sprite { image-rendering: pixelated; }
  *              frane, fermate né chi viene contromano.
  *     testacoda: true → quando finiscono le vite: un attimo al rallentatore, il lampo, la macchina fa un testacoda e
  *              finisce fuori strada col fumo dal cofano; da lì non si prende più niente, e dopo circa 3 s finisce
+ *     fluida: true → niente striscia del viaggio a destra e niente avviso «Ne mancano…» quando, con cuoriObbligatori,
+ *              la strada si allunga: si continua senza che si noti (il traguardo si sposta quando è ancora fuori schermo)
  *   }
  * Se finiscono le vite ritorna { ok: false }: la storia decide se far ripartire il tratto. */
 (function () {
@@ -3472,8 +3474,9 @@ canvas.pt-sprite { image-rendering: pixelated; }
           live.forEach(o => { if (o.type === 'heart' && !o.got && o.dead && !o.contato) { o.contato = true; S.persi = (S.persi || 0) + 1; } });
           const avanti = live.filter(o => o.type === 'heart' && !o.got && !o.dead).length + events.slice(next).filter(e => e.type === 'heart').length;
           const mancano = opts.hearts - S.got - avanti;
-          if (mancano > 0 && S.d > total - 420) estendi(mancano);
-          if (S.got >= opts.hearts && S.esteso && total > S.d + 470) total = Math.round(S.d + 470);
+          const fuori = opts.fluida ? carY + 140 : 0; // con «fluida» il traguardo si sposta sempre quando è ancora fuori dallo schermo
+          if (mancano > 0 && S.d > total - Math.max(420, fuori)) estendi(mancano);
+          if (S.got >= opts.hearts && S.esteso && total > S.d + Math.max(470, fuori)) total = Math.round(S.d + Math.max(470, fuori));
         }
         if (INS) inseguitore(dt);
         for (let i = live.length - 1; i >= 0; i--) if (live[i].dead) live.splice(i, 1);
@@ -3487,7 +3490,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
       /** la strada continua: altri metri col traffico (a file, sempre con una corsia libera) e i cuori che mancano */
       function estendi(n) {
         const a = total; total += 420 + n * 400; S.esteso = true;
-        K.toast(n > 1 ? 'Ne mancano ' + n + ' ❤️: si continua!' : 'Ne manca 1 ❤️: si continua!');
+        if (!opts.fluida) K.toast(n > 1 ? 'Ne mancano ' + n + ' ❤️: si continua!' : 'Ne manca 1 ❤️: si continua!');
         const cuori = []; for (let i = 0; i < n; i++) { const d = a + 300 + i * 400, lane = Math.floor(Math.random() * lanesN); cuori.push({ d, lane }); events.push({ at: d, type: 'heart', lane, k: -1 }); }
         const vv = vtop(S.d);
         for (let m = a + 140; m < total - 120; m += 150 + Math.random() * 70) {
@@ -3933,12 +3936,14 @@ canvas.pt-sprite { image-rendering: pixelated; }
           if (f.y > 1) { f.y = 0; f.x = Math.random(); }
           A.rect(((f.x % 1) + 1) % 1 * A.W, f.y * A.H, f.s > 0.9 ? 2 : 1, f.s > 0.9 ? 2 : 1, '#fff');
         });
-        // dove siamo del viaggio: una striscia a destra
-        const bx = A.W - 5, by0 = 26, by1 = A.H - K.pad.bottom() - 12;
-        A.rect(bx, by0, 2, by1 - by0, 'rgba(36,18,74,.45)');
-        const py = by1 - (by1 - by0) * clamp(S.d / total, 0, 1);
-        A.rect(bx - 1, py - 2, 4, 4, opts.vehicle.color); A.rect(bx - 1, py - 2, 4, 1, INK);
-        if (opts.finish && opts.finish.emoji) A.emoji(opts.finish.emoji, bx + 1, by0 - 6, 9);
+        // dove siamo del viaggio: una striscia a destra (non con «fluida»)
+        if (!opts.fluida) {
+          const bx = A.W - 5, by0 = 26, by1 = A.H - K.pad.bottom() - 12;
+          A.rect(bx, by0, 2, by1 - by0, 'rgba(36,18,74,.45)');
+          const py = by1 - (by1 - by0) * clamp(S.d / total, 0, 1);
+          A.rect(bx - 1, py - 2, 4, 4, opts.vehicle.color); A.rect(bx - 1, py - 2, 4, 1, INK);
+          if (opts.finish && opts.finish.emoji) A.emoji(opts.finish.emoji, bx + 1, by0 - 6, 9);
+        }
         A.end();
       }
       /* ---------- il traguardo: scacchi per terra, e sopra un arco con lo striscione, le bandierine e i palloncini ---------- */
@@ -5586,7 +5591,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
         g.save(); g.clip();
         for (let i = -20; i < 40; i++) { const x = i * 9 - (u * 30) % 18; g.fillStyle = '#3E6FE0'; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 4, 0); g.lineTo(x + 4 - 60, CH); g.lineTo(x - 60, CH); g.fill(); }
         try { const d = PTAvatar.sprite(LOOK.DANIELE, { view: 'front', mood: 'happy' }); spr(d, 92, 236 + Math.round(Math.sin(u * 5 + 1)), 3, false); } catch (e) { /* niente */ }
-        try { const b = PTAnimali.sprite('cane_boris', { posa: 'in_piedi', specchio: false }); spr(b, 40, 238, 2, false); } catch (e) { /* niente */ }
+        if (o.boris !== false) try { const b = PTAnimali.sprite('cane_boris', { posa: 'in_piedi', specchio: false }); spr(b, 40, 238, 2, false); } catch (e) { /* niente */ } // (14/12) al cap. 1 Boris non c'è ancora
         g.restore(); g.restore();
         if (dentro >= 1 && !via) {
           // il fulmine lungo il taglio (cambia forma 14 volte al secondo)
@@ -5600,7 +5605,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
           S.scritta(A, o.nome, 65, 19, { col: '#FFF6E0', bordo: '#1a1024', ombra: '#7A1020' });
           S.scritta(A, o.sotto || '', 65, 30, { piccola: true, col: '#FFD84A', ombra: '#7A1020' });
           S.scritta(A, 'DANIELE', 65, 241, { col: '#FFF6E0', bordo: '#1a1024', ombra: '#14306A' });
-          S.scritta(A, 'E BORIS', 65, 251, { piccola: true, col: '#BFD4FF', ombra: '#14306A' });
+          if (o.boris !== false) S.scritta(A, 'E BORIS', 65, 251, { piccola: true, col: '#BFD4FF', ombra: '#14306A' });
           // il «VS» che sbatte giù sopra una stella a punte
           const us = Math.min(1, (u - 0.4) / 0.18), k = us < 1 ? 3 + Math.round((1 - us) * 5) : 3 + (Math.floor(u * 6) % 2);
           if (u > 0.4) {
@@ -7795,7 +7800,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     for (let j = 0; j < 10; j++) A.rect(fx0 + 3 + j, fy0 + 2 + j, 1, 2, 'rgba(255,255,255,.35)');
     for (let i = 0; i < fw + 4; i += 4) { A.rect(fx0 - 2 + i, fy0 - 8, 4, 6, (i / 4) % 2 ? '#FFFFFF' : '#D64545'); A.rect(fx0 - 2 + i, fy0 - 2, 3, 1, (i / 4) % 2 ? '#FFFFFF' : '#D64545'); }
     A.rect(fx0 - 2, fy0 - 9, fw + 4, 1, '#A8323A');
-    A.text('FORNO', fx0 + fw / 2, fy0 - 13, { size: 4.2, color: '#FFFFFF' });
+    // (14/12) niente scritta «FORNO»: la vetrina col pane e i panettoni basta
     // il vaso con l'alberello, accanto al portone
     const ax = px + 38; if (ax + 6 < W - 26) {
       A.rect(ax - 4, gy - 6, 9, 6, '#B5654A'); A.rect(ax - 5, gy - 7, 11, 2, '#C97A5A');
@@ -8010,7 +8015,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
     st.fuori = true; st.avanti = now(); PT.sfx('bounce');
     await K.wait(1200);
     // l'entrata da boss: tutto si ferma, la luce su Mamma, il cartellino col nome
-    const boss = await C.entrataCattivo({ look: LOOK.MAMMA, sopra: 'Il boss di casa', nome: 'MAMMA', sotto: 'e l’Aspiratutto rosso fuoco', spot: v => { st.spot = v; } });
+    const boss = await C.entrataCattivo({ look: LOOK.MAMMA, sopra: 'Il boss di casa', nome: 'MAMMA', sotto: 'e l’Aspiratutto rosso fuoco', boris: false, spot: v => { st.spot = v; } });
     await K.say(PG.mamma, 'Tu da questa casa non esci.');
     st.acceso = now(); K.music.sfx('sipario'); C.mammaMusica();
     await K.wait(700);
