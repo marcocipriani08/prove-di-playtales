@@ -5994,8 +5994,17 @@ canvas.pt-sprite { image-rendering: pixelated; }
       if (o.nuovo && o.nuovo !== 'cuore') card.append(PT.el('div', 'ptf-conto' + (presi >= quattro.length ? ' tutti' : ''), presi >= quattro.length ? 'Ci sono tutti!' : quattro.length - presi === 1 ? 'Manca solo un pezzo!' : 'Ne mancano ' + (quattro.length - presi)));
       if (o.testo) card.append(PT.el('p', 'ptf-txt', o.testo));
       const b = PT.el('button', 'ptf-btn', o.button || 'Continua'); b.type = 'button';
-      const close = () => { w.remove(); resolve(); };
+      // (14/12) Marco, sul telefono, dopo la moto: «premo Continua e non succede niente». Qui non si riproduce, ma il
+      // foglio ora si chiude in tutti i modi: il click, il dito che si alza sul bottone (se il telefono si perde il
+      // click) e Invio/Spazio. Il fondo scuro no: chi tocca di fretta per saltare la festa non deve perdersi il foglio.
+      let chiuso = false, giu = false;
+      const close = () => { if (chiuso) return; chiuso = true; window.removeEventListener('keydown', tasto); w.remove(); resolve(); };
+      const tasto = e => { if (['Space', 'Enter', 'KeyZ'].includes(e.code)) { e.preventDefault(); close(); } };
       b.addEventListener('click', close);
+      b.addEventListener('pointerdown', () => { giu = true; });
+      b.addEventListener('pointerup', () => { if (giu) close(); });
+      w.style.touchAction = 'manipulation';
+      setTimeout(() => { if (!chiuso) window.addEventListener('keydown', tasto); }, 600);
       card.append(b); w.append(card); stage.root.append(w);
       if (o.nuovo) PT.sfx && PT.sfx('win');
       if (o.nuovo && o.nuovo !== 'cuore' && presi >= quattro.length) setTimeout(() => { if (w.isConnected) { w.classList.add('evviva'); ciSonoTutti(w, ''); } }, PROVA && !LENTO ? 0 : 1100);
