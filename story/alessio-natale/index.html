@@ -4853,7 +4853,7 @@ canvas.pt-sprite { image-rendering: pixelated; }
   /* i trucchi per provare il gioco, nel menu ☰: con il tasto 🛠 (TASTO_TRUCCHI qui sotto) o aprendo la pagina con ?trucchi=1 */
   /* IL TASTO DEI TRUCCHI (🛠 in alto a destra): solo per le prove di Marco. Prima della consegna a Cristina va messo a false
    * (il programma che impacchetta il gioco avvisa finché è acceso). Con false i trucchi restano solo con ?trucchi=1. */
-  const TASTO_TRUCCHI = true;
+  const TASTO_TRUCCHI = false;
   const TRUCCHI = TASTO_TRUCCHI || Q.get('trucchi') === '1';
   const trucco = k => { if (!TRUCCHI) return false; try { return sessionStorage.getItem('pt_trucco_' + k) === '1'; } catch (e) { return false; } };
   let stage = null, K = null;
