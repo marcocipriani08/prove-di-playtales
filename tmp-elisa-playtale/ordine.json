@@ -1,0 +1,398 @@
+{
+  "id": "yYY_6nP0UnIT",
+  "createdAt": "2026-11-28T00:00:00.000Z",
+  "status": "delivered",
+  "package": "pocket",
+  "addons": [],
+  "total": 0,
+  "currency": "eur",
+  "lines": [
+    {
+      "label": "Pacchetto Pocket",
+      "amount": 0
+    }
+  ],
+  "customer": {
+    "name": "Daniele",
+    "email": ""
+  },
+  "giftDate": "2026-12-25",
+  "notes": "Ordine di prova (Stripe in modalità test, 28 novembre) messo sul sito a mano il 25 dicembre 2026, senza pagamento: gioco di Elisa da parte di Daniele (run-to-you-base, ordine elisa-unit).",
+  "config": {
+    "games": [
+      "runner"
+    ],
+    "title": "Run to You",
+    "recipient": "Elisa",
+    "from": "Daniele",
+    "occasion": "christmas",
+    "characters": [
+      {
+        "name": "Elisa",
+        "v": 2,
+        "skin": "#F6C9A2",
+        "eyes": "#24124A",
+        "eyeShape": "dots",
+        "mouth": "tongue",
+        "brows": "none",
+        "blush": "off",
+        "freckles": "off",
+        "hairStyle": "long",
+        "hairColor": "#5A3520",
+        "facialHair": "none",
+        "body": "soft",
+        "height": "normal",
+        "top": "stripes",
+        "outfit": "#9B6BFF",
+        "legs": "pants",
+        "pants": "#343A52",
+        "shoes": "#3A2A2A",
+        "accessories": {
+          "head": "none",
+          "face": "glasses",
+          "ears": "none",
+          "neck": "none"
+        },
+        "glassesColor": "#2A1A2E"
+      },
+      {
+        "name": "Daniele",
+        "v": 2,
+        "skin": "#F6C9A2",
+        "eyes": "#24124A",
+        "eyeShape": "dots",
+        "mouth": "smile",
+        "brows": "none",
+        "blush": "off",
+        "freckles": "off",
+        "hairStyle": "quiff",
+        "hairColor": "#2B1A12",
+        "facialHair": "none",
+        "body": "athletic",
+        "height": "normal",
+        "top": "plain",
+        "outfit": "#1F5C3A",
+        "legs": "pants",
+        "pants": "#2F5FB8",
+        "shoes": "#3A2A2A",
+        "accessories": {
+          "head": "none",
+          "face": "none",
+          "ears": "none",
+          "neck": "none"
+        },
+        "glassesColor": "#2A1A2E"
+      }
+    ],
+    "ordine": {
+      "v": 1,
+      "occasione": "christmas",
+      "regalo": {
+        "per": "a",
+        "da": "b"
+      },
+      "protagonisti": {
+        "a": {
+          "nome": "Elisa",
+          "soprannome": "Ely",
+          "personaggio": {
+            "v": 2,
+            "skin": "#F6C9A2",
+            "eyes": "#24124A",
+            "eyeShape": "dots",
+            "mouth": "tongue",
+            "brows": "none",
+            "blush": "off",
+            "freckles": "off",
+            "hairStyle": "long",
+            "hairColor": "#5A3520",
+            "facialHair": "none",
+            "body": "soft",
+            "height": "normal",
+            "top": "stripes",
+            "outfit": "#9B6BFF",
+            "legs": "pants",
+            "pants": "#343A52",
+            "shoes": "#3A2A2A",
+            "accessories": {
+              "head": "none",
+              "face": "glasses",
+              "ears": "none",
+              "neck": "none"
+            },
+            "glassesColor": "#2A1A2E"
+          }
+        },
+        "b": {
+          "nome": "Daniele",
+          "soprannome": "Dani",
+          "personaggio": {
+            "v": 2,
+            "skin": "#F6C9A2",
+            "eyes": "#24124A",
+            "eyeShape": "dots",
+            "mouth": "smile",
+            "brows": "none",
+            "blush": "off",
+            "freckles": "off",
+            "hairStyle": "quiff",
+            "hairColor": "#2B1A12",
+            "facialHair": "none",
+            "body": "athletic",
+            "height": "normal",
+            "top": "plain",
+            "outfit": "#1F5C3A",
+            "legs": "pants",
+            "pants": "#2F5FB8",
+            "shoes": "#3A2A2A",
+            "accessories": {
+              "head": "none",
+              "face": "none",
+              "ears": "none",
+              "neck": "none"
+            },
+            "glassesColor": "#2A1A2E"
+          }
+        }
+      },
+      "tappe": [
+        {
+          "ambiente": "colosseo",
+          "luogo": {
+            "titolo": "Colosseo",
+            "sottotitolo": "La prima uscita",
+            "frase": "Duemila anni di storia lì davanti, e noi a guardare da un'altra parte.",
+            "disegno": "t_colosseo"
+          },
+          "ricordi": [
+            {
+              "titolo": "Il maritozzo",
+              "frase": "Panna ovunque: sul maritozzo, sul naso, sul primo appuntamento.",
+              "disegno": "maritozzo"
+            },
+            {
+              "titolo": "Il parcheggio",
+              "frase": "Quaranta minuti a chiedere a ogni passante: «Scusi, sta uscendo?»",
+              "disegno": "parcheggio"
+            }
+          ],
+          "costume": "colosseo",
+          "punti": [
+            {
+              "disegno": "colosseo",
+              "at": 0.1
+            },
+            {
+              "disegno": "maritozzi",
+              "at": 0.22
+            },
+            {
+              "disegno": "metro",
+              "at": 0.32
+            },
+            {
+              "disegno": "parcheggio",
+              "at": 0.44
+            },
+            {
+              "disegno": "centurione",
+              "at": 0.58
+            }
+          ]
+        },
+        {
+          "ambiente": "forinotte",
+          "viaggio": "train",
+          "luogo": {
+            "titolo": "Fori Romani",
+            "sottotitolo": "L'ultima uscita",
+            "frase": "Colonne, templi e un ricordo da conservare meglio dei reperti.",
+            "disegno": "t_fori_notte"
+          },
+          "ricordi": [
+            {
+              "titolo": "Il guardiano",
+              "frase": "Un fischio a chiunque si avvicinasse ai reperti. Noi, per sicurezza, a due metri.",
+              "disegno": "guardianonotte"
+            },
+            {
+              "titolo": "La fila",
+              "frase": "In fila sotto le stelle dell'impero: Roma non si è fatta in un giorno, l'ingresso quasi.",
+              "disegno": "filanotte"
+            }
+          ],
+          "costume": "fori",
+          "punti": [
+            {
+              "disegno": "vittorianonotte",
+              "at": 0.08
+            },
+            {
+              "disegno": "saturnonotte",
+              "at": 0.2
+            },
+            {
+              "disegno": "filanotte",
+              "at": 0.32
+            },
+            {
+              "disegno": "castorinotte",
+              "at": 0.44
+            },
+            {
+              "disegno": "guardianonotte",
+              "at": 0.54
+            },
+            {
+              "disegno": "gatto",
+              "at": 0.62
+            },
+            {
+              "disegno": "foro",
+              "at": 0.68
+            }
+          ]
+        },
+        {
+          "ambiente": "mostra",
+          "viaggio": "train",
+          "luogo": {
+            "titolo": "La mostra",
+            "sottotitolo": "Arte a colori",
+            "frase": "Una mostra di colori e linee che ballano: ci è piaciuta da tornarci.",
+            "disegno": "t_mostra"
+          },
+          "ricordi": [
+            {
+              "titolo": "Il video",
+              "frase": "Il video sulla vita dell'artista: visto il finale. Cioè, i titoli di coda.",
+              "disegno": "video"
+            },
+            {
+              "titolo": "La cena",
+              "frase": "Dopo tanta arte, la cena: a tavola si commenta, si ride e si ordina ancora.",
+              "disegno": "cena"
+            }
+          ],
+          "costume": "mostra",
+          "punti": [
+            {
+              "disegno": "museo",
+              "at": 0.1
+            },
+            {
+              "disegno": "manifesti",
+              "at": 0.22
+            },
+            {
+              "disegno": "schermo",
+              "at": 0.34
+            },
+            {
+              "disegno": "tram",
+              "at": 0.46
+            },
+            {
+              "disegno": "trattoria",
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "ambiente": "pista",
+          "viaggio": "train",
+          "luogo": {
+            "titolo": "Pista di pattinaggio",
+            "sottotitolo": "La prossima avventura",
+            "frase": "Luci, ghiaccio e qualcuno che si tiene forte al bordo.",
+            "disegno": "t_pattinaggio"
+          },
+          "ricordi": [
+            {
+              "titolo": "Pattini bianchi",
+              "frase": "I pattini di Ely contro quelli a noleggio: non c'è partita.",
+              "disegno": "pattini"
+            },
+            {
+              "titolo": "Il capitombolo",
+              "frase": "Previsione per la pista: Dani cade. Probabilità: altissima.",
+              "disegno": "capitombolo"
+            }
+          ],
+          "costume": "pista",
+          "punti": [
+            {
+              "disegno": "cupolasanpietro",
+              "at": 0.08
+            },
+            {
+              "disegno": "alberonatale",
+              "at": 0.2
+            },
+            {
+              "disegno": "pista",
+              "at": 0.34
+            },
+            {
+              "disegno": "noleggio",
+              "at": 0.48
+            },
+            {
+              "disegno": "cioccolata",
+              "at": 0.6
+            }
+          ]
+        }
+      ],
+      "cibo": {
+        "singolare": "M&M's blu",
+        "plurale": "M&M's blu",
+        "articolo": "gli",
+        "disegno": "mmblu"
+      },
+      "antagonista": {
+        "nome": "La Svuotarmadi",
+        "presentazione": "Il tuo armadio è anche il suo",
+        "ingresso": "Bel maglione. Da domani è mio.",
+        "sconfitta": "Va bene… te lo ridò… appena l'ho lavato.",
+        "aspetto": "svuotarmadi",
+        "proiettile": "gruccia"
+      },
+      "scagnozzi": {
+        "nome": "gli Svuotacassetti",
+        "singolare": "Svuotacassetti",
+        "divisa": "#9B6BFF",
+        "cappello": "skihat",
+        "cappelloColore": "#FF3D7F",
+        "grida": [
+          "Prestito a tempo indeterminato!",
+          "Taglia giusta? Me lo prendo!",
+          "Te lo ridò domani. Forse!"
+        ],
+        "consegne": [
+          "Ecco le pratiche. Le ho portate nella tua borsa: tanto ormai è mia.",
+          "Altri documenti da firmare. La penna usala pure, la giacca invece me la tengo.",
+          "Il rapporto del mese. L'ho scritto col tuo maglione addosso: porta fortuna."
+        ]
+      },
+      "lettera": {
+        "testo": "Per tutti i ricordi che abbiamo raccolto insieme e per i prossimi che faremo.",
+        "firma": "Dani"
+      }
+    }
+  },
+  "updatedAt": "2026-12-25T13:18:47.678Z",
+  "amountPaid": 0,
+  "discount": 0,
+  "livemode": false,
+  "manual": true,
+  "game": {
+    "uploadedAt": "2026-12-25T13:18:47.678Z",
+    "files": 9,
+    "bytes": 1512035,
+    "entries": [
+      ""
+    ]
+  },
+  "deliveredAt": "2026-12-25T13:18:47.678Z"
+}
